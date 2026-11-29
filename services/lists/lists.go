@@ -27,6 +27,8 @@ type List struct {
 	Name        string
 	Description string
 	Source      string
+	// Unranked lists, like a checklist, give their movies no rank
+	Unranked bool
 	// IDs are IMDb (tt…) or TMDB IDs, in the file's order
 	IDs []string
 	// Ranks holds each ID's rank: its place in the file, counting - lines,
@@ -35,8 +37,12 @@ type List struct {
 	Ranks []int
 }
 
-// Rank returns the rank of the ith ID.
+// Rank returns the rank of the ith ID, or 0 on an unranked list.
 func (l List) Rank(i int) int {
+	if l.Unranked {
+		return 0
+	}
+
 	if l.Ranks == nil {
 		return i + 1
 	}
@@ -47,14 +53,15 @@ func (l List) Rank(i int) int {
 var validID = regexp.MustCompile(`^(tt[0-9]+|[0-9]+)$`)
 
 // Parse reads a list file. It starts with "key: value" lines for name,
-// description (optional) and source, then a blank line, then one ID per
-// line. A line starting with = ties with the line above, so a tie at 21 is
+// description (optional), source and ranked (optional, yes or no), then a
+// blank line, then one ID per line. A line starting with = ties with the line above, so a tie at 21 is
 // followed by 23. A - in place of an ID keeps a place in the ranking for a
 // movie that can't be added, such as a TV series. A # starts a comment, such
 // as the movie's title after its ID.
 func Parse(slug string, data []byte) (List, error) {
 	list := List{Slug: slug}
-	header := map[string]*string{"name": &list.Name, "description": &list.Description, "source": &list.Source}
+	var ranked string
+	header := map[string]*string{"name": &list.Name, "description": &list.Description, "source": &list.Source, "ranked": &ranked}
 	seenKeys := map[string]bool{}
 	seenIDs := map[string]bool{}
 	inHeader := true
@@ -83,7 +90,7 @@ func Parse(slug string, data []byte) (List, error) {
 			field, known := header[key]
 
 			if !ok || !known {
-				return List{}, fmt.Errorf("%s:%d: expected name, description or source, got %q", slug, n, line)
+				return List{}, fmt.Errorf("%s:%d: expected name, description, source or ranked, got %q", slug, n, line)
 			}
 
 			if seenKeys[key] {
@@ -93,6 +100,12 @@ func Parse(slug string, data []byte) (List, error) {
 			seenKeys[key] = true
 			*field = strings.TrimSpace(value)
 
+			if key == "ranked" && ranked != "yes" && ranked != "no" {
+				return List{}, fmt.Errorf("%s:%d: ranked is yes or no, got %q", slug, n, ranked)
+			}
+
+			list.Unranked = ranked == "no"
+
 			continue
 		}
 
@@ -101,6 +114,10 @@ func Parse(slug string, data []byte) (List, error) {
 		}
 
 		places++
+
+		if list.Unranked && (strings.HasPrefix(line, "=") || line == "-") {
+			return List{}, fmt.Errorf("%s:%d: an unranked list has no ties or - places", slug, n)
+		}
 
 		if tied, ok := strings.CutPrefix(line, "="); ok {
 			if places == 1 {
@@ -126,7 +143,12 @@ func Parse(slug string, data []byte) (List, error) {
 
 		seenIDs[line] = true
 		list.IDs = append(list.IDs, line)
-		list.Ranks = append(list.Ranks, rank)
+
+		if list.Unranked {
+			list.Ranks = append(list.Ranks, 0)
+		} else {
+			list.Ranks = append(list.Ranks, rank)
+		}
 	}
 
 	if err := scanner.Err(); err != nil {

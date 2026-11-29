@@ -83,11 +83,15 @@ FROM
 WHERE
     id = $1`
 
+// An unranked list's movies have no rank, which reads as 0, and are ordered
+// by year
 const listMoviesQuery = `
 SELECT
-    l.rank,
+    COALESCE(l.rank, 0) AS rank,
     m.id,
     m.title,
+    m.release_date,
+    m.created_at,
     (w.movie_id IS NOT NULL) AS "seen"
 FROM
     official_list_movie l
@@ -97,7 +101,8 @@ FROM
 WHERE
     list_id = $1
 ORDER BY
-    RANK ASC,
+    l.rank ASC,
+    m.release_date ASC,
     m.id
 `
 
@@ -107,10 +112,12 @@ SELECT
     official_list.name,
     official_list.slug,
     official_list.source,
-    official_list_movie.rank
+    COALESCE(official_list_movie.rank, 0) AS rank
 FROM
     official_list_movie
     INNER JOIN official_list ON official_list_movie.list_id = official_list.id
 WHERE
     official_list_movie.movie_id = $1
+ORDER BY
+    official_list.id
 `

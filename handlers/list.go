@@ -48,10 +48,14 @@ func (h *ListHandler) GetListById(c *fiber.Ctx) error {
 	}
 
 	seen := 0
+	ranked := false
 	for _, m := range movies {
 		if m.Seen {
 			seen += 1
 		}
+
+		// An unranked list's movies have no rank
+		ranked = ranked || m.Rank != 0
 	}
 
 	return Render(c, views.ListPage(views.ListPageProps{
@@ -60,7 +64,8 @@ func (h *ListHandler) GetListById(c *fiber.Ctx) error {
 		Subtitle:    l.Source,
 		Movies:      movies,
 		Slug:        slug.URL("list", l.Slug, l.ID),
-		Sort:        views.ToListSort(sort),
+		Sort:        views.ToListSort(sort, ranked),
+		Ranked:      ranked,
 		Seen:        seen,
 		Unseen:      len(movies) - seen,
 	}))

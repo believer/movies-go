@@ -16,6 +16,7 @@ tt6751668 # Parasite (2019)
 ```
 
 - The header has `name`, `source` and an optional `description`, then a blank line.
+- A list that isn't a ranking, such as a book's checklist, adds `ranked: no`. Its movies are stored without a rank, the list page shows them in year order without numbers, and it has no `=` or `-` lines: leave a movie intake can't add as a comment instead.
 - Then one movie per line, in rank order: an IMDb ID (`tt…`) or a TMDB ID (digits). The two can be mixed. A movie's rank is its place in the file.
 - A line starting with `=` ties with the line above and gets its rank, as polls publish ties: two movies tied at 21 are followed by 23.
 - A `-` in place of an ID keeps a place in the ranking for an entry movie intake can't add, such as a TV series, so the ranks below it stay as published. Say why in its comment.

@@ -18,16 +18,20 @@ type ListSort string
 const (
 	Seen ListSort = "Seen"
 	Rank ListSort = "Rank"
+	// Year sorts an unranked list, whose movies come in year order
+	Year ListSort = "Year"
 )
 
-func ToListSort(s string) ListSort {
-	switch s {
-	case "Seen":
+// ToListSort reads the sort, where Rank and Year both mean the list's own
+// order: by rank, or for an unranked list by year
+func ToListSort(s string, ranked bool) ListSort {
+	switch {
+	case s != string(Rank) && s != string(Year):
 		return Seen
-	case "Rank":
+	case ranked:
 		return Rank
 	default:
-		return Seen
+		return Year
 	}
 }
 
@@ -36,10 +40,20 @@ type ListPageProps struct {
 	Movies      types.Movies
 	Title       string
 	Subtitle    string
-	Seen        int
-	Slug        string
-	Sort        ListSort
-	Unseen      int
+	// Ranked lists number their movies by rank
+	Ranked bool
+	Seen   int
+	Slug   string
+	Sort   ListSort
+	Unseen int
+}
+
+func (l *ListPageProps) sortOptions() []string {
+	if l.Ranked {
+		return []string{string(Seen), string(Rank)}
+	}
+
+	return []string{string(Seen), string(Year)}
 }
 
 func (l *ListPageProps) Percentage() float64 {
@@ -76,7 +90,7 @@ templ listPageHeader(p ListPageProps) {
 		@dropdown.Dropdown(dropdown.Props{
 			Name:    "sort",
 			Route:   p.Slug,
-			Options: []string{"Seen", "Rank"},
+			Options: p.sortOptions(),
 			Value:   string(p.Sort),
 			Attrs: templ.Attributes{
 				"hx-select":   ".layout",
@@ -86,13 +100,12 @@ templ listPageHeader(p ListPageProps) {
 	</div>
 }
 
-templ listPageRow(m types.Movie, items int) {
-	@list.Li(list.LiProps{
-		Items:         items,
-		Number:        float64(m.Rank),
-		NumberColumns: 3,
-		Style:         list.NumberedWithValue,
-	}) {
+templ listPageRow(m types.Movie, items int, ranked bool) {
+	{{ props := list.LiProps{Items: items, Style: list.Plain} }}
+	if ranked {
+		{{ props = list.LiProps{Items: items, Number: float64(m.Rank), NumberColumns: 3, Style: list.NumberedWithValue} }}
+	}
+	@list.Li(props) {
 		@link.Link(link.Props{Href: m.LinkTo()}) {
 			{ m.Title }
 		}
@@ -116,15 +129,14 @@ templ ListPage(props ...ListPageProps) {
 	if len(props) > 0 {
 		{{ p = props[0] }}
 	}
-	if p.Sort == Rank {
-		@ListView(ListViewProps{
-			EmptyState:    "No movies in list",
-			ListStyle:     list.Numbered,
-			Movies:        p.Movies,
-			Name:          p.Title,
-			NumberColumns: 3,
-		}) {
+	if p.Sort != Seen {
+		@layout.Layout(layout.Props{Title: p.Title, Subtitle: p.Subtitle}) {
 			@listPageHeader(p)
+			@list.Ol() {
+				for _, m := range p.Movies {
+					@listPageRow(m, len(p.Movies), p.Ranked)
+				}
+			}
 		}
 	} else {
 		@layout.Layout(layout.Props{Title: p.Title, Subtitle: p.Subtitle}) {
@@ -136,7 +148,7 @@ templ ListPage(props ...ListPageProps) {
 				@list.Ol() {
 					for _, m := range p.Movies {
 						if !m.Seen {
-							@listPageRow(m, p.Unseen)
+							@listPageRow(m, p.Unseen, p.Ranked)
 						}
 					}
 				}
@@ -148,7 +160,7 @@ templ ListPage(props ...ListPageProps) {
 				@list.Ol() {
 					for _, m := range p.Movies {
 						if m.Seen {
-							@listPageRow(m, p.Seen)
+							@listPageRow(m, p.Seen, p.Ranked)
 						}
 					}
 				}
