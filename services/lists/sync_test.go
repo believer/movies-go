@@ -5,6 +5,7 @@ import (
 	"believer/movies/services/intake"
 	"believer/movies/services/tmdb"
 	"believer/movies/services/tmdb/tmdbtest"
+	"fmt"
 	"strconv"
 	"testing"
 	"time"
@@ -96,6 +97,7 @@ func TestSync(t *testing.T) {
 
 		assert.Equal(t, Report{
 			Slug:      "best-of",
+			Checked:   3,
 			Created:   true,
 			NewMovies: []string{"348", "tt0052357"},
 			Added:     3,
@@ -156,7 +158,7 @@ func TestSync(t *testing.T) {
 		report, err := s.Sync(withIDs(bestOf, "tt0113277", "tt0078748"))
 		require.NoError(t, err)
 
-		assert.Equal(t, Report{Slug: "best-of", Updated: true, Removed: 1, Reranked: 2}, report)
+		assert.Equal(t, Report{Slug: "best-of", Checked: 2, Updated: true, Removed: 1, Reranked: 2}, report)
 		assert.Equal(t, 7, listID(t, db, "best-of"), "the list keeps its ID, and so its URL")
 		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM official_list`))
 		assert.Equal(t, []ranked{{"tt0113277", 1}, {"tt0078748", 2}}, ranks(t, db, 7))
@@ -179,7 +181,7 @@ func TestSync(t *testing.T) {
 		report, err := s.Sync(withIDs(bestOf, "tt0113277", "tt0078748"))
 		require.NoError(t, err)
 
-		assert.Equal(t, Report{Slug: "best-of", NewMovies: []string{"tt0078748"}, Added: 1}, report)
+		assert.Equal(t, Report{Slug: "best-of", Checked: 2, NewMovies: []string{"tt0078748"}, Added: 1}, report)
 
 		var updatedAt time.Time
 		require.NoError(t, db.Get(&updatedAt, `SELECT updated_at FROM official_list`))
@@ -194,6 +196,22 @@ func TestSync(t *testing.T) {
 
 		assert.Equal(t, []string{unknown}, report.Unresolved)
 		assert.Equal(t, []ranked{{"tt0113277", 1}, {"tt0078748", 3}}, ranks(t, db, listID(t, db, "best-of")))
+	})
+
+	t.Run("reports each movie it adds, after looking up the whole list", func(t *testing.T) {
+		s, _, db := setup(t)
+		addMovie(t, db, alien)
+
+		var progress []string
+		s.Progress = func(id string, n, total int) {
+			progress = append(progress, fmt.Sprintf("%s %d/%d", id, n, total))
+		}
+
+		_, err := s.Sync(withIDs(bestOf, "tt0113277", "tt0078748", unknown, "426"))
+		require.NoError(t, err)
+
+		assert.Equal(t, []string{"tt0113277 1/3", unknown + " 2/3", "426 3/3"}, progress)
+		assert.Equal(t, []ranked{{"tt0113277", 1}, {"tt0078748", 2}, {"tt0052357", 4}}, ranks(t, db, listID(t, db, "best-of")))
 	})
 
 	t.Run("rejects two IDs for the same movie without writing the list", func(t *testing.T) {
@@ -216,6 +234,7 @@ func TestPlan(t *testing.T) {
 
 		assert.Equal(t, Report{
 			Slug:       "best-of",
+			Checked:    3,
 			Created:    true,
 			NewMovies:  []string{"348"},
 			Added:      2,
@@ -225,6 +244,20 @@ func TestPlan(t *testing.T) {
 
 		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM official_list`))
 		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM movie`))
+	})
+
+	t.Run("reports each movie it would add", func(t *testing.T) {
+		s, _, _ := setup(t)
+
+		var progress []string
+		s.Progress = func(id string, n, total int) {
+			progress = append(progress, fmt.Sprintf("%s %d/%d", id, n, total))
+		}
+
+		_, err := s.Plan(withIDs(bestOf, "tt0113277", "348"))
+		require.NoError(t, err)
+
+		assert.Equal(t, []string{"tt0113277 1/2", "348 2/2"}, progress)
 	})
 
 	t.Run("reports changes to an existing list", func(t *testing.T) {
@@ -239,7 +272,7 @@ func TestPlan(t *testing.T) {
 		report, err := s.Plan(renamed)
 		require.NoError(t, err)
 
-		assert.Equal(t, Report{Slug: "best-of", Updated: true, Removed: 1, Reranked: 2}, report)
+		assert.Equal(t, Report{Slug: "best-of", Checked: 2, Updated: true, Removed: 1, Reranked: 2}, report)
 		assert.Equal(t, []ranked{{"tt0113277", 1}, {"tt0078748", 2}, {"tt0052357", 3}}, ranks(t, db, listID(t, db, "best-of")))
 	})
 }

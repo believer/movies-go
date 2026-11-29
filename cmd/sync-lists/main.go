@@ -12,6 +12,8 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"log/slog"
+	"net/url"
 	"os"
 	"strings"
 )
@@ -20,6 +22,10 @@ func main() {
 	slug := flag.String("list", "", "sync only the list with this slug")
 	dryRun := flag.Bool("dry-run", false, "report what would change, and write nothing")
 	flag.Parse()
+
+	// Intake logs every step of adding a movie; the progress lines below
+	// say enough
+	slog.SetLogLoggerLevel(slog.LevelWarn)
 
 	all, err := lists.All()
 
@@ -43,14 +49,23 @@ func main() {
 
 	source := tmdb.Client{}
 	syncer := lists.New(db.Client, intake.New(db.Client, source), source)
-	unresolved := false
+	sync, verb := syncer.Sync, "adding"
+
+	if *dryRun {
+		sync, verb = syncer.Plan, "would add"
+		fmt.Printf("Dry run against %s: nothing is written\n", target(os.Getenv("DATABASE_URL")))
+	} else {
+		fmt.Printf("Syncing %s\n", target(os.Getenv("DATABASE_URL")))
+	}
+
+	syncer.Progress = func(id string, n, total int) {
+		fmt.Printf("  %s %s (%d/%d)\n", verb, id, n, total)
+	}
+
+	var reports []lists.Report
 
 	for _, list := range all {
-		sync := syncer.Sync
-
-		if *dryRun {
-			sync = syncer.Plan
-		}
+		fmt.Printf("%s: checking %d movies…\n", list.Slug, len(list.IDs))
 
 		report, err := sync(list)
 
@@ -60,12 +75,16 @@ func main() {
 		}
 
 		fmt.Println(describe(report))
-		unresolved = unresolved || len(report.Unresolved) > 0
+		reports = append(reports, report)
 	}
 
-	if unresolved {
-		db.CloseConnection()
-		os.Exit(1)
+	fmt.Println(summary(reports, *dryRun))
+
+	for _, r := range reports {
+		if len(r.Unresolved) > 0 {
+			db.CloseConnection()
+			os.Exit(1)
+		}
 	}
 }
 
@@ -79,9 +98,21 @@ func only(all []lists.List, slug string) []lists.List {
 	return nil
 }
 
+// target names the database in dsn by host and name, leaving out the
+// credentials
+func target(dsn string) string {
+	u, err := url.Parse(dsn)
+
+	if err != nil || u.Host == "" {
+		return "the database in DATABASE_URL"
+	}
+
+	return strings.TrimPrefix(u.Path, "/") + " on " + u.Host
+}
+
 func describe(r lists.Report) string {
 	if !r.Changed() && len(r.Unresolved) == 0 {
-		return r.Slug + ": unchanged"
+		return fmt.Sprintf("%s: unchanged (%d movies, all in the database)", r.Slug, r.Checked)
 	}
 
 	var changes []string
@@ -99,13 +130,49 @@ func describe(r lists.Report) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s: %s", r.Slug, strings.Join(changes, "; "))
 
-	if len(r.NewMovies) > 0 {
-		fmt.Fprintf(&b, "\n  new in the database (%d): %s", len(r.NewMovies), strings.Join(r.NewMovies, " "))
-	}
-
 	if len(r.Unresolved) > 0 {
 		fmt.Fprintf(&b, "\n  not on TMDB, left out (%d): %s", len(r.Unresolved), strings.Join(r.Unresolved, " "))
 	}
 
 	return b.String()
+}
+
+func summary(reports []lists.Report, dryRun bool) string {
+	var unchanged, changed, unresolved int
+
+	for _, r := range reports {
+		if r.Changed() {
+			changed++
+		} else {
+			unchanged++
+		}
+
+		if len(r.Unresolved) > 0 {
+			unresolved++
+		}
+	}
+
+	noun := "lists"
+
+	if len(reports) == 1 {
+		noun = "list"
+	}
+
+	parts := []string{fmt.Sprintf("%d unchanged", unchanged)}
+
+	if changed > 0 {
+		verb := "changed"
+
+		if dryRun {
+			verb = "would change"
+		}
+
+		parts = append(parts, fmt.Sprintf("%d %s", changed, verb))
+	}
+
+	if unresolved > 0 {
+		parts = append(parts, fmt.Sprintf("%d with IDs not on TMDB", unresolved))
+	}
+
+	return fmt.Sprintf("%d %s checked: %s", len(reports), noun, strings.Join(parts, ", "))
 }

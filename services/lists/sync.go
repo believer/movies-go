@@ -17,15 +17,20 @@ type Syncer struct {
 	intake *intake.Intake
 	// source checks, without writing, that TMDB knows a missing movie
 	source intake.MovieSource
+	// Progress, when set, is called before each movie missing from the
+	// database is added, or checked on TMDB by Plan: the nth of total
+	Progress func(id string, n, total int)
 }
 
 func New(db *sqlx.DB, in *intake.Intake, source intake.MovieSource) *Syncer {
-	return &Syncer{db, in, source}
+	return &Syncer{db: db, intake: in, source: source}
 }
 
 // Report is what a sync of one list changed, or what a plan would change.
 type Report struct {
 	Slug string
+	// Checked counts the list's IDs
+	Checked int
 	// Created is set when no list had the slug
 	Created bool
 	// Updated is set when the list's name, description or source changed
@@ -67,43 +72,70 @@ type stored struct {
 }
 
 func (s *Syncer) run(l List, apply bool) (Report, error) {
-	report := Report{Slug: l.Slug}
+	report := Report{Slug: l.Slug, Checked: len(l.IDs)}
 
-	// want maps the ID of each movie in the database to its rank
-	want := map[int]int{}
-	idFor := map[int]string{}
+	// movieIDs holds the database ID of each of the list's movies, 0 for
+	// one missing from the database
+	movieIDs := make([]int, len(l.IDs))
+	var missing []int
 
 	for i, external := range l.IDs {
-		ref := intake.ByExternalID(external)
-		id, err := s.intake.Lookup(ref)
+		id, err := s.intake.Lookup(intake.ByExternalID(external))
 
 		if err != nil {
 			return report, fmt.Errorf("%s: %s: %w", l.Slug, external, err)
 		}
 
+		movieIDs[i] = id
+
 		if id == 0 {
-			if apply {
-				id, err = s.intake.EnsureMovie(ref, intake.MovieOptions{})
-			} else {
-				_, _, err = s.source.Fetch(external)
-			}
+			missing = append(missing, i)
+		}
+	}
 
-			if errors.Is(err, intake.ErrMovieNotFound) || errors.Is(err, tmdb.ErrNotFound) {
-				report.Unresolved = append(report.Unresolved, external)
-				continue
-			}
+	// Sync gives each missing movie its new ID and Plan leaves it at 0. A
+	// movie TMDB doesn't know gets -1.
+	for n, i := range missing {
+		external := l.IDs[i]
+		var err error
 
-			if err != nil {
-				return report, fmt.Errorf("%s: %s: %w", l.Slug, external, err)
-			}
+		if s.Progress != nil {
+			s.Progress(external, n+1, len(missing))
+		}
 
-			report.NewMovies = append(report.NewMovies, external)
+		if apply {
+			movieIDs[i], err = s.intake.EnsureMovie(intake.ByExternalID(external), intake.MovieOptions{})
+		} else {
+			_, _, err = s.source.Fetch(external)
+		}
 
-			// A plan has no ID for a new movie, and it can't be on the list yet
-			if id == 0 {
-				report.Added++
-				continue
-			}
+		if errors.Is(err, intake.ErrMovieNotFound) || errors.Is(err, tmdb.ErrNotFound) {
+			report.Unresolved = append(report.Unresolved, external)
+			movieIDs[i] = -1
+			continue
+		}
+
+		if err != nil {
+			return report, fmt.Errorf("%s: %s: %w", l.Slug, external, err)
+		}
+
+		report.NewMovies = append(report.NewMovies, external)
+	}
+
+	// want maps the ID of each movie in the database to its rank
+	want := map[int]int{}
+	idFor := map[int]string{}
+
+	for i, id := range movieIDs {
+		external := l.IDs[i]
+
+		switch id {
+		case -1:
+			continue
+		case 0:
+			// A planned new movie can't be on the list yet
+			report.Added++
+			continue
 		}
 
 		if other, ok := idFor[id]; ok {

@@ -26,10 +26,10 @@ tt6751668 # Parasite (2019)
 2. Dry-run it against the production backup in `postgres_local` (`make db-up` loads it), with the TMDB key from `.env`:
 
    ```sh
-   DATABASE_URL='postgres://admin:password@localhost:5432/movies?sslmode=disable' TMDB_API_KEY=… go run ./cmd/sync-lists -dry-run -list <slug> 2>/dev/null
+   DATABASE_URL='postgres://admin:password@localhost:5432/movies?sslmode=disable' TMDB_API_KEY=… go run ./cmd/sync-lists -dry-run -list <slug>
    ```
 
-   It writes nothing. It prints, per list, the movies it would add to the database and how the list's movies change, and checks every missing movie on TMDB. IDs TMDB doesn't know are printed and make it exit 1. Paste the output into the PR.
+   It writes nothing, and checks every movie missing from the database on TMDB. It prints the database it runs against, then per list a line as it starts, one per movie it would add (`would add tt… (3/22)`), and the result: `unchanged (250 movies, all in the database)`, or how the list's movies change. A last line totals the lists. IDs TMDB doesn't know are printed and make it exit 1. Paste the output into the PR.
 3. To see a real sync, run it without `-dry-run` against a copy: `make bench-db` prints one.
 
 The maintainer runs the sync against production after the PR merges. Agents never point `DATABASE_URL` at production.
