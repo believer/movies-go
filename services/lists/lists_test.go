@@ -27,7 +27,41 @@ tt0111161
 			Description: "The best movies.",
 			Source:      "Somewhere",
 			IDs:         []string{"tt1375666", "27205", "tt0111161"},
+			Ranks:       []int{1, 2, 3},
 		}, list)
+	})
+
+	t.Run("gives a line starting with = the rank of the line above", func(t *testing.T) {
+		list, err := Parse("best-of", []byte(`name: Best of
+source: Somewhere
+
+tt1375666
+tt0111161
+= tt0068646 # tied with the line above
+=27205
+tt0110912
+`))
+		require.NoError(t, err)
+
+		assert.Equal(t, []string{"tt1375666", "tt0111161", "tt0068646", "27205", "tt0110912"}, list.IDs)
+		assert.Equal(t, []int{1, 2, 2, 2, 5}, list.Ranks)
+	})
+
+	t.Run("keeps the place of a - line without a movie", func(t *testing.T) {
+		list, err := Parse("best-of", []byte(`name: Best of
+source: Somewhere
+
+tt1375666
+- # A TV series, which movie intake can't add
+= tt0111161
+tt0068646
+= -
+tt0110912
+`))
+		require.NoError(t, err)
+
+		assert.Equal(t, []string{"tt1375666", "tt0111161", "tt0068646", "tt0110912"}, list.IDs)
+		assert.Equal(t, []int{1, 2, 4, 6}, list.Ranks)
 	})
 
 	t.Run("leaves out an optional description", func(t *testing.T) {
@@ -47,6 +81,8 @@ tt0111161
 		"an invalid ID":      "name: Best of\nsource: Somewhere\n\ntt1375666 extra\n",
 		"a title as ID":      "name: Best of\nsource: Somewhere\n\nInception\n",
 		"a repeated ID":      "name: Best of\nsource: Somewhere\n\ntt1375666\n27205\ntt1375666\n",
+		"a tie on the first": "name: Best of\nsource: Somewhere\n\n= tt1375666\n",
+		"only placeholders":  "name: Best of\nsource: Somewhere\n\n-\n",
 	}
 
 	for name, data := range errors {

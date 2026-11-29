@@ -27,21 +27,40 @@ type List struct {
 	Name        string
 	Description string
 	Source      string
-	// IDs are IMDb (tt…) or TMDB IDs, ranked by their place in the file
+	// IDs are IMDb (tt…) or TMDB IDs, in the file's order
 	IDs []string
+	// Ranks holds each ID's rank: its place in the file, counting - lines,
+	// or for a tie the rank of the line above. Without Ranks, each ID ranks
+	// by its place.
+	Ranks []int
+}
+
+// Rank returns the rank of the ith ID.
+func (l List) Rank(i int) int {
+	if l.Ranks == nil {
+		return i + 1
+	}
+
+	return l.Ranks[i]
 }
 
 var validID = regexp.MustCompile(`^(tt[0-9]+|[0-9]+)$`)
 
 // Parse reads a list file. It starts with "key: value" lines for name,
 // description (optional) and source, then a blank line, then one ID per
-// line. A # starts a comment, such as the movie's title after its ID.
+// line. A line starting with = ties with the line above, so a tie at 21 is
+// followed by 23. A - in place of an ID keeps a place in the ranking for a
+// movie that can't be added, such as a TV series. A # starts a comment, such
+// as the movie's title after its ID.
 func Parse(slug string, data []byte) (List, error) {
 	list := List{Slug: slug}
 	header := map[string]*string{"name": &list.Name, "description": &list.Description, "source": &list.Source}
 	seenKeys := map[string]bool{}
 	seenIDs := map[string]bool{}
 	inHeader := true
+	// places counts the lines with a movie or a -, and rank is the last
+	// line's rank
+	places, rank := 0, 0
 
 	scanner := bufio.NewScanner(bytes.NewReader(data))
 
@@ -81,6 +100,22 @@ func Parse(slug string, data []byte) (List, error) {
 			continue
 		}
 
+		places++
+
+		if tied, ok := strings.CutPrefix(line, "="); ok {
+			if places == 1 {
+				return List{}, fmt.Errorf("%s:%d: the first movie can't tie with the one above", slug, n)
+			}
+
+			line = strings.TrimSpace(tied)
+		} else {
+			rank = places
+		}
+
+		if line == "-" {
+			continue
+		}
+
 		if !validID.MatchString(line) {
 			return List{}, fmt.Errorf("%s:%d: %q is not an IMDb or TMDB ID", slug, n, line)
 		}
@@ -91,6 +126,7 @@ func Parse(slug string, data []byte) (List, error) {
 
 		seenIDs[line] = true
 		list.IDs = append(list.IDs, line)
+		list.Ranks = append(list.Ranks, rank)
 	}
 
 	if err := scanner.Err(); err != nil {

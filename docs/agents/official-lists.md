@@ -17,6 +17,8 @@ tt6751668 # Parasite (2019)
 
 - The header has `name`, `source` and an optional `description`, then a blank line.
 - Then one movie per line, in rank order: an IMDb ID (`tt…`) or a TMDB ID (digits). The two can be mixed. A movie's rank is its place in the file.
+- A line starting with `=` ties with the line above and gets its rank, as polls publish ties: two movies tied at 21 are followed by 23.
+- A `-` in place of an ID keeps a place in the ranking for an entry movie intake can't add, such as a TV series, so the ranks below it stay as published. Say why in its comment.
 - `#` starts a comment. Put the title and year after each ID, so a reviewer can check the list against its source.
 - Take IDs from a primary source: the publisher's list, or a Letterboxd export of it. Spot-check the count, the first and last ten entries and a sample in between against the source.
 
