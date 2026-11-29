@@ -254,3 +254,32 @@ func TestRefreshMovie(t *testing.T) {
 		assert.ErrorIs(t, in.RefreshMovie(999), ErrMovieNotFound)
 	})
 }
+
+func TestLookup(t *testing.T) {
+	t.Run("finds a movie by IMDb or TMDB ID without fetching", func(t *testing.T) {
+		in, fake, _ := setup(t)
+
+		id, err := in.EnsureMovie(ByExternalID("tt1375666"), MovieOptions{})
+		require.NoError(t, err)
+
+		byImdb, err := in.Lookup(ByExternalID("tt1375666"))
+		require.NoError(t, err)
+
+		byTmdb, err := in.Lookup(ByExternalID("27205"))
+		require.NoError(t, err)
+
+		assert.Equal(t, []int{id, id}, []int{byImdb, byTmdb})
+		assert.Equal(t, []string{"tt1375666"}, fake.Calls())
+	})
+
+	t.Run("returns 0 for a movie that isn't in the database, without fetching", func(t *testing.T) {
+		in, fake, db := setup(t)
+
+		id, err := in.Lookup(ByExternalID("tt1375666"))
+		require.NoError(t, err)
+
+		assert.Equal(t, 0, id)
+		assert.Empty(t, fake.Calls())
+		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM movie`))
+	})
+}
