@@ -233,7 +233,7 @@ func (s *Syncer) run(l List, apply bool) (Report, error) {
 UPDATE
     official_list_movie l
 SET
-    rank = v.rank
+    rank = NULLIF (v.rank, 0)
 FROM
     unnest($2::int[], $3::int[]) AS v (movie_id, rank)
 WHERE
@@ -249,7 +249,7 @@ INSERT INTO official_list_movie (list_id, movie_id, rank)
 SELECT
     $1,
     v.movie_id,
-    v.rank
+    NULLIF (v.rank, 0)
 FROM
     unnest($2::int[], $3::int[]) AS v (movie_id, rank)`, listID, pq.Array(added), pq.Array(addedRanks))
 

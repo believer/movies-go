@@ -64,6 +64,23 @@ tt0110912
 		assert.Equal(t, []int{1, 2, 4, 6}, list.Ranks)
 	})
 
+	t.Run("gives an unranked list's movies no rank", func(t *testing.T) {
+		list, err := Parse("best-of", []byte("name: Best of\nsource: Somewhere\nranked: no\n\ntt1375666\ntt0111161\n"))
+		require.NoError(t, err)
+
+		assert.True(t, list.Unranked)
+		assert.Equal(t, []string{"tt1375666", "tt0111161"}, list.IDs)
+		assert.Equal(t, []int{0, 0}, list.Ranks)
+	})
+
+	t.Run("reads ranked: yes as a ranked list", func(t *testing.T) {
+		list, err := Parse("best-of", []byte("name: Best of\nsource: Somewhere\nranked: yes\n\ntt1375666\n"))
+		require.NoError(t, err)
+
+		assert.False(t, list.Unranked)
+		assert.Equal(t, []int{1}, list.Ranks)
+	})
+
 	t.Run("leaves out an optional description", func(t *testing.T) {
 		list, err := Parse("best-of", []byte("name: Best of\nsource: Somewhere\n\ntt1375666\n"))
 		require.NoError(t, err)
@@ -75,6 +92,9 @@ tt0110912
 		"no name":            "source: Somewhere\n\ntt1375666\n",
 		"no source":          "name: Best of\n\ntt1375666\n",
 		"an unknown key":     "name: Best of\nsource: Somewhere\nrank: yes\n\ntt1375666\n",
+		"ranked: maybe":      "name: Best of\nsource: Somewhere\nranked: maybe\n\ntt1375666\n",
+		"an unranked tie":    "name: Best of\nsource: Somewhere\nranked: no\n\ntt1375666\n= tt0111161\n",
+		"an unranked place":  "name: Best of\nsource: Somewhere\nranked: no\n\ntt1375666\n-\n",
 		"a repeated key":     "name: Best of\nname: Again\nsource: Somewhere\n\ntt1375666\n",
 		"a line without key": "name: Best of\nsource: Somewhere\nBest\n\ntt1375666\n",
 		"no IDs":             "name: Best of\nsource: Somewhere\n",

@@ -180,6 +180,25 @@ INSERT INTO award (id, imdb_id, name, year, person, person_id, detail, winner, t
     (7, 'tt1160419', 'Best Picture', '2021', NULL, NULL, NULL, false, 'academy-award'),
     (8, 'tt1160419', 'Original Score', '2022', 'Hans Zimmer', 5, NULL, true, 'bafta');
 
+-- Official lists
+-- =====================================================
+-- A ranked list, with Spirited Away and The Dark Knight tied at 2, and an
+-- unranked one. The unranked list's movies are in year order: Jurassic Park
+-- (1993), Spirited Away (2001), Inception (2010), which is neither their id
+-- nor their title order.
+
+INSERT INTO official_list (id, slug, name, description, source) VALUES
+    (1, 'best-of-the-century', 'Best of the Century', 'The best movies since 2000.', 'Seed Magazine'),
+    (2, 'movies-to-see', 'Movies to See', 'Movies everyone should see.', 'Seed Books');
+
+INSERT INTO official_list_movie (list_id, movie_id, rank) VALUES
+    (1, 3, 1),
+    (1, 10, 2),
+    (1, 2, 2),
+    (2, 3, NULL),
+    (2, 10, NULL),
+    (2, 6, NULL);
+
 -- Watches, Ratings and Reviews
 -- =====================================================
 -- User 1 watches in 2019 to 2022, and rewatches The Dark Knight. User 2 has
@@ -246,6 +265,7 @@ SELECT setval(pg_get_serial_sequence('public.language', 'id'), (SELECT max(id) F
 SELECT setval(pg_get_serial_sequence('public.production_company', 'id'), (SELECT max(id) FROM production_company));
 SELECT setval(pg_get_serial_sequence('public.movie', 'id'), (SELECT max(id) FROM movie));
 SELECT setval(pg_get_serial_sequence('public.series', 'id'), (SELECT max(id) FROM series));
+SELECT setval(pg_get_serial_sequence('public.official_list', 'id'), (SELECT max(id) FROM official_list));
 SELECT setval(pg_get_serial_sequence('public.person', 'id'), (SELECT max(id) FROM person));
 SELECT setval(pg_get_serial_sequence('public.award', 'id'), (SELECT max(id) FROM award));
 SELECT setval(pg_get_serial_sequence('public.seen', 'id'), (SELECT max(id) FROM seen));

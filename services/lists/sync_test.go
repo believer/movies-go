@@ -226,6 +226,23 @@ func TestSync(t *testing.T) {
 		assert.Equal(t, []ranked{{"tt0113277", 1}, {"tt0078748", 1}, {"tt0052357", 3}}, ranks(t, db, listID(t, db, "best-of")))
 	})
 
+	t.Run("stores an unranked list's movies with no rank", func(t *testing.T) {
+		s, _, db := setup(t)
+
+		list := withIDs(bestOf, "tt0113277", "tt0078748")
+		list.Unranked = true
+		list.Ranks = []int{0, 0}
+
+		_, err := s.Sync(list)
+		require.NoError(t, err)
+
+		assert.Equal(t, 2, count(t, db, `SELECT count(*) FROM official_list_movie WHERE rank IS NULL`))
+
+		report, err := s.Sync(list)
+		require.NoError(t, err)
+		assert.False(t, report.Changed(), "%+v", report)
+	})
+
 	t.Run("rejects two IDs for the same movie without writing the list", func(t *testing.T) {
 		s, _, db := setup(t)
 

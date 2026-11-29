@@ -22,9 +22,11 @@ templ MovieLists(props MovieListsProps) {
 						@link.Link(link.Props{Href: l.Href()}) {
 							{ l.Title() }
 						}
-						@separator.Separator()
-						@list.Trailing() {
-							#{ l.Rank }
+						if l.Rank != 0 {
+							@separator.Separator()
+							@list.Trailing() {
+								#{ l.Rank }
+							}
 						}
 					}
 				}
