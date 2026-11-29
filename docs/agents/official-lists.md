@@ -25,7 +25,7 @@ tt6751668 # Parasite (2019)
 
 ## Adding or updating a list
 
-1. Add or edit the file. For a list that's republished, such as a yearly ranking, replace its IDs and update the edition in the description.
+1. Add or edit the file. For a list that's republished, such as TSPDT's yearly ranking, replace its IDs in the same file and update the edition in the description. Keeping the file, and so the slug, updates the list in place: its URL stays, and the sync reports the movies that entered, left or moved.
 2. Dry-run it against the production backup in `postgres_local` (`make db-up` loads it), with the TMDB key from `.env`:
 
    ```sh
