@@ -1,0 +1,45 @@
+# Official lists
+
+Each official list (`GLOSSARY.md`) is a file in `services/lists/`, embedded in the binary. `cmd/sync-lists` makes the database match the files. Lists are data, not schema, so they don't go through migrations.
+
+## The file
+
+`services/lists/<slug>.txt`. The filename is the list's slug, which identifies it in the database and in its URL, so renaming a file creates a new list.
+
+```
+name: The 100 Best Movies of the 21st Century
+description: More than 500 influential directors, actors and other notable names voted.
+source: New York Times
+
+tt6751668 # Parasite (2019)
+238 # The Godfather (1972)
+```
+
+- The header has `name`, `source` and an optional `description`, then a blank line.
+- Then one movie per line, in rank order: an IMDb ID (`tt…`) or a TMDB ID (digits). The two can be mixed. A movie's rank is its place in the file.
+- `#` starts a comment. Put the title and year after each ID, so a reviewer can check the list against its source.
+- Take IDs from a primary source: the publisher's list, or a Letterboxd export of it. Spot-check the count, the first and last ten entries and a sample in between against the source.
+
+## Adding or updating a list
+
+1. Add or edit the file. For a list that's republished, such as a yearly ranking, replace its IDs and update the edition in the description.
+2. Dry-run it against the production backup in `postgres_local` (`make db-up` loads it), with the TMDB key from `.env`:
+
+   ```sh
+   DATABASE_URL='postgres://admin:password@localhost:5432/movies?sslmode=disable' TMDB_API_KEY=… go run ./cmd/sync-lists -dry-run -list <slug> 2>/dev/null
+   ```
+
+   It writes nothing. It prints, per list, the movies it would add to the database and how the list's movies change, and checks every missing movie on TMDB. IDs TMDB doesn't know are printed and make it exit 1. Paste the output into the PR.
+3. To see a real sync, run it without `-dry-run` against a copy: `make bench-db` prints one.
+
+The maintainer runs the sync against production after the PR merges. Agents never point `DATABASE_URL` at production.
+
+## What a sync does
+
+- Adds each missing movie with movie intake, which fetches it from TMDB.
+- Creates the list, or updates its name, description and source, keeping its ID.
+- Adds, removes and reranks the list's movies in one transaction, touching only the movies that changed. Running it again changes nothing.
+- Leaves out IDs TMDB doesn't know, and exits 1 at the end. The other movies keep the ranks from their place in the file.
+- Fails on two IDs for the same movie, such as its IMDb and TMDB ID, before writing the list.
+
+Without `-list` it syncs every file. It never deletes a list whose file was removed: delete that row by hand.

@@ -27,3 +27,7 @@ _Avoid_: now watching, playback
 
 **Watchlist**:
 Movies a user intends to watch. A watch removes the movie from the watchlist.
+
+**Official list**:
+A published list of movies, such as IMDb's Top 250, usually ranked. It is the same for every user, who sees how many of its movies they have watched. Each one is a file in the repo, synced into the database.
+_Avoid_: curated list, top list

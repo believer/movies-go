@@ -1,0 +1,70 @@
+package lists
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestParse(t *testing.T) {
+	t.Run("reads the header and the IDs in rank order", func(t *testing.T) {
+		list, err := Parse("best-of", []byte(`name: Best of
+description: The best movies.
+source: Somewhere
+
+# A comment line
+tt1375666 # Inception
+  27205
+
+tt0111161
+`))
+		require.NoError(t, err)
+
+		assert.Equal(t, List{
+			Slug:        "best-of",
+			Name:        "Best of",
+			Description: "The best movies.",
+			Source:      "Somewhere",
+			IDs:         []string{"tt1375666", "27205", "tt0111161"},
+		}, list)
+	})
+
+	t.Run("leaves out an optional description", func(t *testing.T) {
+		list, err := Parse("best-of", []byte("name: Best of\nsource: Somewhere\n\ntt1375666\n"))
+		require.NoError(t, err)
+
+		assert.Equal(t, "", list.Description)
+	})
+
+	errors := map[string]string{
+		"no name":            "source: Somewhere\n\ntt1375666\n",
+		"no source":          "name: Best of\n\ntt1375666\n",
+		"an unknown key":     "name: Best of\nsource: Somewhere\nrank: yes\n\ntt1375666\n",
+		"a repeated key":     "name: Best of\nname: Again\nsource: Somewhere\n\ntt1375666\n",
+		"a line without key": "name: Best of\nsource: Somewhere\nBest\n\ntt1375666\n",
+		"no IDs":             "name: Best of\nsource: Somewhere\n",
+		"an invalid ID":      "name: Best of\nsource: Somewhere\n\ntt1375666 extra\n",
+		"a title as ID":      "name: Best of\nsource: Somewhere\n\nInception\n",
+		"a repeated ID":      "name: Best of\nsource: Somewhere\n\ntt1375666\n27205\ntt1375666\n",
+	}
+
+	for name, data := range errors {
+		t.Run("rejects a file with "+name, func(t *testing.T) {
+			_, err := Parse("best-of", []byte(data))
+			assert.Error(t, err)
+		})
+	}
+}
+
+func TestAll(t *testing.T) {
+	all, err := All()
+	require.NoError(t, err)
+
+	slugs := make([]string, len(all))
+	for i, list := range all {
+		slugs[i] = list.Slug
+	}
+
+	assert.Subset(t, slugs, []string{"imdb-top-250", "letterboxd-top-250-fans"})
+}

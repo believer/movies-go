@@ -177,7 +177,9 @@ type pending struct {
 	credits tmdb.MovieCreditsResponse
 }
 
-func (i *Intake) resolve(ref MovieRef) (pending, error) {
+// Lookup returns the ID of the movie in the database, or 0 when it isn't
+// there. It never fetches from TMDB.
+func (i *Intake) Lookup(ref MovieRef) (int, error) {
 	var query string
 	var arg any
 
@@ -189,21 +191,31 @@ func (i *Intake) resolve(ref MovieRef) (pending, error) {
 	case ref.external != "":
 		query, arg = `SELECT id FROM movie WHERE tmdb_id = $1::int`, ref.external
 	default:
-		return pending{}, ErrMovieNotFound
+		return 0, nil
 	}
 
 	var id int
 	err := i.db.Get(&id, query, arg)
 
-	if err == nil {
-		return pending{id: id}, nil
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, nil
 	}
 
-	if !errors.Is(err, sql.ErrNoRows) {
+	return id, err
+}
+
+func (i *Intake) resolve(ref MovieRef) (pending, error) {
+	id, err := i.Lookup(ref)
+
+	if err != nil {
 		return pending{}, err
 	}
 
-	if ref.id != 0 {
+	if id != 0 {
+		return pending{id: id}, nil
+	}
+
+	if ref.id != 0 || ref.external == "" {
 		return pending{}, ErrMovieNotFound
 	}
 
