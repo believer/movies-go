@@ -214,6 +214,18 @@ func TestSync(t *testing.T) {
 		assert.Equal(t, []ranked{{"tt0113277", 1}, {"tt0078748", 2}, {"tt0052357", 4}}, ranks(t, db, listID(t, db, "best-of")))
 	})
 
+	t.Run("stores tied ranks from the file", func(t *testing.T) {
+		s, _, db := setup(t)
+
+		list := withIDs(bestOf, "tt0113277", "tt0078748", "tt0052357")
+		list.Ranks = []int{1, 1, 3}
+
+		_, err := s.Sync(list)
+		require.NoError(t, err)
+
+		assert.Equal(t, []ranked{{"tt0113277", 1}, {"tt0078748", 1}, {"tt0052357", 3}}, ranks(t, db, listID(t, db, "best-of")))
+	})
+
 	t.Run("rejects two IDs for the same movie without writing the list", func(t *testing.T) {
 		s, _, db := setup(t)
 

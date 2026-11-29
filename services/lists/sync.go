@@ -143,7 +143,7 @@ func (s *Syncer) run(l List, apply bool) (Report, error) {
 		}
 
 		idFor[id] = external
-		want[id] = i + 1
+		want[id] = l.Rank(i)
 	}
 
 	var current stored
