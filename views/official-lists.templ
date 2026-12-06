@@ -1,0 +1,66 @@
+package views
+
+import (
+	"believer/movies/components/empty-state"
+	"believer/movies/components/layout"
+	"believer/movies/components/link"
+	"believer/movies/components/list"
+	"believer/movies/components/separator"
+	t "believer/movies/types"
+	"fmt"
+	"strconv"
+)
+
+type OfficialListsProps struct {
+	Lists []t.List
+}
+
+// countWidth fits every list's seen and total counts, so the counts line up
+// on their slash
+func (p OfficialListsProps) countWidth() string {
+	digits := 1
+
+	for _, l := range p.Lists {
+		digits = max(digits, len(strconv.Itoa(l.TotalMovies)))
+	}
+
+	return fmt.Sprintf("--count-width: %dch", digits)
+}
+
+templ officialListsRow(l t.List, countWidth string) {
+	@list.Li() {
+		<div class="row" style="--align-items:baseline;">
+			@link.Link(link.Props{Href: l.Href()}) {
+				{ l.Title() }
+			}
+			@separator.Separator()
+			@list.Trailing() {
+				<span class="official-lists__percent">
+					<span>{ fmt.Sprintf("%.0f", l.PercentSeen) }</span>%
+				</span>
+				<span class="official-lists__count" style={ countWidth }>
+					<span>{ l.SeenMovies }</span>/<span>{ l.TotalMovies }</span>
+				</span>
+			}
+		</div>
+		<div class="detail">
+			{ l.Source }
+		</div>
+	}
+}
+
+templ OfficialLists(p OfficialListsProps) {
+	@layout.Layout(layout.Props{Title: "Official lists"}) {
+		if len(p.Lists) > 0 {
+			@list.Ol() {
+				for _, l := range p.Lists {
+					@officialListsRow(l, p.countWidth())
+				}
+			}
+		} else {
+			@emptystate.EmptyState() {
+				No lists
+			}
+		}
+	}
+}

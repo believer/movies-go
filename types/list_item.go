@@ -22,14 +22,6 @@ func (l List) Title() string {
 	return l.Name
 }
 
-func (l List) Subtitle() string {
-	return l.Source
-}
-
-func (l List) Trailing() string {
-	return fmt.Sprintf("%.0f%% (%d/%d)", l.PercentSeen, l.SeenMovies, l.TotalMovies)
-}
-
 func (l List) Href() string {
 	return slug.URL("list", l.Slug, l.ID)
 }

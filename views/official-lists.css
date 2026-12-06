@@ -1,0 +1,18 @@
+/* Fixed widths of tabular digits line up the "%" and the "/" from row to row */
+.official-lists__percent > span,
+.official-lists__count > span {
+  display: inline-block;
+  text-align: right;
+}
+
+.official-lists__percent > span {
+  width: 3ch;
+}
+
+.official-lists__count > span {
+  width: var(--count-width);
+
+  &:last-child {
+    text-align: left;
+  }
+}

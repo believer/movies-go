@@ -33,6 +33,47 @@ test("a ranked list sorts its movies by rank", async ({ page }) => {
 	).toHaveText(["Inception", "Spirited Away", "The Dark Knight"])
 })
 
+test("the lists line up their percentages and counts", async ({ page }) => {
+	await page.goto("/list")
+
+	const rows = page.getByRole("listitem")
+
+	await expect(rows).toHaveText([
+		/^Best of the Century\s*100%\s*3\/3\s*Seed Magazine$/,
+		/^Movies to See\s*100%\s*3\/3\s*Seed Books$/,
+		/^Seed Favorites\s*91%\s*10\/11\s*Seed Weekly$/,
+	])
+
+	// Where each row draws its "%" and "/", which line up when the same
+	// across rows
+	const positions = await rows.evaluateAll((items) =>
+		items.map((item) => {
+			const right = (char: string) => {
+				const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT)
+
+				for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+					const index = node.textContent?.indexOf(char) ?? -1
+
+					if (index !== -1) {
+						const range = document.createRange()
+						range.setStart(node, index)
+						range.setEnd(node, index + 1)
+
+						return Math.round(range.getBoundingClientRect().right)
+					}
+				}
+
+				return null
+			}
+
+			return { percent: right("%"), slash: right("/") }
+		})
+	)
+
+	expect(new Set(positions.map((p) => p.percent)).size).toBe(1)
+	expect(new Set(positions.map((p) => p.slash)).size).toBe(1)
+})
+
 test("a movie shows its rank on ranked lists only", async ({ page }) => {
 	await page.goto("/movie/inception-3")
 

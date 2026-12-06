@@ -185,11 +185,14 @@ INSERT INTO award (id, imdb_id, name, year, person, person_id, detail, winner, t
 -- A ranked list, with Spirited Away and The Dark Knight tied at 2, and an
 -- unranked one. The unranked list's movies are in year order: Jurassic Park
 -- (1993), Spirited Away (2001), Inception (2010), which is neither their id
--- nor their title order.
+-- nor their title order. The third, unranked, holds every movie but Inception,
+-- so for user 1 its percentage is narrower and its counts wider than the
+-- others'.
 
 INSERT INTO official_list (id, slug, name, description, source) VALUES
     (1, 'best-of-the-century', 'Best of the Century', 'The best movies since 2000.', 'Seed Magazine'),
-    (2, 'movies-to-see', 'Movies to See', 'Movies everyone should see.', 'Seed Books');
+    (2, 'movies-to-see', 'Movies to See', 'Movies everyone should see.', 'Seed Books'),
+    (3, 'seed-favorites', 'Seed Favorites', 'Movies the seed holds dear.', 'Seed Weekly');
 
 INSERT INTO official_list_movie (list_id, movie_id, rank) VALUES
     (1, 3, 1),
@@ -197,7 +200,18 @@ INSERT INTO official_list_movie (list_id, movie_id, rank) VALUES
     (1, 2, 2),
     (2, 3, NULL),
     (2, 10, NULL),
-    (2, 6, NULL);
+    (2, 6, NULL),
+    (3, 1, NULL),
+    (3, 2, NULL),
+    (3, 4, NULL),
+    (3, 5, NULL),
+    (3, 6, NULL),
+    (3, 7, NULL),
+    (3, 8, NULL),
+    (3, 9, NULL),
+    (3, 10, NULL),
+    (3, 11, NULL),
+    (3, 12, NULL);
 
 -- Watches, Ratings and Reviews
 -- =====================================================
