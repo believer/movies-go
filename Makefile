@@ -177,13 +177,24 @@ verify: check
 	@out=$$(pnpm exec playwright test --project=chromium 2>&1) || { echo "$$out"; exit 1; }; \
 		echo "\033[0;32m(✓)\033[0;37m E2E passed (Chromium):$$(echo "$$out" | grep -E '^ +[0-9]+ (passed|skipped|flaky)' | tr -s ' \n' ' ')"
 
+# The newest full dump backup.sh saved, skipping its -data.sql dumps.
+# Override it to load another, e.g. make db-refresh BACKUP=~/movies.sql.
+BACKUPS := $(HOME)/Library/Mobile Documents/com~apple~CloudDocs/Backups/Movie DB
+BACKUP ?= $(shell ls "$(BACKUPS)"/movies_*.sql 2>/dev/null | grep -v -- '-data\.sql$$' | tail -n 1)
+
 db-up:
 	@docker-compose up -d
-	@docker exec \
-		-i postgres_local psql \
-		-U admin \
-		-d movies \
-		< ~/Library/Mobile\ Documents/com~apple~CloudDocs/Backups/Movie\ DB/movies_2026-03-06.sql
+	@docker exec -i postgres_local psql -U admin -d movies < "$(BACKUP)"
+
+# Replace postgres_local's movies with BACKUP, forcing off open connections
+# such as make dev's. The postgres owner role and pg_dump 18's
+# transaction_timeout don't exist locally, so their lines are dropped, and
+# any other error stops the load. make dev migrates an older backup on startup.
+db-refresh:
+	@test -f "$(BACKUP)" || { echo "❌ No backup found, pass BACKUP=<file.sql>"; exit 1; }
+	@$(LOCAL_PSQL) -d postgres -c 'SET client_min_messages = warning' -c 'DROP DATABASE IF EXISTS movies WITH (FORCE)' -c 'CREATE DATABASE movies'
+	@grep -v -E '^ALTER .* OWNER TO postgres;$$|^SET transaction_timeout' "$(BACKUP)" | $(LOCAL_PSQL) -d movies > /dev/null
+	@echo "\033[0;32m(✓)\033[0;37m Loaded $$(basename "$(BACKUP)") into movies"
 
 db-down:
 	@docker-compose down -v
