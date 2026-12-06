@@ -4,7 +4,7 @@ Time queries on a copy of the production backup with the benchmarks in `db/bench
 
 ## Setup
 
-- The backup lives in `postgres_local`'s `movies`. `make db-up` loads it once.
+- The backup lives in `postgres_local`'s `movies`. `make db-up` loads it once, and `make db-refresh` replaces it with the newest backup.
 - `make bench-db` copies `movies` into `movies_bench_<checkout>`, migrates the copy with the checkout's migrations and runs `VACUUM ANALYZE`, so the planner has statistics. It works while `make dev` has `movies` open. It prints the database's name; open it with `docker exec -it postgres_local psql -U admin -d <name>` to `EXPLAIN (ANALYZE, BUFFERS)` a query.
 - `make bench` runs every benchmark ten times, in three to four minutes. Narrow it with `BENCH`, a `-bench` pattern: `make bench BENCH='Stats/GetRatings$|Genre/'`. It prints results only, so redirect it to a file outside the checkout.
 - Without `BENCH_DATABASE_URL` the benchmarks skip, so `make check` and `make test` never run them.
