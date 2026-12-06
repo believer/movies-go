@@ -1,0 +1,17 @@
+/* The source on the left, the count on the right, under the percentage */
+.official-lists__detail {
+  display: flex;
+  column-gap: var(--spacing-4);
+  justify-content: space-between;
+
+  /* A long source gives way to the count */
+  > :first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.official-lists__count {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}

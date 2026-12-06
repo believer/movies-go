@@ -1,0 +1,51 @@
+package views
+
+import (
+	"believer/movies/components/empty-state"
+	"believer/movies/components/layout"
+	"believer/movies/components/link"
+	"believer/movies/components/list"
+	"believer/movies/components/separator"
+	t "believer/movies/types"
+	"fmt"
+)
+
+type OfficialListsProps struct {
+	Lists []t.List
+}
+
+// officialListsRow shows the list's count under its percentage, as its
+// source is under its name
+templ officialListsRow(l t.List) {
+	@list.Li() {
+		<div class="row" style="--align-items:baseline;">
+			@link.Link(link.Props{Href: l.Href()}) {
+				{ l.Title() }
+			}
+			@separator.Separator()
+			@list.Trailing() {
+				{ fmt.Sprintf("%.0f%%", l.PercentSeen) }
+			}
+		</div>
+		<div class="detail official-lists__detail">
+			<span>{ l.Source }</span>
+			<span class="official-lists__count">{ fmt.Sprintf("%d/%d", l.SeenMovies, l.TotalMovies) }</span>
+		</div>
+	}
+}
+
+templ OfficialLists(p OfficialListsProps) {
+	@layout.Layout(layout.Props{Title: "Official lists"}) {
+		if len(p.Lists) > 0 {
+			@list.Ol() {
+				for _, l := range p.Lists {
+					@officialListsRow(l)
+				}
+			}
+		} else {
+			@emptystate.EmptyState() {
+				No lists
+			}
+		}
+	}
+}

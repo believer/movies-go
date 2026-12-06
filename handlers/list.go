@@ -24,10 +24,8 @@ func (h *ListHandler) GetLists(c *fiber.Ctx) error {
 		return Render(c, views.NotFound())
 	}
 
-	return Render(c, views.RootView(views.RootViewProps{
-		EmptyState: "No lists",
-		Title:      "Official lists",
-		Items:      views.ToViewItems(listData),
+	return Render(c, views.OfficialLists(views.OfficialListsProps{
+		Lists: listData,
 	}))
 }
 
