@@ -5,6 +5,11 @@ on:
   # Release runs these checks before deploying
   workflow_call:
 
+# Checkout is all the token is used for. Cache and artifact actions use the
+# runtime token.
+permissions:
+  contents: read
+
 # Cancel previously running checks on the same PR. When called from Release the
 # group falls back to the run id, so it never collides with the caller's group.
 concurrency:
