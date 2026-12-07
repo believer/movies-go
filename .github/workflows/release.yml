@@ -5,6 +5,11 @@ on:
     branches:
       - main
 
+# Checkout is all the token is used for: deploy authenticates with
+# FLY_API_TOKEN. The called PR checks can't get more than this.
+permissions:
+  contents: read
+
 # Cancel previously running workflows
 concurrency:
   group: release-${{ github.ref }}
