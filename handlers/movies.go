@@ -765,19 +765,11 @@ func (h *MovieHandler) GetMovieAwards(c *fiber.Ctx) error {
 	}))
 }
 
+// UpdateMovieByID refreshes the movie from TMDB. The router puts it behind
+// RequireAdmin.
 func (h *MovieHandler) UpdateMovieByID(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	isAuth := req.IsAuthenticated()
-
-	if !isAuth {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
-
 	userId := req.UserID()
-
-	if userId != "1" {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
 
 	id, err := req.ParamsInt("id")
 

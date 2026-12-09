@@ -8,6 +8,7 @@ import "believer/movies/components/checkbox"
 import "believer/movies/components/button"
 
 type SettingsProps struct {
+	IsAdmin   bool
 	Providers []checkbox.Props
 }
 
@@ -72,6 +73,13 @@ templ Settings(props SettingsProps) {
 						}
 					</footer>
 				</form>
+			}
+			if props.IsAdmin {
+				@section.Section(section.Props{Title: "Admin"}) {
+					@link.Link(link.Props{Href: "/admin"}) {
+						Admin area
+					}
+				}
 			}
 			@section.Section(section.Props{Title: "Profile"}) {
 				@link.Link(link.Props{
