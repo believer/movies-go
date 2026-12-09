@@ -31,14 +31,17 @@ type Review struct {
 }
 
 // LogWatch records that the user watched the movie, adding the movie first
-// if needed, and returns the movie's ID. The movie leaves the user's
-// watchlist and now playing. Everything is written in one transaction.
+// or refreshing it from TMDB, and returns the movie's ID. A failed refresh
+// doesn't stop the watch. The movie leaves the user's watchlist and now
+// playing. Everything is written in one transaction.
 func (i *Intake) LogWatch(userID string, ref MovieRef, opts MovieOptions, w Watch) (int, error) {
 	p, err := i.resolve(ref)
 
 	if err != nil {
 		return 0, err
 	}
+
+	p = i.refetch(p)
 
 	tx, err := i.db.Beginx()
 
