@@ -103,19 +103,7 @@ func (i *Intake) EnsureMovie(ref MovieRef, opts MovieOptions) (int, error) {
 // RefreshMovie fetches the movie from TMDB again and overwrites its details,
 // cast, crew, genres, languages, countries, production companies and awards.
 func (i *Intake) RefreshMovie(movieID int) error {
-	var imdbID string
-
-	err := i.db.Get(&imdbID, `SELECT imdb_id FROM movie WHERE id = $1`, movieID)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		return ErrMovieNotFound
-	}
-
-	if err != nil {
-		return err
-	}
-
-	details, credits, err := i.fetch(imdbID)
+	details, credits, err := i.fetchStored(movieID)
 
 	if err != nil {
 		return err
@@ -129,7 +117,32 @@ func (i *Intake) RefreshMovie(movieID int) error {
 
 	defer tx.Rollback()
 
-	_, err = tx.Exec(`
+	if err := updateMovie(tx, movieID, details, credits); err != nil {
+		return err
+	}
+
+	return tx.Commit()
+}
+
+// fetchStored fetches a movie in the database from TMDB by its IMDb ID.
+func (i *Intake) fetchStored(movieID int) (tmdb.MovieDetailsResponse, tmdb.MovieCreditsResponse, error) {
+	var imdbID string
+
+	err := i.db.Get(&imdbID, `SELECT imdb_id FROM movie WHERE id = $1`, movieID)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return tmdb.MovieDetailsResponse{}, tmdb.MovieCreditsResponse{}, ErrMovieNotFound
+	}
+
+	if err != nil {
+		return tmdb.MovieDetailsResponse{}, tmdb.MovieCreditsResponse{}, err
+	}
+
+	return i.fetch(imdbID)
+}
+
+func updateMovie(tx *sqlx.Tx, movieID int, details tmdb.MovieDetailsResponse, credits tmdb.MovieCreditsResponse) error {
+	_, err := tx.Exec(`
 UPDATE
     movie
 SET
@@ -165,7 +178,7 @@ WHERE
 
 	slog.Info("Movie refreshed", "id", movieID, "title", details.Title)
 
-	return tx.Commit()
+	return nil
 }
 
 // pending is a movie resolved ahead of a write: either one already in the
@@ -175,6 +188,26 @@ type pending struct {
 	id      int
 	details tmdb.MovieDetailsResponse
 	credits tmdb.MovieCreditsResponse
+	// refresh marks a movie in the database whose details were fetched
+	// again, to be overwritten by the write.
+	refresh bool
+}
+
+// refetch fetches a movie already in the database from TMDB again, so the
+// write refreshes it. A failed fetch is logged and leaves the movie as it is.
+func (i *Intake) refetch(p pending) pending {
+	if p.id == 0 {
+		return p
+	}
+
+	details, credits, err := i.fetchStored(p.id)
+
+	if err != nil {
+		slog.Warn("Refresh skipped", "id", p.id, "error", err)
+		return p
+	}
+
+	return pending{id: p.id, details: details, credits: credits, refresh: true}
 }
 
 // Lookup returns the ID of the movie in the database, or 0 when it isn't
@@ -238,10 +271,16 @@ func (i *Intake) fetch(id string) (tmdb.MovieDetailsResponse, tmdb.MovieCreditsR
 	return details, credits, err
 }
 
-// write inserts a fetched movie, or keeps an existing one, and applies the
-// options. It returns the movie's ID.
+// write inserts a fetched movie, refreshes or keeps an existing one, and
+// applies the options. It returns the movie's ID.
 func (i *Intake) write(tx *sqlx.Tx, p pending, opts MovieOptions) (int, error) {
 	id := p.id
+
+	if p.refresh {
+		if err := updateMovie(tx, id, p.details, p.credits); err != nil {
+			return 0, err
+		}
+	}
 
 	if id == 0 {
 		var err error

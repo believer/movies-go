@@ -1,6 +1,7 @@
 package intake
 
 import (
+	"believer/movies/services/tmdb"
 	"testing"
 	"time"
 
@@ -85,6 +86,45 @@ func TestLogWatch(t *testing.T) {
 		require.NoError(t, err)
 
 		assert.Equal(t, 2, count(t, db, `SELECT count(*) FROM seen WHERE movie_id = $1`, id))
+	})
+
+	t.Run("refreshes a movie that's already in the database", func(t *testing.T) {
+		in, fake, db := setup(t)
+		seedUsers(t, db)
+
+		id, err := in.AddToWatchlist("1", ByExternalID("tt1375666"), MovieOptions{})
+		require.NoError(t, err)
+
+		updated := inception
+		updated.Title = "Inception (2010)"
+		updated.Genres = append(updated.Genres, tmdb.Genre{Name: "Thriller"})
+		fake.Add(updated, inceptionCredits, "tt1375666")
+
+		_, err = in.LogWatch("1", ByExternalID("tt1375666"), MovieOptions{}, Watch{WatchedAt: watchedAt})
+		require.NoError(t, err)
+
+		var title string
+		require.NoError(t, db.Get(&title, `SELECT title FROM movie WHERE id = $1`, id))
+		assert.Equal(t, "Inception (2010)", title)
+		assert.Equal(t, 3, count(t, db, `SELECT count(*) FROM movie_genre WHERE movie_id = $1`, id))
+	})
+
+	t.Run("records the watch when the refresh fails", func(t *testing.T) {
+		in, _, db := setup(t)
+		seedUsers(t, db)
+
+		// TMDB doesn't know this IMDb ID, so the refresh fails
+		var id int
+		require.NoError(t, db.Get(&id, `INSERT INTO movie (title, imdb_id) VALUES ('Gone from TMDB', 'tt0000001') RETURNING id`))
+
+		_, err := in.LogWatch("1", ByID(id), MovieOptions{}, Watch{WatchedAt: watchedAt})
+		require.NoError(t, err)
+
+		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM seen WHERE movie_id = $1 AND user_id = 1`, id))
+
+		var title string
+		require.NoError(t, db.Get(&title, `SELECT title FROM movie WHERE id = $1`, id))
+		assert.Equal(t, "Gone from TMDB", title)
 	})
 }
 
