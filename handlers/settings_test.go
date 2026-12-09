@@ -3,9 +3,11 @@ package handlers
 import (
 	"believer/movies/db/mocks"
 	"bytes"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"testing"
 
 	"github.com/gofiber/fiber/v2"
@@ -30,7 +32,7 @@ func setupSettingsApp(h *SettingsHandler) *fiber.App {
 func TestSettings(t *testing.T) {
 	t.Run("unauthorized", func(t *testing.T) {
 		repo := mocks.NewMockSettingsQuerier(t)
-		app := setupSettingsApp(NewSettingsHandler(repo))
+		app := setupSettingsApp(NewSettingsHandler(repo, mocks.NewMockAdminQuerier(t)))
 
 		req := httptest.NewRequest(http.MethodGet, "/settings", nil)
 		resp, err := app.Test(req)
@@ -38,25 +40,42 @@ func TestSettings(t *testing.T) {
 		assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
 	})
 
-	t.Run("authorized", func(t *testing.T) {
-		repo := mocks.NewMockSettingsQuerier(t)
-		repo.On("GetWatchProviders", "user-123").Return("Netflix,HBO Max", nil)
+	for _, tc := range []struct {
+		name    string
+		isAdmin bool
+	}{
+		{"authorized as an admin", true},
+		{"authorized as a user", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			repo := mocks.NewMockSettingsQuerier(t)
+			repo.On("GetWatchProviders", "user-123").Return("Netflix,HBO Max", nil)
 
-		app := setupSettingsApp(NewSettingsHandler(repo))
+			admins := mocks.NewMockAdminQuerier(t)
+			admins.On("IsAdmin", "user-123").Return(tc.isAdmin, nil)
 
-		req := httptest.NewRequest(http.MethodGet, "/settings", nil)
-		req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
+			app := setupSettingsApp(NewSettingsHandler(repo, admins))
 
-		resp, err := app.Test(req)
-		assert.NoError(t, err)
-		assert.Equal(t, http.StatusOK, resp.StatusCode)
-	})
+			req := httptest.NewRequest(http.MethodGet, "/settings", nil)
+			req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
+
+			resp, err := app.Test(req)
+			assert.NoError(t, err)
+			assert.Equal(t, http.StatusOK, resp.StatusCode)
+
+			body, err := io.ReadAll(resp.Body)
+			assert.NoError(t, err)
+
+			// Only admins get the link to the admin area
+			assert.Equal(t, tc.isAdmin, strings.Contains(string(body), `href="/admin"`))
+		})
+	}
 }
 
 func TestSettingsWatchProviders(t *testing.T) {
 	t.Run("unauthorized", func(t *testing.T) {
 		repo := mocks.NewMockSettingsQuerier(t)
-		app := setupSettingsApp(NewSettingsHandler(repo))
+		app := setupSettingsApp(NewSettingsHandler(repo, mocks.NewMockAdminQuerier(t)))
 
 		req := httptest.NewRequest(http.MethodPut, "/settings/watch-providers", nil)
 		resp, err := app.Test(req)
@@ -68,7 +87,10 @@ func TestSettingsWatchProviders(t *testing.T) {
 		repo := mocks.NewMockSettingsQuerier(t)
 		repo.On("UpdateWatchProviders", "user-123", "Netflix,HBO Max").Return(nil)
 
-		app := setupSettingsApp(NewSettingsHandler(repo))
+		admins := mocks.NewMockAdminQuerier(t)
+		admins.On("IsAdmin", "user-123").Return(false, nil)
+
+		app := setupSettingsApp(NewSettingsHandler(repo, admins))
 
 		form := url.Values{}
 		form.Add("providers", "Netflix")

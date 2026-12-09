@@ -1,0 +1,132 @@
+package views
+
+import (
+	"believer/movies/components/button"
+	"believer/movies/components/empty-state"
+	"believer/movies/components/input"
+	"believer/movies/components/layout"
+	"believer/movies/components/link"
+	"believer/movies/components/list"
+	"believer/movies/components/section"
+	"believer/movies/components/separator"
+	"believer/movies/types"
+	"fmt"
+)
+
+type AdminProps struct {
+	StaleMovies types.Movies
+}
+
+templ Admin(props AdminProps) {
+	@layout.Layout(layout.Props{Title: "Admin"}) {
+		@section.Section(section.Props{Title: "Refresh a movie"}) {
+			<form class="admin-search" hx-get="/admin/movies" hx-target="#admin-search-results">
+				@input.Text(input.TextProps{Name: "search", Label: "Title", Required: true})
+				@button.Button(button.Props{Type: button.TypeSubmit}) {
+					Search
+				}
+			</form>
+			<div id="admin-search-results"></div>
+		}
+		@AdminStaleMovies(props.StaleMovies)
+	}
+}
+
+templ adminMovieLink(movie types.Movie) {
+	@link.Link(link.Props{Href: movie.LinkTo()}) {
+		{ movie.Title }
+	}
+	@separator.Separator()
+}
+
+// AdminSearchResults lists movies found by title. Refreshing one replaces
+// its button with AdminRefreshed.
+templ AdminSearchResults(movies types.Movies) {
+	if len(movies) == 0 {
+		@emptystate.EmptyState() {
+			No movies found
+		}
+	} else {
+		@list.Ol() {
+			for _, movie := range movies {
+				@list.Li() {
+					@adminMovieLink(movie)
+					<div class="trailing">
+						{ movie.ISOReleaseDate() }
+						@button.Button(button.Props{
+							Rank: button.Secondary,
+							Type: button.TypeButton,
+							Attrs: templ.Attributes{
+								"hx-post": fmt.Sprintf("/admin/movie/%d/refresh", movie.ID),
+								"hx-swap": "outerHTML",
+							},
+						}) {
+							Refresh
+						}
+					</div>
+				}
+			}
+		}
+	}
+}
+
+templ AdminRefreshed() {
+	<span>Refreshed</span>
+}
+
+// AdminStaleMovies lists movies on a watchlist that have been released since
+// their details were fetched. A refreshed movie leaves the list.
+templ AdminStaleMovies(movies types.Movies) {
+	<div id="admin-stale">
+		@section.Section(section.Props{
+			Title:         "Stale watchlist movies",
+			Subtitle:      "Released since their details were fetched",
+			NumberOfItems: len(movies),
+			Action:        adminRefreshAll(len(movies) > 0),
+		}) {
+			if len(movies) == 0 {
+				@emptystate.EmptyState() {
+					Nothing to refresh
+				}
+			} else {
+				@list.Ol() {
+					for _, movie := range movies {
+						@list.Li() {
+							@adminMovieLink(movie)
+							<div class="trailing">
+								{ movie.ISOReleaseDate() }
+								@button.Button(button.Props{
+									Rank: button.Secondary,
+									Type: button.TypeButton,
+									Attrs: templ.Attributes{
+										"hx-post":   fmt.Sprintf("/admin/movie/%d/refresh", movie.ID),
+										"hx-target": "closest li",
+										"hx-swap":   "delete",
+									},
+								}) {
+									Refresh
+								}
+							</div>
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ adminRefreshAll(show bool) {
+	if show {
+		@button.Button(button.Props{
+			Rank: button.Secondary,
+			Type: button.TypeButton,
+			Attrs: templ.Attributes{
+				"hx-post":   "/admin/stale/refresh",
+				"hx-target": "#admin-stale",
+				"hx-swap":   "outerHTML",
+			},
+		}) {
+			Refresh all
+		}
+	}
+}

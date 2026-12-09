@@ -11,11 +11,12 @@ import (
 )
 
 type SettingsHandler struct {
-	repo db.SettingsQuerier
+	repo   db.SettingsQuerier
+	admins db.AdminQuerier
 }
 
-func NewSettingsHandler(repo db.SettingsQuerier) *SettingsHandler {
-	return &SettingsHandler{repo}
+func NewSettingsHandler(repo db.SettingsQuerier, admins db.AdminQuerier) *SettingsHandler {
+	return &SettingsHandler{repo, admins}
 }
 
 func (h *SettingsHandler) Settings(c *fiber.Ctx) error {
@@ -32,9 +33,7 @@ func (h *SettingsHandler) Settings(c *fiber.Ctx) error {
 		return err
 	}
 
-	return Render(c, views.Settings(views.SettingsProps{
-		Providers: watchProviders(storedProviders),
-	}))
+	return h.render(c, userId, storedProviders)
 }
 
 func (h *SettingsHandler) SettingsWatchProviders(c *fiber.Ctx) error {
@@ -61,7 +60,18 @@ func (h *SettingsHandler) SettingsWatchProviders(c *fiber.Ctx) error {
 		return err
 	}
 
+	return h.render(c, userId, selectedProviders)
+}
+
+func (h *SettingsHandler) render(c *fiber.Ctx, userID string, selectedProviders string) error {
+	isAdmin, err := h.admins.IsAdmin(userID)
+
+	if err != nil {
+		return err
+	}
+
 	return Render(c, views.Settings(views.SettingsProps{
+		IsAdmin:   isAdmin,
 		Providers: watchProviders(selectedProviders),
 	}))
 }

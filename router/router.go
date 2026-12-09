@@ -16,6 +16,9 @@ func redirectToHome(c *fiber.Ctx) error {
 func SetupRoutes(app *fiber.App) {
 	movieIntake := intake.New(db.Client, tmdb.Client{})
 
+	adminRepo := db.NewAdminRepository(db.Client)
+	adminHandler := h.NewAdminHandler(adminRepo, movieIntake)
+
 	healthHandler := h.NewHealthHandler()
 	app.Get("/health", healthHandler.GetHealth)
 
@@ -61,7 +64,7 @@ func SetupRoutes(app *fiber.App) {
 	movieGroup.Post("/new", movieHandler.PostMovieNew)
 
 	movieGroup.Get("/:id", movieHandler.GetMovieByID)
-	movieGroup.Patch("/:id", movieHandler.UpdateMovieByID)
+	movieGroup.Patch("/:id", adminHandler.RequireAdmin, movieHandler.UpdateMovieByID)
 	movieGroup.Get("/:imdbId/awards", movieHandler.GetMovieAwards)
 	movieGroup.Get("/:id/seen/others", movieHandler.GetMovieOthersSeenByID)
 	movieGroup.Post("/:id/seen", movieHandler.CreateSeenMovie)
@@ -255,7 +258,7 @@ func SetupRoutes(app *fiber.App) {
 	settingsGroup := app.Group("/settings")
 
 	settingsRepo := db.NewSettingsRepository(db.Client)
-	settingsHandler := h.NewSettingsHandler(settingsRepo)
+	settingsHandler := h.NewSettingsHandler(settingsRepo, adminRepo)
 
 	settingsGroup.Get("/", settingsHandler.Settings)
 	settingsGroup.Put("/watch-providers", settingsHandler.SettingsWatchProviders)
@@ -282,6 +285,15 @@ func SetupRoutes(app *fiber.App) {
 	listGroup.Get("/", listHandler.GetLists)
 	listGroup.Get("/:id", listHandler.GetListById)
 	movieGroup.Get("/:id/lists", listHandler.GetListsByMovieId)
+
+	// Admin
+	// --------------------------
+	adminGroup := app.Group("/admin", adminHandler.RequireAdmin)
+
+	adminGroup.Get("/", adminHandler.GetAdmin)
+	adminGroup.Get("/movies", adminHandler.SearchMovies)
+	adminGroup.Post("/movie/:id/refresh", adminHandler.RefreshMovie)
+	adminGroup.Post("/stale/refresh", adminHandler.RefreshStaleMovies)
 
 	// Webhooks
 	// --------------------------

@@ -248,6 +248,16 @@ func benchTx(db *sqlx.DB, tx **sqlx.Tx) (before, after func(b *testing.B)) {
 	return before, after
 }
 
+func BenchmarkAdmin(b *testing.B) {
+	db, a := benchDB(b)
+	r := NewAdminRepository(db)
+
+	runBench(b, []benchCase{
+		{name: "IsAdmin", run: func() error { _, err := r.IsAdmin(a.UserID); return err }},
+		{name: "GetStaleWatchlistMovies", run: func() error { _, err := r.GetStaleWatchlistMovies(); return err }},
+	})
+}
+
 func BenchmarkAwards(b *testing.B) {
 	db, a := benchDB(b)
 	r := NewAwardsRepository(db)
