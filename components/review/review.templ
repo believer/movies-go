@@ -6,6 +6,7 @@ import "fmt"
 import "believer/movies/components/section"
 import "believer/movies/components/button"
 import "believer/movies/components/checkbox"
+import "believer/movies/components/form"
 import "believer/movies/components/textarea"
 
 templ Review(props types.Review, id int) {
@@ -58,7 +59,14 @@ templ ReviewContent(props types.Review, id int) {
 }
 
 templ EditReview(props types.Review, id int) {
-	<form hx-put={ fmt.Sprintf("/review/%d?movieId=%d", props.ID, id) } hx-swap="outerHTML">
+	@form.Form(form.Props{
+		Attrs: templ.Attributes{
+			"hx-put":  fmt.Sprintf("/review/%d?movieId=%d", props.ID, id),
+			"hx-swap": "outerHTML",
+		},
+		Submit:  "Update review",
+		Actions: deleteReview(props, id),
+	}) {
 		@textarea.Textarea(textarea.Props{
 			Name:  "review",
 			Label: "Content",
@@ -70,32 +78,33 @@ templ EditReview(props types.Review, id int) {
 				Checked: props.Private,
 			})
 		}
-		<footer>
-			@button.Button(button.Props{Type: button.TypeSubmit}) {
-				Update review
-			}
-			@button.Button(button.Props{
-				Rank: button.Secondary,
-				Type: button.TypeButton,
-				Attrs: templ.Attributes{
-					"hx-delete": props.Delete(id),
-					"hx-target": "closest section",
-					"hx-swap":   "outerHTML",
-				}},
-			) {
-				Delete review
-			}
-		</footer>
-	</form>
+	}
+}
+
+templ deleteReview(props types.Review, id int) {
+	@button.Button(button.Props{
+		Rank: button.Secondary,
+		Type: button.TypeButton,
+		Attrs: templ.Attributes{
+			"hx-delete": props.Delete(id),
+			"hx-target": "closest section",
+			"hx-swap":   "outerHTML",
+		}},
+	) {
+		Delete review
+	}
 }
 
 templ AddReview(id string) {
 	@section.Section(section.Props{Title: "Review"}) {
-		<form
-			hx-post={ fmt.Sprintf("/review/new?movieId=%s", id) }
-			hx-target="closest section"
-			hx-swap="outerHTML"
-		>
+		@form.Form(form.Props{
+			Attrs: templ.Attributes{
+				"hx-post":   fmt.Sprintf("/review/new?movieId=%s", id),
+				"hx-target": "closest section",
+				"hx-swap":   "outerHTML",
+			},
+			Submit: "Add review",
+		}) {
 			@textarea.Textarea(textarea.Props{
 				Name:  "review",
 				Label: "Content",
@@ -106,11 +115,6 @@ templ AddReview(id string) {
 					Checked: false,
 				})
 			}
-			<footer>
-				@button.Button(button.Props{Type: button.TypeSubmit}) {
-					Add review
-				}
-			</footer>
-		</form>
+		}
 	}
 }

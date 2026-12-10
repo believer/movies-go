@@ -1,3 +1,4 @@
+/* Search results and the movie an ID belongs to, under their fields */
 .search-results {
   padding: var(--spacing-2);
   font-size: var(--text-xs);

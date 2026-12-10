@@ -1,7 +1,7 @@
 package views
 
 import (
-	"believer/movies/components/button"
+	"believer/movies/components/form"
 	"believer/movies/components/input"
 	"believer/movies/components/layout"
 	"believer/movies/components/link"
@@ -25,11 +25,12 @@ type UpdateWatchedProps struct {
 
 templ UpdateWatched(props UpdateWatchedProps) {
 	@layout.Html(layout.Props{Title: "Update watch"}) {
-		<form
-			hx-put={ fmt.Sprintf("/movie/%d/seen/%s/edit", props.MovieId, props.SeenId) }
-			hx-indicator="button[type='submit']"
-			class="form"
-		>
+		@form.Form(form.Props{
+			Attrs:   templ.Attributes{"hx-put": fmt.Sprintf("/movie/%d/seen/%s/edit", props.MovieId, props.SeenId)},
+			Submit:  "Update watch",
+			ErrorID: "error",
+			Page:    true,
+		}) {
 			<header>
 				@link.Link(link.Props{Href: "/"}) {
 					Back
@@ -47,12 +48,6 @@ templ UpdateWatched(props UpdateWatchedProps) {
 				Options:  props.Friends,
 				Selected: props.Watch.SeenWith,
 			})
-			<footer>
-				<div id="error" class="form__error" role="alert"></div>
-				@button.Button(button.Props{Type: button.TypeSubmit}) {
-					Update watch
-				}
-			</footer>
-		</form>
+		}
 	}
 }

@@ -1,0 +1,55 @@
+package movie
+
+import "believer/movies/components/input"
+
+type LookupProps struct {
+	// ImdbID is a movie already picked: the search is left out, and the ID
+	// can't be changed
+	ImdbID string
+}
+
+// Lookup finds the movie a form is about: a search by title whose results
+// fill in its IMDb or TMDB ID, or the ID pasted in.
+templ Lookup(p LookupProps) {
+	if p.ImdbID == "" {
+		@input.Text(input.TextProps{
+			Name:   "search",
+			Label:  "Search",
+			Search: true,
+			Attrs: templ.Attributes{
+				"hx-get":      "/movie/search",
+				"hx-trigger":  "keyup changed delay:500ms",
+				"hx-target":   "next .search-results",
+				"hx-validate": "true",
+				"minlength":   "3",
+			},
+		}) {
+			<div class="search-results"></div>
+		}
+		@input.Text(input.TextProps{
+			Name:     "imdb_id",
+			Label:    "IMDb ID or TMDB ID",
+			HelpText: "Picking a search result fills it in. Or paste one, such as https://www.imdb.com/title/tt0111161/ or tt0111161.",
+			Required: true,
+			Attrs:    idLookup,
+		}) {
+			<div class="search-results"></div>
+		}
+	} else {
+		@input.Text(input.TextProps{
+			Name:     "imdb_id",
+			Label:    "IMDb ID",
+			Value:    p.ImdbID,
+			Required: true,
+			Attrs:    templ.Attributes{"readonly": true},
+		})
+	}
+}
+
+// idLookup shows the movie an ID belongs to as it's typed
+var idLookup = templ.Attributes{
+	"hx-get":      "/movie/imdb",
+	"hx-trigger":  "input changed",
+	"hx-target":   "next .search-results",
+	"hx-validate": "true",
+}
