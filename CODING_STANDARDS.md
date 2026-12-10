@@ -17,6 +17,7 @@ The stylesheet is built from `styles/`, `components/` and `views/`, and a file's
 - **Shared view classes.** A views-layer class used by several views gets its own file in `views/`, named after the class (`views/overview.css`).
 - **Shared component classes.** A components-layer class with no component of its own goes in `styles/components.css`.
 - **Moves change layers.** Moving a rule between `styles/`, `components/` and `views/` moves it to another layer, so it can win or lose against different rules. The PR says why the new layer is right.
+- **Derived offsets.** An offset that lines things up comes from the font (`lh`, `cap`, `text-box`) or a spacing token, so it holds at any font size. A pixel value tuned until it looks right, like `translate: 0 3px`, is a guess that breaks when the font changes. `components/list/list.css`'s `.wrapped` rows are an example.
 
 ## Tests
 
