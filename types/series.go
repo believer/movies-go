@@ -35,6 +35,27 @@ func (s Series) LinkToParent(id int) string {
 	return seriesLink(s.Name, id)
 }
 
+// AdminSeries is a series as the admin area manages it: its parents, its
+// child series and its own movies, without those of its child series.
+type AdminSeries struct {
+	ID       int              `db:"id"`
+	Name     string           `db:"name"`
+	Parents  ParentSeriesMult `db:"parents"`
+	Children ParentSeriesMult `db:"children"`
+	Movies   MoviesInSeries   `db:"movies"`
+}
+
+// LinkTo links to the series' public page.
+func (s AdminSeries) LinkTo() string {
+	return seriesLink(s.Name, s.ID)
+}
+
+// IsEmpty reports whether the series has no movies, parents or child
+// series, and so can be deleted.
+func (s AdminSeries) IsEmpty() bool {
+	return len(s.Movies) == 0 && len(s.Parents) == 0 && len(s.Children) == 0
+}
+
 type SeriesMovies struct {
 	ID     int            `db:"id"`
 	Name   string         `db:"name"`

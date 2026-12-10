@@ -1,0 +1,21 @@
+/* A form in the admin area, inside a section: buttons keep their own width
+ * and sit close to the field above them */
+.admin-form {
+  row-gap: var(--spacing-4);
+  align-items: flex-start;
+  padding-inline: 0;
+
+  .input,
+  .form__error {
+    align-self: stretch;
+  }
+
+  footer {
+    align-items: flex-start;
+    align-self: stretch;
+  }
+
+  .input + footer {
+    margin-top: 0;
+  }
+}

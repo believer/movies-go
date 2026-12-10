@@ -1,4 +1,16 @@
 @layer components {
+  /* A form's error message, which can sit outside the form it belongs to */
+  .form__error {
+    padding: var(--spacing-4);
+    color: var(--color-content-negative);
+    border: 1px dashed var(--color-content-negative);
+    border-radius: var(--rounded-sm);
+
+    &:empty {
+      display: none;
+    }
+  }
+
   .form__settings > * + * {
     margin-top: var(--spacing-6);
   }
@@ -15,17 +27,6 @@
     &.full {
       max-width: 100%;
       margin-inline: 0;
-    }
-
-    .form__error {
-      padding: var(--spacing-4);
-      color: var(--color-content-negative);
-      border: 1px dashed var(--color-content-negative);
-      border-radius: var(--rounded-sm);
-
-      &:empty {
-        display: none;
-      }
     }
 
     header .link {

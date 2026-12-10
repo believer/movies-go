@@ -20,7 +20,7 @@ type AdminProps struct {
 templ Admin(props AdminProps) {
 	@layout.Layout(layout.Props{Title: "Admin"}) {
 		@section.Section(section.Props{Title: "Refresh a movie"}) {
-			<form class="admin-search" hx-get="/admin/movies" hx-target="#admin-search-results">
+			<form class="form full admin-form" hx-get="/admin/movies" hx-target="#admin-search-results">
 				@input.Text(input.TextProps{Name: "search", Label: "Title", Required: true})
 				@button.Button(button.Props{Type: button.TypeSubmit}) {
 					Search
@@ -28,6 +28,7 @@ templ Admin(props AdminProps) {
 			</form>
 			<div id="admin-search-results"></div>
 		}
+		@AdminSeriesCreate()
 		@AdminStaleMovies(props.StaleMovies)
 	}
 }
