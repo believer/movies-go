@@ -43,6 +43,9 @@ type TextProps struct {
 	// ErrorID is the element a failed submit puts the field's error in. It
 	// describes the field, and says nothing while empty.
 	ErrorID string
+	// Attrs go on the input, such as hx-get for a field that looks things up
+	// as you type
+	Attrs templ.Attributes
 }
 
 func (p TextProps) describedBy() string {
@@ -89,6 +92,7 @@ templ Text(p TextProps) {
 			if p.describedBy() != "" {
 				aria-describedby={ p.describedBy() }
 			}
+			{ p.Attrs... }
 		/>
 		if p.HelpText != "" {
 			<div id={ p.Name + "-help" } class="help">
@@ -224,8 +228,10 @@ type InlineNumberProps struct {
 	// Step is the granularity, such as "any" for decimals. Empty allows
 	// whole numbers only.
 	Step string
-	// Min is the lowest number allowed. Empty allows any.
+	// Min and Max are the lowest and highest numbers allowed. Empty allows
+	// any.
 	Min      string
+	Max      string
 	Required bool
 }
 
@@ -242,6 +248,9 @@ templ InlineNumber(p InlineNumberProps) {
 		}
 		if p.Min != "" {
 			min={ p.Min }
+		}
+		if p.Max != "" {
+			max={ p.Max }
 		}
 		if p.Value != "" {
 			value={ p.Value }

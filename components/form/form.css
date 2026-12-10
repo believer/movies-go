@@ -1,20 +1,69 @@
+/* A form that is the page's content, on a page without .layout: it
+ * centers itself and leaves room below the submit button */
+.form {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--spacing-6);
+  max-width: 36rem;
+  padding-inline: var(--spacing-5);
+  padding-bottom: var(--spacing-8);
+  margin-inline: auto;
+
+  header .link {
+    font-size: 1rem;
+  }
+
+  footer {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--spacing-4);
+  }
+}
+
+/* A form's error message, which can sit outside the form it belongs to.
+ * While empty it's hidden from view but stays in the accessibility tree:
+ * a live region screen readers announce only when its content changes,
+ * not when it appears. */
+.form__error {
+  padding: var(--spacing-4);
+  color: var(--color-content-negative);
+  border: 1px dashed var(--color-content-negative);
+  border-radius: var(--rounded-sm);
+
+  &:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    white-space: nowrap;
+    border: 0;
+    clip-path: inset(50%);
+  }
+}
+
+/* The submit button and the form's other actions, side by side */
+.form__actions {
+  display: flex;
+  column-gap: var(--spacing-4);
+  align-items: center;
+}
+
 /* A form inside a section: as wide as the section, with buttons at their
  * own width close to the field above them. Two classes, so it wins over
  * .form and .input + footer in the same layer. */
 .form.form--section {
   row-gap: var(--spacing-4);
-  align-items: flex-start;
   max-width: 100%;
   padding: 0;
   margin-inline: 0;
 
-  .input,
-  .form__error {
-    align-self: stretch;
-  }
-
   footer {
     align-items: flex-start;
+  }
+
+  .form__error {
     align-self: stretch;
   }
 

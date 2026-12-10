@@ -1,12 +1,13 @@
 package views
 
 import (
-	"believer/movies/components/button"
 	"believer/movies/components/checkbox"
 	"believer/movies/components/details"
+	"believer/movies/components/form"
 	"believer/movies/components/input"
 	"believer/movies/components/layout"
 	"believer/movies/components/list"
+	"believer/movies/components/movie"
 	"believer/movies/components/multi-select"
 	"believer/movies/components/textarea"
 	"believer/movies/types"
@@ -21,55 +22,18 @@ type NewMovieProps struct {
 
 templ NewMovie(props NewMovieProps) {
 	@layout.Html(layout.Props{Title: "Add movie"}) {
-		<form
-			hx-post="/movie/new"
-			hx-indicator="button[type='submit']"
-			class="form"
-		>
+		@form.Form(form.Props{
+			Attrs:   templ.Attributes{"hx-post": "/movie/new"},
+			Submit:  "Add",
+			ErrorID: "error",
+			Page:    true,
+		}) {
 			if props.Movie.ID != 0 {
 				<div>
 					<strong>{ props.Movie.Title }</strong>
 				</div>
 			}
-			if props.ImdbID == "" {
-				<div class="input">
-					@input.Label("search", "Search")
-					<input
-						type="text"
-						hx-get="/movie/search"
-						hx-trigger="keyup changed delay:500ms"
-						hx-target="next .search-results"
-						hx-validate="true"
-						minlength="3"
-						name="search"
-						id="search"
-					/>
-					<div class="search-results"></div>
-				</div>
-			}
-			<div class="input">
-				if props.ImdbID != "" {
-					@input.Label("imdb_id", "IMDb ID")
-				} else {
-					@input.Label("imdb_id", "IMDb ID or TMDB ID")
-				}
-				<input
-					required
-					type="text"
-					hx-get="/movie/imdb"
-					hx-trigger="input changed"
-					hx-target="next .search-results"
-					hx-validate="true"
-					name="imdb_id"
-					id="imdb_id"
-					if props.ImdbID != "" {
-						value={ props.ImdbID }
-						readonly
-					}
-				/>
-				@input.Help("For example, https://www.imdb.com/title/tt0111161/, or just tt0111161.")
-				<div class="search-results"></div>
-			</div>
+			@movie.Lookup(movie.LookupProps{ImdbID: props.ImdbID})
 			@input.Number(input.NumberProps{
 				Name:     "rating",
 				Label:    "Rating",
@@ -144,12 +108,6 @@ templ NewMovie(props NewMovieProps) {
 					Label: "Wilhelm scream",
 				})
 			}
-			<footer>
-				<div id="error" class="form__error" role="alert"></div>
-				@button.Button(button.Props{Type: button.TypeSubmit}) {
-					Add
-				}
-			</footer>
-		</form>
+		}
 	}
 }

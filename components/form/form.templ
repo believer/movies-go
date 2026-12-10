@@ -8,6 +8,9 @@ type Props struct {
 	Attrs templ.Attributes
 	// Submit labels the submit button
 	Submit string
+	// Actions go in the footer after the submit button, such as a button
+	// that deletes what the form edits
+	Actions templ.Component
 	// ErrorID gives the form an Error for a failed submit's message. A field
 	// the message is about names it as its input.TextProps.ErrorID.
 	ErrorID string
@@ -16,17 +19,18 @@ type Props struct {
 	// ResultsID adds an element after the form for its answer, and makes it
 	// the form's target. It takes no space while empty.
 	ResultsID string
+	// Page makes the form the page's content, centered with room around it,
+	// for a page without a layout.Layout
+	Page bool
 	// Inline puts the fields and a secondary submit button on one line, for
 	// a form in a list row
 	Inline bool
 }
 
 // Form is a form inside a section: its fields, then any error and the submit
-// button.
+// button. The submit button shows that it's sending while the request runs.
 templ Form(p Props) {
-	if p.ResultsID != "" {
-		{{ p.Attrs = withTarget(p.Attrs, "#"+p.ResultsID) }}
-	}
+	{{ p.Attrs = withDefaults(p) }}
 	if p.Search {
 		<search>
 			@form(p) {
@@ -43,16 +47,6 @@ templ Form(p Props) {
 	}
 }
 
-func withTarget(attrs templ.Attributes, target string) templ.Attributes {
-	merged := templ.Attributes{"hx-target": target}
-
-	for k, v := range attrs {
-		merged[k] = v
-	}
-
-	return merged
-}
-
 templ form(p Props) {
 	if p.Inline {
 		<form class="form-inline" { p.Attrs... }>
@@ -62,19 +56,54 @@ templ form(p Props) {
 			}
 		</form>
 	} else {
-		<form class="form form--section" { p.Attrs... }>
+		<form
+			class={ "form", templ.KV("form--section", !p.Page) }
+			{ p.Attrs... }
+		>
 			{ children... }
 			<footer>
 				if p.ErrorID != "" {
 					@Error(p.ErrorID)
 				}
-				@button.Button(button.Props{Type: button.TypeSubmit}) {
-					{ p.Submit }
+				if p.Actions != nil {
+					<div class="form__actions">
+						@submit(p.Submit)
+						@p.Actions
+					</div>
+				} else {
+					@submit(p.Submit)
 				}
 			</footer>
 		</form>
 	}
 }
+
+templ submit(label string) {
+	@button.Button(button.Props{Type: button.TypeSubmit}) {
+		{ label }
+	}
+}
+
+// withDefaults adds what every form wants unless its Attrs say otherwise:
+// the submit button as the loading indicator, and the results element as
+// the target.
+func withDefaults(p Props) templ.Attributes {
+	attrs := templ.Attributes{"hx-indicator": indicator}
+
+	if p.ResultsID != "" {
+		attrs["hx-target"] = "#" + p.ResultsID
+	}
+
+	for k, v := range p.Attrs {
+		attrs[k] = v
+	}
+
+	return attrs
+}
+
+// indicator is the form's own submit button. A plain selector would find
+// the first submit button on the page.
+const indicator = "find button[type='submit']"
 
 // Error is where a failed submit's message goes, for a form or for actions
 // outside one. It's a live region, so screen readers announce the message.

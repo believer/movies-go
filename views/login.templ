@@ -1,26 +1,24 @@
 package views
 
+import "believer/movies/components/form"
 import "believer/movies/components/input"
 import "believer/movies/components/layout"
-import "believer/movies/components/button"
 
 templ Login() {
 	@layout.Html(layout.Props{Title: "Login"}) {
-		<form
-			class="form"
-			hx-post="/login"
-			hx-swap="innerHTML"
-			hx-target="closest body"
-			hx-replace-url="/"
-		>
-			@input.Text(input.TextProps{Name: "username", Label: "Username"})
+		@form.Form(form.Props{
+			Attrs: templ.Attributes{
+				"hx-post":        "/login",
+				"hx-swap":        "innerHTML",
+				"hx-target":      "closest body",
+				"hx-replace-url": "/",
+			},
+			Submit:  "Login",
+			ErrorID: "error",
+			Page:    true,
+		}) {
+			@input.Text(input.TextProps{Name: "username", Label: "Username", ErrorID: "error"})
 			@input.Password(input.PasswordProps{Name: "password", Label: "Password"})
-			<footer>
-				<div id="error" class="form__error" role="alert"></div>
-				@button.Button(button.Props{Type: button.TypeSubmit}) {
-					Login
-				}
-			</footer>
-		</form>
+		}
 	}
 }

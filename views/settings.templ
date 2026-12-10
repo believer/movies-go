@@ -5,7 +5,7 @@ import "believer/movies/components/section"
 import "believer/movies/components/input"
 import "believer/movies/components/link"
 import "believer/movies/components/checkbox"
-import "believer/movies/components/button"
+import "believer/movies/components/form"
 
 type SettingsProps struct {
 	IsAdmin   bool
@@ -61,18 +61,20 @@ templ Settings(props SettingsProps) {
 				}
 			}
 			@section.Section(section.Props{Title: "My Watch Providers"}) {
-				<form class="form__settings" hx-put="/settings/watch-providers" hx-select="form" hx-swap="outerHTML">
+				@form.Form(form.Props{
+					Attrs: templ.Attributes{
+						"hx-put":    "/settings/watch-providers",
+						"hx-select": "form",
+						"hx-swap":   "outerHTML",
+					},
+					Submit: "Save",
+				}) {
 					<section class="checkbox-group">
 						for _, c := range props.Providers {
 							@checkbox.Checkbox(c)
 						}
 					</section>
-					<footer>
-						@button.Button(button.Props{Type: button.TypeSubmit}) {
-							Save
-						}
-					</footer>
-				</form>
+				}
 			}
 			if props.IsAdmin {
 				@section.Section(section.Props{Title: "Admin"}) {

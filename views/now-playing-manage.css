@@ -24,3 +24,37 @@
 .now-playing-dialog:not([open]) {
   display: none;
 }
+
+.now-playing-manage__title {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+.now-playing-manage__progress {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-content-secondary);
+}
+
+.now-playing-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--spacing-4);
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--spacing-2);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--text-lg);
+  }
+
+  /* Deleting the watch is the destructive action */
+  .button[hx-delete] {
+    color: var(--color-content-negative);
+  }
+}

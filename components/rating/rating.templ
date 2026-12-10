@@ -3,10 +3,12 @@ package rating
 import (
 	"believer/movies/components/auth"
 	"believer/movies/components/button"
+	"believer/movies/components/form"
 	"believer/movies/components/input"
 	"believer/movies/components/link"
 	"believer/movies/components/list"
 	"fmt"
+	"strconv"
 	"time"
 )
 
@@ -65,23 +67,13 @@ type EditRatingProps struct {
 }
 
 templ EditRating(props EditRatingProps) {
-	<form
-		hx-put={ fmt.Sprintf("/movie/%d/rating", props.MovieId) }
-		hx-swap="outerHTML"
-		hx-on::before:cleanup="document.body.dispatchEvent(new Event('update-rating'))"
-		class="rating"
-	>
-		@input.Number(input.NumberProps{
-			Name:     "rating",
-			Min:      0,
-			Max:      10,
-			Required: true,
-			Value:    props.CurrentRating,
-		})
-		@button.Button(button.Props{Type: button.TypeSubmit}) {
-			Update rating
-		}
-	</form>
+	@form.Form(form.Props{
+		Attrs:  ratingAttrs("hx-put", props.MovieId),
+		Submit: "Update rating",
+		Inline: true,
+	}) {
+		@ratingInput(props.CurrentRating)
+	}
 }
 
 type AddRatingProps struct {
@@ -107,21 +99,38 @@ templ AddRating(props AddRatingProps) {
 
 templ AddRatingForm(props AddRatingProps) {
 	@list.DlItem(list.DlProps{Detail: "My rating", ID: "rating"}) {
-		<form
-			hx-post={ fmt.Sprintf("/movie/%d/rating", props.MovieId) }
-			hx-swap="outerHTML"
-			hx-on::before:cleanup="document.body.dispatchEvent(new Event('update-rating'))"
-			class="rating"
-		>
-			@input.Number(input.NumberProps{
-				Name:     "rating",
-				Min:      0,
-				Max:      10,
-				Required: true,
-			})
-			@button.Button(button.Props{Type: button.TypeSubmit}) {
-				Save rating
-			}
-		</form>
+		@form.Form(form.Props{
+			Attrs:  ratingAttrs("hx-post", props.MovieId),
+			Submit: "Save rating",
+			Inline: true,
+		}) {
+			@ratingInput(0)
+		}
 	}
+}
+
+// ratingAttrs sends a rating form's request, then has the rating's
+// dependents update
+func ratingAttrs(method string, movieID int) templ.Attributes {
+	return templ.Attributes{
+		method:                  fmt.Sprintf("/movie/%d/rating", movieID),
+		"hx-swap":               "outerHTML",
+		"hx-on::before:cleanup": "document.body.dispatchEvent(new Event('update-rating'))",
+	}
+}
+
+// ratingInput is a rating from 0 to 10. A rating of 0 leaves it blank.
+templ ratingInput(rating int) {
+	{{ value := "" }}
+	if rating > 0 {
+		{{ value = strconv.Itoa(rating) }}
+	}
+	@input.InlineNumber(input.InlineNumberProps{
+		Name:     "rating",
+		Label:    "Rating",
+		Min:      "0",
+		Max:      "10",
+		Value:    value,
+		Required: true,
+	})
 }
