@@ -58,10 +58,18 @@
     }
 
     /* A long value, like a character with many roles, wraps beside the name
-     * instead of overflowing and squeezing the name onto two lines */
+     * instead of overflowing and squeezing the name onto two lines. The name
+     * lines up with its first line. */
     &.wrapped {
+      --align-items: flex-start;
+
       > :first-child {
         flex-shrink: 0;
+      }
+
+      /* Level with the bottom of the name, where its underline is */
+      > .separator {
+        margin-top: calc(1lh - 1px);
       }
 
       .trailing {

@@ -174,9 +174,10 @@ function lineEdges(locator: Locator) {
 		const range = document.createRange()
 		range.selectNodeContents(element)
 
-		return [...range.getClientRects()].map(({ left, right }) => ({
+		return [...range.getClientRects()].map(({ left, right, bottom }) => ({
 			left,
 			right,
+			bottom,
 		}))
 	})
 }
@@ -191,10 +192,28 @@ test.describe("a long character", () => {
 		const character = cast.getByText(longCharacter)
 		const castBox = await cast.boundingBox()
 
-		expect(await lineEdges(name)).toHaveLength(1)
-		expect((await lineEdges(character)).length).toBeGreaterThan(1)
+		const nameLines = await lineEdges(name)
+		const characterLines = await lineEdges(character)
 
-		for (const line of await lineEdges(character)) {
+		expect(nameLines).toHaveLength(1)
+		expect(characterLines.length).toBeGreaterThan(1)
+		// The name sits beside the character's first line, not its last
+		expect(nameLines[0].bottom).toBeCloseTo(characterLines[0].bottom, -1)
+
+		// The separator leads to the name's underline, at the bottom of its box
+		const nameBox = await name.boundingBox()
+		const separatorBox = await cast
+			.getByRole("listitem")
+			.filter({ hasText: "Bob Bergen" })
+			.getByRole("separator")
+			.boundingBox()
+
+		expect(separatorBox?.y ?? 0).toBeCloseTo(
+			(nameBox?.y ?? 0) + (nameBox?.height ?? 0) - (separatorBox?.height ?? 0),
+			0
+		)
+
+		for (const line of characterLines) {
 			expect(line.right).toBeLessThanOrEqual(
 				(castBox?.x ?? 0) + (castBox?.width ?? 0)
 			)
