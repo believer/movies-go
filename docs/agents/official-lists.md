@@ -26,14 +26,14 @@ tt6751668 # Parasite (2019)
 ## Adding or updating a list
 
 1. Add or edit the file. For a list that's republished, such as TSPDT's yearly ranking, replace its IDs in the same file and update the edition in the description. Keeping the file, and so the slug, updates the list in place: its URL stays, and the sync reports the movies that entered, left or moved.
-2. Dry-run it against the production backup in `postgres_local` (`make db-up` loads it), with the TMDB key from `.env`:
+2. Dry-run it against a copy of the production backup, migrated by your checkout: `make bench-db` builds one and prints its name (`make db-up` loads the backup). The backup itself lacks any table production hasn't migrated to yet. Use the TMDB key from `.env`:
 
    ```sh
-   DATABASE_URL='postgres://admin:password@localhost:5432/movies?sslmode=disable' TMDB_API_KEY=… go run ./cmd/sync-lists -dry-run -list <slug>
+   DATABASE_URL='postgres://admin:password@localhost:5432/<bench db>?sslmode=disable' TMDB_API_KEY=… go run ./cmd/sync-lists -dry-run -list <slug>
    ```
 
    It writes nothing, and checks every movie missing from the database on TMDB. It prints the database it runs against, then per list a line as it starts, one per movie it would add (`would add tt… (3/22)`), and the result: `unchanged (250 movies, all in the database)`, or how the list's movies change. A last line totals the lists. IDs TMDB doesn't know are printed and make it exit 1. Paste the output into the PR.
-3. To see a real sync, run it without `-dry-run` against a copy: `make bench-db` prints one.
+3. To see a real sync, run it again on the copy without `-dry-run`.
 
 The maintainer runs the sync against production after the PR merges. Agents never point `DATABASE_URL` at production.
 
