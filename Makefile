@@ -174,6 +174,15 @@ smoke:
 e2e: e2e-db
 	@pnpm exec playwright test
 
+# PR screenshots of pages before (BASE) and after (this checkout), printed as a
+# Markdown table, e.g. make shots SHOTS='/movie/the-dark-knight-2#Cast'.
+# BASE= shoots only after, and SCHEME=light the light color scheme instead of
+# dark. Pass E2E_PORT as for make e2e.
+BASE ?= origin/main
+.PHONY: shots
+shots:
+	@SHOTS="$(SHOTS)" BASE="$(BASE)" SHOTS_SCHEME="$(SCHEME)" E2E_PORT=$(E2E_PORT) ./e2e/shots/shots.sh
+
 e2e-ui: e2e-db
 	@pnpm exec playwright test --ui
 
