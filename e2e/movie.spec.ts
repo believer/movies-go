@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test"
+import { expect, type Locator, test } from "@playwright/test"
+import { section } from "./section"
 
 test("the release date links to the year page", async ({ page }) => {
 	await page.goto("/movie/the-dark-knight-2")
@@ -162,4 +163,58 @@ test("each metadata row is labelled by its detail", async ({ page }) => {
 	await expect(page.getByLabel("Release date")).toHaveText("2019-05-30")
 	await expect(page.getByLabel("Runtime")).toHaveText("2h 13m")
 	await expect(page.getByLabel("IMDb")).toHaveText("tt6751668")
+})
+
+const longCharacter =
+	"Frog / Assistant Manager / Radish Spirit / Bathhouse Worker / Foreman / Customer / Guard / Additional Voices (voice)"
+
+/* Where each line of an element's text starts and ends */
+function lineEdges(locator: Locator) {
+	return locator.evaluate((element) => {
+		const range = document.createRange()
+		range.selectNodeContents(element)
+
+		return [...range.getClientRects()].map(({ left, right }) => ({
+			left,
+			right,
+		}))
+	})
+}
+
+test.describe("a long character", () => {
+	test("wraps beside a name on one line on wide screens", async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 720 })
+		await page.goto("/movie/spirited-away-10")
+
+		const cast = section(page, "Cast")
+		const name = cast.getByRole("link", { name: "Bob Bergen" })
+		const character = cast.getByText(longCharacter)
+		const castBox = await cast.boundingBox()
+
+		expect(await lineEdges(name)).toHaveLength(1)
+		expect((await lineEdges(character)).length).toBeGreaterThan(1)
+
+		for (const line of await lineEdges(character)) {
+			expect(line.right).toBeLessThanOrEqual(
+				(castBox?.x ?? 0) + (castBox?.width ?? 0)
+			)
+		}
+	})
+
+	test("lines up under the name on narrow screens", async ({ page }) => {
+		await page.setViewportSize({ width: 375, height: 800 })
+		await page.goto("/movie/spirited-away-10")
+
+		const cast = section(page, "Cast")
+		const [name] = await lineEdges(
+			cast.getByRole("link", { name: "Bob Bergen" })
+		)
+		const lines = await lineEdges(cast.getByText(longCharacter))
+
+		expect(lines.length).toBeGreaterThan(1)
+
+		for (const line of lines) {
+			expect(line.left).toBeCloseTo(name.left, 0)
+		}
+	})
 })

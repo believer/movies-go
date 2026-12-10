@@ -57,6 +57,20 @@
       }
     }
 
+    /* A long value, like a character with many roles, wraps beside the name
+     * instead of overflowing and squeezing the name onto two lines */
+    &.wrapped {
+      > :first-child {
+        flex-shrink: 0;
+      }
+
+      .trailing {
+        line-height: inherit;
+        text-wrap: pretty;
+        white-space: normal;
+      }
+    }
+
     @container (width <= 400px) {
       &.wrapped {
         flex-direction: column;
@@ -65,6 +79,10 @@
 
         .separator {
           display: none;
+        }
+
+        .trailing {
+          text-align: left;
         }
       }
     }
