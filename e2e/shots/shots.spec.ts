@@ -1,4 +1,6 @@
 import { test } from "@playwright/test"
+import { baseURL } from "../env"
+import { mintToken } from "../fixtures"
 import { section } from "../section"
 
 /* One screenshot per page and project, named so shots.sh pairs before with
@@ -16,6 +18,16 @@ const slug = (text: string) =>
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/^-|-$/g, "")
+
+/* SHOTS_LOGIN shoots pages as the seed's admin, with its Watches, Ratings and
+ * the buttons only a logged-in user sees */
+if (process.env.SHOTS_LOGIN) {
+	test.beforeEach(async ({ context }) => {
+		await context.addCookies([
+			{ name: "token", value: mintToken(1), url: baseURL },
+		])
+	})
+}
 
 for (const shot of shots) {
 	const [path, title] = shot.split("#")

@@ -176,12 +176,12 @@ e2e: e2e-db
 
 # PR screenshots of pages before (BASE) and after (this checkout), printed as a
 # Markdown table, e.g. make shots SHOTS='/movie/the-dark-knight-2#Cast'.
-# BASE= shoots only after, and SCHEME=light the light color scheme instead of
-# dark. Pass E2E_PORT as for make e2e.
+# BASE= shoots only after, SCHEME=light the light color scheme instead of dark,
+# and LOGIN=1 logged in as the seed's admin. Pass E2E_PORT as for make e2e.
 BASE ?= origin/main
 .PHONY: shots
 shots:
-	@SHOTS="$(SHOTS)" BASE="$(BASE)" SHOTS_SCHEME="$(SCHEME)" E2E_PORT=$(E2E_PORT) ./e2e/shots/shots.sh
+	@SHOTS="$(SHOTS)" BASE="$(BASE)" SHOTS_SCHEME="$(SCHEME)" SHOTS_LOGIN="$(LOGIN)" E2E_PORT=$(E2E_PORT) ./e2e/shots/shots.sh
 
 e2e-ui: e2e-db
 	@pnpm exec playwright test --ui
