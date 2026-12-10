@@ -135,7 +135,8 @@ INSERT INTO person (id, name, original_id, popularity) VALUES
     (15, 'Matthew Vaughn', 957, 6),
     (16, 'Audrey Tautou', 3842, 9),
     (17, 'Hayao Miyazaki', 608, 11),
-    (18, 'Bong Joon-ho', 21684, 13);
+    (18, 'Bong Joon-ho', 21684, 13),
+    (19, 'Bob Bergen', 78317, 3);
 
 INSERT INTO movie_person (movie_id, person_id, job, "character") VALUES
     (1, 1, 'cast', 'Bruce Wayne / Batman'),
@@ -168,6 +169,8 @@ INSERT INTO movie_person (movie_id, person_id, job, "character") VALUES
     (8, 15, 'producer', NULL),
     (9, 16, 'cast', 'Amélie Poulain'),
     (10, 17, 'director', NULL),
+    -- A character too long for one line beside the name
+    (10, 19, 'cast', 'Frog / Assistant Manager / Radish Spirit / Bathhouse Worker / Foreman / Customer / Guard / Additional Voices (voice)'),
     (11, 18, 'director', NULL),
     (12, 5, 'composer', NULL);
 

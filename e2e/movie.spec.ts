@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test"
+import { expect, type Locator, test } from "@playwright/test"
+import { section } from "./section"
 
 test("the release date links to the year page", async ({ page }) => {
 	await page.goto("/movie/the-dark-knight-2")
@@ -162,4 +163,110 @@ test("each metadata row is labelled by its detail", async ({ page }) => {
 	await expect(page.getByLabel("Release date")).toHaveText("2019-05-30")
 	await expect(page.getByLabel("Runtime")).toHaveText("2h 13m")
 	await expect(page.getByLabel("IMDb")).toHaveText("tt6751668")
+})
+
+const longCharacter =
+	"Frog / Assistant Manager / Radish Spirit / Bathhouse Worker / Foreman / Customer / Guard / Additional Voices (voice)"
+
+/* Where each line of an element's text starts and ends */
+function lineEdges(locator: Locator) {
+	return locator.evaluate((element) => {
+		const range = document.createRange()
+		range.selectNodeContents(element)
+
+		return [...range.getClientRects()].map(({ left, right, bottom }) => ({
+			left,
+			right,
+			bottom,
+		}))
+	})
+}
+
+/* Where an element's first line of text sits. An empty inline without a font
+ * size collapses onto the baseline, and unlike an inline-block it adds no
+ * place to wrap the line. */
+function firstBaseline(locator: Locator) {
+	return locator.evaluate((element) => {
+		const probe = document.createElement("span")
+		probe.style.fontSize = "0"
+		element.prepend(probe)
+		const { bottom } = probe.getBoundingClientRect()
+		probe.remove()
+
+		return bottom
+	})
+}
+
+/* Where a cast member's separator line ends */
+async function separatorBottom(cast: Locator, name: string) {
+	const box = await cast
+		.getByRole("listitem")
+		.filter({ hasText: name })
+		.getByRole("separator")
+		.boundingBox()
+
+	return (box?.y ?? 0) + (box?.height ?? 0)
+}
+
+test("a character rests on the separator beside the name", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 720 })
+	await page.goto("/movie/the-dark-knight-2")
+
+	const cast = section(page, "Cast")
+	const name = cast.getByRole("link", { name: "Heath Ledger" })
+	const nameBox = await name.boundingBox()
+	const separator = await separatorBottom(cast, "Heath Ledger")
+
+	// The separator leads to the name's underline, at the bottom of its box
+	expect(separator).toBeCloseTo((nameBox?.y ?? 0) + (nameBox?.height ?? 0), 0)
+	expect(await firstBaseline(cast.getByText("Joker"))).toBeCloseTo(separator, 0)
+})
+
+test.describe("a long character", () => {
+	test("wraps beside a name on one line on wide screens", async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 720 })
+		await page.goto("/movie/spirited-away-10")
+
+		const cast = section(page, "Cast")
+		const name = cast.getByRole("link", { name: "Bob Bergen" })
+		const character = cast.getByText(longCharacter)
+		const castBox = await cast.boundingBox()
+
+		const nameLines = await lineEdges(name)
+		const characterLines = await lineEdges(character)
+
+		expect(nameLines).toHaveLength(1)
+		expect(characterLines.length).toBeGreaterThan(1)
+
+		// The separator ends at the bottom of the name, and the character's
+		// first line, not its last, rests on it
+		const nameBox = await name.boundingBox()
+		const separator = await separatorBottom(cast, "Bob Bergen")
+
+		expect(separator).toBeCloseTo((nameBox?.y ?? 0) + (nameBox?.height ?? 0), 0)
+		expect(await firstBaseline(character)).toBeCloseTo(separator, 0)
+
+		for (const line of characterLines) {
+			expect(line.right).toBeLessThanOrEqual(
+				(castBox?.x ?? 0) + (castBox?.width ?? 0)
+			)
+		}
+	})
+
+	test("lines up under the name on narrow screens", async ({ page }) => {
+		await page.setViewportSize({ width: 375, height: 800 })
+		await page.goto("/movie/spirited-away-10")
+
+		const cast = section(page, "Cast")
+		const [name] = await lineEdges(
+			cast.getByRole("link", { name: "Bob Bergen" })
+		)
+		const lines = await lineEdges(cast.getByText(longCharacter))
+
+		expect(lines.length).toBeGreaterThan(1)
+
+		for (const line of lines) {
+			expect(line.left).toBeCloseTo(name.left, 0)
+		}
+	})
 })
