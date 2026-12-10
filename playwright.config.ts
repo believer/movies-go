@@ -17,9 +17,10 @@ export default defineConfig({
 	forbidOnly: !!process.env.CI,
 	/* Retry on CI only */
 	retries: process.env.CI ? 2 : 0,
-	/* Half the cores, locally and on CI. Tests that write log in as a fresh
-	 * user, so workers don't step on each other's data. */
-	workers: "50%",
+	/* Half the cores locally, to leave room for other work, and all of them on
+	 * CI, where the tests mostly wait on the server. Tests that write log in as
+	 * a fresh user, so workers don't step on each other's data. */
+	workers: process.env.CI ? "100%" : "50%",
 	/* Reporter to use. See https://playwright.dev/docs/test-reporters
 	 * Locally the HTML report is written but never opened: opening it serves
 	 * the report on failure and blocks until killed. */
