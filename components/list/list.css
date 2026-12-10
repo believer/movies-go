@@ -67,9 +67,10 @@
         flex-shrink: 0;
       }
 
-      /* Level with the bottom of the name, where its underline is */
+      /* As tall as the name, so its bottom border meets the name's underline */
       > .separator {
-        margin-top: calc(1lh - 1px);
+        height: 1lh;
+        border-width: 0 0 1px;
       }
 
       .trailing {
