@@ -6,8 +6,9 @@ import { adminSecret, baseURL, databaseURL, port, tmdbBaseURL } from "./e2e/env"
  */
 export default defineConfig({
 	testDir: "./e2e",
-	/* The production smoke check has its own config, playwright.smoke.config.ts */
-	testIgnore: "smoke/**",
+	/* The production smoke check and PR screenshots have configs of their own,
+	 * playwright.smoke.config.ts and playwright.shots.config.ts */
+	testIgnore: ["smoke/**", "shots/**"],
 	/* Rebuild the E2E database from the schema and seed once per run */
 	globalSetup: "./e2e/global-setup.ts",
 	/* Run tests in files in parallel */

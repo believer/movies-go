@@ -2,6 +2,8 @@ Run `make verify E2E_PORT=<free port>` before finishing a change: `make check`, 
 
 **E2E**: running or writing Playwright tests → `docs/agents/e2e.md`.
 
+**Screenshots**: a PR whose change shows on a page → `docs/agents/screenshots.md`.
+
 **Schema changes**: adding a table, column, index or view → `docs/agents/migrations.md`.
 
 **Performance checks**: timing queries on the production backup → `docs/agents/performance.md`.
