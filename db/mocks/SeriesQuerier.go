@@ -46,6 +46,303 @@ func (_m *MockSeriesQuerier) EXPECT() *MockSeriesQuerier_Expecter {
 	return &MockSeriesQuerier_Expecter{mock: &_m.Mock}
 }
 
+// AddMovieToSeries provides a mock function for the type MockSeriesQuerier
+func (_mock *MockSeriesQuerier) AddMovieToSeries(id int, movieID int, number float64) error {
+	ret := _mock.Called(id, movieID, number)
+
+	if len(ret) == 0 {
+		panic("no return value specified for AddMovieToSeries")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(int, int, float64) error); ok {
+		r0 = returnFunc(id, movieID, number)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockSeriesQuerier_AddMovieToSeries_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'AddMovieToSeries'
+type MockSeriesQuerier_AddMovieToSeries_Call struct {
+	*mock.Call
+}
+
+// AddMovieToSeries is a helper method to define mock.On call
+//   - id int
+//   - movieID int
+//   - number float64
+func (_e *MockSeriesQuerier_Expecter) AddMovieToSeries(id any, movieID any, number any) *MockSeriesQuerier_AddMovieToSeries_Call {
+	return &MockSeriesQuerier_AddMovieToSeries_Call{Call: _e.mock.On("AddMovieToSeries", id, movieID, number)}
+}
+
+func (_c *MockSeriesQuerier_AddMovieToSeries_Call) Run(run func(id int, movieID int, number float64)) *MockSeriesQuerier_AddMovieToSeries_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 int
+		if args[0] != nil {
+			arg0 = args[0].(int)
+		}
+		var arg1 int
+		if args[1] != nil {
+			arg1 = args[1].(int)
+		}
+		var arg2 float64
+		if args[2] != nil {
+			arg2 = args[2].(float64)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockSeriesQuerier_AddMovieToSeries_Call) Return(err error) *MockSeriesQuerier_AddMovieToSeries_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockSeriesQuerier_AddMovieToSeries_Call) RunAndReturn(run func(id int, movieID int, number float64) error) *MockSeriesQuerier_AddMovieToSeries_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// AddSeriesParent provides a mock function for the type MockSeriesQuerier
+func (_mock *MockSeriesQuerier) AddSeriesParent(id int, parentName string) error {
+	ret := _mock.Called(id, parentName)
+
+	if len(ret) == 0 {
+		panic("no return value specified for AddSeriesParent")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(int, string) error); ok {
+		r0 = returnFunc(id, parentName)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockSeriesQuerier_AddSeriesParent_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'AddSeriesParent'
+type MockSeriesQuerier_AddSeriesParent_Call struct {
+	*mock.Call
+}
+
+// AddSeriesParent is a helper method to define mock.On call
+//   - id int
+//   - parentName string
+func (_e *MockSeriesQuerier_Expecter) AddSeriesParent(id any, parentName any) *MockSeriesQuerier_AddSeriesParent_Call {
+	return &MockSeriesQuerier_AddSeriesParent_Call{Call: _e.mock.On("AddSeriesParent", id, parentName)}
+}
+
+func (_c *MockSeriesQuerier_AddSeriesParent_Call) Run(run func(id int, parentName string)) *MockSeriesQuerier_AddSeriesParent_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 int
+		if args[0] != nil {
+			arg0 = args[0].(int)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockSeriesQuerier_AddSeriesParent_Call) Return(err error) *MockSeriesQuerier_AddSeriesParent_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockSeriesQuerier_AddSeriesParent_Call) RunAndReturn(run func(id int, parentName string) error) *MockSeriesQuerier_AddSeriesParent_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// CreateSeries provides a mock function for the type MockSeriesQuerier
+func (_mock *MockSeriesQuerier) CreateSeries(name string, parentName string) (int, error) {
+	ret := _mock.Called(name, parentName)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreateSeries")
+	}
+
+	var r0 int
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string, string) (int, error)); ok {
+		return returnFunc(name, parentName)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string, string) int); ok {
+		r0 = returnFunc(name, parentName)
+	} else {
+		r0 = ret.Get(0).(int)
+	}
+	if returnFunc, ok := ret.Get(1).(func(string, string) error); ok {
+		r1 = returnFunc(name, parentName)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockSeriesQuerier_CreateSeries_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateSeries'
+type MockSeriesQuerier_CreateSeries_Call struct {
+	*mock.Call
+}
+
+// CreateSeries is a helper method to define mock.On call
+//   - name string
+//   - parentName string
+func (_e *MockSeriesQuerier_Expecter) CreateSeries(name any, parentName any) *MockSeriesQuerier_CreateSeries_Call {
+	return &MockSeriesQuerier_CreateSeries_Call{Call: _e.mock.On("CreateSeries", name, parentName)}
+}
+
+func (_c *MockSeriesQuerier_CreateSeries_Call) Run(run func(name string, parentName string)) *MockSeriesQuerier_CreateSeries_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockSeriesQuerier_CreateSeries_Call) Return(n int, err error) *MockSeriesQuerier_CreateSeries_Call {
+	_c.Call.Return(n, err)
+	return _c
+}
+
+func (_c *MockSeriesQuerier_CreateSeries_Call) RunAndReturn(run func(name string, parentName string) (int, error)) *MockSeriesQuerier_CreateSeries_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// DeleteSeries provides a mock function for the type MockSeriesQuerier
+func (_mock *MockSeriesQuerier) DeleteSeries(id int) error {
+	ret := _mock.Called(id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for DeleteSeries")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(int) error); ok {
+		r0 = returnFunc(id)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockSeriesQuerier_DeleteSeries_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DeleteSeries'
+type MockSeriesQuerier_DeleteSeries_Call struct {
+	*mock.Call
+}
+
+// DeleteSeries is a helper method to define mock.On call
+//   - id int
+func (_e *MockSeriesQuerier_Expecter) DeleteSeries(id any) *MockSeriesQuerier_DeleteSeries_Call {
+	return &MockSeriesQuerier_DeleteSeries_Call{Call: _e.mock.On("DeleteSeries", id)}
+}
+
+func (_c *MockSeriesQuerier_DeleteSeries_Call) Run(run func(id int)) *MockSeriesQuerier_DeleteSeries_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 int
+		if args[0] != nil {
+			arg0 = args[0].(int)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockSeriesQuerier_DeleteSeries_Call) Return(err error) *MockSeriesQuerier_DeleteSeries_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockSeriesQuerier_DeleteSeries_Call) RunAndReturn(run func(id int) error) *MockSeriesQuerier_DeleteSeries_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetAdminSeries provides a mock function for the type MockSeriesQuerier
+func (_mock *MockSeriesQuerier) GetAdminSeries(id int) (types.AdminSeries, error) {
+	ret := _mock.Called(id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetAdminSeries")
+	}
+
+	var r0 types.AdminSeries
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(int) (types.AdminSeries, error)); ok {
+		return returnFunc(id)
+	}
+	if returnFunc, ok := ret.Get(0).(func(int) types.AdminSeries); ok {
+		r0 = returnFunc(id)
+	} else {
+		r0 = ret.Get(0).(types.AdminSeries)
+	}
+	if returnFunc, ok := ret.Get(1).(func(int) error); ok {
+		r1 = returnFunc(id)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockSeriesQuerier_GetAdminSeries_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetAdminSeries'
+type MockSeriesQuerier_GetAdminSeries_Call struct {
+	*mock.Call
+}
+
+// GetAdminSeries is a helper method to define mock.On call
+//   - id int
+func (_e *MockSeriesQuerier_Expecter) GetAdminSeries(id any) *MockSeriesQuerier_GetAdminSeries_Call {
+	return &MockSeriesQuerier_GetAdminSeries_Call{Call: _e.mock.On("GetAdminSeries", id)}
+}
+
+func (_c *MockSeriesQuerier_GetAdminSeries_Call) Run(run func(id int)) *MockSeriesQuerier_GetAdminSeries_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 int
+		if args[0] != nil {
+			arg0 = args[0].(int)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockSeriesQuerier_GetAdminSeries_Call) Return(adminSeries types.AdminSeries, err error) *MockSeriesQuerier_GetAdminSeries_Call {
+	_c.Call.Return(adminSeries, err)
+	return _c
+}
+
+func (_c *MockSeriesQuerier_GetAdminSeries_Call) RunAndReturn(run func(id int) (types.AdminSeries, error)) *MockSeriesQuerier_GetAdminSeries_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetSeriesByID provides a mock function for the type MockSeriesQuerier
 func (_mock *MockSeriesQuerier) GetSeriesByID(id string) (types.Series, error) {
 	ret := _mock.Called(id)
@@ -170,6 +467,357 @@ func (_c *MockSeriesQuerier_GetSeriesMovies_Call) Return(seriesMoviess []types.S
 }
 
 func (_c *MockSeriesQuerier_GetSeriesMovies_Call) RunAndReturn(run func(id string, userID string) ([]types.SeriesMovies, error)) *MockSeriesQuerier_GetSeriesMovies_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetSeriesNames provides a mock function for the type MockSeriesQuerier
+func (_mock *MockSeriesQuerier) GetSeriesNames() ([]string, error) {
+	ret := _mock.Called()
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetSeriesNames")
+	}
+
+	var r0 []string
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func() ([]string, error)); ok {
+		return returnFunc()
+	}
+	if returnFunc, ok := ret.Get(0).(func() []string); ok {
+		r0 = returnFunc()
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]string)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func() error); ok {
+		r1 = returnFunc()
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockSeriesQuerier_GetSeriesNames_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetSeriesNames'
+type MockSeriesQuerier_GetSeriesNames_Call struct {
+	*mock.Call
+}
+
+// GetSeriesNames is a helper method to define mock.On call
+func (_e *MockSeriesQuerier_Expecter) GetSeriesNames() *MockSeriesQuerier_GetSeriesNames_Call {
+	return &MockSeriesQuerier_GetSeriesNames_Call{Call: _e.mock.On("GetSeriesNames")}
+}
+
+func (_c *MockSeriesQuerier_GetSeriesNames_Call) Run(run func()) *MockSeriesQuerier_GetSeriesNames_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run()
+	})
+	return _c
+}
+
+func (_c *MockSeriesQuerier_GetSeriesNames_Call) Return(strings []string, err error) *MockSeriesQuerier_GetSeriesNames_Call {
+	_c.Call.Return(strings, err)
+	return _c
+}
+
+func (_c *MockSeriesQuerier_GetSeriesNames_Call) RunAndReturn(run func() ([]string, error)) *MockSeriesQuerier_GetSeriesNames_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// RemoveMovieFromSeries provides a mock function for the type MockSeriesQuerier
+func (_mock *MockSeriesQuerier) RemoveMovieFromSeries(id int, movieID int) error {
+	ret := _mock.Called(id, movieID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for RemoveMovieFromSeries")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(int, int) error); ok {
+		r0 = returnFunc(id, movieID)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockSeriesQuerier_RemoveMovieFromSeries_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'RemoveMovieFromSeries'
+type MockSeriesQuerier_RemoveMovieFromSeries_Call struct {
+	*mock.Call
+}
+
+// RemoveMovieFromSeries is a helper method to define mock.On call
+//   - id int
+//   - movieID int
+func (_e *MockSeriesQuerier_Expecter) RemoveMovieFromSeries(id any, movieID any) *MockSeriesQuerier_RemoveMovieFromSeries_Call {
+	return &MockSeriesQuerier_RemoveMovieFromSeries_Call{Call: _e.mock.On("RemoveMovieFromSeries", id, movieID)}
+}
+
+func (_c *MockSeriesQuerier_RemoveMovieFromSeries_Call) Run(run func(id int, movieID int)) *MockSeriesQuerier_RemoveMovieFromSeries_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 int
+		if args[0] != nil {
+			arg0 = args[0].(int)
+		}
+		var arg1 int
+		if args[1] != nil {
+			arg1 = args[1].(int)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockSeriesQuerier_RemoveMovieFromSeries_Call) Return(err error) *MockSeriesQuerier_RemoveMovieFromSeries_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockSeriesQuerier_RemoveMovieFromSeries_Call) RunAndReturn(run func(id int, movieID int) error) *MockSeriesQuerier_RemoveMovieFromSeries_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// RemoveSeriesParent provides a mock function for the type MockSeriesQuerier
+func (_mock *MockSeriesQuerier) RemoveSeriesParent(id int, parentID int) error {
+	ret := _mock.Called(id, parentID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for RemoveSeriesParent")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(int, int) error); ok {
+		r0 = returnFunc(id, parentID)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockSeriesQuerier_RemoveSeriesParent_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'RemoveSeriesParent'
+type MockSeriesQuerier_RemoveSeriesParent_Call struct {
+	*mock.Call
+}
+
+// RemoveSeriesParent is a helper method to define mock.On call
+//   - id int
+//   - parentID int
+func (_e *MockSeriesQuerier_Expecter) RemoveSeriesParent(id any, parentID any) *MockSeriesQuerier_RemoveSeriesParent_Call {
+	return &MockSeriesQuerier_RemoveSeriesParent_Call{Call: _e.mock.On("RemoveSeriesParent", id, parentID)}
+}
+
+func (_c *MockSeriesQuerier_RemoveSeriesParent_Call) Run(run func(id int, parentID int)) *MockSeriesQuerier_RemoveSeriesParent_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 int
+		if args[0] != nil {
+			arg0 = args[0].(int)
+		}
+		var arg1 int
+		if args[1] != nil {
+			arg1 = args[1].(int)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockSeriesQuerier_RemoveSeriesParent_Call) Return(err error) *MockSeriesQuerier_RemoveSeriesParent_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockSeriesQuerier_RemoveSeriesParent_Call) RunAndReturn(run func(id int, parentID int) error) *MockSeriesQuerier_RemoveSeriesParent_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// RenameSeries provides a mock function for the type MockSeriesQuerier
+func (_mock *MockSeriesQuerier) RenameSeries(id int, name string) error {
+	ret := _mock.Called(id, name)
+
+	if len(ret) == 0 {
+		panic("no return value specified for RenameSeries")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(int, string) error); ok {
+		r0 = returnFunc(id, name)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockSeriesQuerier_RenameSeries_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'RenameSeries'
+type MockSeriesQuerier_RenameSeries_Call struct {
+	*mock.Call
+}
+
+// RenameSeries is a helper method to define mock.On call
+//   - id int
+//   - name string
+func (_e *MockSeriesQuerier_Expecter) RenameSeries(id any, name any) *MockSeriesQuerier_RenameSeries_Call {
+	return &MockSeriesQuerier_RenameSeries_Call{Call: _e.mock.On("RenameSeries", id, name)}
+}
+
+func (_c *MockSeriesQuerier_RenameSeries_Call) Run(run func(id int, name string)) *MockSeriesQuerier_RenameSeries_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 int
+		if args[0] != nil {
+			arg0 = args[0].(int)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockSeriesQuerier_RenameSeries_Call) Return(err error) *MockSeriesQuerier_RenameSeries_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockSeriesQuerier_RenameSeries_Call) RunAndReturn(run func(id int, name string) error) *MockSeriesQuerier_RenameSeries_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// SearchSeries provides a mock function for the type MockSeriesQuerier
+func (_mock *MockSeriesQuerier) SearchSeries(query string) ([]types.Series, error) {
+	ret := _mock.Called(query)
+
+	if len(ret) == 0 {
+		panic("no return value specified for SearchSeries")
+	}
+
+	var r0 []types.Series
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) ([]types.Series, error)); ok {
+		return returnFunc(query)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) []types.Series); ok {
+		r0 = returnFunc(query)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]types.Series)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(query)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockSeriesQuerier_SearchSeries_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SearchSeries'
+type MockSeriesQuerier_SearchSeries_Call struct {
+	*mock.Call
+}
+
+// SearchSeries is a helper method to define mock.On call
+//   - query string
+func (_e *MockSeriesQuerier_Expecter) SearchSeries(query any) *MockSeriesQuerier_SearchSeries_Call {
+	return &MockSeriesQuerier_SearchSeries_Call{Call: _e.mock.On("SearchSeries", query)}
+}
+
+func (_c *MockSeriesQuerier_SearchSeries_Call) Run(run func(query string)) *MockSeriesQuerier_SearchSeries_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockSeriesQuerier_SearchSeries_Call) Return(seriess []types.Series, err error) *MockSeriesQuerier_SearchSeries_Call {
+	_c.Call.Return(seriess, err)
+	return _c
+}
+
+func (_c *MockSeriesQuerier_SearchSeries_Call) RunAndReturn(run func(query string) ([]types.Series, error)) *MockSeriesQuerier_SearchSeries_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// SetMovieNumber provides a mock function for the type MockSeriesQuerier
+func (_mock *MockSeriesQuerier) SetMovieNumber(id int, movieID int, number float64) error {
+	ret := _mock.Called(id, movieID, number)
+
+	if len(ret) == 0 {
+		panic("no return value specified for SetMovieNumber")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(int, int, float64) error); ok {
+		r0 = returnFunc(id, movieID, number)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockSeriesQuerier_SetMovieNumber_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SetMovieNumber'
+type MockSeriesQuerier_SetMovieNumber_Call struct {
+	*mock.Call
+}
+
+// SetMovieNumber is a helper method to define mock.On call
+//   - id int
+//   - movieID int
+//   - number float64
+func (_e *MockSeriesQuerier_Expecter) SetMovieNumber(id any, movieID any, number any) *MockSeriesQuerier_SetMovieNumber_Call {
+	return &MockSeriesQuerier_SetMovieNumber_Call{Call: _e.mock.On("SetMovieNumber", id, movieID, number)}
+}
+
+func (_c *MockSeriesQuerier_SetMovieNumber_Call) Run(run func(id int, movieID int, number float64)) *MockSeriesQuerier_SetMovieNumber_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 int
+		if args[0] != nil {
+			arg0 = args[0].(int)
+		}
+		var arg1 int
+		if args[1] != nil {
+			arg1 = args[1].(int)
+		}
+		var arg2 float64
+		if args[2] != nil {
+			arg2 = args[2].(float64)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockSeriesQuerier_SetMovieNumber_Call) Return(err error) *MockSeriesQuerier_SetMovieNumber_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockSeriesQuerier_SetMovieNumber_Call) RunAndReturn(run func(id int, movieID int, number float64) error) *MockSeriesQuerier_SetMovieNumber_Call {
 	_c.Call.Return(run)
 	return _c
 }

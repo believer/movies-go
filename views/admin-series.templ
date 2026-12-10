@@ -1,0 +1,292 @@
+package views
+
+import (
+	"believer/movies/components/button"
+	"believer/movies/components/empty-state"
+	"believer/movies/components/form"
+	"believer/movies/components/input"
+	"believer/movies/components/layout"
+	"believer/movies/components/link"
+	"believer/movies/components/list"
+	"believer/movies/components/section"
+	"believer/movies/components/separator"
+	"believer/movies/types"
+	"fmt"
+	"strconv"
+)
+
+// AdminSeriesNames lists every series name, for inputs that name a series.
+// A page loads it once, with adminSeriesNamesLoader.
+templ AdminSeriesNames(names []string) {
+	<datalist id="admin-series-names">
+		for _, name := range names {
+			<option value={ name }></option>
+		}
+	</datalist>
+}
+
+templ adminSeriesPageLink(s types.AdminSeries) {
+	@link.Link(link.Props{Href: s.LinkTo()}) {
+		Series page
+	}
+}
+
+templ adminSeriesNamesLoader() {
+	<div hx-get="/admin/series/names" hx-trigger="load" hx-swap="outerHTML"></div>
+}
+
+func adminSeriesLink(id int) string {
+	return fmt.Sprintf("/admin/series/%d", id)
+}
+
+// adminSeriesChange sends a request that answers with the manage section,
+// read again, and morphs it into the page: nodes that didn't change stay, so
+// focus stays on the button that was pressed. A confirm asks first.
+func adminSeriesChange(method string, url string, confirm string) templ.Attributes {
+	attrs := templ.Attributes{
+		"hx-" + method: url,
+		"hx-target":    "#admin-series",
+		"hx-swap":      "outerMorph",
+	}
+
+	if confirm != "" {
+		attrs["hx-confirm"] = confirm
+	}
+
+	return attrs
+}
+
+func formatNumberInSeries(n float64) string {
+	return strconv.FormatFloat(n, 'f', -1, 64)
+}
+
+// AdminSeriesCreate is the admin area's Series section: find a series to
+// manage, or create one.
+templ AdminSeriesCreate() {
+	@section.Section(section.Props{Title: "Series"}) {
+		@form.Form(form.Props{
+			Attrs:     templ.Attributes{"hx-get": "/admin/series"},
+			Submit:    "Find series",
+			Search:    true,
+			ResultsID: "admin-series-search-results",
+		}) {
+			@input.Text(input.TextProps{Name: "series", Label: "Find a series", Required: true, Search: true})
+		}
+		@adminSeriesNamesLoader()
+		@form.Form(form.Props{
+			Attrs:   templ.Attributes{"hx-post": "/admin/series"},
+			Submit:  "Create series",
+			ErrorID: "admin-series-create-error",
+		}) {
+			@input.Text(input.TextProps{Name: "name", Label: "New series", Required: true, ErrorID: "admin-series-create-error"})
+			@input.Text(input.TextProps{
+				Name:     "parent",
+				Label:    "Parent series",
+				List:     "admin-series-names",
+				HelpText: "Optional. A name no series has creates that series too.",
+				ErrorID:  "admin-series-create-error",
+			})
+		}
+	}
+}
+
+templ AdminSeriesSearchResults(series []types.Series) {
+	if len(series) == 0 {
+		@emptystate.EmptyState() {
+			No series found
+		}
+	} else {
+		@list.Ol() {
+			for _, s := range series {
+				@list.Li() {
+					@link.Link(link.Props{Href: adminSeriesLink(s.ID)}) {
+						{ s.Name }
+					}
+				}
+			}
+		}
+	}
+}
+
+templ AdminSeries(series types.AdminSeries) {
+	@layout.Layout(layout.Props{Title: series.Name}) {
+		@AdminSeriesManage(series)
+		@adminSeriesNamesLoader()
+	}
+}
+
+// AdminSeriesManage is everything about one series an admin can change.
+// Each change answers with it, read again, and morphs it in.
+templ AdminSeriesManage(s types.AdminSeries) {
+	<div id="admin-series" class="admin-series">
+		@section.Section(section.Props{Title: "Series", Action: adminSeriesPageLink(s)}) {
+			@form.Form(form.Props{
+				Attrs:   templ.Attributes{"hx-put": adminSeriesLink(s.ID)},
+				Submit:  "Rename",
+				ErrorID: "admin-series-name-error",
+			}) {
+				@input.Text(input.TextProps{Name: "name", Label: "Name", Value: s.Name, Required: true, ErrorID: "admin-series-name-error"})
+			}
+		}
+		@section.Section(section.Props{Title: "Parent series", NumberOfItems: len(s.Parents)}) {
+			@adminSeriesList(s.ID, "parents", "parent", s.Parents)
+			@form.Form(form.Props{
+				Attrs:   adminSeriesChange("post", adminSeriesLink(s.ID)+"/parents", ""),
+				Submit:  "Add parent",
+				ErrorID: "admin-series-parent-error",
+			}) {
+				@input.Text(input.TextProps{
+					Name:     "parent",
+					Label:    "Add a parent",
+					List:     "admin-series-names",
+					HelpText: "A name no series has creates that series too.",
+					Required: true,
+					ErrorID:  "admin-series-parent-error",
+				})
+			}
+		}
+		if len(s.Children) > 0 {
+			@section.Section(section.Props{Title: "Child series", NumberOfItems: len(s.Children)}) {
+				@adminSeriesList(s.ID, "", "", s.Children)
+			}
+		}
+		@section.Section(section.Props{Title: "Movies", NumberOfItems: len(s.Movies)}) {
+			if len(s.Movies) == 0 {
+				@emptystate.EmptyState() {
+					No movies in this series
+				}
+			} else {
+				@list.Ol() {
+					for _, movie := range s.Movies {
+						@list.Li() {
+							@link.Link(link.Props{Href: movie.LinkTo()}) {
+								{ movie.Title }
+							}
+							@separator.Separator()
+							@list.Trailing() {
+								{ movie.ISOReleaseDate() }
+								@form.Form(form.Props{
+									Attrs:  adminSeriesChange("put", fmt.Sprintf("%s/movies/%d", adminSeriesLink(s.ID), movie.ID), ""),
+									Submit: "Save",
+									Inline: true,
+								}) {
+									@numberInSeries(movie, formatNumberInSeries(movie.NumberInSeries))
+								}
+								@button.Button(button.Props{
+									Rank: button.Secondary,
+									Type: button.TypeButton,
+									Attrs: adminSeriesChange(
+										"delete",
+										fmt.Sprintf("%s/movies/%d", adminSeriesLink(s.ID), movie.ID),
+										fmt.Sprintf("Remove %s from %s?", movie.Title, s.Name),
+									),
+								}) {
+									Remove
+								}
+							}
+						}
+					}
+				}
+			}
+			@form.Error("admin-series-movies-error")
+			@form.Form(form.Props{
+				Attrs:     templ.Attributes{"hx-get": adminSeriesLink(s.ID) + "/movies"},
+				Submit:    "Find movie",
+				Search:    true,
+				ResultsID: "admin-series-movie-results",
+			}) {
+				@input.Text(input.TextProps{Name: "search", Label: "Add a movie", Required: true, Search: true})
+			}
+			@form.Error("admin-series-movie-error")
+		}
+		if s.IsEmpty() {
+			<div class="admin-series__delete">
+				@form.Error("admin-series-delete-error")
+				@button.Button(button.Props{
+					Rank:  button.Secondary,
+					Type:  button.TypeButton,
+					Attrs: adminSeriesChange("delete", adminSeriesLink(s.ID), fmt.Sprintf("Delete %s?", s.Name)),
+				}) {
+					Delete series
+				}
+			</div>
+		}
+	</div>
+}
+
+// adminSeriesList links to other series' admin pages. A kind, such as
+// "parents", gives each one a button to remove it.
+templ adminSeriesList(seriesID int, kind string, noun string, series types.ParentSeriesMult) {
+	if len(series) > 0 {
+		@list.Ol() {
+			for _, other := range series {
+				@list.Li() {
+					@link.Link(link.Props{Href: adminSeriesLink(other.ID)}) {
+						{ other.Name }
+					}
+					if kind != "" {
+						@separator.Separator()
+						@list.Trailing() {
+							@button.Button(button.Props{
+								Rank: button.Secondary,
+								Type: button.TypeButton,
+								Attrs: adminSeriesChange(
+									"delete",
+									fmt.Sprintf("%s/%s/%d", adminSeriesLink(seriesID), kind, other.ID),
+									fmt.Sprintf("Remove %s as a %s?", other.Name, noun),
+								),
+							}) {
+								Remove
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+// numberInSeries is a movie's number in the series, which can be a decimal
+// such as 2.5.
+templ numberInSeries(movie types.Movie, value string) {
+	@input.InlineNumber(input.InlineNumberProps{
+		Name:     "number",
+		Label:    fmt.Sprintf("Number of %s", movie.Title),
+		Value:    value,
+		Step:     "any",
+		Min:      "0",
+		Required: true,
+	})
+}
+
+// AdminSeriesMovieResults lists movies found by title, each with a number
+// to add it to the series under.
+templ AdminSeriesMovieResults(seriesID int, movies types.Movies) {
+	if len(movies) == 0 {
+		@emptystate.EmptyState() {
+			No movies found
+		}
+	} else {
+		@list.Ol() {
+			for _, movie := range movies {
+				@list.Li() {
+					@link.Link(link.Props{Href: movie.LinkTo()}) {
+						{ movie.Title }
+					}
+					@separator.Separator()
+					@list.Trailing() {
+						{ movie.ISOReleaseDate() }
+						@form.Form(form.Props{
+							Attrs:  adminSeriesChange("post", adminSeriesLink(seriesID)+"/movies", ""),
+							Submit: "Add",
+							Inline: true,
+						}) {
+							<input type="hidden" name="movie_id" value={ strconv.Itoa(movie.ID) }/>
+							@numberInSeries(movie, "")
+						}
+					}
+				}
+			}
+		}
+	}
+}

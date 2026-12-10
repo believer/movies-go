@@ -494,9 +494,17 @@ func BenchmarkReview(b *testing.B) {
 func BenchmarkSeries(b *testing.B) {
 	db, a := benchDB(b)
 	r := NewSeriesRepository(db)
+	seriesID, err := strconv.Atoi(a.SeriesID)
+
+	if err != nil {
+		b.Fatal(err)
+	}
 
 	runBench(b, []benchCase{
 		{name: "GetSeriesMovies", run: func() error { _, err := r.GetSeriesMovies(a.SeriesID, a.UserID); return err }},
+		{name: "GetAdminSeries", run: func() error { _, err := r.GetAdminSeries(seriesID); return err }},
+		{name: "SearchSeries", run: func() error { _, err := r.SearchSeries("the"); return err }},
+		{name: "GetSeriesNames", run: func() error { _, err := r.GetSeriesNames(); return err }},
 	})
 }
 

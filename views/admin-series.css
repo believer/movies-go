@@ -1,0 +1,14 @@
+/* The manage section wraps the page's sections, so it spaces them as
+ * .layout does */
+.admin-series {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--spacing-8);
+}
+
+.admin-series__delete {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--spacing-4);
+  align-items: flex-start;
+}

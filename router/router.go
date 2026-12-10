@@ -294,6 +294,7 @@ func SetupRoutes(app *fiber.App) {
 	adminGroup.Get("/movies", adminHandler.SearchMovies)
 	adminGroup.Post("/movie/:id/refresh", adminHandler.RefreshMovie)
 	adminGroup.Post("/stale/refresh", adminHandler.RefreshStaleMovies)
+	h.AdminSeriesRoutes(adminGroup, h.NewAdminSeriesHandler(seriesRepo, adminRepo))
 
 	// Webhooks
 	// --------------------------

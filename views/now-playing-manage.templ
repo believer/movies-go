@@ -73,7 +73,7 @@ templ NowPlayingManage(props NowPlayingManageProps) {
 					Required: true,
 				})
 				<footer>
-					<div id="error" class="form__error"></div>
+					<div id="error" class="form__error" role="alert"></div>
 					@button.Button(button.Props{Type: button.TypeSubmit}) {
 						Add Movie
 					}

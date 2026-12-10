@@ -1,0 +1,83 @@
+package form
+
+import "believer/movies/components/button"
+
+type Props struct {
+	// Attrs holds the form's request, such as hx-post, and where its answer
+	// goes
+	Attrs templ.Attributes
+	// Submit labels the submit button
+	Submit string
+	// ErrorID gives the form an Error for a failed submit's message. A field
+	// the message is about names it as its input.TextProps.ErrorID.
+	ErrorID string
+	// Search makes it a search landmark
+	Search bool
+	// ResultsID adds an element after the form for its answer, and makes it
+	// the form's target. It takes no space while empty.
+	ResultsID string
+	// Inline puts the fields and a secondary submit button on one line, for
+	// a form in a list row
+	Inline bool
+}
+
+// Form is a form inside a section: its fields, then any error and the submit
+// button.
+templ Form(p Props) {
+	if p.ResultsID != "" {
+		{{ p.Attrs = withTarget(p.Attrs, "#"+p.ResultsID) }}
+	}
+	if p.Search {
+		<search>
+			@form(p) {
+				{ children... }
+			}
+		</search>
+	} else {
+		@form(p) {
+			{ children... }
+		}
+	}
+	if p.ResultsID != "" {
+		<div id={ p.ResultsID } class="form__results"></div>
+	}
+}
+
+func withTarget(attrs templ.Attributes, target string) templ.Attributes {
+	merged := templ.Attributes{"hx-target": target}
+
+	for k, v := range attrs {
+		merged[k] = v
+	}
+
+	return merged
+}
+
+templ form(p Props) {
+	if p.Inline {
+		<form class="form-inline" { p.Attrs... }>
+			{ children... }
+			@button.Button(button.Props{Rank: button.Secondary, Type: button.TypeSubmit}) {
+				{ p.Submit }
+			}
+		</form>
+	} else {
+		<form class="form form--section" { p.Attrs... }>
+			{ children... }
+			<footer>
+				if p.ErrorID != "" {
+					@Error(p.ErrorID)
+				}
+				@button.Button(button.Props{Type: button.TypeSubmit}) {
+					{ p.Submit }
+				}
+			</footer>
+		</form>
+	}
+}
+
+// Error is where a failed submit's message goes, for a form or for actions
+// outside one. It's a live region, so screen readers announce the message.
+templ Error(id string) {
+	<div id={ id } class="form__error" role="alert"></div>
+}

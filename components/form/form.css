@@ -1,0 +1,36 @@
+/* A form inside a section: as wide as the section, with buttons at their
+ * own width close to the field above them. Two classes, so it wins over
+ * .form and .input + footer in the same layer. */
+.form.form--section {
+  row-gap: var(--spacing-4);
+  align-items: flex-start;
+  max-width: 100%;
+  padding: 0;
+  margin-inline: 0;
+
+  .input,
+  .form__error {
+    align-self: stretch;
+  }
+
+  footer {
+    align-items: flex-start;
+    align-self: stretch;
+  }
+
+  .input + footer {
+    margin-top: 0;
+  }
+}
+
+/* A one-line form in a list row */
+.form-inline {
+  display: flex;
+  column-gap: var(--spacing-2);
+  align-items: center;
+}
+
+/* Where a form's answer goes, such as search results */
+.form__results:empty {
+  display: none;
+}

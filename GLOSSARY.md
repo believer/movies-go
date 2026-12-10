@@ -19,7 +19,7 @@ A user's score for a movie. A user can rate a movie again, and the latest rating
 A user's written opinion of a movie, public or private. One per user and movie.
 
 **Series**:
-An ordered group of movies, such as a franchise. A movie's number in a series belongs to the movie, not to any user.
+An ordered group of movies, such as a franchise. A movie's number in a series belongs to the movie, not to any user. A series can sit under one or more **parent series**, such as a trilogy under its franchise, and a series page lists the movies of its **child series** too. A series is never its own ancestor.
 
 **Now playing**:
 A watch in progress: a movie a user has started but not finished, with a playback position.
