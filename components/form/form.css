@@ -5,7 +5,7 @@
   row-gap: var(--spacing-4);
   align-items: flex-start;
   max-width: 100%;
-  padding-inline: 0;
+  padding: 0;
   margin-inline: 0;
 
   .input,
