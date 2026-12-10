@@ -82,9 +82,19 @@ BENCH_TIME ?= 0.25s
 
 # Run the benchmarks in db/ against BENCH_DB, built by make bench-db. Narrow
 # with BENCH, e.g. make bench BENCH=Stats/GetRatings, and compare two runs
-# with benchstat: make bench > /tmp/new.txt.
+# with benchstat: make bench > /tmp/new.txt. BENCH reaches go test as
+# written: expanded, Stats/GetRatings$|Genre/ would lose its $| to make.
+# Fails when BENCH times no benchmark, which go test passes.
 bench:
-	@BENCH_DATABASE_URL="$(BENCH_DATABASE_URL)" go test ./db -run '^$$' -bench '$(BENCH)' -benchmem -benchtime=$(BENCH_TIME) -count=$(BENCH_COUNT)
+	@out=$$(mktemp); \
+		{ BENCH_DATABASE_URL="$(BENCH_DATABASE_URL)" go test ./db -run '^$$' -bench '$(value BENCH)' -benchmem -benchtime=$(BENCH_TIME) -count=$(BENCH_COUNT); echo $$? > $$out.status; } | tee $$out; \
+		status=$$(cat $$out.status); \
+		if [ "$$status" = 0 ] && ! grep -q '^Benchmark' $$out; then \
+			echo "❌ BENCH='$(value BENCH)' timed no benchmark: check it against the case names in db/bench_test.go" >&2; \
+			status=1; \
+		fi; \
+		rm -f $$out $$out.status; \
+		exit $$status
 
 # Each E2E server port gets a database of its own, so checkouts on different
 # ports run E2E side by side. e2e/env.ts names it the same way.
