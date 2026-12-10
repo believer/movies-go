@@ -1,5 +1,7 @@
 package input
 
+import "strings"
+
 type NumberProps struct {
 	Name     string
 	Label    string
@@ -35,13 +37,41 @@ type TextProps struct {
 	HelpText    string
 	Value       string
 	Required    bool
+	// Search makes it a search field: no autocorrect, and a search key on
+	// on-screen keyboards
+	Search bool
+	// ErrorID is the element a failed submit puts the field's error in. It
+	// describes the field, and says nothing while empty.
+	ErrorID string
+}
+
+func (p TextProps) describedBy() string {
+	ids := []string{}
+
+	if p.HelpText != "" {
+		ids = append(ids, p.Name+"-help")
+	}
+
+	if p.ErrorID != "" {
+		ids = append(ids, p.ErrorID)
+	}
+
+	return strings.Join(ids, " ")
 }
 
 templ Text(p TextProps) {
 	<div class="input">
 		@Label(p.Name, p.Label)
 		<input
-			type="text"
+			if p.Search {
+				type="search"
+				enterkeyhint="search"
+				autocorrect="off"
+				autocapitalize="none"
+				spellcheck="false"
+			} else {
+				type="text"
+			}
 			name={ p.Name }
 			id={ p.Name }
 			if p.Required {
@@ -56,9 +86,14 @@ templ Text(p TextProps) {
 			if p.List != "" {
 				list={ p.List }
 			}
+			if p.describedBy() != "" {
+				aria-describedby={ p.describedBy() }
+			}
 		/>
 		if p.HelpText != "" {
-			@Help(p.HelpText)
+			<div id={ p.Name + "-help" } class="help">
+				{ p.HelpText }
+			</div>
 		}
 		{ children... }
 	</div>
@@ -173,4 +208,46 @@ templ RadioGroup() {
 	<fieldset class="radio-group">
 		{ children... }
 	</fieldset>
+}
+
+/* Inline number
+ * =========================================================== */
+
+type InlineNumberProps struct {
+	Name string
+	// Label names the field for screen readers. A list row has no room
+	// for a visible one, so the row's text should make the field clear.
+	Label string
+	// Value is the number as it should read, such as "2.5". Empty leaves the
+	// field blank.
+	Value string
+	// Step is the granularity, such as "any" for decimals. Empty allows
+	// whole numbers only.
+	Step string
+	// Min is the lowest number allowed. Empty allows any.
+	Min      string
+	Required bool
+}
+
+// InlineNumber is a compact number field without a visible label, for a
+// form in a list row.
+templ InlineNumber(p InlineNumberProps) {
+	<input
+		class="input-inline-number"
+		type="number"
+		name={ p.Name }
+		aria-label={ p.Label }
+		if p.Step != "" {
+			step={ p.Step }
+		}
+		if p.Min != "" {
+			min={ p.Min }
+		}
+		if p.Value != "" {
+			value={ p.Value }
+		}
+		if p.Required {
+			required
+		}
+	/>
 }

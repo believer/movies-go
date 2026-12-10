@@ -48,7 +48,7 @@ templ UpdateWatched(props UpdateWatchedProps) {
 				Selected: props.Watch.SeenWith,
 			})
 			<footer>
-				<div id="error" class="form__error"></div>
+				<div id="error" class="form__error" role="alert"></div>
 				@button.Button(button.Props{Type: button.TypeSubmit}) {
 					Update watch
 				}

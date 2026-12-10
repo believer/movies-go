@@ -3,6 +3,7 @@ package views
 import (
 	"believer/movies/components/button"
 	"believer/movies/components/empty-state"
+	"believer/movies/components/form"
 	"believer/movies/components/input"
 	"believer/movies/components/layout"
 	"believer/movies/components/link"
@@ -13,12 +14,6 @@ import (
 	"fmt"
 	"strconv"
 )
-
-// adminFormError is where a form's error message goes. formError in
-// handlers/admin_series.go fills it, and it hides while empty.
-templ adminFormError(id string) {
-	<div id={ id } class="form__error" role="alert"></div>
-}
 
 // AdminSeriesNames lists every series name, for inputs that name a series.
 // A page loads it once, with adminSeriesNamesLoader.
@@ -45,12 +40,13 @@ func adminSeriesLink(id int) string {
 }
 
 // adminSeriesChange sends a request that answers with the manage section,
-// read again, to replace it. A confirm asks first.
+// read again, and morphs it into the page: nodes that didn't change stay, so
+// focus stays on the button that was pressed. A confirm asks first.
 func adminSeriesChange(method string, url string, confirm string) templ.Attributes {
 	attrs := templ.Attributes{
 		"hx-" + method: url,
 		"hx-target":    "#admin-series",
-		"hx-swap":      "outerHTML",
+		"hx-swap":      "outerMorph",
 	}
 
 	if confirm != "" {
@@ -68,29 +64,29 @@ func formatNumberInSeries(n float64) string {
 // manage, or create one.
 templ AdminSeriesCreate() {
 	@section.Section(section.Props{Title: "Series"}) {
-		<form class="form full admin-form" hx-get="/admin/series" hx-target="#admin-series-search-results">
-			@input.Text(input.TextProps{Name: "series", Label: "Find a series", Required: true})
-			@button.Button(button.Props{Type: button.TypeSubmit}) {
-				Find series
-			}
-		</form>
-		<div id="admin-series-search-results"></div>
+		@form.Form(form.Props{
+			Attrs:     templ.Attributes{"hx-get": "/admin/series"},
+			Submit:    "Find series",
+			Search:    true,
+			ResultsID: "admin-series-search-results",
+		}) {
+			@input.Text(input.TextProps{Name: "series", Label: "Find a series", Required: true, Search: true})
+		}
 		@adminSeriesNamesLoader()
-		<form class="form full admin-form" hx-post="/admin/series">
-			@input.Text(input.TextProps{Name: "name", Label: "New series", Required: true})
+		@form.Form(form.Props{
+			Attrs:   templ.Attributes{"hx-post": "/admin/series"},
+			Submit:  "Create series",
+			ErrorID: "admin-series-create-error",
+		}) {
+			@input.Text(input.TextProps{Name: "name", Label: "New series", Required: true, ErrorID: "admin-series-create-error"})
 			@input.Text(input.TextProps{
 				Name:     "parent",
 				Label:    "Parent series",
 				List:     "admin-series-names",
 				HelpText: "Optional. A name no series has creates that series too.",
+				ErrorID:  "admin-series-create-error",
 			})
-			<footer>
-				@adminFormError("admin-series-create-error")
-				@button.Button(button.Props{Type: button.TypeSubmit}) {
-					Create series
-				}
-			</footer>
-		</form>
+		}
 	}
 }
 
@@ -120,37 +116,34 @@ templ AdminSeries(series types.AdminSeries) {
 }
 
 // AdminSeriesManage is everything about one series an admin can change.
-// Each change answers with it, read again, and replaces it.
+// Each change answers with it, read again, and morphs it in.
 templ AdminSeriesManage(s types.AdminSeries) {
 	<div id="admin-series" class="admin-series">
 		@section.Section(section.Props{Title: "Series", Action: adminSeriesPageLink(s)}) {
-			<form class="form full admin-form" hx-put={ adminSeriesLink(s.ID) }>
-				@input.Text(input.TextProps{Name: "name", Label: "Name", Value: s.Name, Required: true})
-				<footer>
-					@adminFormError("admin-series-name-error")
-					@button.Button(button.Props{Type: button.TypeSubmit}) {
-						Rename
-					}
-				</footer>
-			</form>
+			@form.Form(form.Props{
+				Attrs:   templ.Attributes{"hx-put": adminSeriesLink(s.ID)},
+				Submit:  "Rename",
+				ErrorID: "admin-series-name-error",
+			}) {
+				@input.Text(input.TextProps{Name: "name", Label: "Name", Value: s.Name, Required: true, ErrorID: "admin-series-name-error"})
+			}
 		}
 		@section.Section(section.Props{Title: "Parent series", NumberOfItems: len(s.Parents)}) {
 			@adminSeriesList(s.ID, "parents", "parent", s.Parents)
-			<form class="form full admin-form" { adminSeriesChange("post", adminSeriesLink(s.ID)+"/parents", "")... }>
+			@form.Form(form.Props{
+				Attrs:   adminSeriesChange("post", adminSeriesLink(s.ID)+"/parents", ""),
+				Submit:  "Add parent",
+				ErrorID: "admin-series-parent-error",
+			}) {
 				@input.Text(input.TextProps{
 					Name:     "parent",
 					Label:    "Add a parent",
 					List:     "admin-series-names",
 					HelpText: "A name no series has creates that series too.",
 					Required: true,
+					ErrorID:  "admin-series-parent-error",
 				})
-				<footer>
-					@adminFormError("admin-series-parent-error")
-					@button.Button(button.Props{Type: button.TypeSubmit}) {
-						Add parent
-					}
-				</footer>
-			</form>
+			}
 		}
 		if len(s.Children) > 0 {
 			@section.Section(section.Props{Title: "Child series", NumberOfItems: len(s.Children)}) {
@@ -172,12 +165,13 @@ templ AdminSeriesManage(s types.AdminSeries) {
 							@separator.Separator()
 							@list.Trailing() {
 								{ movie.ISOReleaseDate() }
-								<form class="admin-series__number" { adminSeriesChange("put", fmt.Sprintf("%s/movies/%d", adminSeriesLink(s.ID), movie.ID), "")... }>
-									@adminNumberInput(fmt.Sprintf("Number of %s", movie.Title), formatNumberInSeries(movie.NumberInSeries))
-									@button.Button(button.Props{Rank: button.Secondary, Type: button.TypeSubmit}) {
-										Save
-									}
-								</form>
+								@form.Form(form.Props{
+									Attrs:  adminSeriesChange("put", fmt.Sprintf("%s/movies/%d", adminSeriesLink(s.ID), movie.ID), ""),
+									Submit: "Save",
+									Inline: true,
+								}) {
+									@numberInSeries(movie, formatNumberInSeries(movie.NumberInSeries))
+								}
 								@button.Button(button.Props{
 									Rank: button.Secondary,
 									Type: button.TypeButton,
@@ -194,24 +188,20 @@ templ AdminSeriesManage(s types.AdminSeries) {
 					}
 				}
 			}
-			@adminFormError("admin-series-movies-error")
-			<form
-				class="form full admin-form"
-				hx-get={ adminSeriesLink(s.ID) + "/movies" }
-				hx-target="#admin-series-movie-results"
-				hx-swap="innerHTML"
-			>
-				@input.Text(input.TextProps{Name: "search", Label: "Add a movie", Required: true})
-				@button.Button(button.Props{Type: button.TypeSubmit}) {
-					Find movie
-				}
-			</form>
-			<div id="admin-series-movie-results"></div>
-			@adminFormError("admin-series-movie-error")
+			@form.Error("admin-series-movies-error")
+			@form.Form(form.Props{
+				Attrs:     templ.Attributes{"hx-get": adminSeriesLink(s.ID) + "/movies"},
+				Submit:    "Find movie",
+				Search:    true,
+				ResultsID: "admin-series-movie-results",
+			}) {
+				@input.Text(input.TextProps{Name: "search", Label: "Add a movie", Required: true, Search: true})
+			}
+			@form.Error("admin-series-movie-error")
 		}
 		if s.IsEmpty() {
 			<div class="admin-series__delete">
-				@adminFormError("admin-series-delete-error")
+				@form.Error("admin-series-delete-error")
 				@button.Button(button.Props{
 					Rank:  button.Secondary,
 					Type:  button.TypeButton,
@@ -256,19 +246,17 @@ templ adminSeriesList(seriesID int, kind string, noun string, series types.Paren
 	}
 }
 
-templ adminNumberInput(label string, value string) {
-	<input
-		class="admin-series__number-input"
-		type="number"
-		step="any"
-		min="0"
-		name="number"
-		aria-label={ label }
-		if value != "" {
-			value={ value }
-		}
-		required
-	/>
+// numberInSeries is a movie's number in the series, which can be a decimal
+// such as 2.5.
+templ numberInSeries(movie types.Movie, value string) {
+	@input.InlineNumber(input.InlineNumberProps{
+		Name:     "number",
+		Label:    fmt.Sprintf("Number of %s", movie.Title),
+		Value:    value,
+		Step:     "any",
+		Min:      "0",
+		Required: true,
+	})
 }
 
 // AdminSeriesMovieResults lists movies found by title, each with a number
@@ -288,13 +276,14 @@ templ AdminSeriesMovieResults(seriesID int, movies types.Movies) {
 					@separator.Separator()
 					@list.Trailing() {
 						{ movie.ISOReleaseDate() }
-						<form class="admin-series__number" { adminSeriesChange("post", adminSeriesLink(seriesID)+"/movies", "")... }>
+						@form.Form(form.Props{
+							Attrs:  adminSeriesChange("post", adminSeriesLink(seriesID)+"/movies", ""),
+							Submit: "Add",
+							Inline: true,
+						}) {
 							<input type="hidden" name="movie_id" value={ strconv.Itoa(movie.ID) }/>
-							@adminNumberInput(fmt.Sprintf("Number of %s", movie.Title), "")
-							@button.Button(button.Props{Rank: button.Secondary, Type: button.TypeSubmit}) {
-								Add
-							}
-						</form>
+							@numberInSeries(movie, "")
+						}
 					}
 				}
 			}

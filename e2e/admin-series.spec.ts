@@ -66,8 +66,9 @@ test("an admin creates a series under a new parent, fills it and deletes it", as
 	// A series can't be its own parent
 	await page.getByLabel("Add a parent").fill(`${name} renamed`)
 	await page.getByRole("button", { name: "Add parent" }).click()
-	await expect(page.getByRole("alert")).toHaveText(
-		`${name} renamed is this series or one of its child series`
+	// The error describes the field it's about
+	await expect(page.getByLabel("Add a parent")).toHaveAccessibleDescription(
+		`A name no series has creates that series too. ${name} renamed is this series or one of its child series`
 	)
 
 	await page.getByLabel("Add a movie").fill(movie.title)
@@ -81,9 +82,20 @@ test("an admin creates a series under a new parent, fills it and deletes it", as
 	await expect(page.getByRole("link", { name: movie.title })).toBeVisible()
 	await expect(page.getByLabel(`Number of ${movie.title}`)).toHaveValue("1.5")
 
+	// The field holds the new number before the request, so wait for the
+	// answer to be swapped in
+	const swapped = page.evaluate(
+		() =>
+			new Promise((resolve) =>
+				document.addEventListener("htmx:after:swap", resolve, { once: true })
+			)
+	)
 	await page.getByLabel(`Number of ${movie.title}`).fill("2")
 	await page.getByRole("button", { name: "Save" }).click()
+	await swapped
 	await expect(page.getByLabel(`Number of ${movie.title}`)).toHaveValue("2")
+	// The section is morphed, not replaced, so focus stays where it was
+	await expect(page.getByRole("button", { name: "Save" })).toBeFocused()
 
 	// The public series page lists it under its new number
 	await page.getByRole("link", { name: "Series page" }).click()

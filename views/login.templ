@@ -16,7 +16,7 @@ templ Login() {
 			@input.Text(input.TextProps{Name: "username", Label: "Username"})
 			@input.Password(input.PasswordProps{Name: "password", Label: "Password"})
 			<footer>
-				<div id="error" class="form__error"></div>
+				<div id="error" class="form__error" role="alert"></div>
 				@button.Button(button.Props{Type: button.TypeSubmit}) {
 					Login
 				}

@@ -1,5 +1,8 @@
 @layer components {
-  /* A form's error message, which can sit outside the form it belongs to */
+  /* A form's error message, which can sit outside the form it belongs to.
+   * While empty it's hidden from view but stays in the accessibility tree:
+   * a live region screen readers announce only when its content changes,
+   * not when it appears. */
   .form__error {
     padding: var(--spacing-4);
     color: var(--color-content-negative);
@@ -7,7 +10,15 @@
     border-radius: var(--rounded-sm);
 
     &:empty {
-      display: none;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      white-space: nowrap;
+      border: 0;
+      clip-path: inset(50%);
     }
   }
 

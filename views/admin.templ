@@ -3,6 +3,7 @@ package views
 import (
 	"believer/movies/components/button"
 	"believer/movies/components/empty-state"
+	"believer/movies/components/form"
 	"believer/movies/components/input"
 	"believer/movies/components/layout"
 	"believer/movies/components/link"
@@ -20,13 +21,14 @@ type AdminProps struct {
 templ Admin(props AdminProps) {
 	@layout.Layout(layout.Props{Title: "Admin"}) {
 		@section.Section(section.Props{Title: "Refresh a movie"}) {
-			<form class="form full admin-form" hx-get="/admin/movies" hx-target="#admin-search-results">
-				@input.Text(input.TextProps{Name: "search", Label: "Title", Required: true})
-				@button.Button(button.Props{Type: button.TypeSubmit}) {
-					Search
-				}
-			</form>
-			<div id="admin-search-results"></div>
+			@form.Form(form.Props{
+				Attrs:     templ.Attributes{"hx-get": "/admin/movies"},
+				Submit:    "Search",
+				Search:    true,
+				ResultsID: "admin-search-results",
+			}) {
+				@input.Text(input.TextProps{Name: "search", Label: "Title", Required: true, Search: true})
+			}
 		}
 		@AdminSeriesCreate()
 		@AdminStaleMovies(props.StaleMovies)
