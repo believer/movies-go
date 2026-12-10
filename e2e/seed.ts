@@ -24,3 +24,8 @@ export const antMan: SeedMovie = {
 	imdbId: "tt0478970",
 	path: "/movie/ant-man-7",
 }
+
+/* Bob Bergen's character in Spirited Away, too long for one line beside his
+ * name */
+export const longCharacter =
+	"Frog / Assistant Manager / Radish Spirit / Bathhouse Worker / Foreman / Customer / Guard / Additional Voices (voice)"

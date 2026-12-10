@@ -18,7 +18,7 @@ type OfficialListsProps struct {
 // source is under its name
 templ officialListsRow(l t.List) {
 	@list.Li() {
-		<div class="row" style="--align-items:baseline;">
+		<div class="row">
 			@link.Link(link.Props{Href: l.Href()}) {
 				{ l.Title() }
 			}

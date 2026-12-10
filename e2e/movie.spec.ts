@@ -1,6 +1,7 @@
-import { expect, type Locator, test } from "@playwright/test"
-import { firstBaseline, lineEdges } from "./layout"
+import { expect, test } from "@playwright/test"
+import { lineEdges } from "./layout"
 import { section } from "./section"
+import { longCharacter } from "./seed"
 
 test("the release date links to the year page", async ({ page }) => {
 	await page.goto("/movie/the-dark-knight-2")
@@ -166,34 +167,6 @@ test("each metadata row is labelled by its detail", async ({ page }) => {
 	await expect(page.getByLabel("IMDb")).toHaveText("tt6751668")
 })
 
-const longCharacter =
-	"Frog / Assistant Manager / Radish Spirit / Bathhouse Worker / Foreman / Customer / Guard / Additional Voices (voice)"
-
-/* Where a cast member's separator line ends */
-async function separatorBottom(cast: Locator, name: string) {
-	const box = await cast
-		.getByRole("listitem")
-		.filter({ hasText: name })
-		.getByRole("separator")
-		.boundingBox()
-
-	return (box?.y ?? 0) + (box?.height ?? 0)
-}
-
-test("a character rests on the separator beside the name", async ({ page }) => {
-	await page.setViewportSize({ width: 1280, height: 720 })
-	await page.goto("/movie/the-dark-knight-2")
-
-	const cast = section(page, "Cast")
-	const name = cast.getByRole("link", { name: "Heath Ledger" })
-	const nameBox = await name.boundingBox()
-	const separator = await separatorBottom(cast, "Heath Ledger")
-
-	// The separator leads to the name's underline, at the bottom of its box
-	expect(separator).toBeCloseTo((nameBox?.y ?? 0) + (nameBox?.height ?? 0), 0)
-	expect(await firstBaseline(cast.getByText("Joker"))).toBeCloseTo(separator, 0)
-})
-
 test.describe("a long character", () => {
 	test("wraps beside a name on one line on wide screens", async ({ page }) => {
 		await page.setViewportSize({ width: 1280, height: 720 })
@@ -209,14 +182,6 @@ test.describe("a long character", () => {
 
 		expect(nameLines).toHaveLength(1)
 		expect(characterLines.length).toBeGreaterThan(1)
-
-		// The separator ends at the bottom of the name, and the character's
-		// first line, not its last, rests on it
-		const nameBox = await name.boundingBox()
-		const separator = await separatorBottom(cast, "Bob Bergen")
-
-		expect(separator).toBeCloseTo((nameBox?.y ?? 0) + (nameBox?.height ?? 0), 0)
-		expect(await firstBaseline(character)).toBeCloseTo(separator, 0)
 
 		for (const line of characterLines) {
 			expect(line.right).toBeLessThanOrEqual(

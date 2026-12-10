@@ -39,6 +39,10 @@
   --spacing-8: 32px;
   --spacing-max: calc(infinity * 1px);
 
+  /* How far below the baseline a link's underline is drawn. List rows raise
+   * links by it, so the underline meets the separator. */
+  --underline-offset: var(--spacing-1);
+
   --rounded-sm: 4px;
 
   /* Font */

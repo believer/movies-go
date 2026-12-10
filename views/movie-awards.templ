@@ -202,7 +202,7 @@ templ PersonAwards(props PersonAwardsProps) {
 								}
 							}
 							if award.Detail.Valid {
-								({ award.Detail.String })
+								<span>({ award.Detail.String })</span>
 							}
 							@separator.Separator()
 							<span class="trailing">

@@ -6,24 +6,40 @@
   container-type: inline-size;
   counter-reset: count;
 
+  /* A row's text rests on its separator. Items line up on their first
+   * baselines, and the separator's line starts there. An underline lies on
+   * it instead: an item whose edge beside the separator is a link is raised
+   * by the underline's offset. */
   li:not(:has(.row)),
   li .row {
-    --align-items: flex-end;
+    --raise: calc(-1 * var(--underline-offset));
 
     display: flex;
     column-gap: var(--spacing-4);
-    align-items: var(--align-items, flex-end);
+    align-items: baseline;
     justify-content: space-between;
     list-style: initial;
     counter-increment: count;
 
-    /* No links should place items on baseline */
-    &:not(:has(a)) {
-      --align-items: baseline;
-    }
-
+    /* Without a baseline of its own, it lines up by its bottom edge. Moved
+     * down by its height, its border starts on the baseline. */
     > .separator {
       min-width: 40px;
+      translate: 0 100%;
+    }
+
+    > :is(.link, :has(> .link:last-child)):has(+ .separator),
+    > .separator + :is(.link, :has(> .link:first-child)) {
+      translate: 0 var(--raise);
+    }
+
+    /* A number moves with the title it numbers. :has() can't nest, so this
+     * can't repeat the title's own condition. */
+    &.numbered:has(
+        > .link:first-child,
+        > :first-child > .link:last-child
+      )::before {
+      translate: 0 var(--raise);
     }
 
     &.numbered {
@@ -42,10 +58,15 @@
       content: attr(data-number);
     }
 
+    /* Its text shares the row's baseline, beside icons centered on it */
     .trailing {
       display: flex;
       column-gap: var(--trailing-gap, var(--spacing-2));
-      align-items: center;
+      align-items: baseline;
+
+      > :has(svg) {
+        align-self: center;
+      }
       font-variant-numeric: tabular-nums;
       line-height: 1;
       text-align: right;
@@ -58,37 +79,26 @@
     }
 
     /* A long value, like a character with many roles, wraps beside the name
-     * instead of overflowing and squeezing the name onto two lines. The name
-     * lines up with its first line. */
+     * instead of overflowing and squeezing the name onto two lines. Its first
+     * line is the one on the separator. */
     &.wrapped {
-      --align-items: flex-start;
-
       > :first-child {
         flex-shrink: 0;
       }
 
-      /* As tall as the name, so its bottom border meets the name's underline */
-      > .separator {
-        height: 1lh;
-        border-width: 0 0 1px;
-      }
-
-      /* Its first line rests on the separator: trimmed to the top of its
-       * capitals, then moved down by a line less their height. Trimmed at
-       * its baseline too, one line stays as tall as the name. text-box
-       * needs a block, not a flex container. */
       .trailing {
         display: block;
-        margin-top: calc(1lh - 1cap);
         line-height: inherit;
-        text-box: trim-both cap alphabetic;
         text-wrap: pretty;
         white-space: normal;
       }
     }
 
     @container (width <= 400px) {
+      /* Stacked, with no separator to meet */
       &.wrapped {
+        --raise: 0px;
+
         flex-direction: column;
         row-gap: var(--spacing-1);
         align-items: flex-start;
@@ -98,8 +108,6 @@
         }
 
         .trailing {
-          margin-top: 0;
-          text-box: none;
           text-align: left;
         }
       }
