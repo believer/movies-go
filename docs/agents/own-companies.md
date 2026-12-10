@@ -8,10 +8,10 @@ Pairs are keyed by TMDB IDs, not rows. A pair shows up as soon as movie intake a
 
 1. Regenerate it from the repo root: `go run ./cmd/sync-own-companies -fetch`. Don't edit it by hand: the next fetch overwrites it.
 2. Review the diff. Each line is `<person> <company> <founded|owned|founded,owned> # <person name>, <company name>`. A name that is a Q-ID has no English label on Wikidata.
-3. Dry-run it against the production backup in `postgres_local` (`make db-up` loads it):
+3. Dry-run it against a copy of the production backup, migrated by your checkout: `make bench-db` builds one and prints its name (`make db-up` loads the backup). The backup itself lacks any table production hasn't migrated to yet.
 
    ```sh
-   DATABASE_URL='postgres://admin:password@localhost:5432/movies?sslmode=disable' go run ./cmd/sync-own-companies -dry-run
+   DATABASE_URL='postgres://admin:password@localhost:5432/<bench db>?sslmode=disable' go run ./cmd/sync-own-companies -dry-run
    ```
 
    It prints how many pairs would be added, updated and removed. Paste the output into the PR.

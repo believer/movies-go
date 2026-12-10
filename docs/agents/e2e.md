@@ -16,6 +16,7 @@ Playwright specs live in `e2e/`. The comments above `e2e` and `e2e-db` in the `M
 - Tests that write log in as a fresh user through the `user` fixture in `e2e/fixtures.ts`.
 - TMDB responses come from `e2e/tmdb/fixtures/`, keyed by request path. A new Movie intake test needs a movie of its own there.
 - A language page's heading is the native name: the link on a movie page reads "French", the heading "Français".
+- A list row's text can end in whitespace, such as a Production companies row without founders: `"Syncopy "`. End a regex for the whole row with `\s*$`.
 - `getByLabel("<Detail>")` returns a metadata row's whole value. Narrow it with `.getByRole("link")` when the row also holds buttons, like My rating for a logged-in user.
 - A case an open bug breaks is a `test.fixme` whose title names the issue, e.g. `"a re-rated movie shows the latest Rating (#73)"`. The PR that fixes the bug turns it into a `test`.
 
