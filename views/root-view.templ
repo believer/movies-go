@@ -30,7 +30,7 @@ type RootViewProps struct {
 
 templ rootViewRow(item RootViewItem) {
 	@list.Li() {
-		<div class="row" style="--align-items:baseline;">
+		<div class="row">
 			@link.Link(link.Props{Href: item.Href()}) {
 				{ item.Title() }
 			}

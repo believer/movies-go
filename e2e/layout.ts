@@ -14,18 +14,37 @@ export function lineEdges(locator: Locator) {
 	})
 }
 
-/* Where an element's first line of text sits. An empty inline without a font
- * size collapses onto the baseline, and unlike an inline-block it adds no
- * place to wrap the line. In a flex container the probe would be a flex item
- * of its own, so measure a block. */
+/* Where the first line of an element's text sits, and where an underline on
+ * it is drawn: text-underline-offset below the baseline, in every browser.
+ *
+ * An empty inline without a font size collapses onto the baseline. It goes in
+ * a span wrapped around the first text, so it adds no place to wrap the line
+ * and, in a flex container such as a link, no flex item of its own: the span
+ * takes the place of the text's anonymous one. */
 export function firstBaseline(locator: Locator) {
 	return locator.evaluate((element) => {
+		const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, {
+			acceptNode: (node) =>
+				node.textContent?.trim()
+					? NodeFilter.FILTER_ACCEPT
+					: NodeFilter.FILTER_REJECT,
+		})
+		const text = walker.nextNode()
+		if (!text?.parentElement) throw new Error("No text to measure")
+
+		const wrapper = document.createElement("span")
 		const probe = document.createElement("span")
 		probe.style.fontSize = "0"
-		element.prepend(probe)
-		const { bottom } = probe.getBoundingClientRect()
-		probe.remove()
+		text.replaceWith(wrapper)
+		wrapper.append(probe, text)
 
-		return bottom
+		const baseline = probe.getBoundingClientRect().bottom
+		const offset = Number.parseFloat(
+			getComputedStyle(text.parentElement).textUnderlineOffset
+		)
+
+		wrapper.replaceWith(text)
+
+		return { baseline, underline: baseline + (offset || 0) }
 	})
 }

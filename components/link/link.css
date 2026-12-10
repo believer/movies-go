@@ -10,7 +10,7 @@
   text-decoration-thickness: 1px;
   text-decoration-style: dashed;
   text-decoration-color: var(--color, var(--color-content-primary));
-  text-underline-offset: var(--spacing-1);
+  text-underline-offset: var(--underline-offset);
   transition: text-decoration-color 150ms ease-in;
 
   &:hover {
