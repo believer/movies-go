@@ -182,6 +182,46 @@ function lineEdges(locator: Locator) {
 	})
 }
 
+/* Where an element's first line of text sits. An empty inline without a font
+ * size collapses onto the baseline, and unlike an inline-block it adds no
+ * place to wrap the line. */
+function firstBaseline(locator: Locator) {
+	return locator.evaluate((element) => {
+		const probe = document.createElement("span")
+		probe.style.fontSize = "0"
+		element.prepend(probe)
+		const { bottom } = probe.getBoundingClientRect()
+		probe.remove()
+
+		return bottom
+	})
+}
+
+/* Where a cast member's separator line ends */
+async function separatorBottom(cast: Locator, name: string) {
+	const box = await cast
+		.getByRole("listitem")
+		.filter({ hasText: name })
+		.getByRole("separator")
+		.boundingBox()
+
+	return (box?.y ?? 0) + (box?.height ?? 0)
+}
+
+test("a character rests on the separator beside the name", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 720 })
+	await page.goto("/movie/the-dark-knight-2")
+
+	const cast = section(page, "Cast")
+	const name = cast.getByRole("link", { name: "Heath Ledger" })
+	const nameBox = await name.boundingBox()
+	const separator = await separatorBottom(cast, "Heath Ledger")
+
+	// The separator leads to the name's underline, at the bottom of its box
+	expect(separator).toBeCloseTo((nameBox?.y ?? 0) + (nameBox?.height ?? 0), 0)
+	expect(await firstBaseline(cast.getByText("Joker"))).toBeCloseTo(separator, 0)
+})
+
 test.describe("a long character", () => {
 	test("wraps beside a name on one line on wide screens", async ({ page }) => {
 		await page.setViewportSize({ width: 1280, height: 720 })
@@ -197,21 +237,14 @@ test.describe("a long character", () => {
 
 		expect(nameLines).toHaveLength(1)
 		expect(characterLines.length).toBeGreaterThan(1)
-		// The name sits beside the character's first line, not its last
-		expect(nameLines[0].bottom).toBeCloseTo(characterLines[0].bottom, -1)
 
-		// The separator leads to the name's underline, at the bottom of its box
+		// The separator ends at the bottom of the name, and the character's
+		// first line, not its last, rests on it
 		const nameBox = await name.boundingBox()
-		const separatorBox = await cast
-			.getByRole("listitem")
-			.filter({ hasText: "Bob Bergen" })
-			.getByRole("separator")
-			.boundingBox()
+		const separator = await separatorBottom(cast, "Bob Bergen")
 
-		expect(separatorBox?.y ?? 0).toBeCloseTo(
-			(nameBox?.y ?? 0) + (nameBox?.height ?? 0) - (separatorBox?.height ?? 0),
-			0
-		)
+		expect(separator).toBeCloseTo((nameBox?.y ?? 0) + (nameBox?.height ?? 0), 0)
+		expect(await firstBaseline(character)).toBeCloseTo(separator, 0)
 
 		for (const line of characterLines) {
 			expect(line.right).toBeLessThanOrEqual(

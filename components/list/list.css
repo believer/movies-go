@@ -73,8 +73,15 @@
         border-width: 0 0 1px;
       }
 
+      /* Its first line rests on the separator: trimmed to the top of its
+       * capitals, then moved down by a line less their height. Trimmed at
+       * its baseline too, one line stays as tall as the name. text-box
+       * needs a block, not a flex container. */
       .trailing {
+        display: block;
+        margin-top: calc(1lh - 1cap);
         line-height: inherit;
+        text-box: trim-both cap alphabetic;
         text-wrap: pretty;
         white-space: normal;
       }
@@ -91,6 +98,8 @@
         }
 
         .trailing {
+          margin-top: 0;
+          text-box: none;
           text-align: left;
         }
       }
