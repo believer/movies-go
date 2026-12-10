@@ -2,7 +2,6 @@ package db
 
 import (
 	"believer/movies/types"
-	"fmt"
 	"strconv"
 	"testing"
 
@@ -111,44 +110,44 @@ func TestGetCompanyOwners(t *testing.T) {
 	})
 }
 
-func TestCastOwnCompanies(t *testing.T) {
-	t.Run("names the cast members' own companies that produced the movie", func(t *testing.T) {
+func TestMovieCompanyOwners(t *testing.T) {
+	t.Run("names each production company's founders and owners, whatever their credit", func(t *testing.T) {
 		ts := setupOwnCompany(t)
 		movie := ts.movie(t, "Grown Ups")
 		madison := ts.company(t, "Happy Madison")
-		bigs := ts.company(t, "Bigs")
-		notThisOne := ts.company(t, "Not this one")
-		ts.produce(t, movie, madison, bigs)
+		columbia := ts.company(t, "Columbia")
+		elsewhere := ts.company(t, "Elsewhere")
+		ts.produce(t, movie, madison, columbia)
 
-		sandler := ts.person(t, "Adam Sandler", 2)
-		rock := ts.person(t, "Chris Rock", 1)
-		// Owns a company that produced the movie, but directed it
-		director := ts.person(t, "Director", 0)
-		ts.cast(t, movie, sandler, rock)
-		ts.credit(t, movie, director, "director")
+		sandler := ts.person(t, "Adam Sandler", 0)
+		giarraputo := ts.person(t, "Jack Giarraputo", 0)
+		other := ts.person(t, "Other", 0)
+		// Sandler acted, Giarraputo has no credit on the movie
+		ts.cast(t, movie, sandler)
 
+		// Added out of name order
 		ts.own(t, sandler, madison, true, true)
-		ts.own(t, sandler, bigs, true, false)
-		ts.own(t, rock, notThisOne, true, false)
-		ts.own(t, director, madison, true, false)
+		ts.own(t, giarraputo, madison, true, false)
+		ts.own(t, other, elsewhere, true, false)
 
-		cast, _, err := NewMovieRepository(ts.db).Cast(strconv.Itoa(movie))
+		got, err := NewMovieRepository(ts.db).GetByID(strconv.Itoa(movie), "1")
 
 		require.NoError(t, err)
 
-		owned := map[string][]string{}
+		owners := map[string][]string{}
 
-		for _, job := range cast {
-			for _, p := range job.People {
-				owned[fmt.Sprintf("%s %s", job.Job, p.Name)] = p.OwnCompanies
+		for _, c := range got.ProductionCompanies {
+			owners[c.Name] = []string{}
+
+			for _, o := range c.Owners {
+				owners[c.Name] = append(owners[c.Name], o.Name)
 			}
 		}
 
 		assert.Equal(t, map[string][]string{
-			"Cast Adam Sandler": {"Bigs", "Happy Madison"},
-			"Cast Chris Rock":   nil,
-			"Director Director": nil,
-		}, owned)
+			"Columbia":      {},
+			"Happy Madison": {"Adam Sandler", "Jack Giarraputo"},
+		}, owners)
 	})
 }
 

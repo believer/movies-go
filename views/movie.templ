@@ -11,6 +11,7 @@ import (
 	"believer/movies/components/review"
 	"believer/movies/components/section"
 	"believer/movies/components/seen"
+	"believer/movies/components/separator"
 	"believer/movies/types"
 	"fmt"
 	"strconv"
@@ -154,6 +155,21 @@ templ Movie(props MovieProps) {
 						@list.Li(list.LiProps{Class: "wrapped"}) {
 							@link.Link(link.Props{Href: c.LinkTo()}) {
 								{ c.Name }
+							}
+							if len(c.Owners) > 0 {
+								@separator.Separator()
+								<div class="trailing">
+									<span>
+										for i, owner := range c.Owners {
+											if i > 0 {
+												{ ", " }
+											}
+											@link.Link(link.Props{Href: owner.LinkTo()}) {
+												{ owner.Name }
+											}
+										}
+									</span>
+								</div>
 							}
 						}
 					}

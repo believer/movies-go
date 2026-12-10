@@ -16,11 +16,15 @@ import (
 	"strings"
 )
 
-// file is generated from Wikidata by cmd/sync-own-companies -fetch, so the
-// binary needs no file beside it to sync.
-//
-//go:embed own-companies.txt
-var file []byte
+// fetched is generated from Wikidata by cmd/sync-own-companies -fetch, and
+// manual holds the pairs Wikidata lacks or has wrong, kept by hand. Both are
+// embedded, so the binary needs no file beside it to sync.
+var (
+	//go:embed own-companies.txt
+	fetched []byte
+	//go:embed manual.txt
+	manual []byte
+)
 
 // OwnCompany is a person who founded or owns a production company, by their
 // TMDB IDs.
@@ -48,9 +52,50 @@ func (o OwnCompany) relation() string {
 
 type pair struct{ person, company int }
 
-// All returns the pairs in the embedded file.
+// All returns the pairs in both embedded files.
 func All() ([]OwnCompany, error) {
-	return Parse(file)
+	fromWikidata, err := Parse(fetched)
+
+	if err != nil {
+		return nil, fmt.Errorf("own-companies.txt: %w", err)
+	}
+
+	byHand, err := Parse(manual)
+
+	if err != nil {
+		return nil, fmt.Errorf("manual.txt: %w", err)
+	}
+
+	return merge(fromWikidata, byHand), nil
+}
+
+// merge adds the manual pairs to the fetched ones. A manual pair replaces a
+// fetched pair of the same person and company.
+func merge(fetched, manual []OwnCompany) []OwnCompany {
+	byPair := make(map[pair]OwnCompany, len(manual))
+
+	for _, o := range manual {
+		byPair[pair{o.PersonID, o.CompanyID}] = o
+	}
+
+	all := make([]OwnCompany, 0, len(fetched)+len(manual))
+
+	for _, o := range fetched {
+		if m, ok := byPair[pair{o.PersonID, o.CompanyID}]; ok {
+			o = m
+			delete(byPair, pair{o.PersonID, o.CompanyID})
+		}
+
+		all = append(all, o)
+	}
+
+	for _, o := range manual {
+		if _, ok := byPair[pair{o.PersonID, o.CompanyID}]; ok {
+			all = append(all, o)
+		}
+	}
+
+	return all
 }
 
 // Parse reads a file with a pair per line: a TMDB person ID, a TMDB company

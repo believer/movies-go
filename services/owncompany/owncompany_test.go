@@ -71,11 +71,34 @@ func TestFormat(t *testing.T) {
 }
 
 func TestAll(t *testing.T) {
-	t.Run("parses the embedded file", func(t *testing.T) {
+	t.Run("parses the fetched and the manual file", func(t *testing.T) {
 		all, err := All()
 
 		require.NoError(t, err)
+		// Adam Sandler and Happy Madison, from Wikidata
 		assert.Contains(t, all, OwnCompany{PersonID: 19292, CompanyID: 878, Founded: true, Owned: true})
+		// Christopher Nolan and Syncopy, added by hand
+		assert.Contains(t, all, OwnCompany{PersonID: 525, CompanyID: 9996, Founded: true})
+	})
+}
+
+func TestMerge(t *testing.T) {
+	t.Run("adds the manual pairs, which win over a fetched pair", func(t *testing.T) {
+		fetched := []OwnCompany{
+			{PersonID: 488, CompanyID: 56, Founded: true},
+			{PersonID: 489, CompanyID: 56, Founded: true},
+		}
+		manual := []OwnCompany{
+			// Wikidata has Kennedy as founder only
+			{PersonID: 489, CompanyID: 56, Founded: true, Owned: true},
+			{PersonID: 525, CompanyID: 9996, Founded: true},
+		}
+
+		assert.Equal(t, []OwnCompany{
+			{PersonID: 488, CompanyID: 56, Founded: true},
+			{PersonID: 489, CompanyID: 56, Founded: true, Owned: true},
+			{PersonID: 525, CompanyID: 9996, Founded: true},
+		}, merge(fetched, manual))
 	})
 }
 

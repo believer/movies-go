@@ -1,0 +1,130 @@
+# People who founded or own a production company, kept by hand for pairs
+# Wikidata lacks or has wrong: a TMDB person ID, a TMDB company ID and
+# founded, owned or founded,owned. A pair here replaces the same pair in
+# own-companies.txt, and cmd/sync-own-companies -fetch never touches this
+# file. See docs/agents/own-companies.md.
+
+# Syncopy
+525 9996 founded # Christopher Nolan
+556 9996 founded # Emma Thomas
+
+# Appian Way
+6193 562 founded # Leonardo DiCaprio
+
+# Bad Robot
+15344 11461 founded # J.J. Abrams
+
+# Red Hour
+7399 2932 founded # Ben Stiller
+22302 2932 founded # Stuart Cornfeld
+
+# Escape Artists
+29 1423 founded # Steve Tisch
+51612 1423 founded # Todd Black
+51613 1423 founded # Jason Blumenthal
+
+# Scott Free Productions
+578 221347 founded # Ridley Scott
+893 221347 founded # Tony Scott
+
+# Kevin Feige Productions
+10850 176762 founded # Kevin Feige
+
+# Marv
+957 5374 founded # Matthew Vaughn
+
+# Seven Bucks Productions
+18918 73669 founded # Dwayne Johnson
+1039217 73669 founded # Dany Garcia
+
+# Mike Zoss Productions
+1223 2092 founded # Joel Coen
+1224 2092 founded # Ethan Coen
+
+# Killer Films
+2862 1422 founded # Christine Vachon
+57427 1422 founded # Pamela Koffler
+
+# Ghoulardi Film Company
+4762 178 founded # Paul Thomas Anderson
+
+# Kennedy Miller Productions
+20629 2537 founded # George Miller
+951895 2537 founded # Byron Kennedy
+
+# The Zanuck Company
+1297 80 founded # Richard D. Zanuck
+5707 80 founded # Lili Fini Zanuck
+
+# Pascal Pictures
+1425616 84041 founded # Amy Pascal
+
+# Working Title Films
+2236 221513 founded # Tim Bevan
+18073 221513 founded # Sarah Radclyffe
+
+# Don Simpson/Jerry Bruckheimer Films
+771 10288 founded # Don Simpson
+770 10288 founded # Jerry Bruckheimer
+
+# Jack Rollins & Charles H. Joffe Productions
+6994 13309 founded # Jack Rollins
+6993 13309 founded # Charles H. Joffe
+
+# Dickhouse Productions
+9656 6328 founded # Johnny Knoxville
+56578 6328 founded # Jeff Tremaine
+5953 6328 founded # Spike Jonze
+
+# Brandywine Productions
+1723 401 founded # Walter Hill
+915 401 founded # David Giler
+5053 401 founded # Gordon Carroll
+
+# Spyglass Entertainment
+4504 158 founded # Roger Birnbaum
+4507 158 founded # Gary Barber
+
+# Roger Birnbaum Productions
+4504 961 founded # Roger Birnbaum
+
+# Birnbaum/Barber Productions
+4504 58262 founded # Roger Birnbaum
+4507 58262 founded # Gary Barber
+
+# Mace Neufeld Productions
+4611 2767 founded # Mace Neufeld
+
+# Winkler Films
+11472 8880 founded # Irwin Winkler
+
+# Parkes+MacDonald Production
+2212 384 founded # Walter F. Parkes
+8701 384 founded # Laurie MacDonald
+
+# Emmett/Furla Films
+17211 214742 founded # Randall Emmett
+17210 214742 founded # George Furla
+
+# Bluegrass Films
+19282 13778 founded # Scott Stuber
+
+# New Regency Pictures
+376 10104 founded # Arnon Milchan
+
+# RatPac Entertainment
+11091 41624 founded # Brett Ratner
+1361169 41624 founded # James Packer
+
+# Thunder Road
+67759 3528 founded # Basil Iwanyk
+
+# Zentropa Entertainments
+42 76 founded # Lars von Trier
+1174 76 founded # Peter Aalbæk Jensen
+
+# Morgan Creek Entertainment
+4700 10210 founded # James G. Robinson
+
+# Endgame Entertainment
+52159 1205 founded # James D. Stern

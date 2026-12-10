@@ -1,6 +1,6 @@
 # Own companies
 
-An Own company (`GLOSSARY.md`) comes from Wikidata: a company with a TMDB company ID (P11806) founded by (P112) or owned by (P127) a person with a TMDB person ID (P4985). The pairs live in `services/owncompany/own-companies.txt`, embedded in the binary, and `cmd/sync-own-companies` makes the `own_company` table match the file. The app never calls Wikidata.
+An Own company (`GLOSSARY.md`) comes from Wikidata: a company with a TMDB company ID (P11806) founded by (P112) or owned by (P127) a person with a TMDB person ID (P4985). The pairs live in two files in `services/owncompany/`, embedded in the binary: `own-companies.txt`, generated from Wikidata, and `manual.txt`, kept by hand. `cmd/sync-own-companies` makes the `own_company` table match both. The app never calls Wikidata.
 
 Pairs are keyed by TMDB IDs, not rows. A pair shows up as soon as movie intake adds its person and company, without another sync, and the file holds pairs whose person or company the diary doesn't have yet.
 
@@ -18,6 +18,12 @@ Pairs are keyed by TMDB IDs, not rows. A pair shows up as soon as movie intake a
 
 The maintainer runs the sync against production after the PR merges. Agents never point `DATABASE_URL` at production.
 
-## Fixing a wrong pair
+## Adding a pair by hand
 
-Fix it on Wikidata, then refresh the file. A pair Wikidata has wrong stays wrong in the file until Wikidata changes.
+Add a pair Wikidata lacks to `manual.txt`, in the same format, grouped under a `# <company>` comment with the person's name after each line. A company is often missing because its Wikidata item has no TMDB company ID, as Syncopy's has none.
+
+- Take both IDs from TMDB, or from `person.original_id` and `production_company.tmdb_id` in the production backup. TMDB can have two companies of the same name, such as Working Title Films 10163 and 221513: add the pair for the one the diary's movies use.
+- Check that a name matches the right person: two people can share a name.
+- A pair in `manual.txt` replaces the same pair from Wikidata, so it also corrects a wrong relation. It can't remove a pair: fix that on Wikidata, then refresh the file.
+
+Dry-run the sync as above, and paste the output into the PR.

@@ -52,31 +52,25 @@ test("a production company page without founders names none", async ({
 	await expect(page.getByText(/Founded by|Owned by/)).toHaveCount(0)
 })
 
-test("the cast marks an actor in a movie of their own company", async ({
-	page,
-}) => {
+test("a movie's production companies name their founders", async ({ page }) => {
 	await page.goto("/movie/inception-3")
 
-	await expect(
-		section(page, "Cast", true)
-			.getByRole("listitem")
-			.filter({ hasText: "Leonardo DiCaprio" })
-	).toHaveText(/^Leonardo DiCaprio\s*Own company\s*Cobb$/)
-})
+	const companies = section(page, "Production companies", true)
 
-test("the cast marks no one whose company didn't produce the movie", async ({
-	page,
-}) => {
-	await page.goto("/movie/the-dark-knight-2")
+	// Leonardo DiCaprio founded Appian Way, while the seed has no founder for
+	// the other companies
+	await expect(companies.getByRole("listitem")).toHaveText([
+		/^Appian Way\s*Leonardo DiCaprio$/,
+		/^Legendary Pictures\s*$/,
+		/^Syncopy\s*$/,
+		/^Warner Bros\. Pictures\s*$/,
+	])
+
+	await companies.getByRole("link", { name: "Leonardo DiCaprio" }).click()
 
 	await expect(
-		section(page, "Cast", true)
-			.getByRole("listitem")
-			.filter({ hasText: "Christian Bale" })
+		page.getByRole("heading", { name: "Leonardo DiCaprio", level: 1 })
 	).toBeVisible()
-	await expect(
-		section(page, "Cast", true).getByText("Own company")
-	).toHaveCount(0)
 })
 
 test("stats rank actors by their own productions", async ({ page }) => {

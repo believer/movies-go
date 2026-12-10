@@ -94,9 +94,17 @@ SELECT
     r.rating,
     COALESCE(ARRAY_TO_JSON(ARRAY (
                 SELECT
-                    jsonb_build_object('id', id::text, 'name', name)
+                    jsonb_build_object('id', id::text, 'name', name, 'owners', (
+                            -- The company's Own company people, whatever
+                            -- their credit on the movie
+                            SELECT
+                                COALESCE(jsonb_agg(jsonb_build_object('id', p.id::text, 'name', p.name) ORDER BY p.name, p.id), '[]')
+                            FROM own_company o
+                            JOIN person p ON p.original_id = o.person_tmdb_id
+                            WHERE
+                                o.company_tmdb_id = uniq_pc.tmdb_id))
                 FROM ( SELECT DISTINCT ON (pc.id)
-                        pc.id, pc.name
+                        pc.id, pc.name, pc.tmdb_id
                     FROM production_company pc
                     JOIN movie_company mc2 ON mc2.company_id = pc.id
                     WHERE
@@ -312,60 +320,7 @@ ORDER BY
 		}
 	}
 
-	if err := r.addOwnCompanies(id, updatedCastOrCrew); err != nil {
-		return nil, false, err
-	}
-
 	return updatedCastOrCrew, hasCharacters, nil
-}
-
-// addOwnCompanies names, for each cast member, their own companies that
-// produced the movie
-func (r *MovieRepository) addOwnCompanies(id string, castOrCrew []views.CastDTO) error {
-	var owners []struct {
-		PersonID  int32          `db:"person_id"`
-		Companies pq.StringArray `db:"companies"`
-	}
-
-	err := r.db.Select(&owners, `
-SELECT
-    mp.person_id,
-    ARRAY_AGG(pc.name ORDER BY pc.name, pc.id) AS companies
-FROM
-    movie_person AS mp
-    INNER JOIN person AS p ON p.id = mp.person_id
-    INNER JOIN own_company AS o ON o.person_tmdb_id = p.original_id
-    INNER JOIN production_company AS pc ON pc.tmdb_id = o.company_tmdb_id
-    INNER JOIN movie_company AS mc ON mc.company_id = pc.id
-        AND mc.movie_id = mp.movie_id
-WHERE
-    mp.movie_id = $1
-    AND mp.job = 'cast'
-GROUP BY
-    mp.person_id
-		`, id)
-
-	if err != nil || len(owners) == 0 {
-		return err
-	}
-
-	companies := make(map[int32][]string, len(owners))
-
-	for _, o := range owners {
-		companies[o.PersonID] = o.Companies
-	}
-
-	for _, job := range castOrCrew {
-		if job.Job != "Cast" {
-			continue
-		}
-
-		for i, person := range job.People {
-			job.People[i].OwnCompanies = companies[person.ID]
-		}
-	}
-
-	return nil
 }
 
 func zipCast(names []string, ids []int32, characters []string) []views.CastAndCrewDTO {
