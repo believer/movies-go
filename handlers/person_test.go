@@ -74,6 +74,7 @@ func TestGetPersonByID(t *testing.T) {
 				m.On("GetPersonByID", "1", "user-123").Return(person, nil)
 				m.On("GetGroupedAwards", "1", db.AcademyAward).Return(academy, 4, order, nil)
 				m.On("GetGroupedAwards", "1", db.Bafta).Return(baftas, 0, order, nil)
+				m.On("GetOwnCompanies", "1", "user-123").Return([]types.OwnCompany{{ID: 1, Name: "Plan B Entertainment", Founded: true}}, nil)
 			},
 			expectedCode: http.StatusOK,
 		},
@@ -108,6 +109,17 @@ func TestGetPersonByID(t *testing.T) {
 				m.On("GetPersonByID", "1", "user-123").Return(person, nil)
 				m.On("GetGroupedAwards", "1", db.AcademyAward).Return(academy, 4, order, nil)
 				m.On("GetGroupedAwards", "1", db.Bafta).Return(baftas, 0, order, fmt.Errorf("Test"))
+			},
+			expectedCode: http.StatusInternalServerError,
+		},
+		{
+			name: "handles own companies error",
+			url:  "/person/brad-pitt-1",
+			mockSetup: func(m *mocks.MockPersonQuerier) {
+				m.On("GetPersonByID", "1", "user-123").Return(person, nil)
+				m.On("GetGroupedAwards", "1", db.AcademyAward).Return(academy, 4, order, nil)
+				m.On("GetGroupedAwards", "1", db.Bafta).Return(baftas, 0, order, nil)
+				m.On("GetOwnCompanies", "1", "user-123").Return(nil, fmt.Errorf("Test"))
 			},
 			expectedCode: http.StatusInternalServerError,
 		},

@@ -36,6 +36,7 @@ type ProductionCompanyQuerier interface {
 	GetProductionCompanyName(id string) (TableName, error)
 	GetProductionCompanyMovies(id, userID string, offset int) (types.Movies, error)
 	GetProductionCompanyStats(userID, year string) ([]types.ListItem, error)
+	GetCompanyOwners(id string) ([]types.CompanyOwner, error)
 }
 
 type ProductionCompanyRepository struct {
@@ -68,6 +69,12 @@ func (r *ProductionCompanyRepository) GetProductionCompanyStats(userID, year str
 	var stats []types.ListItem
 	err := r.db.Select(&stats, productionCompanyStatsQuery, userID, year)
 	return stats, err
+}
+
+func (r *ProductionCompanyRepository) GetCompanyOwners(id string) ([]types.CompanyOwner, error) {
+	owners := []types.CompanyOwner{}
+	err := r.db.Select(&owners, companyOwnersQuery, id)
+	return owners, err
 }
 
 // Queries
@@ -133,3 +140,20 @@ ORDER BY
     count DESC
 LIMIT 10
 	`
+
+const companyOwnersQuery = `
+SELECT
+    p.id,
+    p.name,
+    o.founded,
+    o.owned
+FROM
+    production_company AS pc
+    INNER JOIN own_company AS o ON o.company_tmdb_id = pc.tmdb_id
+    INNER JOIN person AS p ON p.original_id = o.person_tmdb_id
+WHERE
+    pc.id = $1
+ORDER BY
+    p.name,
+    p.id
+`

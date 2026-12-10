@@ -693,3 +693,13 @@ func (h *StatsHandler) GetActorDirectorPairs(c *fiber.Ctx) error {
 
 	return Render(c, views.ActorDirectorPairs(pairs))
 }
+
+func (h *StatsHandler) GetOwnProductions(c *fiber.Ctx) error {
+	items, err := h.repo.GetOwnProductions(NewRequest(c).UserID())
+
+	if err != nil {
+		return err
+	}
+
+	return Render(c, views.OwnProductions(items))
+}

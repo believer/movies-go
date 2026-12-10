@@ -7,12 +7,16 @@ import (
 	"believer/movies/components/separator"
 	"believer/movies/slug"
 	"fmt"
+	"strings"
 )
 
 type CastAndCrewDTO struct {
 	Name      string `json:"name"`
 	ID        int32  `json:"id"`
 	Character string `json:"character"`
+	// OwnCompanies are the cast member's own companies that produced the
+	// movie
+	OwnCompanies []string `json:"ownCompanies,omitempty"`
 }
 
 func (p CastAndCrewDTO) LinkTo() string {
@@ -30,8 +34,22 @@ templ CastList(castOrCrew []CastDTO, hasCharacters bool) {
 			@list.Ol() {
 				for _, person := range job.People {
 					@list.Li(list.LiProps{Class: "wrapped"}) {
-						@link.Link(link.Props{Href: person.LinkTo()}) {
-							{ person.Name }
+						if len(person.OwnCompanies) > 0 {
+							<span class="own-company-cast">
+								@link.Link(link.Props{Href: person.LinkTo()}) {
+									{ person.Name }
+								}
+								<span
+									class="own-company"
+									title={ fmt.Sprintf("Produced by %s, which %s founded or owns", strings.Join(person.OwnCompanies, " and "), person.Name) }
+								>
+									Own company
+								</span>
+							</span>
+						} else {
+							@link.Link(link.Props{Href: person.LinkTo()}) {
+								{ person.Name }
+							}
 						}
 						if person.Character != "" {
 							@separator.Separator()

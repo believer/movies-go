@@ -52,19 +52,26 @@ func (h *ProductionCompanyHandler) GetProductionCompany(c *fiber.Ctx) error {
 		return err
 	}
 
+	owners, err := h.repo.GetCompanyOwners(id)
+
+	if err != nil {
+		return err
+	}
+
 	if req.IsJSON() {
 		return c.JSON(map[string]any{
 			"company": company,
 			"movies":  movies,
+			"owners":  owners,
 		})
 	}
 
-	return Render(c, views.ListView(views.ListViewProps{
+	return Render(c, views.ProductionCompany(views.ListViewProps{
 		EmptyState: "No movies for this production company",
 		Name:       company.Name,
 		NextPage:   fmt.Sprintf("/production-company/%s?page=%d", id, req.Page()+1),
 		Movies:     movies,
-	}))
+	}, owners))
 }
 
 func (h *ProductionCompanyHandler) GetProductionCompanyStats(c *fiber.Ctx) error {

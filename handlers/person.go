@@ -42,6 +42,12 @@ func (h *PersonHandler) GetPersonByID(c *fiber.Ctx) error {
 		return err
 	}
 
+	ownCompanies, err := h.repo.GetOwnCompanies(id, req.UserID())
+
+	if err != nil {
+		return err
+	}
+
 	fields := []int{
 		len(person.Cast),
 		len(person.Director),
@@ -63,7 +69,8 @@ func (h *PersonHandler) GetPersonByID(c *fiber.Ctx) error {
 				"academyAwards": academyAwards,
 				"baftas":        baftas,
 			},
-			"person": person,
+			"ownCompanies": ownCompanies,
+			"person":       person,
 		})
 	}
 
@@ -74,6 +81,7 @@ func (h *PersonHandler) GetPersonByID(c *fiber.Ctx) error {
 		Baftas:             baftas,
 		BaftaOrder:         baftaOrder,
 		BaftasWon:          baftaWins,
+		OwnCompanies:       ownCompanies,
 		Person:             person,
 		TotalCredits:       totalCredits,
 	}))
