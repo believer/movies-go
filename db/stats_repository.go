@@ -33,6 +33,7 @@ type StatsQuerier interface {
 	GetIMDbComparison(userID string) (types.IMDbComparison, error)
 	GetStreaks(userID string) (types.Streaks, error)
 	GetActorDirectorPairs(userID string) ([]types.PersonPair, error)
+	GetOwnProductions(userID string) ([]types.ListItem, error)
 }
 
 type StatsRepository struct {
@@ -813,4 +814,45 @@ ORDER BY
     p.director_id
 	`, userID)
 	return pairs, err
+}
+
+// GetOwnProductions ranks actors by the watched movies they acted in that
+// their own companies produced.
+func (r *StatsRepository) GetOwnProductions(userID string) ([]types.ListItem, error) {
+	var items []types.ListItem
+	err := r.db.Select(&items, `
+WITH own AS (
+    SELECT
+        mp.person_id,
+        COUNT(DISTINCT w.movie_id) AS count
+    FROM
+        watched_movie AS w
+        INNER JOIN movie_person AS mp ON mp.movie_id = w.movie_id
+            AND mp.job = 'cast'
+        INNER JOIN person AS p ON p.id = mp.person_id
+        INNER JOIN own_company AS o ON o.person_tmdb_id = p.original_id
+        INNER JOIN production_company AS pc ON pc.tmdb_id = o.company_tmdb_id
+        INNER JOIN movie_company AS mc ON mc.company_id = pc.id
+            AND mc.movie_id = w.movie_id
+    WHERE
+        w.user_id = $1
+    GROUP BY
+        mp.person_id
+    ORDER BY
+        count DESC,
+        mp.person_id
+    LIMIT 10
+)
+SELECT
+    p.id,
+    p.name,
+    o.count
+FROM
+    own AS o
+    INNER JOIN person AS p ON p.id = o.person_id
+ORDER BY
+    o.count DESC,
+    p.id
+	`, userID)
+	return items, err
 }

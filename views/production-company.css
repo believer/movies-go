@@ -1,0 +1,7 @@
+.company-owners {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--spacing-1);
+  font-size: var(--text-sm);
+  color: var(--color-content-secondary);
+}

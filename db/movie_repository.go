@@ -94,9 +94,17 @@ SELECT
     r.rating,
     COALESCE(ARRAY_TO_JSON(ARRAY (
                 SELECT
-                    jsonb_build_object('id', id::text, 'name', name)
+                    jsonb_build_object('id', id::text, 'name', name, 'owners', (
+                            -- The company's Own company people, whatever
+                            -- their credit on the movie
+                            SELECT
+                                COALESCE(jsonb_agg(jsonb_build_object('id', p.id::text, 'name', p.name) ORDER BY p.name, p.id), '[]')
+                            FROM own_company o
+                            JOIN person p ON p.original_id = o.person_tmdb_id
+                            WHERE
+                                o.company_tmdb_id = uniq_pc.tmdb_id))
                 FROM ( SELECT DISTINCT ON (pc.id)
-                        pc.id, pc.name
+                        pc.id, pc.name, pc.tmdb_id
                     FROM production_company pc
                     JOIN movie_company mc2 ON mc2.company_id = pc.id
                     WHERE

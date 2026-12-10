@@ -129,6 +129,74 @@ func (_c *MockPersonQuerier_GetGroupedAwards_Call) RunAndReturn(run func(id stri
 	return _c
 }
 
+// GetOwnCompanies provides a mock function for the type MockPersonQuerier
+func (_mock *MockPersonQuerier) GetOwnCompanies(id string, userID string) ([]types.OwnCompany, error) {
+	ret := _mock.Called(id, userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetOwnCompanies")
+	}
+
+	var r0 []types.OwnCompany
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string, string) ([]types.OwnCompany, error)); ok {
+		return returnFunc(id, userID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string, string) []types.OwnCompany); ok {
+		r0 = returnFunc(id, userID)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]types.OwnCompany)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string, string) error); ok {
+		r1 = returnFunc(id, userID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockPersonQuerier_GetOwnCompanies_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetOwnCompanies'
+type MockPersonQuerier_GetOwnCompanies_Call struct {
+	*mock.Call
+}
+
+// GetOwnCompanies is a helper method to define mock.On call
+//   - id string
+//   - userID string
+func (_e *MockPersonQuerier_Expecter) GetOwnCompanies(id any, userID any) *MockPersonQuerier_GetOwnCompanies_Call {
+	return &MockPersonQuerier_GetOwnCompanies_Call{Call: _e.mock.On("GetOwnCompanies", id, userID)}
+}
+
+func (_c *MockPersonQuerier_GetOwnCompanies_Call) Run(run func(id string, userID string)) *MockPersonQuerier_GetOwnCompanies_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockPersonQuerier_GetOwnCompanies_Call) Return(ownCompanys []types.OwnCompany, err error) *MockPersonQuerier_GetOwnCompanies_Call {
+	_c.Call.Return(ownCompanys, err)
+	return _c
+}
+
+func (_c *MockPersonQuerier_GetOwnCompanies_Call) RunAndReturn(run func(id string, userID string) ([]types.OwnCompany, error)) *MockPersonQuerier_GetOwnCompanies_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetPersonByID provides a mock function for the type MockPersonQuerier
 func (_mock *MockPersonQuerier) GetPersonByID(id string, userID string) (types.Person, error) {
 	ret := _mock.Called(id, userID)

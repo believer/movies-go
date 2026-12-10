@@ -525,6 +525,19 @@ ALTER SEQUENCE public.official_list_movie_id_seq OWNED BY public.official_list_m
 
 
 --
+-- Name: own_company; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.own_company (
+    person_tmdb_id integer NOT NULL,
+    company_tmdb_id integer NOT NULL,
+    founded boolean NOT NULL,
+    owned boolean NOT NULL,
+    CONSTRAINT own_company_check CHECK ((founded OR owned))
+);
+
+
+--
 -- Name: person; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1119,6 +1132,14 @@ ALTER TABLE ONLY public.official_list
 
 
 --
+-- Name: own_company own_company_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.own_company
+    ADD CONSTRAINT own_company_pkey PRIMARY KEY (person_tmdb_id, company_tmdb_id);
+
+
+--
 -- Name: person person_original_id_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1375,6 +1396,13 @@ CREATE UNIQUE INDEX movie_language_unique ON public.movie_language USING btree (
 --
 
 CREATE UNIQUE INDEX movie_series_movie_series ON public.movie_series USING btree (movie_id, series_id, number_in_series);
+
+
+--
+-- Name: own_company_company_tmdb_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX own_company_company_tmdb_id ON public.own_company USING btree (company_tmdb_id);
 
 
 --
@@ -1681,5 +1709,6 @@ INSERT INTO public.goose_db_version (version_id, is_applied) VALUES
     (0, true),
     (1, true),
     (2, true),
-    (3, true);
+    (3, true),
+    (4, true);
 

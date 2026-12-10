@@ -34,6 +34,7 @@ func setupStatsApp(h *StatsHandler) *fiber.App {
 	app.Get("/stats/hot-takes", h.GetHotTakes)
 	app.Get("/stats/streaks", h.GetStreaks)
 	app.Get("/stats/actor-director-pairs", h.GetActorDirectorPairs)
+	app.Get("/stats/own-productions", h.GetOwnProductions)
 
 	return app
 }
@@ -245,5 +246,28 @@ func TestGetActorDirectorPairs(t *testing.T) {
 		body := getBody(t, setupStatsApp(NewStatsHandler(repo)), "/stats/actor-director-pairs")
 
 		assert.Contains(t, body, "No actor and director with more than one movie together")
+	})
+}
+
+func TestGetOwnProductions(t *testing.T) {
+	t.Run("links each actor, with their count", func(t *testing.T) {
+		repo := mocks.NewMockStatsQuerier(t)
+		repo.On("GetOwnProductions", "user-123").Return([]types.ListItem{
+			{ID: "7", Name: "Adam Sandler", Count: 26},
+		}, nil)
+
+		body := getBody(t, setupStatsApp(NewStatsHandler(repo)), "/stats/own-productions")
+
+		assert.Contains(t, body, `href="/person/adam-sandler-7"`)
+		assert.Contains(t, body, ">26<")
+	})
+
+	t.Run("shows an empty state without actors", func(t *testing.T) {
+		repo := mocks.NewMockStatsQuerier(t)
+		repo.On("GetOwnProductions", "user-123").Return([]types.ListItem{}, nil)
+
+		body := getBody(t, setupStatsApp(NewStatsHandler(repo)), "/stats/own-productions")
+
+		assert.Contains(t, body, "No actor in a movie their own company produced")
 	})
 }

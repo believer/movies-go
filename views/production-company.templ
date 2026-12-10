@@ -1,0 +1,51 @@
+package views
+
+import (
+	"believer/movies/components/link"
+	"believer/movies/types"
+)
+
+// ProductionCompany is a company's movies, below who founded or owns it.
+templ ProductionCompany(props ListViewProps, owners []types.CompanyOwner) {
+	@ListView(props) {
+		{{ founders, ownedBy := splitOwners(owners) }}
+		if len(owners) > 0 {
+			<div class="company-owners">
+				@ownerSentence("Founded by", founders)
+				@ownerSentence("Owned by", ownedBy)
+			</div>
+		}
+	}
+}
+
+templ ownerSentence(verb string, people []types.CompanyOwner) {
+	if len(people) > 0 {
+		<p>
+			{ verb }
+			for i, person := range people {
+				if i > 0 && i == len(people)-1 {
+					{ " and " }
+				} else if i > 0 {
+					{ ", " }
+				}
+				@link.Link(link.Props{Href: person.LinkTo()}) {
+					{ person.Name }
+				}
+			}
+		</p>
+	}
+}
+
+func splitOwners(owners []types.CompanyOwner) (founders, ownedBy []types.CompanyOwner) {
+	for _, o := range owners {
+		if o.Founded {
+			founders = append(founders, o)
+		}
+
+		if o.Owned {
+			ownedBy = append(ownedBy, o)
+		}
+	}
+
+	return founders, ownedBy
+}

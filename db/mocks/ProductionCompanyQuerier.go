@@ -47,6 +47,68 @@ func (_m *MockProductionCompanyQuerier) EXPECT() *MockProductionCompanyQuerier_E
 	return &MockProductionCompanyQuerier_Expecter{mock: &_m.Mock}
 }
 
+// GetCompanyOwners provides a mock function for the type MockProductionCompanyQuerier
+func (_mock *MockProductionCompanyQuerier) GetCompanyOwners(id string) ([]types.CompanyOwner, error) {
+	ret := _mock.Called(id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetCompanyOwners")
+	}
+
+	var r0 []types.CompanyOwner
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) ([]types.CompanyOwner, error)); ok {
+		return returnFunc(id)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) []types.CompanyOwner); ok {
+		r0 = returnFunc(id)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]types.CompanyOwner)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(id)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockProductionCompanyQuerier_GetCompanyOwners_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetCompanyOwners'
+type MockProductionCompanyQuerier_GetCompanyOwners_Call struct {
+	*mock.Call
+}
+
+// GetCompanyOwners is a helper method to define mock.On call
+//   - id string
+func (_e *MockProductionCompanyQuerier_Expecter) GetCompanyOwners(id any) *MockProductionCompanyQuerier_GetCompanyOwners_Call {
+	return &MockProductionCompanyQuerier_GetCompanyOwners_Call{Call: _e.mock.On("GetCompanyOwners", id)}
+}
+
+func (_c *MockProductionCompanyQuerier_GetCompanyOwners_Call) Run(run func(id string)) *MockProductionCompanyQuerier_GetCompanyOwners_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockProductionCompanyQuerier_GetCompanyOwners_Call) Return(companyOwners []types.CompanyOwner, err error) *MockProductionCompanyQuerier_GetCompanyOwners_Call {
+	_c.Call.Return(companyOwners, err)
+	return _c
+}
+
+func (_c *MockProductionCompanyQuerier_GetCompanyOwners_Call) RunAndReturn(run func(id string) ([]types.CompanyOwner, error)) *MockProductionCompanyQuerier_GetCompanyOwners_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetProductionCompanyMovies provides a mock function for the type MockProductionCompanyQuerier
 func (_mock *MockProductionCompanyQuerier) GetProductionCompanyMovies(id string, userID string, offset int) (types.Movies, error) {
 	ret := _mock.Called(id, userID, offset)

@@ -1,0 +1,1594 @@
+# People who founded or own a production company: a TMDB person ID, a TMDB
+# company ID and founded, owned or founded,owned. Generated from Wikidata by
+# go run ./cmd/sync-own-companies -fetch, so don't edit it by hand. See
+# docs/agents/own-companies.md.
+
+1 1 founded # George Lucas, Lucasfilm
+1 8805 founded # George Lucas, Industrial Light & Magic
+1 108270 founded # George Lucas, Lucasfilm Animation
+14 43632 founded,owned # Ellen DeGeneres, A Very Good Production
+24 1786 founded # Robert Zemeckis, Dark Castle Entertainment
+29 12360 founded # Steve Tisch, Vestron Pictures
+31 4171 founded # Tom Hanks, Playtone
+39 1522 founded # Sam Mendes, Neal Street Productions
+40 109304 founded # Orson Welles, Mercury Theatre
+59 6896 founded # Luc Besson, EuropaCorp
+62 890 owned # Bruce Willis, Cheyenne Enterprises
+67 49698 founded,owned # Erich Pommer, Mayflower Pictures
+85 2691 founded # Johnny Depp, Infinitum Nihil
+108 11 founded # Peter Jackson, WingNut Films
+109 34519 founded # Elijah Wood, SpectreVision
+138 59 founded # Quentin Tarantino, A Band Apart
+172 163 founded # Michael Winterbottom, Revolution Films
+190 171 founded # Clint Eastwood, Malpaso Productions
+192 906 founded # Morgan Freeman, Revelations Entertainment
+240 88 founded # Stanley Kubrick, Hawk Films
+282 507 founded # Charles Roven, Atlas Entertainment
+287 81 founded,owned # Brad Pitt, Plan B Entertainment
+309 49 founded # Pedro Almodóvar, El Deseo
+322 278 founded # Steve Golin, Propaganda Films
+322 10039 founded # Steve Golin, Anonymous Content
+323 812 founded # Curtis Hanson, Deuce Three Productions
+339 23 founded # Brian Grazer, Imagine Entertainment
+368 2308 founded # Reese Witherspoon, Type A Films
+368 105382 founded # Reese Witherspoon, Hello Sunshine
+376 490 founded # Arnon Milchan, New Regency Productions
+376 491 founded # Arnon Milchan, Summit Entertainment
+376 508 founded,owned # Arnon Milchan, Regency Enterprises
+380 11391 founded # Robert De Niro, TriBeCa Productions
+448 38011 founded # Hilary Swank, 2S Films
+457 10211 founded # Albert S. Ruddy, Alfran Productions
+466 8088 founded # David M. Thompson, Origin Pictures
+488 7 founded # Steven Spielberg, DreamWorks
+488 56 founded # Steven Spielberg, Amblin Entertainment
+488 521 founded # Steven Spielberg, DreamWorks Animation
+488 4105 founded # Steven Spielberg, Amblimation
+488 7671 founded # Steven Spielberg, Amblin Television
+488 15258 founded # Steven Spielberg, DreamWorks Television
+488 121685 founded # Steven Spielberg, Amblin Partners
+489 56 founded # Kathleen Kennedy, Amblin Entertainment
+489 862 founded,owned # Kathleen Kennedy, The Kennedy/Marshall Company
+489 7671 founded # Kathleen Kennedy, Amblin Television
+500 44 founded # Tom Cruise, Cruise/Wagner Productions
+500 21777 founded # Tom Cruise, TC Productions
+510 8601 founded # Tim Burton, Tim Burton Productions
+517 597 founded # Pierce Brosnan, Irish DreamTime
+518 216 founded # Danny DeVito, Jersey Films
+551 598 founded # Suzanne Todd, Team Todd
+578 1645 founded # Ridley Scott, Scott Free Productions
+608 10342 founded # Hayao Miyazaki, Studio Ghibli
+628 10342 founded # Isao Takahata, Studio Ghibli
+664 56 founded # Frank Marshall, Amblin Entertainment
+664 862 founded # Frank Marshall, The Kennedy/Marshall Company
+664 7671 founded # Frank Marshall, Amblin Television
+673 491 founded # Bernd Eichinger, Summit Entertainment
+738 414 owned # Sean Connery, Fountainbridge Films
+770 130 founded # Jerry Bruckheimer, Q17305144
+770 40041 founded # Jerry Bruckheimer, Jerry Bruckheimer Television
+776 30 founded # Eddie Murphy, Eddie Murphy Productions
+793 34632 founded # Luis Buñuel, Filmófono
+804 37058 founded # Erich Lackner, Lotus Film
+865 2481 founded # Michael Bay, Platinum Dunes
+869 1280 founded # Gale Anne Hurd, Pacific Western Productions
+880 2200 founded # Q483118, LivePlanet
+880 29313 founded # Q483118, Pearl Street Films
+880 187968 founded # Q483118, Artists Equity
+893 1645 founded # Tony Scott, Scott Free Productions
+915 19747 founded # David Giler, Brandywine Productions
+931 14440 founded # Douglas Wick, Red Wagon Entertainment
+952 49 founded # Agustín Almodóvar, El Deseo
+1032 23243 founded,owned # Martin Scorsese, Sikelia Productions
+1091 1786 founded # Joel Silver, Dark Castle Entertainment
+1091 1885 founded # Joel Silver, Silver Pictures
+1093 840 founded # Lawrence Gordon, Lawrence Gordon Productions
+1093 1644 founded # Lawrence Gordon, Largo Entertainment
+1134 6274 founded # Marin Karmitz, MK2 Films
+1296 79 founded # Bruce Berman, Village Roadshow Pictures
+1298 81 founded # Brad Grey, Plan B Entertainment
+1298 21199 founded # Brad Grey, Brillstein Entertainment Partners
+1298 24955 founded # Brad Grey, Paramount Animation
+1307 14 founded # Bob Weinstein, Miramax
+1307 308 founded # Bob Weinstein, The Weinstein Company
+1307 7405 founded # Bob Weinstein, Dimension Films
+1310 5237 founded # Saul Zaentz, The Saul Zaentz Company
+1323 50593 founded,owned # Richard Taylor, Pūkeko Pictures
+1417 10342 founded # Toshio Suzuki, Studio Ghibli
+1418 131209 founded # Albert Maysles, Maysles Documentary Center
+1461 129 founded # George Clooney, Section Eight Productions
+1461 1782 founded # George Clooney, Smokehouse Pictures
+1560 51068 founded # Morten Kaufmann, Toolbox Film
+1577 12622 founded # Richard Kelly, Darko Entertainment
+1650 53 founded # François Truffaut, Les Films du Carrosse
+1723 19747 founded # Walter Hill, Brandywine Productions
+1776 70 founded # Francis Ford Coppola, American Zoetrope
+1865 10869 founded # Hark Bohm, Filmverlag der Autoren
+1884 129 founded # Steven Soderbergh, Section Eight Productions
+1888 2596 founded # Jerry Weintraub, Jerry Weintraub Productions
+1888 6313 founded # Jerry Weintraub, Weintraub Entertainment Group
+1892 2200 founded # Matt Damon, LivePlanet
+1892 29313 founded # Matt Damon, Pearl Street Films
+1892 187968 founded # Matt Damon, Artists Equity
+1893 108108 founded # Casey Affleck, Sea Change Media
+1899 813 founded # Denise Di Novi, Di Novi Pictures
+1979 7626 founded # Kevin Spacey, Trigger Street Productions
+2035 284 founded # Andrew Macdonald, DNA Films
+2043 1302 founded # John Davis, Davis Entertainment
+2090 611 founded,owned # Kirk Douglas, Bryna Productions
+2106 2 founded # Walt Disney, Walt Disney Pictures
+2106 6125 founded # Walt Disney, Walt Disney Animation Studios
+2106 16874 founded # Walt Disney, Laugh-O-Gram Studio
+2106 20193 founded # Walt Disney, The Walt Disney Company
+2127 76907 founded # James Wan, Atomic Monster
+2145 2061 founded # Mark Burg, Twisted Pictures
+2145 23019 founded # Mark Burg, Evolution Entertainment
+2146 2061 founded # Gregg Hoffman, Twisted Pictures
+2146 23019 founded # Gregg Hoffman, Evolution Entertainment
+2147 2061 founded # Oren Koules, Twisted Pictures
+2147 23019 founded # Oren Koules, Evolution Entertainment
+2212 11084 founded # Walter F. Parkes, Parkes/MacDonald Productions
+2226 932 founded # Sydney Pollack, Mirage Enterprises
+2236 10163 founded # Tim Bevan, Working Title Films
+2294 10807 founded # Robert Rodriguez, Double R Productions
+2303 4505 founded # Wim Wenders, Reverse Angle Production
+2303 10869 founded # Wim Wenders, Filmverlag der Autoren
+2350 30048 founded # Helene Weigel, Berliner Ensemble
+2359 1755 founded # Jake Eberts, Allied Filmmakers
+2378 12111 founded # Franco Cristaldi, Vides Cinematografica
+2461 152 founded # Mel Gibson, Icon Productions
+2487 152 founded # Bruce Davey, Icon Productions
+2488 7965 founded # Alan Ladd Jr., The Ladd Company
+2559 16968 founded # Henri-Georges Clouzot, Vera Films
+2636 1554 founded # Alfred Hitchcock, Transatlantic Pictures
+2662 11770 founded # Frank Capra, Liberty Films
+2663 17 founded # Jack Warner, Warner Bros. Entertainment
+2663 125252 founded # Jack Warner, Q65557474
+2710 574 founded # James Cameron, Lightstorm Entertainment
+2710 31825 founded # James Cameron, Digital Domain
+2710 1089483 founded # James Cameron, Lightstorm Entertainment
+2746 111701 founded # Elia Kazan, Actors Studio
+2801 3514 founded # Andrzej Wajda, Zespól Filmowy "X"
+2888 907 founded # Will Smith, Overbrook Entertainment
+2942 56845 founded # Peter Shaw, Corymore Productions
+2963 831 founded # Nicolas Cage, Saturn Films
+2993 1138 founded # Martin Ransohoff, Filmways
+2997 258 founded # Scott Rudin, Scott Rudin Productions
+3026 97 founded # Rob Reiner, Castle Rock Entertainment
+3030 97 founded # Andrew Scheinman, Castle Rock Entertainment
+3056 11561 founded # Jeremy Thomas, Recorded Picture Company
+3125 4000 founded # Madonna, Maverick Films
+3125 57740 founded # Madonna, Semtex Girls
+3150 14908 founded,owned # Tony Curtis, Curtleigh Productions
+3150 269879 founded,owned # Tony Curtis, Curtis Enterprises
+3223 27467 founded # Robert Downey Jr., Team Downey
+3238 1281 founded # Merian C. Cooper, Argosy Pictures
+3289 1473 founded # Paul Weitz, Depth of Field
+3305 11391 founded # Jane Rosenthal, TriBeCa Productions
+3388 18 founded # James L. Brooks, Gracie Films
+3392 33433 founded,owned # Michael Douglas, Further Films
+3601 1221 founded # Michael Balcon, Gainsborough Pictures
+3777 112748 founded # Joseph E. Levine, Embassy Pictures
+3804 551 founded # Peter Guber, Mandalay Pictures
+3804 1236 founded # Peter Guber, Mandalay Entertainment
+3804 1382 founded # Peter Guber, PolyGram Filmed Entertainment
+3849 113 founded # Tage Danielsson, AB Svenska Ord
+3986 275 founded # Mario Kassar, Carolco Pictures
+3986 7340 founded # Mario Kassar, C2 Pictures
+4014 248 founded # Paul W. S. Anderson, Impact Pictures
+4016 248 founded # Jeremy Bolt, Impact Pictures
+4081 893 founded # Stanley Kramer, Stanley Kramer Productions
+4123 3468 founded # Hal B. Wallis, Hal Wallis Productions
+4135 316 founded # Robert Redford, Wildwood Enterprises
+4135 93092 founded # Robert Redford, Sundance Institute
+4165 2532 founded # John Wayne, Batjac Productions
+4232 12260 founded # Bob Yari, Bob Yari Productions
+4275 6900 founded # Alain Chabat, Chez Wam
+4387 149 founded # François Ozon, Foz
+4489 5682 founded # Steve Oedekerk, O Entertainment
+4491 81 founded # Jennifer Aniston, Plan B Entertainment
+4491 7382 founded # Jennifer Aniston, Echo Films
+4499 159 founded # Tom Shadyac, Shady Acres Entertainment
+4504 175 founded # Roger Birnbaum, Caravan Pictures
+4504 143790 founded # Roger Birnbaum, Spyglass Media Group
+4507 143790 founded # Gary Barber, Spyglass Media Group
+4581 1219 founded,owned # Steve Coogan, Baby Cow Productions
+4583 164 founded # Niv Fichman, Rhombus Media
+4585 1219 founded # Henry Normal, Baby Cow Productions
+4697 342 founded # Samuel Hadida, Davis Films
+4767 11370 founded # Michael De Luca, Michael De Luca Productions
+4818 370 founded # Roberto Benigni, Melampo Cinematografica
+4937 2796 founded # Vince Vaughn, Wild West Picture Show Productions
+5162 11407 founded # Mark Johnson, Baltimore Pictures
+5281 4319 founded # Spike Lee, 40 Acres & A Mule Filmworks
+5322 903 founded # David Brown, David Brown Productions
+5398 499 founded # Dino De Laurentiis, Dino De Laurentiis Company
+5398 1216 founded # Dino De Laurentiis, Dino De Laurentiis Cinematografica
+5398 10308 founded # Dino De Laurentiis, Dino De Laurentiis Company
+5425 57752 founded # Christophe Rossignon, Nord-Ouest Films
+5602 373 founded # David Lynch, Asymmetrical Productions
+5655 9350 founded # Wes Anderson, Indian Paintbrush
+5655 23449 founded # Wes Anderson, American Empirical Pictures
+5679 9387 founded # Angelo Rizzoli, Cineriz
+5713 9383 founded # Chris Wedge, Blue Sky Studios
+5720 1557 founded # Chris Meledandri, The Mark Gordon Company
+5720 6704 founded # Chris Meledandri, Illumination
+5911 10807 owned # Elizabeth Avellán Ochoa, Double R Productions
+5952 10565 founded # Ted Hope, Good Machine
+5981 90753 founded # Markus Selin, Harlin & Selin Productions
+6037 10936 founded # Colin Strause, Hydraulx
+6038 10936 founded # Greg Strause, Hydraulx
+6040 12292 founded # Wyck Godfrey, Temple Hill Entertainment
+6046 347 founded # Roland Emmerich, Centropolis Entertainment
+6048 762 founded # Mark Gordon, Mutual Film Company
+6048 1557 founded # Mark Gordon, The Mark Gordon Company
+6159 23 founded # Ron Howard, Imagine Entertainment
+6431 7503 founded # Darren Aronofsky, Protozoa Pictures
+6525 7342 founded # José Antonio Félez, Atípica Films
+6627 2200 founded # Chris Moore, LivePlanet
+6648 7445 founded # Ingmar Bergman, Cinematograph
+6713 892 founded # Michael Kuhn, Qwerty Films
+6730 34620 founded # Sacha Baron Cohen, Four by Two Films
+6764 7330 founded # Tero Kaukomaa, Blind Spot Pictures
+6817 14683 founded # Agnès Varda, Ciné Tamaris
+6818 843 founded # Werner Herzog, Werner Herzog Filmproduktion
+6889 2499 founded # Donald Kushner, The Kushner-Locke Company
+6890 2226 founded # Mark Damon, Media 8 Entertainment
+6968 9076 founded # Hugh Jackman, Seed Productions
+6986 280 founded # Daniel Louis, Cinémaginaire
+6987 280 founded # Denise Robert, Cinémaginaire
+7187 431 founded # Richard Donner, The Donners' Company
+7200 431 founded # Lauren Shuler Donner, The Donners' Company
+7227 23890 founded # Q5640844, Hal Lieberman Company
+7302 14908 founded # Janet Leigh, Curtleigh Productions
+7395 1156 founded # Bobby Farrelly, Conundrum Entertainment
+7396 1156 founded # Peter Farrelly, Conundrum Entertainment
+7459 880 founded # Masaichi Nagata, Daiei Film
+7592 5306 founded # Sergey Selyanov, Melnitsa Animation Studio
+7623 768 founded # Sam Raimi, Ghost House Pictures
+7626 420 founded # Avi Arad, Marvel Studios
+7627 711 founded # Laura Ziskin, Fox 2000 Pictures
+7681 1073 founded # Charles Gordon, Gordon Company
+7681 1644 founded # Charles Gordon, Largo Entertainment
+7685 56017 founded # Raymond Burr, Harbour Productions Unlimited
+7727 18616 founded # Phil Tippett, Tippett Studio
+8208 40788 founded # Max Wiedemann, Wiedemann & Berg Television
+8209 40788 founded # Quirin Berg, Wiedemann & Berg Television
+8246 11407 founded # Barry Levinson, Baltimore Pictures
+8500 1281 founded # John Ford, Argosy Pictures
+8502 25 founded # Darryl F. Zanuck, 20th Century Studios
+8502 4985 founded # Darryl F. Zanuck, Twentieth Century Pictures
+8568 11446 founded,owned # Daniel Filho, Lereby Produções
+8570 856 founded # Vincent Maraval, Q3568109
+8634 13700 founded # Jack Webb, Mark VII Limited
+8636 29749 founded,owned # Cecil B. DeMille, Jesse L. Lasky Feature Play Company
+8676 3241 founded # Dean Devlin, Electric Entertainment
+8701 11084 founded # Laurie MacDonald, Parkes/MacDonald Productions
+8816 1307 founded # Harry E. Aitken, Triangle Film Corporation
+8858 2364 founded # Ivan Reitman, The Montecito Picture Company
+8858 8816 founded # Ivan Reitman, Northern Lights Entertainment
+8859 21199 founded # Bernie Brillstein, Brillstein Entertainment Partners
+8967 7049 founded # David Puttnam, Enigma Productions
+9020 7 founded # David Geffen, DreamWorks
+9020 521 founded # David Geffen, DreamWorks Animation
+9020 15258 founded # David Geffen, DreamWorks Television
+9032 9168 founded # Bryan Singer, Bad Hat Harry Productions
+9051 75429 founded # L. Frank Baum, The Oz Film Manufacturing Company
+9078 25 founded # William Fox, 20th Century Studios
+9078 5488 founded # William Fox, Fox Film Corporation
+9181 348 founded # Edward Zwick, Bedford Falls Productions
+9182 348 founded # Marshall Herskovitz, Bedford Falls Productions
+9183 44 founded # Paula Wagner, Cruise/Wagner Productions
+9196 350 founded # Ted Field, Radar Pictures
+9196 10201 founded # Ted Field, Interscope Films
+9235 370 founded # Nicoletta Braschi, Melampo Cinematografica
+9778 2780 founded # Ice Cube, Cube Vision
+9861 7576 founded # Albert R. Broccoli, Eon Productions
+10215 4442 founded,owned # Paul McCartney, MPL Communications
+10400 3645 founded # Barbra Streisand, Barwood Films
+10520 25 founded # Joseph M. Schenck, 20th Century Studios
+10520 4985 founded # Joseph M. Schenck, Twentieth Century Pictures
+10593 20076 founded # George Harrison, HandMade Films
+10685 415 founded # Laurence Mark, Laurence Mark Productions
+10686 414 owned # Rhonda Tollefson, Fountainbridge Films
+10758 14089 founded # Jan Chapman, Jan Chapman Productions
+10764 824 founded,owned # Arnold Kopelson, Kopelson Entertainment
+10847 7864 founded # Santiago Segura, Amiguetes Entertainment
+10859 104228 founded # Q192682, Maximum Effort
+10914 13479 founded # Edward Small, Edward Small Productions
+10921 49698 founded,owned # Charles Laughton, Mayflower Pictures
+10950 787 founded # Erwin Stoff, 3 Arts Entertainment
+10952 435 founded # Lorenzo di Bonaventura, di Bonaventura Pictures
+10953 1786 founded # Gilbert Adler, Dark Castle Entertainment
+10965 436 founded # Chris Columbus, 1492 Pictures
+10968 437 founded # David Heyman, Heyday Films
+11000 10040 founded # Bill Todman Jr., Level 1 Entertainment
+11092 28788 founded # Simon Kinberg, Genre Films
+11112 443 founded # Nira Park, Big Talk Studios
+11244 440 founded # Claes Olsson, Kinoproduction
+11359 768 founded # Rob Tapert, Ghost House Pictures
+11370 28320 founded # Elton John, Rocket Pictures
+11472 12252 founded # Irwin Winkler, Chartoff-Winkler Productions
+11505 738 founded # John Hughes, Myriad Pictures
+11523 45867 founded # Georges Méliès, Star Film Company
+11614 12236 founded,owned # M. Night Shyamalan, Blinding Edge Pictures
+11630 30048 founded # Bertolt Brecht, Berliner Ensemble
+11649 485 founded # Cameron Crowe, Vinyl Films
+11687 486 founded # Eric Abraham, Portobello Pictures
+11688 6419 owned # Jan Svěrák, Biograf Jan Svěrák
+11783 109304 founded # John Houseman, Mercury Theatre
+11874 333 founded # Neal H. Moritz, Original Film
+11899 507 founded # Dawn Steel, Atlas Entertainment
+12050 824 founded,owned # Anne Kopelson, Kopelson Entertainment
+12062 7 founded # Jeffrey Katzenberg, DreamWorks
+12062 521 founded # Jeffrey Katzenberg, DreamWorks Animation
+12062 15258 founded # Jeffrey Katzenberg, DreamWorks Television
+12107 81139 founded # John H. Williams, Vanguard Animation
+12183 529 founded # Mitsuhisa Ishikawa, Production I.G
+12229 7339 founded # Tom Wilhite, Hyperion Pictures
+12234 763 founded # Nigel Sinclair, Intermedia
+12234 11448 founded # Nigel Sinclair, Exclusive Media
+12684 208 founded # Éric Heumann, BAC Films
+12736 483 founded # Lazar Wechsler, Praesens Film
+12842 19326 founded # Leonard Goldberg, Spelling-Goldberg Productions
+12863 9195 founded # Ron W. Miller, Touchstone Pictures
+12891 10567 founded # Joss Whedon, Mutant Enemy Productions
+12891 44570 founded # Joss Whedon, Bellwether Pictures
+12895 3 founded # Edwin Catmull, Pixar
+12897 3 owned # Steve Jobs, Pixar
+12897 14801 founded # Steve Jobs, Apple Inc.
+12997 1811 founded # Richard N. Gladstein, FilmColony
+13049 7864 founded # Juan Dakas, Amiguetes Entertainment
+13284 11404 founded # Stanley Donen, Stanley Donen Films
+13309 70230 founded,owned # Oprah Winfrey, Harpo Productions
+13335 4 founded # Adolph Zukor, Paramount Pictures
+13335 25599 founded # Adolph Zukor, Famous Players Film Company
+13563 14185 founded # Norman Jewison, Canadian Film Centre
+13565 599 founded # Steve McQueen, Solar Productions
+13570 28205 founded # Samuel Goldwyn, Samuel Goldwyn Productions
+13570 29749 founded,owned # Samuel Goldwyn, Jesse L. Lasky Feature Play Company
+13570 31789 founded,owned # Samuel Goldwyn, Goldwyn Pictures
+13594 1353 founded # Joseph Barbera, Hanna-Barbera
+13620 1353 founded # William Hanna, Hanna-Barbera
+13663 12 founded # Robert Shaye, New Line Cinema
+13780 109015 founded # Harold Hecht, Norma Productions
+13784 109015 founded # Burt Lancaster, Norma Productions
+13848 60 founded # Charlie Chaplin, United Artists
+13922 51032 founded # Seth Green, Stoopid Buddy Stoodios
+14386 21435 founded # Q36153, Parkwood Entertainment
+14475 33 founded # Carl Laemmle, Universal Pictures
+14475 111965 founded,owned # Carl Laemmle, Independent Moving Pictures
+14523 219 founded # Walter Mirisch, The Mirisch Company
+14872 1957 founded # William T. Orr, Warner Bros. Television Studios
+14999 55518 founded # George A. Romero, Romero-Grunwald Productions
+15158 645 founded # Peter Loehr, Imar Film Company
+15196 3952 founded # David Hemmings, Hemdale films
+15217 114152 founded # Zack Snyder, The Stone Quarry
+15219 655 founded # Marc Abraham, Strike Entertainment
+15246 22514 founded # Marc Samuelson, Samuelson Productions Ltd
+15277 7297 founded # Jon Favreau, Fairview Entertainment
+15289 654 founded # John Daniel Barnett, South Pacific Pictures
+15345 90517 founded # Alex Kurtzman, Secret Hideout
+15346 83644 founded # Roberto Orci, Sneaky Shark
+15607 12010 founded # Jaume Roures, Mediapro
+16360 686 founded # Peter Bennett-Jones, Tiger Aspect Productions
+16483 166120 founded # Sylvester Stallone, Balboa Productions
+16514 3200 founded # Robert Chartoff, Chartoff Productions
+16514 12252 founded # Robert Chartoff, Chartoff-Winkler Productions
+16729 3281 founded # Graham King, GK Films
+16729 7263 founded # Graham King, FilmDistrict
+16767 2303 founded # Aki Kaurismäki, Villealfa Filmproductions
+16838 20241 founded # Steven Paul, Crystal Sky Pictures
+16866 1620 founded # Jennifer Lopez, Nuyorican Productions
+16928 3794 founded # Alain Goldman, Légende Films
+16938 90753 founded # Renny Harlin, Harlin & Selin Productions
+17083 3631 founded # Julio Fernández Rodríguez, Filmax
+17083 14332 founded # Julio Fernández Rodríguez, Fantastic Factory
+17087 26137 founded # Michael Moore, Dog Eat Dog Films
+17144 81137 founded # David T. Friendly, Friendly Productions
+17209 1020 founded # Avi Lerner, Millennium Media
+17403 168168 founded # Mike Judge, Bandera Entertainment
+17520 21513 founded # Cédric Klapisch, Ce Qui Me Meut
+17633 17021 founded # Rob Marshall, Lucamar Productions
+17697 29312 founded # John Krasinski, Sunday Night Productions
+17825 2575 founded # Shawn Levy, 21 Laps Entertainment
+17860 4505 founded # Peter Schwartzkopff, Reverse Angle Production
+18073 10163 founded # Sarah Radclyffe, Working Title Films
+18277 4258 founded # Sandra Bullock, Fortis Films
+18311 175 founded # Joe Roth, Caravan Pictures
+18311 497 founded # Joe Roth, Revolution Studios
+18311 16314 founded # Joe Roth, Roth Films
+18311 105052 founded # Joe Roth, Roth/Kirschenbaum Films
+18384 2811 founded # Joel Soisson, Neo Art & Logic
+18602 5905 founded # Eiji Tsuburaya, Tsuburaya Productions
+18691 1403 founded # Elie Samaha, Franchise Pictures
+18826 1789 founded # Kim Magnusson, M&M Productions
+19011 113765 founded # George W. Bush, United States Department of Homeland Security
+19244 18039 founded,owned # Michael Winner, Scimitar Films
+19271 106544 founded # Anthony Russo, AGBO
+19272 106544 founded # Joe Russo, AGBO
+19274 16615 founded # Seth Rogen, Point Grey Pictures
+19292 878 founded,owned # Adam Sandler, Happy Madison Productions
+19303 13642 founded # Kevin Smith, SModcast Pictures
+19303 16934 founded # Kevin Smith, View Askew Productions
+19429 3526 founded # Bruce Lee, Concord Production Inc.
+19502 30900 founded # Kevin Eastman, Mirage Studios
+19503 30900 founded # Peter Laird, Mirage Studios
+19595 1779 founded # Yasuyoshi Tokuma, Tokuma Shoten
+19595 10342 founded # Yasuyoshi Tokuma, Studio Ghibli
+19638 865 founded # Jeroen Beker, Motel Films
+19676 41 founded # Eric Pleskow, Orion Pictures
+19707 1212 founded # Charles Band, Empire International Pictures
+19707 18329 founded # Charles Band, Media Home Entertainment
+20003 105 founded # Francis Bouygues, Ciby 2000
+20019 695 founded # Lee Daniels, Lee Daniels Entertainment
+20030 115748 founded # Jacques Perrin, Galatée Films
+20074 6750 founded # Philippe Godeau, Pan-Européenne
+20206 41 founded # Mike Medavoy, Orion Pictures
+20206 11317 founded # Mike Medavoy, Phoenix Pictures
+20222 816 founded # A.J. Dix, FilmEngine
+20305 89309 founded # Chris Roberts, Q835847
+20400 77061 founded # Tim Story, The Story Company
+20503 16934 founded # Scott Mosier, View Askew Productions
+20556 16772 founded # Bertrand Tavernier, Little Bear
+20738 169679 founded # Song Kang-ho, Anthology Studios
+20739 2378 founded # Adam Shankman, Offspring Entertainment
+20743 3263 founded # Gigi Pritzker, OddLot Entertainment
+20802 877 founded # Casey Silver, Casey Silver Productions
+20821 878 owned # Jack Giarraputo, Happy Madison Productions
+20842 890 owned # Arnold Rifkin, Cheyenne Enterprises
+21036 829 founded # Roy Lee, Vertigo Entertainment
+21277 15847 founded # Mary Tyler Moore, MTM Enterprises
+21506 1353 founded # George Sidney, Hanna-Barbera
+21767 3215 founded # Tom Werner, The Carsey-Werner Company
+21869 4864 founded # George Pal, George Pal Productions
+21902 72349 founded # Manfred Wong, BoB and Partners Co. Ltd.
+21918 5798 founded # Run Run Shaw, Shaw Brothers Studio
+21918 79261 founded # Run Run Shaw, TVB
+22175 42670 founded # Peter Timm, Relevant Film
+22210 37674 founded # Désirée Nosbusch, Deal Productions
+22694 35389 founded # Michael Souvignier, Zeitsprung Pictures
+23485 2527 founded # Marc Platt, Marc Platt Productions
+23524 44225 founded # Veronica Ferres, Construction Film
+23532 37361 founded # Jason Bateman, Aggregate Films
+23541 771 founded # Joseph Drake, Mandate Pictures
+23541 17393 founded # Joseph Drake, Good Universe
+23659 4740 founded # Will Ferrell, Gary Sanchez Productions
+23659 21213 founded # Will Ferrell, Funny or Die
+23799 15127 founded # Uwe Boll, Boll KG
+23880 3495 founded # Steven Seagal, Steamroller Productions
+23947 22096 founded # Suzette Couture, Sarrazin Couture Entertainment
+24045 19386 founded # Joseph Gordon-Levitt, HitRecord
+24173 3800 founded # Mike Binder, Sunlight Productions
+24177 787 founded # Michael Rotenberg, 3 Arts Entertainment
+24381 8618 founded # Jean Yanne, Ciné qua non
+24937 5409 founded # Bing Crosby, Bing Crosby Productions
+25046 12292 founded # Marty Bowen, Temple Hill Entertainment
+25178 13692 founded # Danièle Delorme, Zazi Films
+25539 34209 founded,owned # Shonda Rhimes, ShondaLand
+25606 11347 founded # Robert Ludlum, Ludlum Entertainment
+26458 2180 founded # Kevin Williamson, Outerbanks Entertainment
+26760 3618 founded # Tsui Hark, Film Workshop
+26849 15160 founded # Daniel Myrick, Haxan Films
+26850 15160 founded # Eduardo Sánchez, Haxan Films
+26882 13260 founded # Kiyoshi Kurosawa, Director's Company
+27098 4171 founded # Gary Goetzman, Playtone
+27339 5845 founded # Peter Hall, Royal Shakespeare Company
+27556 8 founded # Ira Deutchman, Fine Line Features
+27591 1199 founded # Vince Desi, Running with Scissors
+27715 208 founded # Jean Labadie, BAC Films
+27715 819 founded # Jean Labadie, Mars Films
+27715 5125 founded # Jean Labadie, Le Pacte
+27757 15160 founded # Gregg Hale, Haxan Films
+28243 8967 founded # Hermann Joha, Action Concept
+28615 223 founded # Éric Rohmer, Les Films du Losange
+28715 7731 founded # Aaron Spelling, Thomas-Spelling Productions
+28715 15620 founded # Aaron Spelling, Spelling Television
+28715 19326 founded # Aaron Spelling, Spelling-Goldberg Productions
+28781 9053 founded # Christian Clavier, Ouille Productions
+29015 3929 founded # Robert Simonds, Robert Simonds Productions
+29015 47729 founded # Robert Simonds, STX Entertainment
+29132 4853 founded # Richard Oswald, Richard-Oswald-Produktion
+29227 2376 founded # Graham Broadbent, Blueprint Pictures
+29229 1267 founded # Douglas Rae, Ecosse Films
+29341 5 founded # Harry Cohn, Columbia Pictures
+29535 1282 owned # William Nicholas Selig, Selig Polyscope Company
+30053 1311 founded # David Michael Latt, The Asylum
+30549 10974 founded # Cornelius Vanderbilt Whitney, Pioneer Pictures
+31094 96654 founded # Van Toffler, Gunpowder & Sky
+31268 1360 founded # Larry Fessenden, Glass Eye Pix
+31309 1431 founded # Hugh Hefner, PLBY Group
+31439 538 founded # Bryan Forbes, EMI Films
+31511 1782 founded # Grant Heslov, Smokehouse Pictures
+31515 1030 owned # Mark Cuban, Magnolia Pictures
+31519 6735 founded # Jeff Skoll, Participant
+31519 121685 founded # Jeff Skoll, Amblin Partners
+31520 1030 owned # Todd Wagner, Magnolia Pictures
+31710 10227 founded # David Hoberman, Mandeville Films
+31775 6082 founded # Joe D'Amato, Filmirage
+32299 1595 founded # John Heyman, Island World
+32608 5420 owned # Brad Simpson, Color Force
+32790 516 founded # Ray Stark, Seven Arts Productions
+32872 8117 founded # Pierre Gendron, Max Films
+32874 749 founded # Christian Larouche, Christal Films
+33223 2159 founded,owned # Hal Roach, Hal Roach Studios
+33341 3095 founded # Rick Rosenthal, Whitewater Films
+34486 117725 founded # Ashley Johnson, Critical Role Productions
+34732 2301 founded # David H. DePatie, Marvel Productions
+34732 8402 founded # David H. DePatie, DePatie–Freleng Enterprises
+34885 1522 founded # Pippa Harris, Neal Street Productions
+35070 3942 founded,owned # Akshay Kumar, Cape of Good Films
+35086 60536 founded # Sajid Nadiadwala, Nadiadwala Grandson Entertainment
+35180 737 founded # Sidney Kimmel, Sidney Kimmel Entertainment
+35736 19146 owned # Karan Johar, Dharma Productions
+35737 19146 founded # Yash Johar, Dharma Productions
+35742 1570 founded # Shah Rukh Khan, Dreamz Unlimited
+35742 2343 founded # Shah Rukh Khan, Red Chillies Entertainment
+35747 3930 founded # Saif Ali Khan, Illuminati Films
+35770 1569 founded # Yash Chopra, Yash Raj Films
+35780 38056 owned # Amitabh Bachchan, Amitabh Bachchan Corporation
+35791 5307 owned # Q258820, R. K. Films
+36425 4022 founded # McG, Wonderland Sound and Vision
+36697 59150 founded # Gábor Csupó, Klasky Csupo
+37162 27467 founded # Susan Downey, Team Downey
+37270 7217 founded # Emile Sherman, Q7445452
+37276 7217 founded # Iain Canning, Q7445452
+37713 117725 founded # Taliesin Jaffe, Critical Role Productions
+38043 20521 founded # Harald Braun, neue deutsche Filmgesellschaft
+38504 109756 founded # Roger Planchon, Auvergne-Rhône-Alpes Cinéma
+38517 8117 founded # Roger Frappier, Max Films
+38803 70 owned # Roman Coppola, American Zoetrope
+38804 21864 founded # Lydia Dean Pilcher, Cine Mosaic
+39387 2200 founded # Sean Bailey, LivePlanet
+39387 23791 founded # Sean Bailey, Sean Bailey Productions
+39454 10146 founded # David Linde, Focus Features
+40174 39856 founded # Lucille Ball, Desilu
+40345 6422 founded # Don Bluth, Sullivan Bluth Studios
+40345 11231 founded # Don Bluth, Fox Animation Studios
+40383 17393 founded # Nathan Kahane, Good Universe
+40411 39211 founded # Nina Lyng, Nepenthe Film
+40456 1789 founded # Tivi Magnusson, M&M Productions
+40684 121470 founded # David Leitch, 87North Productions
+40832 552 founded # Mike Richardson, Dark Horse Entertainment
+41039 10105 founded # Judd Apatow, Apatow Productions
+41383 4753 owned # Aurelio De Laurentiis, Filmauro
+41583 66331 founded # Yves Darondeau, Bonne Pioche
+41587 10157 founded # Armyan Bernstein, Beacon Pictures
+41611 1227 founded # Giovanni Pastrone, Itala Film
+42100 51068 founded # Signe Jensen, Toolbox Film
+42328 103889 founded # Lexington Steele, Mercenary Pictures
+42368 10399 founded # Paul Hertzberg, CineTel Films
+42802 59294 founded,owned # Salman Khan, Salman Khan Films
+42803 128365 founded # Ajay Devgn, Ajay Devgn Films
+42994 8406 founded # David Dobkin, Big Kid Pictures
+43095 104972 founded # Tom Ortenberg, Open Road Flims
+43518 574 founded # Larry Kasanoff, Lightstorm Entertainment
+43518 4174 founded # Larry Kasanoff, Threshold Entertainment
+43518 1089483 founded # Larry Kasanoff, Lightstorm Entertainment
+43558 3445 founded # Stephen Garrett, Kudos
+43709 865 founded # Frans van Gestel, Motel Films
+43710 12046 founded # San Fu Maltha, Fu Works
+43901 1063 founded # Shawn Williamson, Brightlight Pictures
+44879 5109 founded # Broncho Billy Anderson, Essanay Studios
+45329 74481 founded # Chris Tashima, Cedar Grove Productions
+45769 1615 founded # Wouter Barendrecht, Fortissimo Films
+46016 23020 founded # Kirsten Hager, Hager Moss Film
+46080 907 founded # James Lassiter, Overbrook Entertainment
+46323 2521 founded # Raymond Chow, Orange Sky Golden Harvest
+46323 3526 founded # Raymond Chow, Concord Production Inc.
+46433 3734 founded # Dick Clark, Dick Clark Productions
+46588 1246 founded # Bill Pohlad, River Road Entertainment
+47061 17644 founded # Jörn Donner, Donner Productions
+47146 12530 founded # John Olsen, Saga Studios
+47285 1088 founded # Broderick Johnson, Alcon Entertainment
+47286 1088 founded # Andrew Kosove, Alcon Entertainment
+47333 1512 founded # John Wells, John Wells Productions
+47365 225897 founded # Walter Hamada, 18Hz Productions
+48498 8533 founded # Mickey Liddell, LD Entertainment
+48498 27711 founded # Mickey Liddell, Berlanti Productions
+49067 7395 founded # Sylvie Pialat, Les films du Worso
+49906 10930 founded # Ross Bagdasarian Sr., Bagdasarian Productions
+50099 2106 founded # Shuki Levy, BVS Entertainment
+50311 2532 founded # Robert Fellows, Batjac Productions
+50516 874 founded # Philippe Carcassonne, Cinéa
+50629 1429 founded # Fulvio Lucisano, Italian International Film
+50646 10437 founded # Paul Löwinger, Lisa Film
+51211 183000 founded # Preben Philipsen, Constantin Film
+51691 2088 founded # Emilio Diez Barroso, NALA Films
+51730 9266 founded # James H. Nicholson, American International Pictures
+52121 5462 founded # Héctor Olivera, Aries Cinematográfica Argentina
+52139 8789 founded # Seth MacFarlane, Fuzzy Door Productions
+52259 11565 founded # Peter Safran, The Safran Company
+52350 2490 founded # Jean-Baptiste Dupont, LGM Productions
+52605 68891 founded,owned # Eva Longoria, UnbeliEVAble Entertainment
+52605 229572 founded # Eva Longoria, Hyphenate Media Group
+52739 10441 founded # Bertrand Faivre, The Bureau
+52763 2140 founded # Aamir Khan, Aamir Khan Productions
+52923 42670 founded # Heike Wiehle-Timm, Relevant Film
+52993 100610 founded # Bruna Papandrea, Made Up Stories
+53090 2167 founded # Eran Riklis, Eran Riklis Productions
+53092 16 founded # Moshe Edri, United King Films
+53093 16 founded # Leon Edery, United King Films
+53177 30086 founded # Brian Robbins, Awesomeness
+53178 2184 founded # Michael Tollin, Tollin/Robbins Productions
+53206 8997 founded # Saïd Ben Saïd, SBS Productions
+53228 35136 founded # Aton Soumache, Method Animation
+53304 297 founded # Peter Lord, Aardman Animations
+53329 297 founded # David Sproxton, Aardman Animations
+53677 2320 founded # Ronnie Screwvala, UTV Motion Pictures
+53677 100972 founded # Ronnie Screwvala, RSVP Movies
+53758 4220 founded # Guymon Casady, Entertainment 360
+53862 109784 founded,owned # Kaley Cuoco, Yes, Norman Productions
+53973 2343 founded # Gauri Khan, Red Chillies Entertainment
+54171 3012 owned # Jérôme Seydoux, Pathé Distribution
+54201 859 founded # Hubert Toint, Saga Film
+54204 19037 founded # Q15206712, Umedia
+54204 178889 founded # Q15206712, Umedia
+54211 923 founded # Thomas Tull, Legendary Pictures
+54251 2364 founded # Tom Pollock, The Montecito Picture Company
+54253 2344 founded # Heino Deckert, Q129728948
+54318 51696 founded,owned # Charles Gillibert, CG Cinema
+54417 7626 founded # Dana Brunetti, Trigger Street Productions
+54419 7295 founded # Ryan Kavanaugh, Relativity Media
+54441 2370 founded # James Ivory, Merchant Ivory Productions
+54448 2370 founded # Ismail Merchant, Merchant Ivory Productions
+54710 20848 founded # Jody Hill, Rough House Pictures
+54767 2303 founded # Mika Kaurismäki, Villealfa Filmproductions
+54767 42263 founded # Mika Kaurismäki, Marianna Films
+54843 2481 founded # Andrew Form, Platinum Dunes
+55099 21914 founded # Oscar Kramer, K&S Films
+55136 1496 founded # Silvio Clementelli, Clesi Cinematografica
+55252 10644 founded # Tim Miller, Blur Studio
+55486 860 founded # Hengameh Panahi, Celluloid Dreams
+55667 29 founded # Tōru Hara, Topcraft
+55710 21213 founded # Adam McKay, Funny or Die
+55710 125055 founded # Adam McKay, Hyperobject Industries
+55934 76342 founded # Taika Waititi, Piki Films
+55983 6254 founded # Jim Henson, The Jim Henson Company
+55983 28159 founded # Jim Henson, HIT Entertainment
+56158 1756 founded,owned # Lorne Michaels, Broadway Video
+56158 2822 owned # Lorne Michaels, SNL Studios
+56244 76921 founded # Richard Copans, Les Films d'ici
+56322 24022 founded # Amy Poehler, Paper Kite Productions
+56323 26402 founded # Tina Fey, Little Stranger
+56336 4569 founded,owned # Jim Davis, Paws, Inc.
+56341 1077 founded # Mahiro Maeda, Gonzo
+56362 3263 founded # Deborah Del Prete, OddLot Entertainment
+56362 36209 founded # Deborah Del Prete, MWM Studios
+56787 856 founded # Brahim Chioua, Q3568109
+56877 8229 founded # Per Holst, Per Holst Filmproduktion
+56899 2106 founded,owned # Haim Saban, BVS Entertainment
+56899 11305 founded # Haim Saban, Saban Brands
+56967 491 founded # Andrew G. Vajna, Summit Entertainment
+56967 1504 founded # Andrew G. Vajna, Cinergi Pictures
+56967 3387 founded # Andrew G. Vajna, InterCom
+56967 7340 founded # Andrew G. Vajna, C2 Pictures
+57280 4207 founded # Somsak Techaratanaprasert, Sahamongkol Film International
+57342 10339 founded # Vince McMahon, WWE Studios
+57343 11581 founded # Kevin Misher, Misher Films
+57618 3393 founded # Wang Zhonglei, Huayi Brothers
+57646 8835 founded # Henry Selick, Skellington Productions
+58033 65681 founded # Olivia Stewart, Three Rivers
+58048 4063 founded # Mark Amin, Trimark Pictures
+58160 4262 founded # Osamu Tezuka, Tezuka Productions
+58160 20327 founded # Osamu Tezuka, Mushi Production
+58274 787 founded # Howard Klein, 3 Arts Entertainment
+58433 82819 founded # David Ellison, Skydance Media
+58433 184898 owned # David Ellison, DC Studios
+58470 2609 founded # Donald De Line, De Line Pictures
+58866 429 founded # Malcolm Wheeler-Nicholson, DC Comics
+59417 3215 founded # Marcy Carsey, The Carsey-Werner Company
+59447 6973 founded # Didier Brunner, Les Armateurs
+59521 23513 founded # Jaume Collet-Serra, Ombra Films
+59522 7437 founded # Stuart Ford, IM Global
+59522 110799 founded # Stuart Ford, AGC Studios
+59839 14 founded # Harvey Weinstein, Miramax
+59839 308 founded # Harvey Weinstein, The Weinstein Company
+60063 111701 founded # Robert Lewis, Actors Studio
+60220 1515 founded # Will Vinton, Will Vinton Studios
+60237 89136 founded # John A. Davis, DNA Productions
+60261 31825 founded # Stan Winston, Digital Domain
+60322 10393 founded # Allan Niblo, Vertigo Films
+60472 1224 founded # Trevor Macy, Intrepid Pictures
+60804 73575 founded # Jarno Laasala, Rabbit Films
+60890 2528 founded # Marc Silvestri, Top Cow Productions
+61382 7580 founded # Maurice Kanbar, Kanbar Entertainment
+61821 4278 founded # Robert S. Baker, Tempean Films
+61865 20076 founded # Q5257430, HandMade Films
+61921 3608 founded # Courtney Solomon, After Dark Films
+61921 39644 founded # Courtney Solomon, Cinelou Films
+61932 6623 founded # André Rouleau, Caramel Films
+62159 20788 founded # Mike Karz, Gulfstream Pictures
+62410 22060 founded # Sammo Hung, D & B Films Co., Ltd.
+62416 2521 founded # Leonard Ho, Orange Sky Golden Harvest
+62598 10221 founded # Cary Granat, Walden Media
+62644 45147 founded # Q6060, G-Unit Films and Television Inc.
+62657 3136 founded,owned # Kate Harrison Karman, Cream Productions
+62723 77902 founded # Stefan Sonnenfeld, Company 3
+63071 7353 founded # Terry Stone, Gateway Films
+63431 3657 founded # Jeong Hun-tak, IHQ
+63778 2865 founded # Kirk Shaw, Insight Film Studios
+64129 2499 founded # Peter Locke, The Kushner-Locke Company
+64141 20848 founded # David Gordon Green, Rough House Pictures
+64637 95454 founded # Robert Boner, Ciné Manufacture
+64830 3538 founded # Andrew Gunn, Gunn Films
+64943 6908 founded # Ton Roosendaal, Blender Foundation
+65043 798 founded # Samuel Goldwyn Jr., The Samuel Goldwyn Company
+65043 9118 founded # Samuel Goldwyn Jr., Samuel Goldwyn Films
+65115 11661 founded # Keith Samples, Rysher Entertainment
+65298 6255 founded # Brian Henson, Jim Henson Pictures
+65329 6196 founded # Brian Eastman, Carnival Films
+65360 7922 founded # Andrew Lloyd Webber, Really Useful Group
+65452 10100 founded # Mike Leigh, Thin Man Films
+65558 1193 founded # Lee Rich, Lorimar Television
+65565 42019 founded # Paul Terry, Terrytoons
+65613 23912 owned # Jeff Levy-Hinte, Antidote Films
+65994 72349 founded # Andrew Lau, BoB and Partners Co. Ltd.
+66022 9011 founded # Pascal Arnold, Toloda
+66733 1620 founded # Benny Medina, Nuyorican Productions
+66866 2613 founded # Philippe Delarue, Futurikon
+67475 3464 founded # Masao Maruyama, Madhouse
+67475 21444 founded # Masao Maruyama, MAPPA
+67813 62693 founded # Baltasar Kormákur, RVK Studios
+68316 52494 founded # Aimée Danis, Les Productions du Verseau Inc.
+68523 81997 founded # Dmitry Lesnevsky, REN TV
+68602 126 founded # Tom Rosenberg, Lakeshore Entertainment
+68607 22702 founded # Robert Halmi Sr., Sonar Entertainment
+68736 1023 founded # Patrick Loubert, Nelvana
+68738 1023 founded # Clive A. Smith, Nelvana
+68921 2849 founded # Masahiko Minami, Bones
+69007 9166 founded # Beryl Vertue, Hartswood Films
+69037 145618 founded # Massimo Boldi, Mari Film
+69081 169679 founded # Kim Ji-woon, Anthology Studios
+69374 7177 founded # Pierre Even, Item 7
+69488 9364 founded # Q25100, Sacher Film
+69492 9364 founded # Angelo Barbagallo, Sacher Film
+69597 19813 founded # Drew Barrymore, Flower Films
+69611 6422 founded # Morris Sullivan, Sullivan Bluth Studios
+69946 14982 founded # Bud Yorkin, Tandem Productions
+70069 113 founded # Hans Alfredson, AB Svenska Ord
+70216 13583 founded # Tatsuo Yoshida, Tatsunoko Production
+70348 30188 founded # Hans Lehmann, Q121620593
+70466 36149 founded # Mats Långbacka, Långfilm Productions
+70582 58135 founded # Raci Şaşmaz, Pana Film
+70651 8921 founded # Stephen Hillenburg, United Plankton Pictures
+70804 12237 founded,owned # Dan Schneider, Schneider's Bakery
+70977 47818 founded # Nat Cohen, Anglo-Amalgamated
+71067 30148 founded # Yu Dong, Polybona Films
+71192 79 founded # Greg Coote, Village Roadshow Pictures
+71253 15255 founded # George Dunning, TVC London
+71327 16944 founded # Sam Davis, Rowboat Film- und Fernsehproduktion
+72102 11029 founded # Bill Block, QED International
+72129 117188 founded # Jennifer Lawrence, Excellent Cadaver
+72259 3282 founded # Larry Levinson, Larry Levinson Productions
+72478 4498 founded # Alfredo Bini, Arco Film
+72782 48913 founded # Toni Servillo, Teatri Uniti
+72823 13260 founded # Kazuki Ōmori, Director's Company
+72897 21446 founded # Mike Downey, Film and Music Entertainment
+73395 2700 founded # Édouard Weil, Rectangle Productions
+74300 47154 founded # Bill Kroyer, Kroyer Films
+74340 6760 founded # Andy Merrill, Williams Street
+75037 117725 founded # Laura Bailey, Critical Role Productions
+76100 10159 founded # Ben Stassen, nWave Pictures
+76409 58268 founded # Noboru Ishiguro, Artland
+76560 6112 founded # Joone, Digital Playground
+76564 5123 founded # Jonas Allen, Miso Film
+76566 5123 founded # Peter Bose, Miso Film
+77234 90771 founded # Priyanka Chopra, Purple Pebble Pictures
+77921 3041 founded # Hideaki Anno, Gainax
+77921 4145 founded # Hideaki Anno, Khara
+78021 3052 founded # Lloyd Kaufman, Troma Entertainment
+78023 3052 founded # Michael Herz, Troma Entertainment
+78029 73956 founded # Martin Lawrence, Runteldat Entertainment
+78040 41967 founded # Alex Kendrick, Sherwood Pictures
+78068 88033 founded # Thomas Giertsen, Feelgood Scene Film og TV
+78081 171 founded # Irving Leonard, Malpaso Productions
+78438 4152 founded # Chris Prynoski, Titmouse, Inc.
+78530 21246 founded # Fausto Brizzi, Wildside
+78577 73509 founded # Graham Norton, So Television
+78615 19 founded # Phil Roman, Film Roman
+78747 3118 founded,owned # Mani Ratnam, Madras Talkies
+78916 2934 founded # Farhan Akhtar, Excel Entertainment
+78917 2934 founded # Ritesh Sidhwani, Excel Entertainment
+79243 114152 founded # Deborah Snyder, The Stone Quarry
+79440 53963 founded # Hanneke Niens, KeyFilm
+80602 3096 founded # Tyler Perry, Tyler Perry Studios
+80752 3041 founded # Shinji Higuchi, Gainax
+80999 3451 founded # Fyodor Bondarchuk, Art Pictures Studio
+81012 27281 founded # Adrián Suar, Pol-ka Producciones
+81113 81069 founded,owned # Jeremy Clarkson, W. Chump & Sons Ltd
+81928 80879 founded,owned # Anushka Sharma, Clean Slate Films
+82194 95724 founded # Neill Blomkamp, Oats Studios
+82658 81069 founded,owned # Richard Hammond, W. Chump & Sons Ltd
+82725 100783 founded # Álex Pina, Vancouver Media
+82732 18126 founded # Mohanlal, Pranavam Arts
+82864 20986 founded # Bill Finnegan, Finnegan/Pinchuk
+83002 83210 founded # Jessica Chastain, Freckle Films
+83595 3522 owned # Bhushan Kumar, T-Series
+84348 3172 founded # Jason Blum, Blumhouse Productions
+84969 103323 founded # Kim Yong-hwa, Dexter Studios
+85006 868 founded # Kang Woo-suk, Cinema Service
+85655 3726 founded,owned # Dharmendra, Vijayta Films
+85670 7435 founded # Anurag Kashyap, Phantom Films
+85670 11870 founded # Anurag Kashyap, Anurag Kashyap Films
+85720 55821 founded # Suriya, 2D Entertainment
+85894 3749 owned # Mahesh Bhatt, Vishesh Films
+86325 12987 founded # Ryoo Seung-wan, Filmmaker R&K
+87322 146089 owned # Aku Louhimies, Backmann & Hoderoff
+87390 19425 founded # Mark Stevens, Mark Stevens Productions
+87561 5307 founded # Raj Kapoor, R. K. Films
+88967 27711 founded # Greg Berlanti, Berlanti Productions
+88984 4743 founded # Nat Levine, Mascot Pictures
+89158 1950 founded # Gene Corman, New World Pictures
+89284 8520 founded # Walter Lantz, Walter Lantz Productions
+89629 17304 founded # Antonin Dedet, Neon Productions
+89785 39938 founded # Ron Ormond, The Ormond Organization
+89966 117725 founded # Liam O'Brien, Critical Role Productions
+90141 1242 founded # Silvio Berlusconi, Reteitalia
+90141 8694 founded # Silvio Berlusconi, Silvio Berlusconi Communications
+90141 21632 founded # Silvio Berlusconi, Mediaset España
+90162 10868 founded # Eiko Tanaka, Studio 4°C
+91268 52961 founded # Ruben Fleischer, The District
+91552 14368 founded,owned # S. Shankar, S Pictures
+91711 39856 founded # Desi Arnaz, Desilu
+93107 99494 founded # Masaaki Yuasa, Science Saru
+93193 7202 founded # Kamal Haasan, Raaj Kamal Films International
+93730 48913 founded # Antonio Neiwiller, Teatri Uniti
+94177 4422 founded # Darrell Van Citters, Renegade Animation
+94237 3447 founded # Graeme Ferguson, IMAX Corporation
+94237 224057 founded # Graeme Ferguson, IMAX Corporation
+96116 117725 founded # Sam Riegel, Critical Role Productions
+97670 22155 founded # Kostas Karagiannis, Karagiannis-Karatzopoulos
+98505 5426 founded # Benedict Bogeaus, Benedict Bogeaus Productions
+99410 21213 founded # Chris Henchy, Funny or Die
+99710 44164 founded # Vidhu Vinod Chopra, Vinod Chopra Films
+100036 60 founded # D. W. Griffith, United Artists
+100047 60 founded # Mary Pickford, United Artists
+100121 13078 founded # Satoshi Dezaki, Magic Bus
+100888 54210 founded # Chuck Jones, MGM Animation/Visual Arts
+101369 13260 founded # Banmei Takahashi, Director's Company
+102246 3930 founded # Dinesh Vijan, Illuminati Films
+102246 86699 founded,owned # Dinesh Vijan, Maddock Films
+102429 1950 founded # Roger Corman, New World Pictures
+102429 4893 founded # Roger Corman, New Concorde
+102786 122147 founded # Barack Obama, Higher Ground Productions
+102803 3957 founded # Matthew Crouch, Gener8Xion Entertainment
+104557 6718 founded # Stu Segall, Stu Segall Productions
+105418 3029 founded # Charles Heung, China Star Entertainment Group
+105418 32841 founded # Charles Heung, Win's Entertainment
+106316 8922 founded # Ted Turner, Turner Entertainment Co.
+106316 13510 founded # Ted Turner, World Championship Wrestling
+106723 4904 founded # Alan Landsburg, Alan Landsburg Productions
+107274 6575 founded # Richard Rich, Crest Animation Productions
+107818 5505 founded # Gabe Turner, Fulwell 73
+108847 5181 founded # Timo Koivusalo, Artista Filmi
+109088 60 founded # Douglas Fairbanks, United Artists
+109191 50908 founded # Hiroyuki Imaishi, Trigger
+109429 3393 founded # Wang Zhongjun, Huayi Brothers
+109637 5223 founded # Ellwood E. Kieser, Paulist Productions
+109644 115631 founded # Yoon Jong-shin, Mystic Story
+110192 3931 founded,owned # Vashu Bhagnani, Pooja Entertainment
+110347 164827 founded # William Kennedy Dickson, Biograph Company
+110690 3041 founded # Yoshiyuki Sadamoto, Gainax
+111509 20477 founded # Jean Chalopin, DIC Entertainment Corporation
+111591 165219 founded # Drew Scott, Scott Brothers Entertainment
+111776 5399 founded # Satoshi Tajiri, Game Freak
+111778 5399 founded # Junichi Masuda, Game Freak
+112251 46774 founded # Haruki Kadokawa, Kadokawa Daiei Studio
+112690 118854 founded # Dan Lin, Rideback
+113987 11509 founded # Polly Cohen Johnsen, Warner Independent Pictures
+114321 46730 founded # Himanshu Rai, Bombay Talkies
+114479 7263 founded # Timothy Headington, FilmDistrict
+114479 168181 founded # Timothy Headington, Tango Entertainment
+115307 10253 founded # Samuel Bronston, Samuel Bronston Productions
+115611 4748 founded # Adam Yauch, Oscilloscope
+116100 6045 founded # Richard Williams, Richard Williams Productions
+116155 85763 founded # Ere Kokkonen, Ere Kokkonen
+116158 6599 founded # Spede Pasanen, Spede-Yhtiöt
+116158 86248 founded # Spede Pasanen, Funny-Films
+116158 90752 founded # Spede Pasanen, Spede-Tuotanto
+116188 6461 founded # Reinout Oerlemans, Warner Bros. International Television Production Netherlands
+116431 157314 founded # David A. R. White, Pinnacle Peak Pictures
+116906 22060 founded # John Shum, D & B Films Co., Ltd.
+116924 69124 founded,owned # Mahesh Babu, G. Mahesh Babu Entertainment
+117460 5882 founded # Masaya Nakamura, Namco
+117460 12502 founded # Masaya Nakamura, Bandai Namco Entertainment
+117690 17576 founded # Prithviraj Sukumaran, August Cinema
+118899 14351 founded # Sam Gorski, Corridor Digital
+118900 14351 founded # Niko Pueringer, Corridor Digital
+119105 169233 founded # Lene Børglum, Puzzy Power
+119362 4006 founded # Filippo Del Giudice, Two Cities Films
+119891 55352 founded,owned # Puri Jagannadh, Vaishno Academy
+120575 113919 founded # Dwight D. Eisenhower, Central Intelligence Agency
+120954 7141 founded # Viswanathan Ravichandran, Aascar Films
+121781 18734 founded # Risto Jarva, Filminor
+122179 129131 founded # John Ledford, Q2293215
+122194 198847 founded # Gen Fukunaga, Crunchyroll, LLC
+122842 74406 founded # Rich Christiano, Five & Two Pictures
+122843 74406 founded # Dave Christiano, Five & Two Pictures
+123193 4289 founded # Kōichi Mashimo, Bee Train
+123219 80514 founded # Neeraj Pandey, Friday Filmworks
+123946 16340 founded # Lee Mendelson, Lee Mendelson Film Productions
+124321 5486 founded # Nicholas Tabarrok, Darius Films
+125074 98171 founded # Shin Yeon-shick, Luz y Sonidos
+125167 37335 owned # Mindy Kaling, Kaling International
+125324 219466 owned # William Eubank, Moonbow Pictures
+125992 24148 founded # Cecil Hepworth, Walton Studios
+126639 3 founded # Alvy Ray Smith, Pixar
+127286 14801 founded # Steve Wozniak, Apple Inc.
+127841 110270 founded # Pongpat Wachirabunjong, Act Art Generation
+128068 33400 owned # Jules Jordan, Jules Jordan Video
+128401 29749 founded,owned # Oscar Apfel, Jesse L. Lasky Feature Play Company
+129534 179972 founded # Art Clokey, Clokey Productions
+130109 24593 founded # Arya, The Show People
+131399 123620 founded # Q20871151, Q139962806
+131416 55446 founded # Sean O'Reilly, Arcana Studio
+131689 49698 owned # Maxwell Setton, Mayflower Pictures
+132028 5974 founded # Kaarle Aho, Making Movies
+132241 17317 founded # Rebecka Lafrenz, Garagefilm International
+132242 17317 founded # Mimmi Spång, Garagefilm International
+133357 17412 founded # Joel Heyman, Rooster Teeth
+133359 17412 founded # Burnie Burns, Rooster Teeth
+133365 17412 founded # Geoff Ramsey, Rooster Teeth
+133368 17412 founded # Matt Hullum, Rooster Teeth
+134329 27611 founded # Jerry Falwell, Q1468607
+135124 1432 founded # Herbert Yates, Republic Pictures
+135754 2429 founded # Cláudio Torres, Conspiração Filmes
+136487 54388 founded # David Letterman, Worldwide Pants
+136932 13865 founded # Axel Braun, Q135251405
+138339 6200 owned # Mario Salieri, Mario Salieri Entertainment Group
+139021 3056 founded # Brett Gurewitz, Epitaph Records
+139473 915 founded # Michael Eisner, Hollywood Pictures
+139473 30740 founded # Michael Eisner, The Tornante Company
+141450 13157 founded # Mel Smith, Talkback
+142587 46875 founded # Greg Tiernan, Nitrogen Studios
+142594 2214 founded # Les Blank, Flower Films
+143098 12573 owned # Iván Noel, Noel Films
+143463 8302 founded # Dave Fleischer, Fleischer Studios
+144014 13260 founded # Gakuryū Ishii, Director's Company
+147023 80584 owned # Ram Charan, Konidela production company
+147079 46450 founded,owned # Chiranjeevi, Anjana Productions
+147904 121453 founded,owned # David Ellefson, Ellefson Films
+148085 21246 founded # Saverio Costanzo, Wildside
+148098 109854 founded # Hiroshi Negishi, Zero-G
+148496 6125 founded # Roy O. Disney, Walt Disney Animation Studios
+148496 20193 founded # Roy O. Disney, The Walt Disney Company
+149374 8298 founded # Leon Schlesinger, Warner Bros. Cartoons
+149958 44098 owned # Akkineni Nagarjuna, Annapurna Studios
+151627 7731 founded # Danny Thomas, Thomas-Spelling Productions
+157437 55751 owned # James Burrows, Charles/Burrows/Charles Productions
+158735 67200 founded # Butch Hartman, Billionfold Inc.
+168798 51718 founded # Josh Schwartz, Fake Empire Productions
+168812 4022 founded # Stephanie Savage, Wonderland Sound and Vision
+170497 14982 founded # Norman Lear, Tandem Productions
+170497 56485 founded # Norman Lear, Act III Productions
+171837 13410 founded # John Sutherland, John Sutherland Productions
+174769 36609 founded # Harry Williams, Two Brothers Pictures
+175854 26139 founded # Michael Donovan, Salter Street Films
+176064 20477 founded # Robby London, DIC Entertainment Corporation
+182174 53613 founded # Lal, Lal Creations
+185678 10978 founded # Julie Goldman, Motto Pictures
+197315 124433 founded # Drake, DreamCrew
+197565 18939 founded # Rory McGrath, Hat Trick Productions
+197567 18939 founded # Jimmy Mulville, Hat Trick Productions
+210341 43 founded # Tom Rothman, Searchlight Pictures
+212475 20112 founded # Vernon Chatman, PFFR
+213433 95382 founded # Nica Noelle, Girl Candy Films
+214918 48106 founded # Billy Graham, World Wide Pictures
+215917 32414 owned # Sekhar Kammula, Amigos Creations
+215937 124618 founded # Dave Cummings, Dave Cummings Productions
+216269 81069 founded,owned # James May, W. Chump & Sons Ltd
+216366 34519 founded # Josh Waller, SpectreVision
+219646 32384 founded # Yutaka Yamamoto, Ordet
+219783 38474 founded # David Gregory, Severin Films
+223070 18734 founded # Jaakko Pakkasvirta, Filminor
+224339 53787 founded # Kinoko Nasu, Type‐Moon
+224423 27625 founded # René Navarre, Société des Cinéromans
+224442 22943 founded # Béla Balázs, Balázs Béla Stúdió
+224442 40353 founded # Béla Balázs, Balázs Béla Stúdió
+225109 48913 founded # Mario Martone, Teatri Uniti
+225151 115150 founded # Songyos Sugmakanan, Nadao Bangkok
+226075 8212 founded # Jacques-Rémy Girerd, Folimage
+226771 110011 founded # Antti Jokinen, Cinematic
+227285 7068 founded # Øyvind Vennerød, Contact Film
+227352 59251 founded # Dingdong Dantes, AgostoDos Pictures
+228783 11773 founded # Patrick Quinet, Artémis Productions
+228878 8078 founded # Andreu Buenafuente, El Terrat
+229269 21246 founded # Marco Martani, Wildside
+229485 67059 owned # Erika Lust, Erika Lust Films
+230013 14464 founded,owned # Dil Raju, Sri Venkateswara Creations
+232858 9340 founded # Sarik Andreasyan, Enjoy Movies
+233669 13260 founded # Kazuhiko Hasegawa, Director's Company
+234320 7131 founded # Jack Lang, France Télévisions
+235548 144002 founded # Kevin Downes, Kingdom Story Company
+235616 112375 founded # Q3088199, Air Productions
+236073 26727 founded # Barry Diller, Universal Television
+236844 1311 founded # David Rimawi, The Asylum
+237706 16430 founded # K. Balachander, Kavithalayaa Productions
+238223 6856 founded # Kurt Mrkwicka, MR Film
+238472 5240 founded # Ilkka Matila, MRP Matila Röhr Productions
+238473 5240 founded # Marko Röhr, MRP Matila Röhr Productions
+239027 18758 founded,owned # Thomas Edison, Edison Studios
+240087 3883 founded # Jacques Bidou, JBA Production
+240177 13660 founded # Wong Pak Ming, Cinema City
+259952 8479 founded # Carla Camurati, Copacabana Filmes
+259952 93207 founded # Carla Camurati, Copacabana Filmes
+266058 68120 founded # Fabienne Larouche, Aetios Productions
+266920 7076 founded # Peter Chernin, Chernin Entertainment
+291263 88934 founded # Jordan Peele, Monkeypaw Productions
+307481 15975 founded,owned # Bae Yong-joon, KeyEast
+328697 3287 founded # Ralph Cohn, Screen Gems
+328697 11073 founded # Ralph Cohn, Sony Pictures Television
+356422 3447 founded # Roman Kroitor, IMAX Corporation
+356422 224057 founded # Roman Kroitor, IMAX Corporation
+361946 803 founded # Michael MacMillan, Alliance Atlantis
+361946 94176 founded # Michael MacMillan, Blue Ant Media
+376567 9388 founded # Ion Popescu-Gopo, Animafilm
+433332 5623 founded # Vanessa Ragone, Haddock Films
+507238 694 founded # Pierre Lescure, StudioCanal
+522239 20222 founded # Christine Falco, Q64976084
+527097 83177 founded # Gilles De Schrijver, De Wereldvrede
+533023 12355 founded # Paul Allen, Vulcan Productions
+545393 13260 founded # Shinji Sōmai, Director's Company
+548474 72349 founded # Wong Jing, BoB and Partners Co. Ltd.
+548474 78929 founded,owned # Wong Jing, Mega-Vision Project Workshop
+548709 11687 founded # Alain Fleischer, Le Fresnoy
+549399 138432 founded # Nizam Razak, Monsta Studios
+549624 25056 founded # Giuseppe Soleri, Pepito Produzioni
+550165 12466 founded,owned # Dhanush, Wunderbar Films
+550172 26968 founded,owned # Vetrimaaran, Grass Root Film Company
+550342 6254 founded # Jane Henson, The Jim Henson Company
+550612 12268 founded # Go Nagai, Dynamic Planning
+551566 13260 founded # Toshiharu Ikeda, Director's Company
+552532 12386 founded # Shūji Abe, Robot Communications
+553254 5671 founded # Shōtarō Ishinomori, Ishimori Productions
+553254 8670 founded # Shōtarō Ishinomori, Ishimori Productions
+553554 73494 founded # Jessica Oreck, Myriapod Productions
+554896 236 founded # Bingham Ray, October Films
+556153 8774 founded # Michelle Caputo, Art & Industry
+556275 117725 founded # Matthew Mercer, Critical Role Productions
+557736 128397 founded # Park Hoon-jung, Goldmoon Film
+558241 84958 owned # Alex de Renzy, Alexander E. de Renzy Film Productions, Inc.
+559717 36523 founded,owned # Mauricio de Sousa, MSP Estúdios
+559784 10081 founded # Andrea Kalin, Spark Media
+559892 18048 founded,owned # Vishal, Vishal Film Factory
+560335 23577 founded # Antoine Rein, Karé Productions
+572089 22641 founded # Stuart Joel Levy, Tokyopop, Inc.
+572374 116349 founded # Arthur, Satisfaction Group
+574103 25894 founded,owned # Hans Bourlon, Studio 100
+574104 25894 founded # Danny Verbiest, Studio 100
+577809 63848 founded # Ramoji Rao, Ushakiran Movies
+582251 3327 founded # Andrey Sigle, Proline Film
+584129 12298 founded # Rama Narayanan, Sri Thenandal Films
+584674 69116 owned # K. S. Rama Rao, Creative Commercials
+584945 7141 founded # Viswanathan Ravichandran, Aascar Films
+584948 45478 founded # S. S. Vasan, Gemini Studios
+585268 101352 owned # Mohan Babu, Sri Lakshmi Prasanna Pictures
+587720 16390 founded # Amal Neerad, Amal Neerad Productions
+587827 59050 founded # Jonathan Murray, Bunim/Murray Productions
+587928 42819 founded # Emilio Aragón Álvarez, Globomedia
+588736 153218 founded # Matt Wolf, Polari Pictures
+588877 29296 founded # Danny Antonucci, A.k.a. Cartoon
+591123 93991 founded # Aanand L. Rai, Colour Yellow Productions
+592729 5344 founded # Dhamoo Punjabi, MD Pictures
+592729 145445 owned # Dhamoo Punjabi, MD Entertainment
+592813 38582 owned # Allu Aravind, Geetha Arts
+606084 8302 founded # Max Fleischer, Fleischer Studios
+616995 3750 founded # Jeetendra, Balaji Motion Pictures
+616995 87484 founded # Jeetendra, Balaji Telefilms
+844266 144002 founded # Jon Erwin, Kingdom Story Company
+909318 144002 founded # Andrew Erwin, Kingdom Story Company
+927706 98623 founded # Louis Nero, L'Altrofilm
+927815 6978 founded # Dan O'Connell, Girlfriends Films
+928657 114185 founded # Eric Ellenbogen, DreamWorks Classics
+930175 25894 founded,owned # Gert Verhulst, Studio 100
+930633 8402 founded # Friz Freleng, DePatie–Freleng Enterprises
+931520 69638 founded # Asif Ali, Adam's World Of Imagination
+931555 3041 founded # Hiroyuki Yamaga, Gainax
+931828 70163 founded # Ei Aoki, Troyca
+933274 1533 founded # Nicola Giuliano, Indigo Film
+935634 5420 founded,owned # Nina Jacobson, Color Force
+935703 9 owned # Sidonie Dumas, Gaumont
+935703 164076 owned # Sidonie Dumas, Gaumont
+937666 21163 founded # Igor Tolstunov, NTV-Profit
+937957 28286 owned # Tyler Davidson, Low Spark Films
+938435 17412 founded # Gus Sorola, Rooster Teeth
+938758 55627 founded # Claudio Biern Boyd, BRB Internacional
+939109 10359 founded # Francisco Villa-Lobos, Contracosta Produções
+939456 148930 founded # Dallas Sonnier, Bonfire Legend
+945599 20877 founded # Simon Fuller, 19 Entertainment
+946417 59150 founded # Arlene Klasky, Klasky Csupo
+954163 22060 founded # Dickson Poon, D & B Films Co., Ltd.
+954980 8136 founded # Fred Seibert, MTV
+954980 34764 founded # Fred Seibert, Frederator Studios
+955069 27128 founded # Sid Sheinberg, The Bubble Factory
+955318 208 founded # Stéphane Sorlat, BAC Films
+959805 4319 founded # Monty Ross, 40 Acres & A Mule Filmworks
+964843 122147 founded # Michelle Obama, Higher Ground Productions
+968968 90733 founded # Tim League, Neon
+977941 53462 founded # Matt Tolmach, Matt Tolmach Productions
+986011 520 founded # Carl Rosendahl, Pacific Data Images
+995547 130002 founded # John Aes-Nihil, Aes-Nihil Productions
+996903 49698 owned # Aubrey Baring, Mayflower Pictures
+1000952 33380 founded # Selma Vilhunen, Tuffi Films
+1001671 12389 founded # Philippe Martin, Les Films Pelléas
+1004059 4 founded # Jesse Louis Lasky, Paramount Pictures
+1004059 29749 founded,owned # Jesse Louis Lasky, Jesse L. Lasky Feature Play Company
+1004836 9350 owned # Steven Rales, Indian Paintbrush
+1004998 16046 founded # Basil Dean, Associated Talking Pictures
+1010136 16616 founded # Willis Kent, Willis Kent Productions
+1016139 1833 owned # Dieter Pochlatko, Epo-Film
+1018101 16421 founded # Joaquim Sapinho, Rosa Filmes
+1018812 1093 founded # Morris Ruskin, Shoreline Entertainment
+1018865 86842 founded # Alexander Tsekalo, Sreda
+1020621 99911 founded,owned # Deepak Adhikari, Dev Entertainment Ventures
+1022863 82996 founded # Jane Tranter, Bad Wolf
+1024276 10102 founded # Riccardo Tozzi, Cattleya Studios
+1027025 13184 founded # Megan Ellison, Annapurna Pictures
+1027125 164 founded # Larry Weinstein, Rhombus Media
+1027545 19177 founded # Riza Aziz, Red Granite Pictures
+1027550 19177 founded # Joey McFarland, Red Granite Pictures
+1030402 34780 founded # Hugo Sélignac, Chi-Fou-Mi Productions
+1031200 6626 founded # Nicolas Chartier, Voltage Pictures
+1032241 9300 founded # Hiroshi Ōkawa, TV Asahi
+1034171 7345 founded # Emma Lustres, Vaca Films
+1035869 35587 founded # Ben Silverman, Endemol Shine North America
+1036375 8238 founded,owned # Lily Monteverde, Regal Entertainment
+1037962 81031 founded # Leonel Vieira, Stopline
+1040898 5630 founded # Alexander Rodnyansky, Non-Stop Production
+1042640 16028 founded # Michael Morhaime, Blizzard Entertainment
+1044881 91900 founded # Teemu Nikki, It's Alive Films
+1044882 91900 founded # Jani Pösö, It's Alive Films
+1046108 32626 founded # Oleg Osipov, Lean-M
+1046110 85084 founded # Peter Kubelka, Austrian Film Museum
+1047187 44838 founded,owned # Philip J Day, Edge West Productions
+1049256 73803 founded # Harry S. Webb, Reliable Pictures
+1049951 28792 founded # David Alaux, TAT Productions
+1051295 10031 founded # Álvaro Longoria, Morena Films
+1053486 13260 founded # Kichitarō Negishi, Director's Company
+1053488 14293 founded # Jean Image, Les Films Jean Image
+1055963 10400 founded # Ciro Dammicco, Eagle Pictures
+1057960 124549 owned # Nigel Hartwell, New Blood Entertainment
+1060293 14304 founded # Vishnu Manchu, 24 Frames Factory
+1060761 21 founded # Louis B. Mayer, Metro-Goldwyn-Mayer
+1060761 16101 founded # Louis B. Mayer, Metro Pictures
+1061601 77763 founded # Niko von Glasow, Palladio Film
+1063279 8487 founded # Shintaro Tsuji, Sanrio
+1063351 77003 founded # Antoni D'Ocon, D'Ocon Studios
+1065421 163427 owned # Nandamuri Kalyan Ram, N.T.R. Arts
+1076637 10204 founded # Orlando Corradi, Q3860647
+1080589 22146 founded # Teddy Schwarzman, Black Bear Pictures
+1081309 11903 founded # Arnaud Demuynck, Les Films du Nord
+1082124 143911 founded # Ignazio Balsamo, Fortunia Film
+1085281 2974 owned # Paul Pope, Pope Productions
+1086468 10473 founded # John Grierson, National Film Board of Canada
+1087638 20986 founded # Sheldon Pinchuk, Finnegan/Pinchuk
+1088275 2301 founded # Lee Gunther, Marvel Productions
+1089413 17209 founded # Suroosh Alvi, Vice Media Group
+1090056 13260 founded # Kazuyuki Izutsu, Director's Company
+1090302 39076 founded # Julie Snyder, Productions J
+1090808 13705 founded # Joseph Goebbels, Continental Films
+1095113 48687 founded,owned # Paiboon Damrongchaitham, GMM Grammy
+1095279 66728 founded # Tarachand Barjatya, Rajshri Productions
+1095786 1042 founded # Q23559, Cinecittà
+1095855 75997 founded # Fábio Porchat, Porta dos Fundos
+1097466 80844 founded # Roldeo Endrinal, Dreamscape Entertainment
+1097857 20187 founded # Yoram Gross, Flying Bark Productions
+1099418 2785 founded # Hal Geer, Warner Bros. Animation
+1100017 15634 founded # J. Stuart Blackton, Vitagraph Studios
+1101392 113530 founded # Syam Pushkaran, Working Class Hero
+1103687 3673 founded # Joan Ganz Cooney, Sesame Workshop
+1103687 5061 founded # Joan Ganz Cooney, Children's Television Workshop
+1105705 122178 founded # Ross Richie, Boom! Studios
+1105806 21345 founded # Hiroshi Matsuyama, CyberConnect2
+1106909 2481 founded # Brad Fuller, Platinum Dunes
+1108066 112299 founded,owned # J.Y. Park, JYP Entertainment
+1113294 36226 founded # Lee Jang-soo, Logos Film
+1116131 4615 founded # Yves Guillemot, Q188273
+1116413 42321 founded # Sheila Crump Johnson, BET
+1117815 11403 founded # Olivier Bohler, Nocturnes Productions
+1117854 2788 founded # Max Matsuura, Avex Group
+1118300 2534 founded # Maurizio Totti, Colorado Film
+1119418 13692 founded # Hugo Gélin, Zazi Films
+1120817 35353 founded # Edwin Thanhouser, Thanhouser Company
+1121139 172233 founded # Zach Klein, Vimeo
+1121195 48424 founded # William L. Snyder, Rembrandt Films
+1122038 160089 founded # Eric P. Sherman, Bang Zoom! Entertainment
+1123304 19126 founded # Boris Yeltsin, VGTRK
+1123766 44742 founded # Vijay Sethupathi, Vijay Sethupathi Productions
+1124487 11834 founded # Isa Dick Hackett, Electric Shepherd Productions
+1124670 1442 founded # William Randolph Hearst, Cosmopolitan Productions
+1124670 1488 founded # William Randolph Hearst, King Features Syndicate
+1124670 41791 founded # William Randolph Hearst, International Film Service
+1124671 42019 founded # Frank Moser, Terrytoons
+1124934 22486 founded # Guneet Monga, Sikhya Entertainment
+1125543 7792 founded # Jérôme Vidal, Noodles Production
+1128690 9015 founded # Christopher Woodrow, Worldview Entertainment
+1130006 146089 owned # Andrei Alén, Backmann & Hoderoff
+1136563 44161 founded # D. Ramanaidu, Suresh Productions
+1137351 48054 founded # Theodor Luts, Fenno-Filmi
+1141553 1314 founded # William Hinds, Hammer Film Productions
+1142992 58658 founded # Antoine Delesvaux, Autochenille production
+1143735 33385 founded # Jouko Aaltonen, Illume
+1144916 33 founded # Pat Powers, Universal Pictures
+1145520 123620 founded # Ari Aster, Q139962806
+1146049 5505 founded # Ben Winston, Fulwell 73
+1147441 41721 founded # Noburō Ōfuji, Chiyogami Eigasha
+1147874 159976 founded # Tony Trov, South Fellini
+1150901 5306 founded # Aleksandr Boyarskiy, Melnitsa Animation Studio
+1152092 12650 owned # James Belfer, Dogfish Pictures
+1155289 5344 founded,owned # Manoj Punjabi, MD Pictures
+1155289 145445 founded,owned # Manoj Punjabi, MD Entertainment
+1157317 92080 founded # Alcides Greca, Greca Films
+1157446 14140 founded,owned # Chand Parwez Servia, Starvision Plus
+1158075 54374 founded # Zhang Shichuan, Mingxing Film Company
+1158937 85334 founded,owned # Luv Ranjan, Luv Films
+1162287 36321 founded # Caroline Bonmarchand, Avenue B Productions
+1163116 50513 founded # Mathilde Dedye, French Quarter Film
+1164927 50908 founded # Masahiko Ōtsuka, Trigger
+1165390 110691 founded # Markus Persson, Mojang Studios
+1167145 33380 founded # Jenni Toivoniemi, Tuffi Films
+1167401 4484 founded # Hamo Beknazarian, Armenfilm
+1168608 68201 founded # Taneli Mustonen, Don Films
+1170424 111701 founded # Cheryl Crawford, Actors Studio
+1170501 17 founded # Harry Warner, Warner Bros. Entertainment
+1170501 125252 founded # Harry Warner, Q65557474
+1170502 10974 founded # John Hay Whitney, Pioneer Pictures
+1170562 14265 founded # Philipp Kässbohrer, bildundtonfabrik
+1174179 38054 founded # Arturo Ambrosio, Film Ambrosio
+1174199 16845 founded # Johann Schwarzer, Saturn-Film
+1175624 7128 founded # Emmanuel Chaumet, Ecce Films
+1176236 40312 founded # John Thompson, Q18636317
+1176454 34519 founded # Daniel Noah, SpectreVision
+1179391 8500 founded # Fortunato Misiano, Romana Film
+1180127 16067 founded # Cesáreo González, Suevia Films
+1184400 2445 founded # Adhemar Gonzaga, Cinédia
+1186624 12299 owned # Prasad Vara Potluri, PVP Cinema
+1187198 243847 founded # Jonathan Taieb, Annexe 3
+1187708 98556 founded # Anson Dyer, Anglia Films
+1192071 8098 founded # John E. Blakeley, Mancunian Films
+1192556 148778 founded # Andreas Schmied, Samsara Filmproduktion
+1193009 81146 founded # Mark Baker, Astley Baker Davies
+1195981 44276 founded # Vivian Milroy, Primrose Productions
+1197712 17317 founded # Anna-Maria Kantarius, Garagefilm International
+1198970 29949 founded,owned # Siegmund Lubin, Lubin Manufacturing Company
+1199441 114427 founded # V. Shantaram, Prabhat Film Company
+1211883 22938 founded # Bruno Heller, Primrose Hill Productions
+1212141 30086 founded # Joe Davola, Awesomeness
+1212184 13458 founded # Paul Abbott, AbbottVision
+1212336 20477 founded # Andy Heyward, DIC Entertainment Corporation
+1212336 152928 founded # Andy Heyward, Kartoon Studios
+1212380 47539 founded # Jacques Antoine, Adventure Line Productions
+1212408 40363 founded # Jay Firestone, Fireworks Entertainment
+1212605 59050 founded # Mary-Ellis Bunim, Bunim/Murray Productions
+1212625 61119 founded # Ken Spears, Ruby-Spears
+1212626 61119 founded # Joe Ruby, Ruby-Spears
+1213141 24804 founded # Mark Cronin, 51 Minds Entertainment
+1213443 82996 founded # Julie Gardner, Bad Wolf
+1215602 66389 founded # John de Mol Jr., Endemol
+1215655 6760 founded # Mike Lazzo, Williams Street
+1215656 6760 founded # Keith Crofford, Williams Street
+1215785 122932 founded # Steven Levitan, Steven Levitan Productions
+1215954 7412 founded # Anne Wood, Ragdoll Productions
+1216480 1023 founded # Michael Hirsh, Nelvana
+1216630 59845 founded # Greg Daniels, Deedle-Dee Productions
+1216630 168168 founded # Greg Daniels, Bandera Entertainment
+1216679 67327 founded # Bill Schultz, Splash Entertainment
+1216859 23672 founded # Bill Lawrence, Doozer
+1217334 3673 founded # Lloyd Morrisett, Sesame Workshop
+1217334 5061 founded # Lloyd Morrisett, Children's Television Workshop
+1217428 4859 founded # Vanessa Coffey, Nickelodeon Animation Studio
+1217825 161269 founded # Peyton Manning, Omaha Productions
+1218953 6252 founded # Christina Jennings, Shaftesbury Films
+1218971 31810 founded # Kevin S. Bright, Bright/Kauffman/Crane Productions
+1219259 15847 founded # Grant Tinker, MTM Enterprises
+1219953 66389 founded # Q1358565, Endemol
+1220426 18939 founded # Denise O'Donoghue, Hat Trick Productions
+1220870 312032 founded # Ted Corday, Corday Productions
+1220871 312032 founded # Betty Corday, Corday Productions
+1220972 24804 founded # Cris Abrego, 51 Minds Entertainment
+1220972 229572 founded # Cris Abrego, Hyphenate Media Group
+1221795 67002 founded,owned # Jay Ward, Jay Ward Productions
+1221888 117725 founded # Travis Willingham, Critical Role Productions
+1222861 53991 founded # Cris Morena, Cris Morena Group
+1223630 53597 founded # Rupert Murdoch, Sky Italia
+1223867 50032 founded # Robert Kirkman, Skybound Entertainment
+1224910 23601 founded # Michael Davies, Embassy Row
+1225038 28534 founded # Reg Grundy, Reg Grundy Organisation
+1226066 171601 founded # Larry Schwarz, Animation Collective
+1226308 81404 founded,owned # Michael Schur, Fremulon
+1229856 65042 founded # Blake Masters, Gangtackle Productions
+1232119 44795 founded # Ron Cowen, Cowlip Productions
+1232202 82592 founded # Albert Barillé, Procidis
+1234393 70431 founded # Buzz Potamkin, Buzzco Associates
+1236275 149650 founded # Thor Halvorssen Mendoza, Human Rights Foundation
+1236646 112365 founded # Stephen Lambert, Studio Lambert
+1236943 81069 founded,owned # Andy Wilman, W. Chump & Sons Ltd
+1238935 79691 founded # Sebastián Ortega, Underground contenidos
+1239309 8136 founded # Judy McGrath, MTV
+1239412 19089 founded # Colin Callender, Playground Entertainment
+1239462 64529 founded # Lloyd Braun, Whalerock Industries
+1239669 44658 founded # Asaph Fipke, Nerd Corps Entertainment
+1241902 71633 founded # Tmira Yardeni, Tedy Productions
+1242769 28674 founded # David Salzman, Telepictures
+1242957 105151 owned # Günther Jauch, i&u TV
+1243745 67327 founded # Mike Young, Splash Entertainment
+1245733 47394 founded # Justin Roiland, Justin Roiland's Solo Vanity Card Productions!
+1245832 16499 founded # Türker İnanoğlu, Q5389773
+1246446 74481 founded # Chris Donahue, Cedar Grove Productions
+1246549 202861 founded,owned # Yash Daasguptaa, YD Films
+1247141 113919 founded # Harry S. Truman, Central Intelligence Agency
+1248221 20848 founded # Danny McBride, Rough House Pictures
+1250803 32379 founded # Garik Martirosyan, Comedy Club Production
+1250808 32379 founded # Semyon Slepakov, Comedy Club Production
+1252645 3041 founded # Takami Akai, Gainax
+1254607 182858 founded # Timur Savcı, Tims&B Productions
+1254656 17412 founded # Jason Saldaña, Rooster Teeth
+1255243 12987 founded # Kang Hye-jung, Filmmaker R&K
+1255613 20867 founded # Kenji Horikawa, P.A. Works
+1256391 56797 founded # Kim Jong-hak, Kim Jong-hak Production
+1257041 3419 founded # Ruben Dishdishyan, Central Partnership
+1257041 54307 founded # Ruben Dishdishyan, Mars Media Entertainment
+1257331 31797 founded # Aleksandr Akopov, Amedia
+1257428 39033 founded # Cathal Gaffney, Brown Bag Films
+1257431 39033 founded # Darragh O'Connell, Brown Bag Films
+1257754 3672 founded # Ellen Goldsmith-Vein, Gotham Group
+1257986 28159 founded # Peter Orton, HIT Entertainment
+1258297 13869 founded # Dariusz Jabłoński, Apple Film Production
+1258541 17209 owned # Shane Smith, Vice Media Group
+1259341 20411 founded # Leo Sutanto, SinemArt
+1260451 191451 owned # Baim Wong, Tiger Wong Entertainment
+1261462 27628 founded # Ramón Campos, Bambú Producciones
+1261480 42819 founded # Daniel Écija, Globomedia
+1266947 289323 founded # Justin Burquist, Broken Swing Productions
+1267547 55353 founded,owned # Manjula Ghattamaneni, Indira Productions
+1271993 46008 founded # Yusof Haslam, Skop Productions
+1272889 44839 founded # Sandra Thomas, Friday Film House
+1274218 83177 founded # Gilles Coulier, De Wereldvrede
+1280032 31058 founded # George Wada, Wit Studio
+1280893 202861 founded,owned # Nussrat Jahan, YD Films
+1285598 19437 founded # Paul Thiltges, Paul Thiltges Distributions
+1287625 82469 founded # Jett Steiger, Ways & Means
+1288474 12982 founded # Erkki Karu, Suomen Filmiteollisuus
+1289218 52902 founded # Sohrab Modi, Minerva Movietone
+1292138 5399 founded # Ken Sugimori, Game Freak
+1295700 5974 founded # Kai Nordberg, Making Movies
+1297131 117219 founded # Dagmar Havlová, Václav Havel Library
+1300118 12093 founded # Felopimin Finos, Finos Film
+1300796 30666 founded # Rodrigo Teixeira, RT Features
+1302682 51422 founded # Angga Dwimas Sasongko, Visinema Pictures
+1302885 140082 founded # Putrama Tuta, The United Team of Art
+1306739 7515 founded # Amadee J. Van Beuren, The Van Beuren Corporation
+1306739 177642 founded # Amadee J. Van Beuren, The Van Beuren Corporation
+1306739 187790 founded # Amadee J. Van Beuren, The Van Beuren Corporation
+1307157 70643 founded # Jonas Odell, Filmtecknarna
+1309025 46840 founded # Robert Ronny, Legacy Pictures
+1311811 30926 founded # Eric Wirix, SkyLine Entertainment
+1313481 33 founded # David Horsley, Universal Pictures
+1313992 364 founded # J. Arthur Rank, 1st Baron Rank, The Rank Organisation
+1313992 14377 founded # J. Arthur Rank, 1st Baron Rank, The Rank Organisation
+1319442 120143 founded # Jeremy Boreing, The Daily Wire
+1322054 165219 founded # Jonathan Scott, Scott Brothers Entertainment
+1328012 153335 founded # Gints Zilbalodis, Q129717354
+1330144 6 founded # Joseph P. Kennedy Sr., RKO Pictures
+1332821 29184 founded # Navodaya Appachan, Navodaya Studio
+1337525 18469 founded # Suresh Kumar, Revathy Kalamandhir
+1341299 22155 founded # Antonis Karatzopoulos, Karagiannis-Karatzopoulos
+1342256 3012 founded # Charles Pathé, Pathé Distribution
+1342256 6832 founded # Charles Pathé, Pathé
+1342832 9 founded # Léon Gaumont, Gaumont
+1342832 164076 founded # Léon Gaumont, Gaumont
+1344622 28038 founded # Johannes Grenzfurthner, monochrom
+1344797 3041 founded # Toshio Okada, Gainax
+1348663 81802 owned # Jaroslav Bouček, BUC-FILM
+1349424 29062 founded # Anne Köhncke, Final Cut for Real
+1349426 29062 founded # Signe Byrge Sørensen, Final Cut for Real
+1352355 157235 founded # Manon Barbeau, Wapikoni Mobile
+1356534 30925 founded # Fernando Espinoza Bernal, Grupo Chaski
+1356535 30925 founded # Stefan Kaspar, Grupo Chaski
+1361529 164 founded # Barbara Willis Sweete, Rhombus Media
+1362764 36920 founded # Antonio Pérez Pérez, Maestranza Films
+1364486 51065 founded # Miikko Oikkonen, Fisher King
+1365245 33380 founded # Elli Toivoniemi, Tuffi Films
+1367026 49934 founded # Jean-Christophe Reymond, Kazak Productions
+1375745 84493 founded # Yoshiaki Nishimura, Studio Ponoc
+1376798 21246 founded # Lorenzo Mieli, Wildside
+1377562 4819 founded # Abhishek Jain, CineMan Productions
+1377573 50513 founded # Isabella Rodriguez, French Quarter Film
+1378214 116376 founded # Q155979, Anti-Corruption Foundation
+1381564 165407 founded # Karen Berger, Vertigo
+1381933 105286 founded # Lewis J. Selznick, Selznick Pictures
+1383001 273181 founded # Danny LeGare, Trash Panda Pictures
+1384921 38201 owned # Geneviève Dulude-De Celles, Colonelle films
+1398612 33380 founded # Kirsikka Saari, Tuffi Films
+1401541 69581 founded # Travis Cluff, Tremendum Pictures
+1401542 69581 founded # Chris Lofing, Tremendum Pictures
+1402449 109530 founded,owned # Adriënne Solser, Hollando-Belgica Film Mij. Eureka
+1403618 79304 founded,owned # Simon Krätschmer, BEANS Entertainment GmbH
+1403619 79304 founded,owned # Daniel Budiman, BEANS Entertainment GmbH
+1411196 61843 founded # Fred Crippen, Pantomime Pictures
+1411567 30240 founded # Q2617377, To whom it may concern.
+1414718 44276 founded # Louis Hagen, Primrose Productions
+1417485 44694 founded,owned # Shiboprosad Mukherjee, Windows Production House
+1418038 61498 founded # Giulio Manenti, Q3844460
+1421769 45527 founded # B. A. Rolfe, Rolfe Photoplays
+1424059 73816 founded # Serge Noël, Possibles Média
+1427446 68466 founded # Manish Mundra, Drishyam Films
+1434403 24144 founded # Khaled Kaissar, Kaissar Film
+1439911 43853 founded # Kerem Çatay, Ay Yapım
+1443905 99376 founded # Dheeraj Kalwani, Dee Company
+1443905 145445 founded # Dheeraj Kalwani, MD Entertainment
+1444274 138432 founded # Kee Yong Pin, Monsta Studios
+1446579 1833 owned # Jakob Pochlatko, Epo-Film
+1453505 121453 founded # Drew Fortier, Ellefson Films
+1454257 51180 founded # Francesco Alliata, 14th Prince of Villafranca, Panaria Film
+1458521 45527 founded # Maxwell Karger, Rolfe Photoplays
+1466181 6550 founded # Hugh Welchman, BreakThru Films
+1470750 36866 founded,owned # Krishna Ghattamaneni, Padmalaya Studios
+1480886 188491 founded # Hideo Kojima, Q22123955
+1484776 11770 founded # Samuel J. Briskin, Liberty Films
+1485055 117725 founded # Marisha Ray, Critical Role Productions
+1487992 76383 founded # Ivan Abramson, Ivan Film Productions
+1488408 198660 owned # Kurt Jäger, Q126416718
+1488746 6960 founded # Christie Molia, Moteur s'il vous plaît
+1489045 75997 founded # Antonio Tabet, Porta dos Fundos
+1491866 99494 founded # Eunyoung Choi, Science Saru
+1494597 95985 founded # Joseph Yaskin Abrams, Brilliant Films
+1501931 47208 founded # Orly Ilacad, OctoArts Films
+1505945 24350 founded # Anka Schmid, Mano Film
+1506906 22096 founded # Pierre Sarrazin, Sarrazin Couture Entertainment
+1507471 12700 owned # Len Blavatnik, Warner Music Group
+1510740 117242 owned # Nikos Pilavios, Epsilon A.E.
+1523517 133639 founded # Katariina Lillqvist, Camera Cagliostro
+1531446 67089 founded # Gary Wang, Light Chaser Animation Studios
+1538157 68201 founded # Aleksi Hyvärinen, Don Films
+1540907 10019 founded # Miriam Porté, Distinto Films
+1547689 55436 founded # Abe Stern, Century Comedies
+1547690 55436 founded # Julius Stern, Century Comedies
+1571405 172233 founded # Jake Lodwick, Vimeo
+1572076 31801 founded # Artyom Loginov, Good Story Media
+1581893 127397 founded # Jun Aoki, Space Neko Company
+1585100 5403 founded # Ole Olsen, Nordisk Film
+1596914 68580 founded # Yury Sapronov, Russian World Studios
+1603891 76888 founded # Giorgos Karnavas, Heretic
+1606260 96601 founded # Chip Rossetti, Rossetti Productions
+1607016 233939 founded,owned # Coralie Fargeat, Blacksmith
+1607507 128976 founded # Bryn Mooser, XTR
+1619928 76815 founded # Donald James Parker, Sword of the Spirit Publishing
+1620686 76888 founded # Konstantinos Kontovrakis, Heretic
+1625351 72761 owned # Frederica, Falcon Pictures
+1634532 35 founded # Frank Giustra, Lionsgate Films
+1634532 1632 founded # Frank Giustra, Starz Entertainment
+1636781 256000 owned # Geoff Stirling, CJON-DT
+1636959 112645 founded # Brian Patrick Butler, Charybdis Pictures
+1636963 139624 founded # Luke Pensabene, Gray Area Multimedia
+1648659 69125 owned # Y. Ravi Shankar, Mythri Movie Makers
+1649354 119581 founded # Gustavo Yankelevich, RGB Entertainment
+1650966 79304 founded,owned # Nils Bomhoff, BEANS Entertainment GmbH
+1650967 79304 founded,owned # Etienne Gardé, BEANS Entertainment GmbH
+1653073 32400 founded # David Nicholas Wilkinson, Guerilla Films
+1655785 79648 founded,owned # Marcelo Tinelli, Ideas del Sur
+1660104 44337 founded # Yang Hyun-suk, YG Entertainment
+1667899 82469 founded # Lana Kim, Ways & Means
+1669621 3522 founded # Gulshan Kumar, T-Series
+1671430 36609 founded # Jack Williams, Two Brothers Pictures
+1677928 5 founded # Jack Cohn, Columbia Pictures
+1682677 123901 founded # Nanpai Sanshu, Quantum Entertainment
+1703452 141873 founded,owned # Ed Powers, Ed Powers Productions
+1704028 123338 founded # Karel Dodal, IRE-Film studio
+1704029 123338 founded # Irena Dodalová, IRE-Film studio
+1708288 106288 founded # Ruth Norman, Unarius Academy of Science
+1714502 10823 founded # Luis Moglia Barth, Argentina Sono Film
+1732446 6242 founded # Miloš Havel, Barrandov Studios
+1742920 85699 founded # Paul Moreira, Premières Lignes
+1744685 78200 founded # Jodi Cilley, Film Consortium San Diego
+1747930 174869 founded # Q127694775, Q135122965
+1753832 86336 founded,owned # Joseph Strickland, Vital Vision Productions, LLC
+1753834 86336 owned # Cat Ellington, Vital Vision Productions, LLC
+1768061 4104 founded # Olli Keskinen, Porkkana Ryhmä
+1775804 70792 founded # Roope Lehtinen, Moskito Television
+1795548 23948 founded # Paul Young, Cartoon Saloon
+1800937 188883 founded # Geoff McLean, Vision Film Company LLC
+1809649 10131 founded # Ted Gorley, Caballero Home Video
+1809718 116846 founded # Albert Ryabyshev, R-media
+1813034 213679 founded # Kurt Velghe, Q123466504
+1817525 128785 founded # Teruko Utsumi, Lapin Track
+1817865 7034 founded # Pauline Gygax, Rita Productions
+1819528 142849 founded # Michael D. Ratner, OBB Pictures
+1825323 33385 founded # Pertti Veijalainen, Illume
+1827779 8774 founded # Shannon Hartman, Art & Industry
+1853683 17332 founded # Čestmír Kopecký, První veřejnoprávní
+1877446 27628 founded # Teresa Fernández-Valdés, Bambú Producciones
+1912328 43845 founded # I. W. Schlesinger, African Film Productions
+1914529 20986 founded # Patricia Finnegan, Finnegan/Pinchuk
+1941385 27322 founded # Anton Kolm, Wiener Kunstfilm
+1943103 85763 founded # Anna-Maija Kokkonen, Ere Kokkonen
+1943745 183246 founded # Wang Xin, Garden Culture
+1944014 97208 founded # Jharana Thapa, Suhana Entertainment
+1957346 99496 founded # Pascal Charrue, Fortiche
+1957347 99496 founded # Jérôme Combe, Fortiche
+1963224 92191 founded # Tancrède Ramonet, Temps Noir
+1988411 321887 founded # Meriç Erseçgen, Karasinek Film & Post Production
+2000054 124172 founded # Brandon Beck, Riot Games
+2005630 42877 founded # Eduard Iloyan, Yellow, Black and White
+2028228 71738 founded # Ronnen Harary, Spin Master
+2028229 71738 owned # Anton Rabie, Spin Master
+2036215 120143 founded # Ben Shapiro, The Daily Wire
+2051834 104189 founded # Jérôme Revon, R&G Productions
+2058699 104397 founded # Yevgeny Kiselyov, NTV
+2064859 42877 founded # Sangadji Tarbaev, Yellow, Black and White
+2074488 88002 founded # Laurent Bon, Bangumi
+2088232 18959 founded # Kaoru Adachi, V&R Planning
+2100336 32379 founded # Artur Janibekyan, Comedy Club Production
+2161202 112647 founded # Kim Ji-yeon, Siren Pictures
+2175831 231300 founded # Bin Yu, Dongyue Film
+2190949 99961 founded # Lee Soo-man, SM Entertainment
+2237362 3041 founded # Yasuhiro Takeda, Gainax
+2255105 68962 owned # Silvio Santos, Record
+2287436 30925 founded # Alejandro Legaspi, Grupo Chaski
+2296645 153105 founded # Evelin Penttilä, Stellar Film
+2320285 119828 founded # Tony Khan, All Elite Wrestling
+2352569 128712 founded # Rob Padilla Jr., IndieMan Productions
+2376984 117219 founded # Karel Schwarzenberg, Václav Havel Library
+2428330 35148 founded # Jean-Luc Delarue, Réservoir Prod
+2438759 124433 founded # Future the Prince, DreamCrew
+2478586 18190 founded # Armas Willamo, Fennica
+2481311 48593 owned # Šárka Cimbalová, Marlene Film Production
+2498034 90125 founded # Mitsunobu Kawamura, STAR SANDS
+2589254 5615 founded # Brendan Burch, Six Point Harness
+2602541 161081 founded # Emmanuel Tardif, Les rapailleurs inc.
+2604436 115986 founded # Elad Kuperman, Endemol Shine Israel
+2607738 113919 founded # Allen Dulles, Central Intelligence Agency
+2611722 93419 founded # Lawrence Mestel, Primary Wave
+2631135 17 founded # Sam Warner, Warner Bros. Entertainment
+2631135 125252 founded # Sam Warner, Q65557474
+2638019 169823 founded # Olivia Faye Lathuillière, Equivoc
+2663007 9286 founded # Richard Gottehrer, The Orchard
+2776728 18877 owned # Nispal Singh, Surinder Films
+2804489 262215 founded # Ryu Nakayama, Andraft
+2899131 145815 owned # Shemsu James-Lefevre, James Lefevre Studios
+2937900 85699 founded # Paul Moreira, Premières Lignes
+2943673 30925 founded # María Barea, Grupo Chaski
+2966486 148778 founded # Loredana Rehekampff, Samsara Filmproduktion
+3069946 82340 founded # Vladimir Gusinsky, TNT
+3069946 104397 founded # Vladimir Gusinsky, NTV
+3085530 48856 founded # Bonnie Ross, Halo Studios
+3127726 156009 founded # Danial Hajibarat, Bidel Irania
+3127727 156009 founded # Adel Shojaei, Bidel Irania
+3212243 120143 founded # Caleb Robinson, The Daily Wire
+3262909 8136 founded # Tom Freston, MTV
+3299109 124172 founded # Marc Merrill, Riot Games
+3299119 99496 founded # Arnaud Delord, Fortiche
+3383854 195867 founded # Mohammad Yaromtaghloo, Moviechi
+3399814 168718 founded # Aaron Irons, IFKY Films
+3399814 176894 founded # Aaron Irons, AI Multimedia
+3404108 168903 founded # Anttu Harlin, Gigglebug Entertainment
+3437545 166858 founded # Arthur H. Sawyer, Sawyer-Lubin Pictures Corporation
+3450690 94372 owned # Birendranath Sircar, New Theatres
+3481962 172336 founded # Hjalmar V. Pohjanheimo, Q42290091
+3562600 175922 founded # Jimmy Caputo, Blue Mist Productions
+3593385 168903 founded # Joonas Utti, Gigglebug Entertainment
+3626516 205199 owned # James Newhook, Focusyn Films
+3702647 182623 founded # Alondra Berber Mijangos, La copa de Psique
+3742142 184243 founded # Max Hechtman, Hechtman Filmworks
+3745931 79175 founded # Suhoon Kim, SAMG Entertainment
+3780459 254758 founded # Umesh Kaushik, Kaushik Films & Entertainment Company
+3815651 187703 founded,owned # Venkata Satish Kilaru, Vriddhi Cinemas
+3919461 193334 founded # Anton Sova, TUARON
+3925479 43845 founded # I. W. Schlesinger, African Film Productions
+3936272 98111 founded # Abel Adams, Adams Filmi
+3943378 99457 founded # Li Ruigang, China Media Capital
+3948623 10289 founded # Dan Mintz, DMG Entertainment
+4294108 236217 founded,owned # Jillian Smith, S&Q Films
+4382361 192650 owned # Yuanjun Zeng, Shenman Entertainment
+4450137 216882 founded,owned # Q68635666, Legacy Artists
+4722391 66609 founded # Q139799281, Q136959546
+4930319 225190 founded # Ricard Ustrell i Garrido, La Manchester
+4970133 3529 founded # Naoyuki Kato, Studio Nue
+5301634 256160 founded # Jay Penske, Q7119727
+5325508 257367 founded # Ashley Butcher, Alien Internet Services
+5526490 242867 founded # Kurt Nylund, Q124659066
+5743128 276957 founded # Gael Maignan, Sous les titres
+5814281 218013 founded # Zheng Xiaolong, CHUNYU PICTURES
+6005209 45479 founded # Moola Narayana Swamy, Vijaya Vauhini Studios
+6086972 292827 owned # Divino B'Atista, Lente Curta
+6086972 314990 founded,owned # Divino B'Atista, Lente Curta+
+6219483 298782 owned # Marcos Iván Vílchez Ruiz, Q138858461

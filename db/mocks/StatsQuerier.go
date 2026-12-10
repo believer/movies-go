@@ -689,6 +689,68 @@ func (_c *MockStatsQuerier_GetMoviesByYear_Call) RunAndReturn(run func(userID st
 	return _c
 }
 
+// GetOwnProductions provides a mock function for the type MockStatsQuerier
+func (_mock *MockStatsQuerier) GetOwnProductions(userID string) ([]types.ListItem, error) {
+	ret := _mock.Called(userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetOwnProductions")
+	}
+
+	var r0 []types.ListItem
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) ([]types.ListItem, error)); ok {
+		return returnFunc(userID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) []types.ListItem); ok {
+		r0 = returnFunc(userID)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]types.ListItem)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(userID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockStatsQuerier_GetOwnProductions_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetOwnProductions'
+type MockStatsQuerier_GetOwnProductions_Call struct {
+	*mock.Call
+}
+
+// GetOwnProductions is a helper method to define mock.On call
+//   - userID string
+func (_e *MockStatsQuerier_Expecter) GetOwnProductions(userID any) *MockStatsQuerier_GetOwnProductions_Call {
+	return &MockStatsQuerier_GetOwnProductions_Call{Call: _e.mock.On("GetOwnProductions", userID)}
+}
+
+func (_c *MockStatsQuerier_GetOwnProductions_Call) Run(run func(userID string)) *MockStatsQuerier_GetOwnProductions_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockStatsQuerier_GetOwnProductions_Call) Return(listItems []types.ListItem, err error) *MockStatsQuerier_GetOwnProductions_Call {
+	_c.Call.Return(listItems, err)
+	return _c
+}
+
+func (_c *MockStatsQuerier_GetOwnProductions_Call) RunAndReturn(run func(userID string) ([]types.ListItem, error)) *MockStatsQuerier_GetOwnProductions_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetRatings provides a mock function for the type MockStatsQuerier
 func (_mock *MockStatsQuerier) GetRatings(userID string) ([]graph.GraphData, error) {
 	ret := _mock.Called(userID)

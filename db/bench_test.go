@@ -408,6 +408,7 @@ func BenchmarkPerson(b *testing.B) {
 
 	runBench(b, []benchCase{
 		{name: "GetPersonByID", run: func() error { _, err := r.GetPersonByID(a.PersonID, a.UserID); return err }},
+		{name: "GetOwnCompanies", run: func() error { _, err := r.GetOwnCompanies(a.PersonID, a.UserID); return err }},
 	})
 }
 
@@ -421,6 +422,7 @@ func BenchmarkProductionCompany(b *testing.B) {
 			return err
 		}},
 		{name: "GetProductionCompanyStats", run: func() error { _, err := r.GetProductionCompanyStats(a.UserID, "All"); return err }},
+		{name: "GetCompanyOwners", run: func() error { _, err := r.GetCompanyOwners(a.CompanyID); return err }},
 	})
 }
 
@@ -562,6 +564,7 @@ func BenchmarkStats(b *testing.B) {
 		{name: "GetIMDbComparison", run: func() error { _, err := r.GetIMDbComparison(a.UserID); return err }},
 		{name: "GetStreaks", run: func() error { _, err := r.GetStreaks(a.UserID); return err }},
 		{name: "GetActorDirectorPairs", run: func() error { _, err := r.GetActorDirectorPairs(a.UserID); return err }},
+		{name: "GetOwnProductions", run: func() error { _, err := r.GetOwnProductions(a.UserID); return err }},
 	})
 }
 

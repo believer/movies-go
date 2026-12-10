@@ -53,7 +53,8 @@ INSERT INTO production_company (id, tmdb_id, name, country) VALUES
     (4, 56, 'Amblin Entertainment', 'US'),
     (5, 420, 'Marvel Studios', 'US'),
     (6, 10342, 'Studio Ghibli', 'JP'),
-    (7, 2, 'Walt Disney Pictures', 'US');
+    (7, 2, 'Walt Disney Pictures', 'US'),
+    (8, 562, 'Appian Way', 'US');
 
 -- Movies
 -- =====================================================
@@ -99,7 +100,10 @@ INSERT INTO movie_country (movie_id, country_id) VALUES
 
 INSERT INTO movie_company (movie_id, company_id) VALUES
     (1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (2, 3), (3, 1), (3, 2), (3, 3),
-    (4, 1), (4, 2), (4, 3), (5, 1), (5, 2), (6, 4), (7, 5), (10, 6), (12, 7);
+    (4, 1), (4, 2), (4, 3), (5, 1), (5, 2), (6, 4), (7, 5), (10, 6), (12, 7),
+    -- Made up: Appian Way didn't produce Inception, but the link puts an
+    -- actor in a movie of their own company
+    (3, 8);
 
 INSERT INTO series (id, name) VALUES
     (1, 'The Dark Knight Trilogy');
@@ -166,6 +170,19 @@ INSERT INTO movie_person (movie_id, person_id, job, "character") VALUES
     (10, 17, 'director', NULL),
     (11, 18, 'director', NULL),
     (12, 5, 'composer', NULL);
+
+-- Own companies
+-- =====================================================
+-- From Wikidata, by TMDB IDs. Spielberg and Kennedy founded Amblin, which made
+-- Jurassic Park, and DiCaprio founded Appian Way, which the seed links to
+-- Inception. Walt Disney isn't in the seed, so his pair matches no person.
+
+INSERT INTO own_company (person_tmdb_id, company_tmdb_id, founded, owned) VALUES
+    (488, 56, true, false),
+    (489, 56, true, false),
+    (608, 10342, true, false),
+    (6193, 562, true, false),
+    (2106, 2, true, false);
 
 -- Awards
 -- =====================================================

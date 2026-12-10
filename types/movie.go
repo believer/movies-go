@@ -44,7 +44,17 @@ func (u *MovieLanguages) Scan(v any) error {
 }
 
 // Production Companies
-type MovieProductionCompany struct{ Entity }
+type MovieProductionCompany struct {
+	Entity
+	// Owners are the people who founded or own the company
+	Owners []MovieCompanyOwner `json:"owners"`
+}
+
+type MovieCompanyOwner struct{ Entity }
+
+func (o MovieCompanyOwner) LinkTo() string {
+	return o.Entity.LinkTo("person")
+}
 
 func (mpc *MovieProductionCompany) LinkTo() string {
 	return mpc.Entity.LinkTo("production-company")

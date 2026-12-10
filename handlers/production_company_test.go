@@ -95,6 +95,7 @@ func TestGetProductionCompany(t *testing.T) {
 			mockSetup: func(m *mocks.MockProductionCompanyQuerier) {
 				m.On("GetProductionCompanyName", "1").Return(company, nil)
 				m.On("GetProductionCompanyMovies", "1", "user-123", 0).Return(movies, nil)
+				m.On("GetCompanyOwners", "1").Return([]types.CompanyOwner{{ID: 1, Name: "Brad Pitt", Founded: true}}, nil)
 			},
 			expectedCode: http.StatusOK,
 		},
@@ -115,6 +116,16 @@ func TestGetProductionCompany(t *testing.T) {
 			mockSetup: func(m *mocks.MockProductionCompanyQuerier) {
 				m.On("GetProductionCompanyName", "1").Return(company, nil)
 				m.On("GetProductionCompanyMovies", "1", "user-123", 0).Return(movies, fmt.Errorf("Fail"))
+			},
+			expectedCode: http.StatusInternalServerError,
+		},
+		{
+			name: "handles owners error",
+			url:  "/production-company/1",
+			mockSetup: func(m *mocks.MockProductionCompanyQuerier) {
+				m.On("GetProductionCompanyName", "1").Return(company, nil)
+				m.On("GetProductionCompanyMovies", "1", "user-123", 0).Return(movies, nil)
+				m.On("GetCompanyOwners", "1").Return(nil, fmt.Errorf("Fail"))
 			},
 			expectedCode: http.StatusInternalServerError,
 		},

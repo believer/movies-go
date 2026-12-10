@@ -1,0 +1,38 @@
+package views
+
+import (
+	"believer/movies/components/empty-state"
+	"believer/movies/components/link"
+	"believer/movies/components/list"
+	"believer/movies/components/section"
+	"believer/movies/components/separator"
+	"believer/movies/format"
+	"believer/movies/types"
+)
+
+templ OwnProductions(actors []types.ListItem) {
+	@section.Section(section.Props{Title: "Own productions"}) {
+		if len(actors) > 0 {
+			@list.Ol() {
+				for _, actor := range actors {
+					@list.Li(list.LiProps{Items: len(actors), Style: list.Numbered}) {
+						@link.Link(link.Props{Href: actor.LinkTo("person")}) {
+							{ actor.Name }
+						}
+						@separator.Separator()
+						@list.Trailing() {
+							{ format.Number(actor.Count) }
+						}
+					}
+				}
+			}
+			<div class="note">
+				Movies seen with the actor in the cast and produced by their own company.
+			</div>
+		} else {
+			@emptystate.EmptyState() {
+				No actor in a movie their own company produced
+			}
+		}
+	}
+}

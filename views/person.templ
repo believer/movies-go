@@ -8,6 +8,7 @@ import (
 	"believer/movies/components/seen"
 	"believer/movies/components/separator"
 	"believer/movies/types"
+	"fmt"
 )
 
 templ credit(title string, data types.PersonMovies) {
@@ -44,6 +45,29 @@ templ credit(title string, data types.PersonMovies) {
 	}
 }
 
+templ ownCompanies(companies []types.OwnCompany) {
+	if len(companies) > 0 {
+		@section.Section(section.Props{Title: "Own companies", NumberOfItems: len(companies)}) {
+			@list.Ol() {
+				for _, company := range companies {
+					@list.Li() {
+						<div class="row">
+							@link.Link(link.Props{Href: company.LinkTo()}) {
+								{ company.Name }
+							}
+							@separator.Separator()
+							<span class="trailing">
+								{ fmt.Sprintf("%d of %d seen", company.Seen, company.Movies) }
+							</span>
+						</div>
+						<div class="detail">{ company.Relation() }</div>
+					}
+				}
+			}
+		}
+	}
+}
+
 type PersonProps struct {
 	AcademyAwards      map[string][]types.Award
 	AcademyAwardsOrder []string
@@ -51,6 +75,7 @@ type PersonProps struct {
 	Baftas             map[string][]types.Award
 	BaftaOrder         []string
 	BaftasWon          int
+	OwnCompanies       []types.OwnCompany
 	Person             types.Person
 	TotalCredits       int
 }
@@ -67,6 +92,7 @@ templ Person(props PersonProps) {
 		@credit("Composer", props.Person.Composer)
 		@credit("Director of Photography", props.Person.Cinematographer)
 		@credit("Editor", props.Person.Editor)
+		@ownCompanies(props.OwnCompanies)
 		@PersonAwards(PersonAwardsProps{
 			Awards:      props.AcademyAwards,
 			AwardsOrder: props.AcademyAwardsOrder,

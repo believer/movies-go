@@ -21,6 +21,7 @@ const (
 type PersonQuerier interface {
 	GetPersonByID(id, userID string) (types.Person, error)
 	GetGroupedAwards(id string, award Award) (GroupedAwards, int, []string, error)
+	GetOwnCompanies(id, userID string) ([]types.OwnCompany, error)
 }
 
 type PersonRepository struct {
@@ -64,6 +65,12 @@ func (r *PersonRepository) GetGroupedAwards(id string, award Award) (GroupedAwar
 	return groupedAwards, wins, order, err
 }
 
+func (r *PersonRepository) GetOwnCompanies(id, userID string) ([]types.OwnCompany, error) {
+	companies := []types.OwnCompany{}
+	err := r.db.Select(&companies, ownCompaniesQuery, id, userID)
+	return companies, err
+}
+
 // Queries
 // =====================================================
 
@@ -102,4 +109,30 @@ WHERE
     AND type = $2
 ORDER BY
     a.year DESC
+`
+
+const ownCompaniesQuery = `
+SELECT
+    pc.id,
+    pc.name,
+    o.founded,
+    o.owned,
+    COUNT(DISTINCT mc.movie_id) AS movies,
+    COUNT(DISTINCT w.movie_id) AS seen
+FROM
+    person AS p
+    INNER JOIN own_company AS o ON o.person_tmdb_id = p.original_id
+    INNER JOIN production_company AS pc ON pc.tmdb_id = o.company_tmdb_id
+    LEFT JOIN movie_company AS mc ON mc.company_id = pc.id
+    LEFT JOIN watched_movie AS w ON w.movie_id = mc.movie_id
+        AND w.user_id = $2
+WHERE
+    p.id = $1
+GROUP BY
+    pc.id,
+    o.founded,
+    o.owned
+ORDER BY
+    pc.name,
+    pc.id
 `

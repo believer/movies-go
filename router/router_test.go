@@ -77,6 +77,7 @@ var publicRoutes = map[string]bool{
 	"GET /stats/hot-takes":                true,
 	"GET /stats/streaks":                  true,
 	"GET /stats/actor-director-pairs":     true,
+	"GET /stats/own-productions":          true,
 
 	"GET /series/:id": true,
 
