@@ -35,6 +35,17 @@ for (const [name, viewport] of Object.entries(viewports)) {
 			})
 		}
 
+		// List rows: a name, a separator and a character, short and long
+		for (const movie of ["the-dark-knight-2", "spirited-away-10"]) {
+			test(`${movie} cast`, async ({ page }) => {
+				await page.goto(`/movie/${movie}`)
+
+				await expect(section(page, "Cast")).toHaveScreenshot(
+					`${movie}-cast-${name}.png`
+				)
+			})
+		}
+
 		test("stats", async ({ page }) => {
 			await page.goto("/stats")
 

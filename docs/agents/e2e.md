@@ -18,11 +18,12 @@ Playwright specs live in `e2e/`. The comments above `e2e` and `e2e-db` in the `M
 - A language page's heading is the native name: the link on a movie page reads "French", the heading "Français".
 - A list row's text can end in whitespace, such as a Production companies row without founders: `"Syncopy "`. End a regex for the whole row with `\s*$`.
 - `getByLabel("<Detail>")` returns a metadata row's whole value. Narrow it with `.getByRole("link")` when the row also holds buttons, like My rating for a logged-in user.
+- Layout assertions measure text with `e2e/layout.ts`: where each line starts and ends, and where the first baseline sits. A probe inserted to measure must add no place to wrap and no flex item, or it moves what it measures.
 - A case an open bug breaks is a `test.fixme` whose title names the issue, e.g. `"a re-rated movie shows the latest Rating (#73)"`. The PR that fixes the bug turns it into a `test`.
 
 ## Visual baselines
 
-`e2e/visual.spec.ts` screenshots the movie metadata and stats sections. The committed baselines are Linux Chromium from CI, so the spec skips locally unless `VISUAL=1`.
+`e2e/visual.spec.ts` screenshots the movie metadata, cast and stats sections. The committed baselines are Linux Chromium from CI, so the spec skips locally unless `VISUAL=1`.
 
 - **Check a markup or CSS change for visual change:** run the spec with `VISUAL=1` and `--update-snapshots` on `origin/main`'s code (`git checkout origin/main -- components views styles`, then restore) to write local baselines that git ignores, then with `VISUAL=1` alone on your change. A diff fails the test.
 - **Change a baseline on purpose:** delete its PNG in `e2e/visual.spec.ts-snapshots/` and push. The Chromium E2E job fails and writes a new one. Commit it from the job's `e2e-report-chromium` artifact.

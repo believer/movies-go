@@ -1,4 +1,5 @@
 import { expect, type Locator, test } from "@playwright/test"
+import { firstBaseline, lineEdges } from "./layout"
 import { section } from "./section"
 
 test("the release date links to the year page", async ({ page }) => {
@@ -167,35 +168,6 @@ test("each metadata row is labelled by its detail", async ({ page }) => {
 
 const longCharacter =
 	"Frog / Assistant Manager / Radish Spirit / Bathhouse Worker / Foreman / Customer / Guard / Additional Voices (voice)"
-
-/* Where each line of an element's text starts and ends */
-function lineEdges(locator: Locator) {
-	return locator.evaluate((element) => {
-		const range = document.createRange()
-		range.selectNodeContents(element)
-
-		return [...range.getClientRects()].map(({ left, right, bottom }) => ({
-			left,
-			right,
-			bottom,
-		}))
-	})
-}
-
-/* Where an element's first line of text sits. An empty inline without a font
- * size collapses onto the baseline, and unlike an inline-block it adds no
- * place to wrap the line. */
-function firstBaseline(locator: Locator) {
-	return locator.evaluate((element) => {
-		const probe = document.createElement("span")
-		probe.style.fontSize = "0"
-		element.prepend(probe)
-		const { bottom } = probe.getBoundingClientRect()
-		probe.remove()
-
-		return bottom
-	})
-}
 
 /* Where a cast member's separator line ends */
 async function separatorBottom(cast: Locator, name: string) {
