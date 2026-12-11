@@ -1,0 +1,81 @@
+package awards
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+// Marriage Story's Academy Awards, once added. Only Noah Baumbach is among
+// its people. Its BAFTAs have no IMDb ID in baftas.csv, so they aren't added.
+var marriageStoryOscars = []award{
+	{Type: "academy-award", Year: "2019", Name: "Best Picture"},
+	{Type: "academy-award", Year: "2019", Name: "Writing (Original Screenplay)", Person: text("Noah Baumbach"), Matched: text("Noah Baumbach")},
+}
+
+func TestSync(t *testing.T) {
+	t.Run("adds the awards of every movie in the database", func(t *testing.T) {
+		db := setup(t)
+		exec(t, db, staleOscar)
+		exec(t, db, staleBaftas)
+
+		// The CSVs' rows without an IMDb ID would match a movie without one
+		exec(t, db, `INSERT INTO movie (id, title, imdb_id) VALUES (3, 'The Kingdom', '')`)
+
+		reports, err := Sync(db)
+		require.NoError(t, err)
+
+		assert.Equal(t, []Report{
+			{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1},
+			{Ceremony: "BAFTAs", Checked: 5, Added: 2, Updated: 2},
+		}, reports)
+
+		assert.Equal(t, barbieOscars, awardsOf(t, db, barbie, "academy-award"))
+		assert.Equal(t, barbieBaftas, awardsOf(t, db, barbie, "bafta"))
+		assert.Equal(t, marriageStoryOscars, awardsOf(t, db, marriageStory, "academy-award"))
+		assert.Empty(t, awardsOf(t, db, marriageStory, "bafta"))
+		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM award WHERE imdb_id = ''`))
+	})
+
+	t.Run("changes nothing when synced again", func(t *testing.T) {
+		db := setup(t)
+
+		_, err := Sync(db)
+		require.NoError(t, err)
+
+		// xmin is the transaction that last wrote a row
+		var before []string
+		require.NoError(t, db.Select(&before, `SELECT id || ' ' || xmin FROM award ORDER BY id`))
+
+		reports, err := Sync(db)
+		require.NoError(t, err)
+
+		assert.Equal(t, []Report{
+			{Ceremony: "Academy Awards", Checked: 14},
+			{Ceremony: "BAFTAs", Checked: 5},
+		}, reports)
+
+		var after []string
+		require.NoError(t, db.Select(&after, `SELECT id || ' ' || xmin FROM award ORDER BY id`))
+		assert.Equal(t, before, after, "no award is added or rewritten")
+	})
+}
+
+func TestPlan(t *testing.T) {
+	t.Run("reports what a sync would change, and writes nothing", func(t *testing.T) {
+		db := setup(t)
+		exec(t, db, staleOscar)
+
+		reports, err := Plan(db)
+		require.NoError(t, err)
+
+		assert.Equal(t, []Report{
+			{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1},
+			{Ceremony: "BAFTAs", Checked: 5, Added: 4},
+		}, reports)
+
+		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM award`))
+		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM award WHERE winner`), "the stored song is left as it was")
+	})
+}

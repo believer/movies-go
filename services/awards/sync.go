@@ -1,0 +1,78 @@
+package awards
+
+import (
+	"fmt"
+
+	"github.com/jmoiron/sqlx"
+)
+
+// Report is what a sync changed for a ceremony, or what a plan would change.
+type Report struct {
+	Ceremony string
+	// Checked counts the rows in the ceremony's CSV whose movie is in the
+	// database
+	Checked int
+	Added   int
+	// Updated counts the awards whose winner or person changed
+	Updated int
+}
+
+// Changed reports whether the sync changed anything in the database.
+func (r Report) Changed() bool {
+	return r.Added > 0 || r.Updated > 0
+}
+
+// Plan reports what Sync would change. It adds the awards in a transaction
+// it rolls back, so it writes nothing.
+func Plan(db *sqlx.DB) ([]Report, error) {
+	return run(db, false)
+}
+
+// Sync adds the awards in oscars.csv and baftas.csv to every movie in the
+// database, in one transaction, touching only the awards that change.
+func Sync(db *sqlx.DB) ([]Report, error) {
+	return run(db, true)
+}
+
+func run(db *sqlx.DB, commit bool) ([]Report, error) {
+	tx, err := db.Beginx()
+
+	if err != nil {
+		return nil, err
+	}
+
+	defer tx.Rollback()
+
+	// The movies are read once, rather than looked up for each row of the
+	// CSVs. A movie without an IMDb ID would match the rows without one.
+	var ids []string
+
+	if err := tx.Select(&ids, `SELECT imdb_id FROM movie WHERE imdb_id <> ''`); err != nil {
+		return nil, err
+	}
+
+	inDatabase := make(map[string]bool, len(ids))
+
+	for _, id := range ids {
+		inDatabase[id] = true
+	}
+
+	var reports []Report
+
+	// In the order movie intake adds them
+	for _, c := range []ceremony{oscars, baftas} {
+		report, err := c.add(tx, inDatabase)
+
+		if err != nil {
+			return nil, fmt.Errorf("add %s: %w", c.name, err)
+		}
+
+		reports = append(reports, report)
+	}
+
+	if !commit {
+		return reports, nil
+	}
+
+	return reports, tx.Commit()
+}
