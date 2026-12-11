@@ -27,7 +27,7 @@ func (h *FeedHandler) GetFeed(c *fiber.Ctx) error {
 	var nowPlaying types.Movies
 	req := NewRequest(c)
 
-	page := c.QueryInt("page", 1)
+	page := req.Page()
 	lastHeader := c.Query("last-header", "0000-00-January")
 	searchQuery := c.Query("search")
 	userID := req.UserID()
