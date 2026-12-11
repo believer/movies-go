@@ -1,0 +1,13 @@
+# The image needs only the Go sources, the files they embed and public/.
+# fly deploy reads this file too.
+.git
+node_modules
+tmp
+test-results
+playwright-report
+main
+.env
+.env.local
+
+# flyctl leaves out fly.toml by itself only when there is no .dockerignore
+fly.toml
