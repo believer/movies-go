@@ -127,8 +127,8 @@ mocks:
 	@out=$$($(MOCKERY) 2>&1) || { echo "$$out"; exit 1; }
 
 # Fast checks that need no database: generated templ files and mocks are fresh,
-# Go files are gofmt'd, golangci-lint and biome pass, and tests pass with
-# database tests skipped
+# go.mod is tidy, Go files are gofmt'd, golangci-lint and biome pass, and tests
+# pass with database tests skipped
 check:
 	@before=$$($(TEMPL_SUMS)); \
 		$(TEMPL) generate > /dev/null 2>&1; \
@@ -142,6 +142,7 @@ check:
 			echo "❌ db/mocks/ was stale and has been regenerated with make mocks, commit it"; \
 			exit 1; \
 		fi
+	@out=$$(go mod tidy -diff 2>&1) || { echo "❌ go.mod isn't tidy, run go mod tidy:"; echo "$$out"; exit 1; }
 	@unformatted=$$(gofmt -l $$(git ls-files '*.go')); \
 		if [ -n "$$unformatted" ]; then \
 			echo "❌ Not gofmt'd, run gofmt -w on:"; \
