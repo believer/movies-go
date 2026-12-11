@@ -955,3 +955,28 @@ func TestGetActorDirectorPairs(t *testing.T) {
 		}, pairNames(t, pairs, err))
 	})
 }
+
+func TestGetSeenWith(t *testing.T) {
+	ts := setupStats(t)
+	ts.seedUser(t, 3)
+	ts.seedUser(t, 4)
+
+	heat := ts.movie(t, "Heat")
+	alien := ts.movie(t, "Alien")
+
+	// watchWith logs a Watch by userID together with friendID
+	watchWith := func(userID int, movieID int, friendID int) {
+		var seenID int
+		require.NoError(t, ts.db.Get(&seenID, `INSERT INTO seen (user_id, movie_id, date) VALUES ($1, $2, '2020-01-01') RETURNING id`, userID, movieID))
+		ts.exec(t, `INSERT INTO seen_with (seen_id, other_user_id) VALUES ($1, $2)`, seenID, friendID)
+	}
+
+	watchWith(1, heat, 3)
+	watchWith(2, heat, 4)
+	watchWith(2, alien, 4)
+
+	items, err := NewStatsRepository(ts.db).GetSeenWith("2")
+	require.NoError(t, err)
+
+	assert.Equal(t, []types.ListItem{{Name: "user4", Count: 2}}, items)
+}
