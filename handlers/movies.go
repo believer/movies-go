@@ -832,69 +832,38 @@ func (h *MovieHandler) WatchProviders(c *fiber.Ctx) error {
 	// Only Swedish providers supported
 	justWatchUrl := fmt.Sprintf("https://www.justwatch.com/se/film/%s", slug.Make(movieObj.Title))
 
-	var myProviders views.WatchProviderCategories
-	var otherProviders views.WatchProviderCategories
-	hasOtherProviders := false
-	hasMyProviders := false
-
-	for _, w := range watchProviders.Results.SE.Ads {
-		if strings.Contains(storedProviders, w.Name) {
-			myProviders.Ads = append(myProviders.Ads, w)
-			hasMyProviders = true
-		} else {
-			otherProviders.Ads = append(otherProviders.Ads, w)
-			hasOtherProviders = true
-		}
-	}
-
-	for _, w := range watchProviders.Results.SE.Buy {
-		if strings.Contains(storedProviders, w.Name) {
-			myProviders.Buy = append(myProviders.Buy, w)
-			hasMyProviders = true
-		} else {
-			otherProviders.Buy = append(otherProviders.Buy, w)
-			hasOtherProviders = true
-		}
-	}
-
-	for _, w := range watchProviders.Results.SE.Free {
-		if strings.Contains(storedProviders, w.Name) {
-			myProviders.Free = append(myProviders.Free, w)
-			hasMyProviders = true
-		} else {
-			otherProviders.Free = append(otherProviders.Free, w)
-			hasOtherProviders = true
-		}
-	}
-
-	for _, w := range watchProviders.Results.SE.Rent {
-		if strings.Contains(storedProviders, w.Name) {
-			myProviders.Rent = append(myProviders.Rent, w)
-			hasMyProviders = true
-		} else {
-			otherProviders.Rent = append(otherProviders.Rent, w)
-			hasOtherProviders = true
-		}
-	}
-
-	for _, w := range watchProviders.Results.SE.Subscription {
-		if strings.Contains(storedProviders, w.Name) {
-			myProviders.Subscription = append(myProviders.Subscription, w)
-			hasMyProviders = true
-		} else {
-			otherProviders.Subscription = append(otherProviders.Subscription, w)
-			hasOtherProviders = true
-		}
-	}
+	myProviders, otherProviders := splitProviders(watchProviders.Results.SE, storedProviders)
 
 	return Render(c, views.WatchProviders(views.WatchProvidersProps{
-		HasMyProviders:         hasMyProviders,
-		HasOtherProviders:      hasOtherProviders,
 		MissingStoredProviders: storedProviders == "",
 		OtherProviders:         otherProviders,
 		MyProviders:            myProviders,
 		JustWatchLink:          justWatchUrl,
 	}))
+}
+
+// splitProviders splits a country's providers into the user's, those named
+// in stored, and the rest
+func splitProviders(country tmdb.ProviderCountry, stored string) (mine, others views.WatchProviderCategories) {
+	split := func(providers []tmdb.Provider) (mine, others []tmdb.Provider) {
+		for _, p := range providers {
+			if strings.Contains(stored, p.Name) {
+				mine = append(mine, p)
+			} else {
+				others = append(others, p)
+			}
+		}
+
+		return mine, others
+	}
+
+	mine.Ads, others.Ads = split(country.Ads)
+	mine.Buy, others.Buy = split(country.Buy)
+	mine.Free, others.Free = split(country.Free)
+	mine.Rent, others.Rent = split(country.Rent)
+	mine.Subscription, others.Subscription = split(country.Subscription)
+
+	return mine, others
 }
 
 type Progress struct {

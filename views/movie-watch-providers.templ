@@ -15,10 +15,13 @@ type WatchProviderCategories struct {
 	Subscription []tmdb.Provider
 }
 
+// Any reports whether any category has a provider
+func (c WatchProviderCategories) Any() bool {
+	return len(c.Ads)+len(c.Buy)+len(c.Free)+len(c.Rent)+len(c.Subscription) > 0
+}
+
 type WatchProvidersProps struct {
-	HasOtherProviders      bool
 	MissingStoredProviders bool
-	HasMyProviders         bool
 	OtherProviders         WatchProviderCategories
 	MyProviders            WatchProviderCategories
 	JustWatchLink          string
@@ -26,7 +29,7 @@ type WatchProvidersProps struct {
 
 templ WatchProviders(props WatchProvidersProps) {
 	@section.Section(section.Props{Title: "Watch Providers"}) {
-		if props.HasMyProviders {
+		if props.MyProviders.Any() {
 			<div class="watch-providers">
 				@providers(props.MyProviders.Ads, "Ads")
 				@providers(props.MyProviders.Buy, "Buy")
@@ -49,7 +52,7 @@ templ WatchProviders(props WatchProvidersProps) {
 				}
 			}
 		}
-		if props.HasOtherProviders {
+		if props.OtherProviders.Any() {
 			@details.Details(details.Props{
 				Summary: "Other providers",
 			}) {
