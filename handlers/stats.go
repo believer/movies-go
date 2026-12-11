@@ -128,7 +128,7 @@ func (h *StatsHandler) GetStats(c *fiber.Ctx) error {
 		WatchedByWeekday:        constructGraphFromData(watchedByWeekday),
 		Year:                    year,
 		YearRatings:             constructGraphFromData(yearRatings),
-		Years:                   availableYears(),
+		Years:                   AvailableYears(now),
 		ShortestAndLongestMovie: shortestAndLongest,
 		WilhelmScreams:          wilhelms[0],
 	}
@@ -150,21 +150,16 @@ func (h *StatsHandler) GetStats(c *fiber.Ctx) error {
 
 func (h *StatsHandler) GetMostWatchedByJob(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	var persons []types.ListItem
-	var totals []types.ListItem
-
 	job := req.Params("job")
 	year := req.Year()
 	userId := req.UserID()
-	years := availableYears()
-	years = append([]string{"All"}, years...)
 
 	persons, err := h.repo.GetMostWatchedByJob(job, userId, year)
 	if err != nil {
 		return err
 	}
 
-	totals, err = h.repo.GetTotalWatchedByJobAndYear(userId, job, year)
+	totals, err := h.repo.GetTotalWatchedByJobAndYear(userId, job, year)
 	if err != nil {
 		return err
 	}
@@ -181,7 +176,7 @@ func (h *StatsHandler) GetMostWatchedByJob(c *fiber.Ctx) error {
 			Title: cases.Title(language.English).String(job),
 			Total: format.Number(totalJob),
 			Year:  year,
-			Years: years,
+			Years: req.AvailableYears(),
 		}))
 }
 
@@ -313,7 +308,7 @@ func (h *StatsHandler) GetRatingsByYear(c *fiber.Ctx) error {
 				Title: title,
 			},
 			SelectedYear: year,
-			Years:        availableYears(),
+			Years:        AvailableYears(time.Now()),
 			Route:        "/stats/ratings",
 		}))
 }
@@ -374,7 +369,7 @@ func (h *StatsHandler) GetThisYearByMonth(c *fiber.Ctx) error {
 				Title: title,
 			},
 			SelectedYear: year,
-			Years:        availableYears(),
+			Years:        AvailableYears(time.Now()),
 			Route:        "/stats/by-month",
 		}))
 }
@@ -408,7 +403,7 @@ func (h *StatsHandler) GetThisYearByWeekday(c *fiber.Ctx) error {
 				Title: title,
 			},
 			SelectedYear: year,
-			Years:        append([]string{"All"}, availableYears()...),
+			Years:        req.AvailableYears(),
 			Route:        "/stats/by-weekday",
 		}))
 }
@@ -427,26 +422,12 @@ func pgSelectedYear(year string) (string, error) {
 	return time.Date(parsedYear, time.September, 10, 0, 0, 0, 0, time.UTC).Format("2006-01-02 15:04:05"), nil
 }
 
-func availableYears() []string {
-	endYear := 2012
-	currentYear := time.Now().Year()
-
-	years := make([]string, 0)
-
-	for year := currentYear; year >= endYear; year-- {
-		y := strconv.Itoa(year)
-		years = append(years, y)
-	}
-
-	return years
-}
-
 func (h *StatsHandler) GetBestOfTheYear(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	userId := req.UserID()
 	currentYear := time.Now().Format("2006")
 	year := req.QueryDefault("year", currentYear)
-	years := availableYears()
+	years := AvailableYears(time.Now())
 
 	movies, err := h.repo.GetBestOfTheYear(userId, year)
 
@@ -521,7 +502,7 @@ func (h *StatsHandler) GetMoviesByYearStat(c *fiber.Ctx) error {
 		BestYear: bestYear,
 		Movies:   moviesByYear,
 		Year:     year,
-		Years:    append([]string{"All"}, availableYears()...),
+		Years:    req.AvailableYears(),
 	}))
 }
 
