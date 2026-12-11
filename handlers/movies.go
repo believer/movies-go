@@ -40,17 +40,14 @@ func (h *MovieHandler) GetMovieByID(c *fiber.Ctx) error {
 
 	movieData, err := h.repo.GetByID(id, userID)
 
+	var pgErr *pq.Error
+
+	// An ID past the integer range can't be a movie either
+	if errors.Is(err, sql.ErrNoRows) || errors.As(err, &pgErr) && strings.Contains(pgErr.Message, "is out of range for type integer") {
+		return NotFound(c)
+	}
+
 	if err != nil {
-		if err == sql.ErrNoRows {
-			return Render(c, views.NotFound())
-		}
-
-		if pgErr, ok := err.(*pq.Error); ok {
-			if strings.Contains(pgErr.Message, "is out of range for type integer") {
-				return Render(c, views.NotFound())
-			}
-		}
-
 		return err
 	}
 

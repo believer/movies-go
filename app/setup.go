@@ -5,7 +5,6 @@ import (
 	"believer/movies/db"
 	"believer/movies/handlers"
 	"believer/movies/router"
-	"believer/movies/views"
 	"context"
 	"errors"
 	"fmt"
@@ -128,7 +127,7 @@ func SetupAndRunApp(cssSources fs.FS) error {
 	// Setup routes
 	router.SetupRoutes(app)
 
-	app.Use(notFoundMiddleware)
+	app.Use(handlers.NotFound)
 
 	// Start the app
 	port := os.Getenv("PORT")
@@ -218,9 +217,4 @@ func userIdFromToken(tokenString string, secret string) (string, error) {
 	}
 
 	return id, nil
-}
-
-func notFoundMiddleware(c *fiber.Ctx) error {
-	c.Status(fiber.StatusNotFound)
-	return handlers.Render(c, views.NotFound())
 }

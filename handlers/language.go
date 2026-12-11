@@ -3,6 +3,8 @@ package handlers
 import (
 	"believer/movies/db"
 	"believer/movies/views"
+	"database/sql"
+	"errors"
 	"fmt"
 
 	"github.com/gofiber/fiber/v2"
@@ -34,6 +36,10 @@ func (h *LanguageHandler) GetLanguage(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	id := req.IDString()
 	language, err := h.repo.GetLanguageName(id)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return NotFound(c)
+	}
 
 	if err != nil {
 		return err

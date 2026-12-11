@@ -4,6 +4,7 @@ import (
 	"believer/movies/db"
 	"believer/movies/views"
 	"database/sql"
+	"errors"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -21,12 +22,11 @@ func (h *PersonHandler) GetPersonByID(c *fiber.Ctx) error {
 	id := req.IDString()
 	person, err := h.repo.GetPersonByID(id, req.UserID())
 
-	if err != nil {
-		// TODO: Display 404 page
-		if err == sql.ErrNoRows {
-			return c.Status(fiber.StatusNotFound).SendString("Person not found")
-		}
+	if errors.Is(err, sql.ErrNoRows) {
+		return NotFound(c)
+	}
 
+	if err != nil {
 		return err
 	}
 

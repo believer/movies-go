@@ -3,6 +3,8 @@ package handlers
 import (
 	"believer/movies/db"
 	"believer/movies/views"
+	"database/sql"
+	"errors"
 	"fmt"
 
 	"github.com/gofiber/fiber/v2"
@@ -34,6 +36,10 @@ func (h *GenreHandler) GetGenre(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	id := req.IDString()
 	genre, err := h.repo.GetGenreName(id)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return NotFound(c)
+	}
 
 	if err != nil {
 		return err

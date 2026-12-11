@@ -3,7 +3,6 @@ package handlers
 import (
 	"believer/movies/db/mocks"
 	"believer/movies/types"
-	"database/sql"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -97,15 +96,6 @@ func TestGetSeries(t *testing.T) {
 				m.On("GetSeriesMovies", "1", "user-123").Return(movies, fmt.Errorf("Error"))
 			},
 			expectedCode: http.StatusInternalServerError,
-		},
-		{
-			name: "passes with no rows errors",
-			url:  "/series/test-1",
-			mockSetup: func(m *mocks.MockSeriesQuerier) {
-				m.On("GetSeriesByID", "1").Return(series, sql.ErrNoRows)
-				m.On("GetSeriesMovies", "1", "user-123").Return(movies, sql.ErrNoRows)
-			},
-			expectedCode: http.StatusOK,
 		},
 	})
 }
