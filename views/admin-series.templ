@@ -16,7 +16,7 @@ import (
 )
 
 // AdminSeriesNames lists every series name, for inputs that name a series.
-// A page loads it once, with adminSeriesNamesLoader.
+// A page loads it once, with section.Lazy.
 templ AdminSeriesNames(names []string) {
 	<datalist id="admin-series-names">
 		for _, name := range names {
@@ -29,10 +29,6 @@ templ adminSeriesPageLink(s types.AdminSeries) {
 	@link.Link(link.Props{Href: s.LinkTo()}) {
 		Series page
 	}
-}
-
-templ adminSeriesNamesLoader() {
-	<div hx-get="/admin/series/names" hx-trigger="load" hx-swap="outerHTML"></div>
 }
 
 func adminSeriesLink(id int) string {
@@ -72,7 +68,7 @@ templ AdminSeriesCreate() {
 		}) {
 			@input.Text(input.TextProps{Name: "series", Label: "Find a series", Required: true, Search: true})
 		}
-		@adminSeriesNamesLoader()
+		@section.Lazy("/admin/series/names")
 		@form.Form(form.Props{
 			Attrs:   templ.Attributes{"hx-post": "/admin/series"},
 			Submit:  "Create series",
@@ -111,7 +107,7 @@ templ AdminSeriesSearchResults(series []types.Series) {
 templ AdminSeries(series types.AdminSeries) {
 	@layout.Layout(layout.Props{Title: series.Name}) {
 		@AdminSeriesManage(series)
-		@adminSeriesNamesLoader()
+		@section.Lazy("/admin/series/names")
 	}
 }
 

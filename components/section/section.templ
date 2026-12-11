@@ -54,3 +54,9 @@ templ Section(p Props) {
 		{ children... }
 	</section>
 }
+
+// Lazy loads a section after the page: the URL answers with the section's
+// markup, which replaces this empty placeholder.
+templ Lazy(url string) {
+	<div hx-get={ url } hx-trigger="load" hx-swap="outerHTML"></div>
+}

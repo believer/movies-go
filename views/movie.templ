@@ -171,27 +171,15 @@ templ Movie(props MovieProps) {
 				}
 			}
 		}
-		<div
-			hx-swap="outerHTML"
-			hx-get={ props.Movie.LinkToLists() }
-			hx-trigger="load"
-		></div>
+		@section.Lazy(props.Movie.LinkToLists())
 		if props.Movie.ImdbId != "" {
-			<div
-				hx-swap="outerHTML"
-				hx-get={ fmt.Sprintf("/movie/%s/awards?type=academy-award", props.Movie.ImdbId) }
-				hx-trigger="load"
-			></div>
+			@section.Lazy(fmt.Sprintf("/movie/%s/awards?type=academy-award", props.Movie.ImdbId))
 		}
 		if props.Movie.ImdbId != "" {
-			<div
-				hx-swap="outerHTML"
-				hx-get={ fmt.Sprintf("/movie/%s/awards?type=bafta", props.Movie.ImdbId) }
-				hx-trigger="load"
-			></div>
+			@section.Lazy(fmt.Sprintf("/movie/%s/awards?type=bafta", props.Movie.ImdbId))
 		}
 		@auth.IsAuthenticated() {
-			<div hx-swap="outerHTML" hx-get={ fmt.Sprintf("/movie/%d/watch-providers", props.Movie.ID) } hx-trigger="load"></div>
+			@section.Lazy(fmt.Sprintf("/movie/%d/watch-providers", props.Movie.ID))
 		}
 	}
 }
