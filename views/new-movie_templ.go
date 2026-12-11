@@ -238,10 +238,8 @@ func NewMovie(props NewMovieProps) templ.Component {
             on change
             if my.value is not empty
             put <datalist>option[value='${my.value}']/>'s @label into #series_name
-            remove .hidden from #series_name 
             otherwise
             set #series_name's innerText to '' 
-            add .hidden to #series_name
             end
             `,
 					}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var7), templ_7745c5c3_Buffer)

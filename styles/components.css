@@ -64,7 +64,6 @@
 
     > div {
       position: absolute;
-      left: 1;
       height: calc(var(--spacing-2) - 2px);
       background-color: var(--color-background-secondary);
       border-radius: var(--rounded-sm);

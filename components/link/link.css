@@ -203,9 +203,4 @@
   &.link--highlight {
     --color: var(--color-content-highlight);
   }
-
-  &.link--secondary {
-    font-size: inherit;
-    color: var(--color-content-secondary);
-  }
 }

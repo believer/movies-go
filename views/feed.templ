@@ -85,7 +85,7 @@ templ Feed(props FeedProps) {
 								{{ currentHeader = k }}
 								if currentYear != year {
 									<li class="feed-list__year-wrap">
-										<a class="feed-list__year focus" href={ templ.SafeURL(fmt.Sprintf("/year/%s", year)) }>
+										<a class="feed-list__year" href={ templ.SafeURL(fmt.Sprintf("/year/%s", year)) }>
 											{ year }
 										</a>
 									</li>
@@ -106,7 +106,7 @@ templ Feed(props FeedProps) {
 									<li class="feed-list__card">
 										<header>
 											<h2>
-												<a href={ movie.LinkTo() } class="focus">
+												<a href={ movie.LinkTo() }>
 													{ movie.Title }
 												</a>
 											</h2>

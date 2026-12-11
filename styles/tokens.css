@@ -1,12 +1,3 @@
-/* TODO:
-*
-* - Use sibling-count() or something to set grid styling together
-* with conditional display styling
-*
-* display: if(style(--list-style: none): flex; else: grid;);
-*
-*/
-
 :root {
   /* Colors */
   --color-white: #fff;

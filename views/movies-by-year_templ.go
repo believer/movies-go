@@ -84,7 +84,7 @@ func MoviesByYear(props MoviesByYearProps) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							var templ_7745c5c3_Var5 = []any{"link focus", templ.KV("link--highlight", props.BestYear == year.Label)}
+							var templ_7745c5c3_Var5 = []any{"link", templ.KV("link--highlight", props.BestYear == year.Label)}
 							templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_Buffer, templ_7745c5c3_Var5...)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err

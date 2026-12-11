@@ -21,10 +21,6 @@
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
 }
 
-.now-playing-dialog:not([open]) {
-  display: none;
-}
-
 .now-playing-manage__title {
   margin: 0;
   font-size: var(--text-base);
