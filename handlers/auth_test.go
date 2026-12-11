@@ -92,3 +92,35 @@ func TestLogout(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
 }
+
+func TestRequireAuth(t *testing.T) {
+	send := func(t *testing.T, login func(c *fiber.Ctx)) int {
+		t.Helper()
+
+		app := fiber.New()
+		app.Use(func(c *fiber.Ctx) error {
+			login(c)
+			return c.Next()
+		})
+		app.Get("/", RequireAuth, func(c *fiber.Ctx) error {
+			return c.SendString("reached")
+		})
+
+		resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/", nil))
+		assert.NoError(t, err)
+
+		return resp.StatusCode
+	}
+
+	t.Run("lets a logged-in request through", func(t *testing.T) {
+		assert.Equal(t, http.StatusOK, send(t, func(c *fiber.Ctx) { c.Locals("IsAuthenticated", true) }))
+	})
+
+	t.Run("answers 401 to an anonymous request", func(t *testing.T) {
+		assert.Equal(t, http.StatusUnauthorized, send(t, func(c *fiber.Ctx) { c.Locals("IsAuthenticated", false) }))
+	})
+
+	t.Run("answers 401 without a login state", func(t *testing.T) {
+		assert.Equal(t, http.StatusUnauthorized, send(t, func(c *fiber.Ctx) {}))
+	})
+}

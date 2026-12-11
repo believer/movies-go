@@ -104,17 +104,6 @@ func TestGetByImdbId(t *testing.T) {
 }
 
 func TestDeleteNowPlaying(t *testing.T) {
-	t.Run("unauthorized", func(t *testing.T) {
-		repo := mocks.NewMockMovieQuerier(t)
-		app := setupMovieApp(NewMovieHandler(repo, nil))
-
-		req := httptest.NewRequest(http.MethodDelete, "/movie/456/now-playing", nil)
-		resp, err := app.Test(req)
-
-		assert.NoError(t, err)
-		assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
-	})
-
 	t.Run("authorized", func(t *testing.T) {
 		repo := mocks.NewMockMovieQuerier(t)
 		mockMovie := types.Movie{ID: 456, Title: "Inception", ImdbId: "tt1375666"}
@@ -131,45 +120,6 @@ func TestDeleteNowPlaying(t *testing.T) {
 
 		assert.NoError(t, err)
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
-	})
-}
-
-func TestHandleSearch(t *testing.T) {
-	t.Run("unauthorized", func(t *testing.T) {
-		repo := mocks.NewMockMovieQuerier(t)
-		app := setupMovieApp(NewMovieHandler(repo, nil))
-
-		req := httptest.NewRequest(http.MethodGet, "/movie/search?search=inception", nil)
-		resp, err := app.Test(req)
-
-		assert.NoError(t, err)
-		assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
-	})
-}
-
-func TestPlaybackProgressUnauthorized(t *testing.T) {
-	t.Run("without a login state", func(t *testing.T) {
-		app := fiber.New()
-		app.Post("/hooks/playback", NewMovieHandler(mocks.NewMockMovieQuerier(t), nil).PlaybackProgress)
-
-		req := httptest.NewRequest(http.MethodPost, "/hooks/playback", nil)
-		resp, err := app.Test(req)
-
-		assert.NoError(t, err)
-		assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
-	})
-}
-
-func TestWatchProviders(t *testing.T) {
-	t.Run("unauthorized", func(t *testing.T) {
-		repo := mocks.NewMockMovieQuerier(t)
-		app := setupMovieApp(NewMovieHandler(repo, nil))
-
-		req := httptest.NewRequest(http.MethodGet, "/movie/456/watch-providers", nil)
-		resp, err := app.Test(req)
-
-		assert.NoError(t, err)
-		assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
 	})
 }
 

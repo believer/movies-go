@@ -31,7 +31,6 @@ var publicRoutes = map[string]bool{
 	"GET /movie/:id":             true,
 	"GET /movie/:imdbId/awards":  true,
 	"GET /movie/:id/seen/others": true,
-	"GET /movie/:id/rating":      true,
 	"GET /movie/:id/lists":       true,
 
 	"GET /year/":      true,

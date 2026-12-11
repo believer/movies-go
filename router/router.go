@@ -46,7 +46,7 @@ func SetupRoutes(app *fiber.App) {
 	watchlistGroup.Get("/", watchlistHandler.GetWatchlist)
 	watchlistGroup.Get("/movies", watchlistHandler.GetWatchlistMovies)
 	watchlistGroup.Get("/unreleased-movies", watchlistHandler.GetWatchlistUnreleasedMovies)
-	watchlistGroup.Delete("/:id", watchlistHandler.DeleteFromWatchlist)
+	watchlistGroup.Delete("/:id", h.RequireAuth, watchlistHandler.DeleteFromWatchlist)
 
 	// Movies
 	// --------------------------
@@ -57,33 +57,33 @@ func SetupRoutes(app *fiber.App) {
 
 	movieGroup.Get("/", redirectToHome)
 	movieGroup.Get("/imdb", movieHandler.GetByImdbId)
-	movieGroup.Get("/search", movieHandler.HandleSearch)
+	movieGroup.Get("/search", h.RequireAuth, movieHandler.HandleSearch)
 	movieGroup.Get("/new", movieHandler.GetMovieNew)
-	movieGroup.Get("/new/series", movieHandler.GetMovieNewSeries)
+	movieGroup.Get("/new/series", h.RequireAuth, movieHandler.GetMovieNewSeries)
 	// TODO: Should really be post to /movie
-	movieGroup.Post("/new", movieHandler.PostMovieNew)
+	movieGroup.Post("/new", h.RequireAuth, movieHandler.PostMovieNew)
 
 	movieGroup.Get("/:id", movieHandler.GetMovieByID)
 	movieGroup.Patch("/:id", adminHandler.RequireAdmin, movieHandler.UpdateMovieByID)
 	movieGroup.Get("/:imdbId/awards", movieHandler.GetMovieAwards)
 	movieGroup.Get("/:id/seen/others", movieHandler.GetMovieOthersSeenByID)
-	movieGroup.Post("/:id/seen", movieHandler.CreateSeenMovie)
-	movieGroup.Delete("/:id/seen/:seenId", movieHandler.DeleteSeenMovie)
-	movieGroup.Delete("/:id/now-playing", movieHandler.DeleteNowPlaying)
-	movieGroup.Get("/:id/seen/:seenId/edit", movieHandler.GetSeenMovie)
-	movieGroup.Put("/:id/seen/:seenId/edit", movieHandler.UpdateSeenMovie)
+	movieGroup.Post("/:id/seen", h.RequireAuth, movieHandler.CreateSeenMovie)
+	movieGroup.Delete("/:id/seen/:seenId", h.RequireAuth, movieHandler.DeleteSeenMovie)
+	movieGroup.Delete("/:id/now-playing", h.RequireAuth, movieHandler.DeleteNowPlaying)
+	movieGroup.Get("/:id/seen/:seenId/edit", h.RequireAuth, movieHandler.GetSeenMovie)
+	movieGroup.Put("/:id/seen/:seenId/edit", h.RequireAuth, movieHandler.UpdateSeenMovie)
 
-	movieGroup.Get("/:id/rating", movieHandler.GetRating)
-	movieGroup.Get("/:id/rating/edit", movieHandler.GetEditRating)
-	movieGroup.Post("/:id/rating", movieHandler.PostRating)
-	movieGroup.Put("/:id/rating", movieHandler.UpdateRating)
-	movieGroup.Delete("/:id/rating", movieHandler.DeleteRating)
+	movieGroup.Get("/:id/rating", h.RequireAuth, movieHandler.GetRating)
+	movieGroup.Get("/:id/rating/edit", h.RequireAuth, movieHandler.GetEditRating)
+	movieGroup.Post("/:id/rating", h.RequireAuth, movieHandler.PostRating)
+	movieGroup.Put("/:id/rating", h.RequireAuth, movieHandler.UpdateRating)
+	movieGroup.Delete("/:id/rating", h.RequireAuth, movieHandler.DeleteRating)
 
-	movieGroup.Get("/:id/watch-providers", movieHandler.WatchProviders)
+	movieGroup.Get("/:id/watch-providers", h.RequireAuth, movieHandler.WatchProviders)
 
 	// Review
 	// --------------------------
-	reviewGroup := app.Group("/review")
+	reviewGroup := app.Group("/review", h.RequireAuth)
 
 	reviewRepo := db.NewReviewRepository(db.Client)
 	reviewHandler := h.NewReviewHandler(reviewRepo)
@@ -256,7 +256,7 @@ func SetupRoutes(app *fiber.App) {
 
 	// Settings
 	// --------------------------
-	settingsGroup := app.Group("/settings")
+	settingsGroup := app.Group("/settings", h.RequireAuth)
 
 	settingsRepo := db.NewSettingsRepository(db.Client)
 	settingsHandler := h.NewSettingsHandler(settingsRepo, adminRepo)
@@ -272,9 +272,9 @@ func SetupRoutes(app *fiber.App) {
 
 	nowPlayingGroup.Get("/", nowPlayingHandler.GetNowPlaying)
 	nowPlayingGroup.Get("/manage", nowPlayingHandler.GetManage)
-	nowPlayingGroup.Post("/manage", nowPlayingHandler.PostManage)
-	nowPlayingGroup.Put("/:id", nowPlayingHandler.PutNowPlaying)
-	nowPlayingGroup.Delete("/:id", nowPlayingHandler.DeleteNowPlaying)
+	nowPlayingGroup.Post("/manage", h.RequireAuth, nowPlayingHandler.PostManage)
+	nowPlayingGroup.Put("/:id", h.RequireAuth, nowPlayingHandler.PutNowPlaying)
+	nowPlayingGroup.Delete("/:id", h.RequireAuth, nowPlayingHandler.DeleteNowPlaying)
 
 	// Lists
 	// --------------------------
@@ -299,7 +299,7 @@ func SetupRoutes(app *fiber.App) {
 
 	// Webhooks
 	// --------------------------
-	hookGroup := app.Group("/hooks")
+	hookGroup := app.Group("/hooks", h.RequireAuth)
 
 	hookGroup.Post("/playback", movieHandler.PlaybackProgress)
 }

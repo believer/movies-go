@@ -56,12 +56,7 @@ func (h *NowPlayingHandler) GetManage(c *fiber.Ctx) error {
 
 func (h *NowPlayingHandler) PostManage(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	isAuth := req.IsAuthenticated()
 	userID := req.UserID()
-
-	if !isAuth {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
 
 	imdbID := req.FormValue("imdb_id")
 	positionStr := req.FormValue("position")
@@ -97,12 +92,7 @@ func (h *NowPlayingHandler) PostManage(c *fiber.Ctx) error {
 
 func (h *NowPlayingHandler) PutNowPlaying(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	isAuth := req.IsAuthenticated()
 	userID := req.UserID()
-
-	if !isAuth {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
 
 	movieIDStr := req.Params("id")
 	movieID, err := strconv.Atoi(movieIDStr)
@@ -134,12 +124,7 @@ func (h *NowPlayingHandler) PutNowPlaying(c *fiber.Ctx) error {
 
 func (h *NowPlayingHandler) DeleteNowPlaying(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	isAuth := req.IsAuthenticated()
 	userID := req.UserID()
-
-	if !isAuth {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
 
 	movieIDStr := req.Params("id")
 	movieID, err := strconv.Atoi(movieIDStr)
