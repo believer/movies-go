@@ -404,11 +404,15 @@ ON CONFLICT (name)
 INSERT INTO movie_series (movie_id, series_id, number_in_series)
     VALUES ($1, $2, $3)`, movieID, seriesID, entry.Number)
 
-	var pqErr *pq.Error
-
-	if errors.As(err, &pqErr) && pqErr.Code == "23505" {
+	if isUniqueViolation(err) {
 		return ErrAlreadyInSeries
 	}
 
 	return err
+}
+
+func isUniqueViolation(err error) bool {
+	var pqErr *pq.Error
+
+	return errors.As(err, &pqErr) && pqErr.Code == "23505"
 }

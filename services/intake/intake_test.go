@@ -223,6 +223,19 @@ WHERE mc.movie_id = $1 AND pc.country IS NULL`, id))
 
 		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM movie_series`))
 	})
+
+	t.Run("rolls back the new movie when adding it to the series fails", func(t *testing.T) {
+		in, _, db := setup(t)
+
+		// Series 999 doesn't exist
+		_, err := in.EnsureMovie(ByExternalID("tt1375666"), MovieOptions{
+			Series: &SeriesEntry{ID: 999, Number: 1},
+		})
+		assert.Error(t, err)
+
+		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM movie`))
+		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM genre`))
+	})
 }
 
 func TestRefreshMovie(t *testing.T) {
@@ -252,6 +265,26 @@ func TestRefreshMovie(t *testing.T) {
 		in, _, _ := setup(t)
 
 		assert.ErrorIs(t, in.RefreshMovie(999), ErrMovieNotFound)
+	})
+
+	t.Run("keeps the movie as it was when the refresh fails", func(t *testing.T) {
+		in, fake, db := setup(t)
+
+		id, err := in.EnsureMovie(ByExternalID("tt1375666"), MovieOptions{})
+		require.NoError(t, err)
+
+		// Postgres can't store a NUL byte, so the genres fail after the
+		// title and languages are written
+		updated := inception
+		updated.Title = "Inception (2010)"
+		updated.Genres = []tmdb.Genre{{Name: "Thriller\x00"}}
+		fake.Add(updated, inceptionCredits, "tt1375666")
+
+		assert.Error(t, in.RefreshMovie(id))
+
+		var title string
+		require.NoError(t, db.Get(&title, `SELECT title FROM movie WHERE id = $1`, id))
+		assert.Equal(t, "Inception", title)
 	})
 }
 

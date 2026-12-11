@@ -129,9 +129,7 @@ func (i *Intake) AddToWatchlist(userID string, ref MovieRef, opts MovieOptions) 
 	_, err = tx.Exec(`INSERT INTO watchlist (user_id, movie_id)
     VALUES ($1, $2)`, userID, movieID)
 
-	var pqErr *pq.Error
-
-	if errors.As(err, &pqErr) && pqErr.Code == "23505" {
+	if isUniqueViolation(err) {
 		return 0, ErrAlreadyWatchlisted
 	}
 

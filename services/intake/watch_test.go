@@ -150,4 +150,20 @@ func TestAddToWatchlist(t *testing.T) {
 		_, err = in.AddToWatchlist("1", ByExternalID("tt1375666"), MovieOptions{})
 		assert.ErrorIs(t, err, ErrAlreadyWatchlisted)
 	})
+
+	t.Run("rolls back the series when the movie is already on the watchlist", func(t *testing.T) {
+		in, _, db := setup(t)
+		seedUsers(t, db)
+
+		_, err := in.AddToWatchlist("1", ByExternalID("tt1375666"), MovieOptions{})
+		require.NoError(t, err)
+
+		_, err = in.AddToWatchlist("1", ByExternalID("tt1375666"), MovieOptions{
+			Series: &SeriesEntry{Name: "Dreams", Number: 1},
+		})
+		assert.ErrorIs(t, err, ErrAlreadyWatchlisted)
+
+		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM series`))
+		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM movie_series`))
+	})
 }
