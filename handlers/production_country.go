@@ -2,33 +2,11 @@ package handlers
 
 import (
 	"believer/movies/db"
-	"believer/movies/slug"
 	"believer/movies/views"
 	"fmt"
 
 	"github.com/gofiber/fiber/v2"
 )
-
-type ProductionItem struct {
-	ID   string `db:"id"`
-	Name string `db:"name"`
-}
-
-func (p ProductionItem) Title() string {
-	return p.Name
-}
-
-func (p ProductionItem) Subtitle() string {
-	return ""
-}
-
-func (p ProductionItem) Trailing() string {
-	return ""
-}
-
-func (p ProductionItem) Href() string {
-	return slug.URL("production-country", p.Name, p.ID)
-}
 
 type ProductionCountryHandler struct {
 	repo db.ProductionCountryQuerier

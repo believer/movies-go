@@ -24,24 +24,6 @@ func (s *Stats) FormattedNumberOfMoviesSeenWithRewatches() string {
 	return format.Number(s.SeenWithRewatches)
 }
 
-type MovieStats struct {
-	Title string `db:"title"`
-	ID    string `db:"id"`
-	Count int    `db:"count"`
-}
-
-type PersonStats struct {
-	Name  string `db:"name"`
-	ID    string `db:"id"`
-	Count int    `db:"count"`
-}
-
-type Genre struct {
-	Name  string `db:"name"`
-	ID    string `db:"id"`
-	Count int    `db:"count"`
-}
-
 type HighestRated struct {
 	Appearances           int     `db:"appearances"`
 	ID                    int     `db:"id"`

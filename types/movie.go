@@ -174,18 +174,6 @@ func (m Movie) ISOCreatedDate() string {
 	return m.CreatedAt.Format("2006-01-02")
 }
 
-func (m Movie) ReleaseDateOrCreatedAt() string {
-	if !m.ReleaseDate.Valid {
-		return ""
-	}
-
-	if m.ReleaseDate.Time.Year() == 1 {
-		return m.CreatedAt.Format("2006-01-02")
-	}
-
-	return m.ISOReleaseDate()
-}
-
 // Release year
 func (m Movie) ReleaseYear() string {
 	if !m.ReleaseDate.Valid {
@@ -198,10 +186,6 @@ func (m Movie) ReleaseYear() string {
 // Link to the movie
 func (m Movie) LinkTo() string {
 	return fmt.Sprintf("/movie/%s-%d", slug.Make(m.Title), m.ID)
-}
-
-func (m Movie) LinkToReleaseYear() string {
-	return fmt.Sprintf("/year/%s", m.ReleaseDate.Time.Format("2006"))
 }
 
 func (m Movie) LinkToCreatedYear() string {
@@ -245,21 +229,4 @@ type Movies []Movie
 
 func (u *Movies) Scan(v any) error {
 	return scanJSON(v, u)
-}
-
-func (m Movies) NumberOfMovies() string {
-	numberOfMovies := len(m)
-	text := "movies"
-
-	if numberOfMovies == 1 {
-		text = "movie"
-	}
-
-	return fmt.Sprintf("%d %s", numberOfMovies, text)
-}
-
-func (m Movies) NumberOfSeenMovies(seen int) string {
-	numberOfMovies := m.NumberOfMovies()
-
-	return fmt.Sprintf("Seen %d / %s", seen, numberOfMovies)
 }
