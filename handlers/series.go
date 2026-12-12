@@ -5,7 +5,7 @@ import (
 	"believer/movies/types"
 	"believer/movies/views"
 	"database/sql"
-	"log/slog"
+	"errors"
 	"strconv"
 
 	"github.com/gofiber/fiber/v2"
@@ -23,26 +23,20 @@ func (h *SeriesHandler) GetSeries(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	id := req.IDString()
 
-	// Get series information
 	series, err := h.repo.GetSeriesByID(id)
 
-	if err != nil {
-		slog.Error("failed to get series", "error", err)
-		// TODO: Handle 404
-		if err != sql.ErrNoRows {
-			return fiber.ErrInternalServerError
-		}
+	if errors.Is(err, sql.ErrNoRows) {
+		return NotFound(c)
 	}
 
-	// Get series movies
+	if err != nil {
+		return err
+	}
+
 	movies, err := h.repo.GetSeriesMovies(id, req.UserID())
 
 	if err != nil {
-		slog.Error("failed to get series movies", "error", err)
-		// TODO: Handle 404
-		if err != sql.ErrNoRows {
-			return err
-		}
+		return err
 	}
 
 	totalMovies, movies := calculateSeriesStats(movies)

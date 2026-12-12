@@ -3,6 +3,7 @@ package handlers
 import (
 	"believer/movies/db/mocks"
 	"believer/movies/types"
+	"database/sql"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -134,4 +135,26 @@ func TestGetListsByMovieId(t *testing.T) {
 	})
 
 	assert.Equal(t, []string{"Ranked #2", "Unranked"}, got)
+}
+
+// A failing query is an error, not a missing list
+func TestListPagesFailWithTheQuery(t *testing.T) {
+	repo := mocks.NewMockListQuerier(t)
+	repo.On("GetLists", "user-123").Return(nil, sql.ErrConnDone)
+	repo.On("GetList", "1").Return(types.List{}, sql.ErrConnDone)
+
+	h := NewListHandler(repo)
+	app := fiber.New()
+	app.Use(func(c *fiber.Ctx) error {
+		c.Locals("UserId", "user-123")
+		return c.Next()
+	})
+	app.Get("/list", h.GetLists)
+	app.Get("/list/:id", h.GetListById)
+
+	for _, path := range []string{"/list", "/list/ranked-1"} {
+		resp, err := app.Test(httptest.NewRequest(http.MethodGet, path, nil))
+		require.NoError(t, err)
+		assert.Equal(t, http.StatusInternalServerError, resp.StatusCode, path)
+	}
 }

@@ -4,6 +4,8 @@ import (
 	"believer/movies/db"
 	"believer/movies/slug"
 	"believer/movies/views"
+	"database/sql"
+	"errors"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -21,7 +23,7 @@ func (h *ListHandler) GetLists(c *fiber.Ctx) error {
 	listData, err := h.repo.GetLists(req.UserID())
 
 	if err != nil {
-		return Render(c, views.NotFound())
+		return err
 	}
 
 	return Render(c, views.OfficialLists(views.OfficialListsProps{
@@ -35,14 +37,18 @@ func (h *ListHandler) GetListById(c *fiber.Ctx) error {
 	sort := req.QueryDefault("sort", "seen")
 	l, err := h.repo.GetList(id)
 
+	if errors.Is(err, sql.ErrNoRows) {
+		return NotFound(c)
+	}
+
 	if err != nil {
-		return Render(c, views.NotFound())
+		return err
 	}
 
 	movies, err := h.repo.GetListMovies(id, req.UserID())
 
 	if err != nil {
-		return Render(c, views.NotFound())
+		return err
 	}
 
 	seen := 0
