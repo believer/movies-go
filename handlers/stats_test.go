@@ -8,10 +8,13 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/PuerkitoBio/goquery"
 	"github.com/gofiber/fiber/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -29,6 +32,11 @@ func setupStatsApp(h *StatsHandler) *fiber.App {
 
 	app.Get("/stats", h.GetStats)
 	app.Get("/stats/best-of-the-year", h.GetBestOfTheYear)
+	app.Get("/stats/ratings", h.GetRatingsByYear)
+	app.Get("/stats/by-month", h.GetThisYearByMonth)
+	app.Get("/stats/by-weekday", h.GetThisYearByWeekday)
+	app.Get("/stats/movies-by-year", h.GetMoviesByYearStat)
+	app.Get("/stats/most-watched-person/:job", h.GetMostWatchedByJob)
 	app.Get("/stats/wilhelm-scream", h.GetWilhelmScream)
 	app.Get("/stats/seen-with", h.GetSeenWith)
 	app.Get("/stats/hot-takes", h.GetHotTakes)
@@ -287,4 +295,79 @@ func TestGetOwnProductions(t *testing.T) {
 
 		assert.Contains(t, body, "No actor in a movie their own company produced")
 	})
+}
+
+// yearOptions returns the values of the year pickers on the page at path
+func yearOptions(t *testing.T, app *fiber.App, path string) []string {
+	t.Helper()
+
+	doc, err := goquery.NewDocumentFromReader(strings.NewReader(getBody(t, app, path)))
+	require.NoError(t, err)
+
+	var options []string
+
+	doc.Find(`select[name="year"] option`).Each(func(_ int, o *goquery.Selection) {
+		options = append(options, o.AttrOr("value", ""))
+	})
+
+	return options
+}
+
+func TestStatsYearPickers(t *testing.T) {
+	var years []string
+
+	for year := time.Now().Year(); year >= 2012; year-- {
+		years = append(years, strconv.Itoa(year))
+	}
+
+	withAll := append([]string{"All"}, years...)
+	empty := []graph.GraphData{}
+
+	tests := []struct {
+		path  string
+		mock  func(repo *mocks.MockStatsQuerier)
+		years []string
+	}{
+		// Its pickers: ratings and by month, then by weekday, movies by year
+		// and cast
+		{"/stats", func(repo *mocks.MockStatsQuerier) {}, slices.Concat(years, years, withAll, withAll, withAll)},
+		{"/stats/ratings?year=2020", func(repo *mocks.MockStatsQuerier) {
+			repo.On("GetRatingsThisYear", "user-123", mock.Anything).Return(empty, nil)
+		}, years},
+		{"/stats/by-month?year=2020", func(repo *mocks.MockStatsQuerier) {
+			repo.On("GetWatchedThisYearByMonth", "user-123", mock.Anything).Return(empty, nil)
+		}, years},
+		{"/stats/by-weekday?year=All", func(repo *mocks.MockStatsQuerier) {
+			repo.On("GetWatchedByWeekday", "user-123", "All").Return(empty, nil)
+		}, withAll},
+		{"/stats/movies-by-year", func(repo *mocks.MockStatsQuerier) {
+			repo.On("GetMoviesByYear", "user-123", "All").Return(empty, nil)
+		}, withAll},
+		{"/stats/best-of-the-year", func(repo *mocks.MockStatsQuerier) {
+			repo.On("GetBestOfTheYear", "user-123", mock.Anything).Return([]types.ListItem{}, nil)
+		}, years},
+		{"/stats/most-watched-person/cast", func(repo *mocks.MockStatsQuerier) {
+			repo.On("GetMostWatchedByJob", "cast", "user-123", "All").Return([]types.ListItem{}, nil)
+			repo.On("GetTotalWatchedByJobAndYear", "user-123", "cast", "All").Return([]types.ListItem{}, nil)
+		}, withAll},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.path, func(t *testing.T) {
+			InvalidateStatsCache("user-123")
+
+			var repo *mocks.MockStatsQuerier
+
+			if tt.path == "/stats" {
+				repo = mockStatsQueries(t, nil)
+			} else {
+				repo = mocks.NewMockStatsQuerier(t)
+				tt.mock(repo)
+			}
+
+			app := setupStatsApp(NewStatsHandler(repo))
+
+			assert.Equal(t, tt.years, yearOptions(t, app, tt.path))
+		})
+	}
 }
