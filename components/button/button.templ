@@ -23,7 +23,7 @@ templ Button(props ...Props) {
 		{{ p = props[0] }}
 	}
 	<button
-		class={ "button focus", templ.KV("secondary", p.Rank == Secondary) }
+		class={ "button", templ.KV("secondary", p.Rank == Secondary) }
 		if p.Type == TypeSubmit {
 			type="submit"
 		} else {

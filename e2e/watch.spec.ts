@@ -61,3 +61,38 @@ test("a user adds and deletes a rewatch", async ({ page, user: _ }) => {
 	await expect(watched).toHaveText("Watched (1)")
 	await expect(page.getByText("February 03, 2017")).toHaveCount(0)
 })
+
+test("the Series field names the series picked until it's cleared", async ({
+	page,
+	user: _,
+}) => {
+	await page.goto("/movie/new")
+	await page.getByText("Additional fields").click()
+
+	const series = page.getByLabel("Series", { exact: true })
+	const name = page.locator("#series_name")
+
+	// The series' names come from a list that loads after the page
+	await expect(page.locator('#series_list option[value="1"]')).toBeAttached()
+	// Without a name it isn't displayed, so it adds no gap under the field.
+	// toBeHidden can't tell: an empty div is hidden to it either way.
+	await expect(name).toHaveCSS("display", "none")
+
+	await series.fill("1")
+	await series.blur()
+	await expect(name).toBeVisible()
+	await expect(name).toHaveText("The Dark Knight Trilogy")
+
+	// A name no series has makes a new series, so there's no name to show
+	await series.fill("A new series")
+	await series.blur()
+	await expect(name).toHaveCSS("display", "none")
+
+	await series.fill("1")
+	await series.blur()
+	await expect(name).toBeVisible()
+
+	await series.fill("")
+	await series.blur()
+	await expect(name).toHaveCSS("display", "none")
+})

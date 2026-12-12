@@ -29,12 +29,11 @@ func TestButton_Primary(t *testing.T) {
 
 	btn := doc.Find("button[type='button']")
 
-	hasFocusClass := btn.HasClass("focus")
 	hasBtnClass := btn.HasClass("button")
 	isSecondary := btn.HasClass("secondary")
 
-	if !hasBtnClass || !hasFocusClass {
-		t.Error("missing default classes")
+	if !hasBtnClass {
+		t.Error("missing button class")
 	}
 
 	if isSecondary {

@@ -32,7 +32,7 @@ templ MoviesByYear(props MoviesByYearProps) {
 				for _, year := range props.Movies {
 					@list.Li() {
 						<a
-							class={ "link focus", templ.KV("link--highlight", props.BestYear == year.Label) }
+							class={ "link", templ.KV("link--highlight", props.BestYear == year.Label) }
 							href={ templ.URL(fmt.Sprintf("/year/%s", year.Label)) }
 						>
 							{ year.Label }

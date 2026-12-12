@@ -15,20 +15,7 @@
     margin-block-end: var(--spacing-6);
   }
 
-  &.feed-list--person {
-    display: flex;
-    flex-direction: column;
-    row-gap: var(--spacing-3);
-
-    :where(& > :not(:last-child)) {
-      margin-block-end: 0;
-    }
-  }
-
-  /**
-   * These handle positioning when the element sticks,
-   * .year and .month are use to align with the list items
-   */
+  /* These handle positioning when the element sticks */
   .feed-list__year-wrap {
     position: sticky;
     top: 0;

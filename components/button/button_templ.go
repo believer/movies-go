@@ -50,7 +50,7 @@ func Button(props ...Props) templ.Component {
 		if len(props) > 0 {
 			p = props[0]
 		}
-		var templ_7745c5c3_Var2 = []any{"button focus", templ.KV("secondary", p.Rank == Secondary)}
+		var templ_7745c5c3_Var2 = []any{"button", templ.KV("secondary", p.Rank == Secondary)}
 		templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_Buffer, templ_7745c5c3_Var2...)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err

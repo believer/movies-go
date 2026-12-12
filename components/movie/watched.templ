@@ -153,7 +153,7 @@ templ Watched(props WatchedProps) {
 			<div class="watched__in-watchlist">
 				<a class="link" href="/watchlist">In watchlist</a>
 				@auth.IsAuthenticated() {
-					<a href={ templ.URL(fmt.Sprintf("/movie/new?imdbId=%s&id=%d", props.ImdbId, props.ID)) } class="link focus link--no-border" title="Add watch">
+					<a href={ templ.URL(fmt.Sprintf("/movie/new?imdbId=%s&id=%d", props.ImdbId, props.ID)) } class="link" title="Add watch">
 						@icon.Icon(icon.Props{Name: icon.Eye})
 					</a>
 				}
@@ -163,7 +163,7 @@ templ Watched(props WatchedProps) {
 				<div>No watches</div>
 				@auth.IsAuthenticated() {
 					<a
-						class="link focus"
+						class="link"
 						href={ templ.URL(fmt.Sprintf("/movie/new?imdbId=%s&id=%d", props.ImdbId, props.ID)) }
 					>
 						Add watch
