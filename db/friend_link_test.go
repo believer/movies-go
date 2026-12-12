@@ -198,3 +198,14 @@ func TestUnlink(t *testing.T) {
 		assert.True(t, tf.friendNamed(t, "1", "Robin").Linked)
 	})
 }
+
+func TestDeleteLinkedFriend(t *testing.T) {
+	tf := setupFriends(t)
+	tf.accept(t)
+
+	require.NoError(t, tf.repo.DeleteFriend(tf.robin, "1"))
+
+	back := tf.friendNamed(t, "2", "user1")
+	assert.Empty(t, back.Username)
+	assert.False(t, back.Linked)
+}

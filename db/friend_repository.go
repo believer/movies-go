@@ -133,13 +133,47 @@ ON CONFLICT
 }
 
 // DeleteFriend deletes the user's Friend, which takes them off the user's
-// Watches, or returns sql.ErrNoRows when the user has no Friend with the ID.
+// Watches and unlinks them on the other side, or returns sql.ErrNoRows when
+// the user has no Friend with the ID.
 func (r *FriendRepository) DeleteFriend(id int, userID string) error {
-	result, err := r.db.Exec(`DELETE FROM friend WHERE id = $1 AND user_id = $2`, id, userID)
+	tx, err := r.db.Beginx()
 
 	if err != nil {
 		return err
 	}
 
-	return requireRow(result)
+	defer tx.Rollback()
+
+	_, err = tx.Exec(`
+UPDATE
+    friend
+SET
+    link_username = NULL,
+    linked_user_id = NULL
+WHERE
+    user_id = (
+        SELECT
+            linked_user_id
+        FROM
+            friend
+        WHERE
+            id = $1
+            AND user_id = $2)
+    AND linked_user_id = $2`, id, userID)
+
+	if err != nil {
+		return err
+	}
+
+	result, err := tx.Exec(`DELETE FROM friend WHERE id = $1 AND user_id = $2`, id, userID)
+
+	if err != nil {
+		return err
+	}
+
+	if err := requireRow(result); err != nil {
+		return err
+	}
+
+	return tx.Commit()
 }
