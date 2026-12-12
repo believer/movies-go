@@ -127,6 +127,21 @@ func TestTarget(t *testing.T) {
 	assert.Equal(t, "the database in DATABASE_URL", Target(""))
 }
 
+func TestWithBinaryParameters(t *testing.T) {
+	for _, c := range []struct{ name, dsn, want string }{
+		{"adds a query to a URL", "postgres://admin@db.example.com/movies", "postgres://admin@db.example.com/movies?binary_parameters=yes"},
+		{"adds to a URL's query", "postgresql://admin@db.example.com/movies?sslmode=disable", "postgresql://admin@db.example.com/movies?sslmode=disable&binary_parameters=yes"},
+		{"adds a setting to key=value pairs", "host=localhost dbname=movies", "host=localhost dbname=movies binary_parameters=yes"},
+		{"keeps a URL's own setting", "postgres://db.example.com/movies?binary_parameters=no", "postgres://db.example.com/movies?binary_parameters=no"},
+		{"keeps key=value pairs' own setting", "host=localhost binary_parameters=no", "host=localhost binary_parameters=no"},
+		{"leaves no connection string empty", "", ""},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			assert.Equal(t, c.want, withBinaryParameters(c.dsn))
+		})
+	}
+}
+
 func TestSection(t *testing.T) {
 	t.Run("indents items under a title, with their details beneath", func(t *testing.T) {
 		got := Section("Updated", []Item{

@@ -24,9 +24,14 @@ const (
 	connMaxLifetime = 30 * time.Minute
 )
 
+// InitializeConnection connects Client to the database in DATABASE_URL.
 func InitializeConnection() error {
-	connectionString := os.Getenv("DATABASE_URL")
+	return Connect(os.Getenv("DATABASE_URL"))
+}
 
+// Connect connects Client to the database in connectionString. Every caller
+// takes it from DATABASE_URL, so an empty one is reported as unset.
+func Connect(connectionString string) error {
 	// lib/pq treats an empty connection string as localhost with SSL, so it
 	// would fail with an SSL error rather than say what's missing
 	if connectionString == "" {
