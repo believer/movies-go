@@ -13,11 +13,64 @@ import (
 	"fmt"
 )
 
-// Inbox is what waits for the user: requests to link their account.
-templ Inbox(requests []types.LinkRequest) {
+// Inbox is what waits for the user: requests to link their account, and
+// Watches linked Friends logged with them.
+templ Inbox(requests []types.LinkRequest, suggestions []types.WatchSuggestion) {
 	@layout.Layout(layout.Props{Title: "Inbox"}) {
+		@InboxSuggestions(suggestions)
 		@InboxLinks(requests)
 	}
+}
+
+// InboxSuggestions is the Watches linked Friends logged with the user, to
+// add to their own diary or dismiss. Dismissing answers with it, read again.
+templ InboxSuggestions(suggestions []types.WatchSuggestion) {
+	<div id="inbox-suggestions">
+		@section.Section(section.Props{Title: "Suggested watches", NumberOfItems: len(suggestions)}) {
+			if len(suggestions) == 0 {
+				@emptystate.EmptyState() {
+					Nothing waiting
+				}
+			} else {
+				@list.Ol() {
+					for _, s := range suggestions {
+						@list.Li() {
+							<div>
+								@link.Link(link.Props{Href: s.Movie().LinkTo()}) {
+									{ s.Title }
+								}
+								<div class="inbox__secondary">
+									{ s.FriendName } watched it with you on { s.WatchedAt.Format("January 02, 2006") }
+								</div>
+								if s.LoggedAt.Valid {
+									<div class="inbox__secondary">
+										You logged it on { s.LoggedAt.Time.Format("January 02, 2006") }
+									</div>
+								}
+							</div>
+							@separator.Separator()
+							@list.Trailing() {
+								<a class="button secondary" href={ templ.SafeURL(fmt.Sprintf("/movie/new?suggestion=%d", s.ID)) }>
+									Add to my diary
+								</a>
+								@button.Button(button.Props{
+									Rank: button.Secondary,
+									Type: button.TypeButton,
+									Attrs: templ.Attributes{
+										"hx-delete": fmt.Sprintf("/inbox/suggestions/%d", s.ID),
+										"hx-target": "#inbox-suggestions",
+										"hx-swap":   "outerMorph",
+									},
+								}) {
+									Dismiss
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
 }
 
 // inboxLinkChange answers a link request and morphs in the requests left.

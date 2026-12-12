@@ -13,3 +13,8 @@
   border-radius: var(--spacing-max);
   translate: 25% -25%;
 }
+
+/* Who a suggested Watch is from, under its movie */
+.inbox__secondary {
+  font-size: var(--text-xs);
+}

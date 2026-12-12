@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -81,6 +82,29 @@ func TestPostMovieNew(t *testing.T) {
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 		assert.Equal(t, 2, movies.count(t, `SELECT count(*) FROM friend WHERE user_id = 1`))
 		assert.Equal(t, 2, movies.count(t, `SELECT count(*) FROM seen_with`))
+	})
+
+	t.Run("answers the suggestion it logs", func(t *testing.T) {
+		movies := setupIntake(t)
+		movies.seedUser(t, 1)
+		movies.seedUser(t, 2)
+		movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
+
+		// User 2's Watch, suggested to user 1
+		var movieID, seenID, suggestionID int
+		require.NoError(t, movies.db.Get(&movieID, `INSERT INTO movie (title, imdb_id) VALUES ('The Shawshank Redemption', 'tt0111161') RETURNING id`))
+		require.NoError(t, movies.db.Get(&seenID, `INSERT INTO seen (user_id, movie_id, date) VALUES (2, $1, '2020-01-01') RETURNING id`, movieID))
+		require.NoError(t, movies.db.Get(&suggestionID, `INSERT INTO watch_suggestion (seen_id, user_id) VALUES ($1, 1) RETURNING id`, seenID))
+
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), movies.intake))
+
+		resp := postForm(t, app, "/movie/new", url.Values{
+			"imdb_id":    {"tt0111161"},
+			"suggestion": {strconv.Itoa(suggestionID)},
+		})
+
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Equal(t, 1, movies.count(t, `SELECT count(*) FROM watch_suggestion WHERE answered_at IS NOT NULL`))
 	})
 
 	t.Run("adds to watchlist without a watch or rating", func(t *testing.T) {

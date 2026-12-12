@@ -28,6 +28,9 @@ type Watch struct {
 	Rating int
 	// Review is skipped when nil. A user keeps their first review of a movie.
 	Review *Review
+	// SuggestionID is the Suggested Watch the user logs this from, which
+	// it answers. Zero, or another user's, answers none.
+	SuggestionID int
 }
 
 type Review struct {
@@ -84,6 +87,21 @@ func (i *Intake) LogWatch(userID string, ref MovieRef, opts MovieOptions, w Watc
 
 		if err != nil {
 			return 0, fmt.Errorf("insert rating: %w", err)
+		}
+	}
+
+	if w.SuggestionID != 0 {
+		_, err = tx.Exec(`
+UPDATE
+    watch_suggestion
+SET
+    answered_at = now()
+WHERE
+    id = $1
+    AND user_id = $2`, w.SuggestionID, userID)
+
+		if err != nil {
+			return 0, fmt.Errorf("answer suggestion: %w", err)
 		}
 	}
 

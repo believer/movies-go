@@ -2,10 +2,12 @@ package details
 
 type Props struct {
 	Summary string
+	// Open shows the content without a click, such as fields filled in
+	Open bool
 }
 
 templ Details(p Props) {
-	<details class="details">
+	<details class="details" open?={ p.Open }>
 		<summary>{ p.Summary }</summary>
 		<div>
 			{ children... }

@@ -147,6 +147,24 @@ func (h *MovieHandler) GetMovieNew(c *fiber.Ctx) error {
 		return err
 	}
 
+	// A Suggested Watch fills in its movie, date and Friend
+	var suggestion types.WatchSuggestion
+
+	if suggestionID := req.QueryInt("suggestion"); suggestionID != 0 {
+		suggestion, err = h.repo.GetWatchSuggestion(suggestionID, userID)
+
+		if errors.Is(err, sql.ErrNoRows) {
+			return NotFound(c)
+		}
+
+		if err != nil {
+			return err
+		}
+
+		id = suggestion.MovieID
+		imdbId = suggestion.ImdbID
+	}
+
 	if id == 0 {
 		if req.IsJSON() {
 			return c.JSON(map[string]any{
@@ -189,6 +207,7 @@ func (h *MovieHandler) GetMovieNew(c *fiber.Ctx) error {
 		ImdbID:      imdbId,
 		InWatchlist: isInWatchlist,
 		Movie:       movieData,
+		Suggestion:  suggestion,
 	}))
 }
 
@@ -217,6 +236,7 @@ func (h *MovieHandler) PostMovieNew(c *fiber.Ctx) error {
 		Series           string   `form:"series"`
 		Friend           []string `form:"friend"`
 		NewFriends       string   `form:"new_friends"`
+		Suggestion       int      `form:"suggestion"`
 		WatchedAt        string   `form:"watched_at"`
 	})
 
@@ -257,10 +277,11 @@ func (h *MovieHandler) PostMovieNew(c *fiber.Ctx) error {
 		movieId, err = h.intake.AddToWatchlist(userId, ref, opts)
 	default:
 		watch := intake.Watch{
-			WatchedAt:  ParseWatchedAt(data.WatchedAt, time.Now()),
-			Friends:    data.Friend,
-			NewFriends: ParseFriendNames(data.NewFriends),
-			Rating:     data.Rating,
+			WatchedAt:    ParseWatchedAt(data.WatchedAt, time.Now()),
+			Friends:      data.Friend,
+			NewFriends:   ParseFriendNames(data.NewFriends),
+			Rating:       data.Rating,
+			SuggestionID: data.Suggestion,
 		}
 
 		if data.Review != "" {

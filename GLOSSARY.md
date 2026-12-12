@@ -22,8 +22,12 @@ A friend linked to their own account. The user asks by username, and the link ho
 **Profile**:
 What a user sees of a linked friend: how often and when they last watched together, and the friend's own latest watches and stats. Only while the link holds both ways.
 
+**Suggested Watch**:
+A watch a linked friend logged with the user, waiting in the user's inbox for them to add to their own diary or dismiss. It's hidden while the user has a watch of the same movie within 24 hours of it.
+_Avoid_: notification, invite
+
 **Inbox**:
-Where a user's link requests wait for them to accept or decline.
+Where a user's link requests and suggested watches wait for them.
 
 **Rating**:
 A user's score for a movie. A user can rate a movie again, and the latest rating is the one that counts.

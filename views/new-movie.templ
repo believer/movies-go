@@ -12,6 +12,8 @@ import (
 	"believer/movies/components/section"
 	"believer/movies/components/textarea"
 	"believer/movies/types"
+	"github.com/lib/pq"
+	"strconv"
 )
 
 type NewMovieProps struct {
@@ -19,6 +21,27 @@ type NewMovieProps struct {
 	ImdbID      string
 	InWatchlist bool
 	Movie       types.Movie
+	// Suggestion is the Suggested Watch the form logs, which fills in its
+	// date and Friend. Zero for none.
+	Suggestion types.WatchSuggestion
+}
+
+// watchedAt is the suggested date, in UTC as the field reads it.
+func (p NewMovieProps) watchedAt() string {
+	if p.Suggestion.ID == 0 {
+		return ""
+	}
+
+	return p.Suggestion.WatchedAt.UTC().Format("2006-01-02T15:04")
+}
+
+// friends are the suggested Friend, for the picker.
+func (p NewMovieProps) friends() pq.StringArray {
+	if p.Suggestion.ID == 0 {
+		return nil
+	}
+
+	return pq.StringArray{strconv.Itoa(p.Suggestion.FriendID)}
 }
 
 templ NewMovie(props NewMovieProps) {
@@ -29,6 +52,9 @@ templ NewMovie(props NewMovieProps) {
 			ErrorID: "error",
 			Page:    true,
 		}) {
+			if props.Suggestion.ID != 0 {
+				<input type="hidden" name="suggestion" value={ strconv.Itoa(props.Suggestion.ID) }/>
+			}
 			if props.Movie.ID != 0 {
 				<div>
 					<strong>{ props.Movie.Title }</strong>
@@ -61,16 +87,19 @@ templ NewMovie(props NewMovieProps) {
 			}
 			@details.Details(details.Props{
 				Summary: "Additional fields",
+				Open:    props.Suggestion.ID != 0,
 			}) {
 				@input.DateTime(input.DateTimeProps{
 					Name:     "watched_at",
 					Label:    "Watched at",
 					HelpText: "Defaults to current time if left empty.",
+					Value:    props.watchedAt(),
 				})
 				@multiselect.MultiSelect(multiselect.MultiSelectProps{
-					Label:   "Friend",
-					Name:    "friend",
-					Options: props.Friends,
+					Label:    "Friend",
+					Name:     "friend",
+					Options:  props.Friends,
+					Selected: props.friends(),
 				})
 				@newFriends()
 				<div class="new-movie__series">
