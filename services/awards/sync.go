@@ -2,6 +2,8 @@ package awards
 
 import (
 	"fmt"
+	"slices"
+	"strings"
 
 	"github.com/jmoiron/sqlx"
 )
@@ -9,6 +11,9 @@ import (
 // Report is what a sync changed for a ceremony, or what a plan would change.
 type Report struct {
 	Ceremony string
+	// Skipped is true for a ceremony that wasn't selected, which has nothing
+	// else in its report
+	Skipped bool
 	// Checked counts the rows in the ceremony's CSV whose movie is in the
 	// database
 	Checked int
@@ -44,18 +49,43 @@ type Progress func(r Report, total int)
 
 // Plan reports what Sync would change. It adds the awards in a transaction
 // it rolls back, so it writes nothing. progress may be nil.
-func Plan(db *sqlx.DB, progress Progress) ([]Report, error) {
-	return run(db, progress, false)
+func Plan(db *sqlx.DB, progress Progress, only ...string) ([]Report, error) {
+	return run(db, progress, false, only)
 }
 
 // Sync adds the awards in oscars.csv and baftas.csv to every movie in the
 // database, in one transaction, touching only the awards that change.
-// progress may be nil.
-func Sync(db *sqlx.DB, progress Progress) ([]Report, error) {
-	return run(db, progress, true)
+// progress may be nil. only names the ceremonies to sync, by Keys; none
+// syncs them all, and the others are reported as skipped.
+func Sync(db *sqlx.DB, progress Progress, only ...string) ([]Report, error) {
+	return run(db, progress, true, only)
 }
 
-func run(db *sqlx.DB, progress Progress, commit bool) ([]Report, error) {
+// ceremonies are in the order movie intake adds them
+var ceremonies = []ceremony{oscars, baftas}
+
+// Keys are the names of the ceremonies to pick from, such as "oscars"
+func Keys() []string {
+	keys := make([]string, len(ceremonies))
+
+	for i, c := range ceremonies {
+		keys[i] = c.key
+	}
+
+	return keys
+}
+
+func run(db *sqlx.DB, progress Progress, commit bool, only []string) ([]Report, error) {
+	selected := make(map[string]bool, len(only))
+
+	for _, key := range only {
+		if !slices.Contains(Keys(), key) {
+			return nil, fmt.Errorf("unknown ceremony %q, expected one of %s", key, strings.Join(Keys(), ", "))
+		}
+
+		selected[key] = true
+	}
+
 	tx, err := db.Beginx()
 
 	if err != nil {
@@ -83,8 +113,12 @@ func run(db *sqlx.DB, progress Progress, commit bool) ([]Report, error) {
 
 	var reports []Report
 
-	// In the order movie intake adds them
-	for _, c := range []ceremony{oscars, baftas} {
+	for _, c := range ceremonies {
+		if len(selected) > 0 && !selected[c.key] {
+			reports = append(reports, Report{Ceremony: c.name, Skipped: true})
+			continue
+		}
+
 		report, err := c.add(tx, inDatabase, progress)
 
 		if err != nil {

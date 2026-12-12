@@ -65,6 +65,29 @@ func TestSync(t *testing.T) {
 		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM award WHERE imdb_id = ''`))
 	})
 
+	t.Run("syncs only the selected ceremonies and reports the rest as skipped", func(t *testing.T) {
+		db := setup(t)
+		exec(t, db, staleOscar)
+		exec(t, db, staleBaftas)
+
+		reports, err := Sync(db, nil, "oscars")
+		require.NoError(t, err)
+
+		assert.Equal(t, []Report{
+			{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1, Changes: oscarChanges},
+			{Ceremony: "BAFTAs", Skipped: true},
+		}, reports)
+
+		assert.Equal(t, barbieOscars, awardsOf(t, db, barbie, "academy-award"))
+		assert.NotEqual(t, barbieBaftas, awardsOf(t, db, barbie, "bafta"))
+	})
+
+	t.Run("rejects an unknown ceremony", func(t *testing.T) {
+		_, err := Sync(setup(t), nil, "grammys")
+
+		assert.ErrorContains(t, err, `unknown ceremony "grammys"`)
+	})
+
 	t.Run("changes nothing when synced again", func(t *testing.T) {
 		db := setup(t)
 

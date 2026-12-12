@@ -18,6 +18,7 @@ var oscarPersonCategories = map[string]bool{
 }
 
 var oscars = ceremony{
+	key:       "oscars",
 	name:      "Academy Awards",
 	file:      "oscars.csv",
 	awardType: "academy-award",

@@ -28,6 +28,7 @@ Year,CanonicalCategory,Category,Film,FilmId,Nominees,Winner,Detail
 
    It adds the awards in a transaction it rolls back, so it writes nothing. It prints the database it runs against, then per ceremony how many of the file's rows have their movie in the database, and how many awards would be added and updated: `would change 0 added, 18 updated`, or `unchanged`. Under a change it lists the awards per movie, and for an update what changed (the winner, or the person the award now names). A last line says the transaction rolled back, or committed without `-dry-run`. In a terminal, a progress bar shows the rows checked so far. Paste the output into the PR.
 3. To see a real sync, run it again on the copy without `-dry-run`. A second run prints `unchanged` for both ceremonies.
+4. When only one file changed, add `-only oscars` or `-only baftas` (comma separated for several) to sync just that ceremony. The others print `skipped` and aren't read. An unknown name is an error, and nothing is written.
 
 The maintainer runs the sync against production after the PR merges. Agents never point `DATABASE_URL` at production.
 

@@ -24,6 +24,8 @@ var files embed.FS
 // A ceremony's nominations are in a CSV file with a row per movie and
 // category, and its awards are stored with its award type.
 type ceremony struct {
+	// key names the ceremony when picking which to sync
+	key       string
 	name      string
 	file      string
 	awardType string
