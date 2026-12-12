@@ -109,6 +109,60 @@ ORDER BY sw.seen_id, f.name`))
 	assert.Equal(t, []string{"1:Three", "1:Two", "2:Two", "3:One"}, seenWith)
 }
 
+// While migration 00005 deployed, the release before it went on tagging
+// Watches with other users. Migrating on gives those their Friends too, and
+// leaves seen_with with Friends alone.
+func TestMigrateBackfillsFriendsTaggedDuringTheDeploy(t *testing.T) {
+	db := dbtest.Scratch(t)
+	ctx := context.Background()
+
+	provider, err := newProvider(db.DB)
+	require.NoError(t, err)
+
+	_, err = provider.UpTo(ctx, 8)
+	require.NoError(t, err)
+
+	_, err = db.Exec(`
+INSERT INTO "user" (id, username, password_hash, name)
+    VALUES (1, 'one', '', 'One'), (2, 'two', '', 'Two'), (3, 'three', '', 'Three'), (4, 'two-too', '', 'TWO');
+INSERT INTO movie (id, title, imdb_id) VALUES (1, 'Heat', 'tt0113277');
+INSERT INTO seen (id, user_id, movie_id, date) VALUES
+    (1, 1, 1, '2020-01-01'), (2, 1, 1, '2021-01-01'), (3, 1, 1, '2022-01-01');
+-- User 1's Friend from migration 00005
+INSERT INTO friend (id, user_id, name) VALUES (1, 1, 'Two');
+SELECT setval(pg_get_serial_sequence('friend', 'id'), 1);
+INSERT INTO seen_with (seen_id, other_user_id, friend_id) VALUES
+    -- By the old release: a user with a Friend already, and one without
+    (1, 2, NULL), (1, 3, NULL),
+    -- The same Watch by both releases
+    (2, 2, NULL), (2, NULL, 1),
+    -- Two users whose names are the same Friend's
+    (3, 2, NULL), (3, 4, NULL);`)
+	require.NoError(t, err)
+
+	_, err = Migrate(ctx, db.DB)
+	require.NoError(t, err)
+
+	var friends []string
+	require.NoError(t, db.Select(&friends, `SELECT user_id || ':' || name FROM friend ORDER BY user_id, name`))
+	assert.Equal(t, []string{"1:Three", "1:Two"}, friends)
+
+	var seenWith []string
+	require.NoError(t, db.Select(&seenWith, `
+SELECT sw.seen_id || ':' || f.name
+FROM seen_with sw
+    INNER JOIN friend f ON f.id = sw.friend_id
+ORDER BY sw.seen_id, f.name`))
+	assert.Equal(t, []string{"1:Three", "1:Two", "2:Two", "3:Two"}, seenWith)
+
+	var columns []string
+	require.NoError(t, db.Select(&columns, `SELECT column_name FROM information_schema.columns WHERE table_name = 'seen_with' ORDER BY column_name`))
+	assert.Equal(t, []string{"friend_id", "seen_id"}, columns)
+
+	_, err = db.Exec(`INSERT INTO seen_with (seen_id, friend_id) VALUES (1, NULL)`)
+	assert.Error(t, err, "friend_id is required")
+}
+
 // db/schema.sql, which tests and E2E load, records every migration, so the
 // app starting against it has nothing to apply.
 func TestMigrateSchemaFileIsUpToDate(t *testing.T) {

@@ -59,26 +59,7 @@ func applyBaseline(ctx context.Context, tx *sql.Tx) error {
 // keeps two machines starting at once from running them both. It returns
 // the names of the migrations it applied.
 func Migrate(ctx context.Context, db *sql.DB) ([]string, error) {
-	dir, err := fs.Sub(migrations, "migrations")
-
-	if err != nil {
-		return nil, err
-	}
-
-	locker, err := lock.NewPostgresSessionLocker()
-
-	if err != nil {
-		return nil, err
-	}
-
-	provider, err := goose.NewProvider(
-		goose.DialectPostgres,
-		db,
-		dir,
-		goose.WithGoMigrations(baseline),
-		goose.WithDisableGlobalRegistry(true),
-		goose.WithSessionLocker(locker),
-	)
+	provider, err := newProvider(db)
 
 	if err != nil {
 		return nil, err
@@ -106,4 +87,29 @@ func Migrate(ctx context.Context, db *sql.DB) ([]string, error) {
 	}
 
 	return applied, nil
+}
+
+// newProvider reads the migrations, with the baseline, and locks the
+// database while it applies them.
+func newProvider(db *sql.DB) (*goose.Provider, error) {
+	dir, err := fs.Sub(migrations, "migrations")
+
+	if err != nil {
+		return nil, err
+	}
+
+	locker, err := lock.NewPostgresSessionLocker()
+
+	if err != nil {
+		return nil, err
+	}
+
+	return goose.NewProvider(
+		goose.DialectPostgres,
+		db,
+		dir,
+		goose.WithGoMigrations(baseline),
+		goose.WithDisableGlobalRegistry(true),
+		goose.WithSessionLocker(locker),
+	)
 }
