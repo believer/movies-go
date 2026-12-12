@@ -111,16 +111,21 @@ func TestUpdateSeenMovie(t *testing.T) {
 	t.Run("doesn't update another user's Watch", func(t *testing.T) {
 		tw := setupWatch(t)
 
-		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "1", time.Date(2026, 5, 6, 0, 0, 0, 0, time.UTC), []string{tw.mine})
+		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "1", time.Date(2026, 5, 6, 0, 0, 0, 0, time.UTC), []string{tw.mine}, []string{"Kim"})
 
 		assert.ErrorIs(t, err, sql.ErrNoRows)
 		tw.assertUntouched(t)
+
+		// Nor does it add the new Friend
+		var kims int
+		require.NoError(t, tw.db.Get(&kims, `SELECT count(*) FROM friend WHERE name = 'Kim'`))
+		assert.Zero(t, kims)
 	})
 
 	t.Run("updates the user's Watch", func(t *testing.T) {
 		tw := setupWatch(t)
 
-		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 18, 0, 0, 0, time.UTC), []string{tw.sam})
+		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 18, 0, 0, 0, time.UTC), []string{tw.sam}, nil)
 		require.NoError(t, err)
 
 		watch, err := tw.repo.GetSeenMovie(tw.user2Watch, "2")
@@ -132,12 +137,24 @@ func TestUpdateSeenMovie(t *testing.T) {
 	t.Run("keeps only the user's own Friends", func(t *testing.T) {
 		tw := setupWatch(t)
 
-		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 18, 0, 0, 0, time.UTC), []string{tw.sam, tw.mine})
+		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 18, 0, 0, 0, time.UTC), []string{tw.sam, tw.mine}, nil)
 		require.NoError(t, err)
 
 		watch, err := tw.repo.GetSeenMovie(tw.user2Watch, "2")
 		require.NoError(t, err)
 		assert.Equal(t, []string{tw.sam}, []string(watch.SeenWith))
+	})
+
+	t.Run("adds new Friends by name", func(t *testing.T) {
+		tw := setupWatch(t)
+
+		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 18, 0, 0, 0, time.UTC), []string{tw.sam}, []string{"Kim"})
+		require.NoError(t, err)
+
+		watches, err := tw.repo.SeenByUser(tw.movieID, "2")
+		require.NoError(t, err)
+		require.Len(t, watches, 1)
+		assert.ElementsMatch(t, []string{"Kim", "Sam"}, []string(watches[0].SeenWith))
 	})
 }
 

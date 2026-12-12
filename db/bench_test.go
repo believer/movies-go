@@ -365,7 +365,7 @@ GROUP BY
 			return r.DeleteSeenMovie(tx, a.SeenID, a.UserID)
 		}},
 		{name: "UpdateSeenMovie", run: func() error {
-			return r.UpdateSeenMovie(a.SeenID, a.UserID, watch.Date, watch.Friends)
+			return r.UpdateSeenMovie(a.SeenID, a.UserID, watch.Date, watch.Friends, nil)
 		}},
 		{name: "DeleteRating", before: begin, after: rollback, run: func() error {
 			return r.DeleteRating(tx, a.RatedMovieID, a.UserID)

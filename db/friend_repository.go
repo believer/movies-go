@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/jmoiron/sqlx"
+	"github.com/lib/pq"
 )
 
 // ErrFriendNameTaken is returned when another of the user's Friends has the
@@ -73,6 +74,49 @@ func (r *FriendRepository) RenameFriend(id int, userID string, name string) erro
 	}
 
 	return requireRow(result)
+}
+
+// AddWatchFriends lists Friends on the user's Watch: the user's Friends with
+// the IDs, and with the names in any case. A name the user has no Friend for
+// adds one. IDs of other users' Friends are skipped.
+func AddWatchFriends(tx *sqlx.Tx, seenID string, userID string, ids []string, names []string) error {
+	if len(names) > 0 {
+		_, err := tx.Exec(`
+INSERT INTO friend (user_id, name)
+SELECT
+    $1,
+    UNNEST($2::text[])
+ON CONFLICT (user_id, lower(name))
+    DO NOTHING`, userID, pq.Array(names))
+
+		if err != nil {
+			return err
+		}
+	}
+
+	if len(ids) == 0 && len(names) == 0 {
+		return nil
+	}
+
+	_, err := tx.Exec(`
+INSERT INTO seen_with (seen_id, friend_id)
+SELECT
+    $1,
+    id
+FROM
+    friend
+WHERE
+    user_id = $2
+    AND (id = ANY ($3::int[])
+        OR lower(name) = ANY (
+            SELECT
+                lower(n)
+            FROM
+                UNNEST($4::text[]) AS n))
+ON CONFLICT
+    DO NOTHING`, seenID, userID, pq.Array(ids), pq.Array(names))
+
+	return err
 }
 
 // DeleteFriend deletes the user's Friend, which takes them off the user's

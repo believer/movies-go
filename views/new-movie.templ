@@ -72,6 +72,7 @@ templ NewMovie(props NewMovieProps) {
 					Name:    "friend",
 					Options: props.Friends,
 				})
+				@newFriends()
 				<div class="new-movie__series">
 					@input.Text(input.TextProps{
 						Name:  "series",

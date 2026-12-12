@@ -1,13 +1,14 @@
 package intake
 
 import (
+	"believer/movies/db"
 	"errors"
 	"fmt"
 	"log/slog"
+	"strconv"
 	"time"
 
 	"github.com/jmoiron/sqlx"
-	"github.com/lib/pq"
 )
 
 // ErrAlreadyWatchlisted is returned when the movie is already on the user's
@@ -20,6 +21,9 @@ type Watch struct {
 	// Friends are the IDs of the user's Friends the movie was watched with.
 	// Other users' Friends are skipped.
 	Friends []string
+	// NewFriends are the names of more Friends it was watched with. A name
+	// the user has no Friend for adds one.
+	NewFriends []string
 	// Rating is skipped when zero.
 	Rating int
 	// Review is skipped when nil. A user keeps their first review of a movie.
@@ -154,26 +158,5 @@ RETURNING
 		return fmt.Errorf("insert watch: %w", err)
 	}
 
-	if len(w.Friends) == 0 {
-		return nil
-	}
-
-	_, err = tx.Exec(`
-INSERT INTO seen_with (seen_id, friend_id)
-SELECT
-    $1,
-    id
-FROM
-    friend
-WHERE
-    id = ANY ($2::int[])
-    AND user_id = $3
-ON CONFLICT
-    DO NOTHING`, seenID, pq.Array(w.Friends), userID)
-
-	if err != nil {
-		return fmt.Errorf("insert friends: %w", err)
-	}
-
-	return nil
+	return db.AddWatchFriends(tx, strconv.Itoa(seenID), userID, w.Friends, w.NewFriends)
 }

@@ -17,7 +17,8 @@ func seedUsers(t *testing.T, db *sqlx.DB) {
 INSERT INTO "user" (id, username, password_hash, name)
     VALUES (1, 'me', '', 'Me'), (2, 'other', '', 'Other');
 INSERT INTO friend (id, user_id, name)
-    VALUES (1, 1, 'Mine'), (2, 2, 'Theirs')`)
+    VALUES (1, 1, 'Mine'), (2, 2, 'Theirs');
+SELECT setval(pg_get_serial_sequence('friend', 'id'), 2)`)
 	require.NoError(t, err)
 }
 
@@ -75,6 +76,23 @@ func TestLogWatch(t *testing.T) {
 
 		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM movie`))
 		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM seen`))
+	})
+
+	t.Run("adds Friends by name", func(t *testing.T) {
+		in, _, db := setup(t)
+		seedUsers(t, db)
+
+		// Theirs is user 2's Friend, so user 1 gets their own
+		id, err := in.LogWatch("1", ByExternalID("tt1375666"), MovieOptions{}, Watch{
+			WatchedAt:  watchedAt,
+			Friends:    []string{"1"},
+			NewFriends: []string{"Alex", "Theirs"},
+		})
+		require.NoError(t, err)
+
+		var friends []string
+		require.NoError(t, db.Select(&friends, `SELECT f.name FROM seen_with sw INNER JOIN seen s ON s.id = sw.seen_id INNER JOIN friend f ON f.id = sw.friend_id AND f.user_id = 1 WHERE s.movie_id = $1 ORDER BY f.name`, id))
+		assert.Equal(t, []string{"Alex", "Mine", "Theirs"}, friends)
 	})
 
 	t.Run("records only the user's own Friends", func(t *testing.T) {

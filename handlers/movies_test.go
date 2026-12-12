@@ -148,11 +148,11 @@ func TestSeenMovieNotTheUsers(t *testing.T) {
 
 	t.Run("update returns 404", func(t *testing.T) {
 		repo := mocks.NewMockMovieQuerier(t)
-		repo.On("UpdateSeenMovie", "99", "user-123", mock.Anything, []string{"2"}).Return(sql.ErrNoRows)
+		repo.On("UpdateSeenMovie", "99", "user-123", mock.Anything, []string{"2"}, []string{"Kim"}).Return(sql.ErrNoRows)
 
 		app := setupMovieApp(NewMovieHandler(repo, nil))
 
-		assert.Equal(t, http.StatusNotFound, send(t, app, http.MethodPut, "/movie/456/seen/99/edit", "watched_at=2026-05-06&friend=2"))
+		assert.Equal(t, http.StatusNotFound, send(t, app, http.MethodPut, "/movie/456/seen/99/edit", "watched_at=2026-05-06&friend=2&new_friends=Kim,+kim"))
 	})
 
 	t.Run("delete returns 404", func(t *testing.T) {

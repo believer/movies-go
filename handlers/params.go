@@ -55,6 +55,27 @@ func AvailableYears(now time.Time) []string {
 	return years
 }
 
+// ParseFriendNames parses the new_friends form value: names separated by
+// commas. It drops blank names and names given before in another case.
+func ParseFriendNames(value string) []string {
+	var names []string
+	seen := map[string]bool{}
+
+	for _, name := range strings.Split(value, ",") {
+		name = strings.TrimSpace(name)
+		key := strings.ToLower(name)
+
+		if name == "" || seen[key] {
+			continue
+		}
+
+		seen[key] = true
+		names = append(names, name)
+	}
+
+	return names
+}
+
 // ParseWatchedAt parses the watched_at form value, either a date and time
 // ("2006-01-02T15:04") or a date. A date gets the time of day from now, and
 // anything else falls back to now.
