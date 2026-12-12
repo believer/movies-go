@@ -131,6 +131,17 @@ MOCK_SUMS = find db/mocks -name '*.go' | sort | xargs shasum
 # forbidigo rules in .golangci.yml.
 GOLANGCI_LINT := go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 
+# Pinned like mockery. Reports functions unreachable from main, the cmd/
+# commands and the tests (-test), so helpers only tests call pass. It skips
+# generated files: the *_templ.go files and db/mocks/.
+DEADCODE := go run golang.org/x/tools/cmd/deadcode@v0.54.0
+
+# Unreachable functions kept on purpose, as a grep -E alternation of the
+# names deadcode prints, each with its reason.
+# AuthHandler.Signup: no route serves it, kept until deciding whether
+# accounts get a signup route.
+DEADCODE_KEEP := AuthHandler\.Signup
+
 # Biome from node_modules. CI runs a standalone binary, with BIOME=biome.
 BIOME ?= pnpm exec biome
 
@@ -140,8 +151,8 @@ mocks:
 	@out=$$($(MOCKERY) 2>&1) || { echo "$$out"; exit 1; }
 
 # Fast checks that need no database: generated templ files and mocks are fresh,
-# go.mod is tidy, Go files are gofmt'd, golangci-lint and biome pass, and tests
-# pass with database tests skipped
+# go.mod is tidy, Go files are gofmt'd, golangci-lint and biome pass, deadcode
+# finds no unreachable functions, and tests pass with database tests skipped
 check:
 	@before=$$($(TEMPL_SUMS)); \
 		$(TEMPL) generate > /dev/null 2>&1; \
@@ -163,6 +174,13 @@ check:
 			exit 1; \
 		fi
 	@out=$$($(GOLANGCI_LINT) run ./... 2>&1) || { echo "$$out"; exit 1; }
+	@out=$$($(DEADCODE) -test ./... 2>&1) || { echo "$$out"; exit 1; }; \
+		dead=$$(echo "$$out" | grep ': unreachable func: ' | grep -v -E ': unreachable func: ($(DEADCODE_KEEP))$$'); \
+		if [ -n "$$dead" ]; then \
+			echo "❌ Unreachable from main, the cmd/ commands and tests, delete it or add it to DEADCODE_KEEP:"; \
+			echo "$$dead"; \
+			exit 1; \
+		fi
 	@out=$$(go test -short ./... 2>&1) || { echo "$$out"; exit 1; }
 	@$(BIOME) check .
 	@echo "\033[0;32m(✓)\033[0;37m Checks passed"
