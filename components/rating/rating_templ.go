@@ -194,7 +194,7 @@ func GetRating(props Props) templ.Component {
 				Attrs: templ.Attributes{
 					"hx-swap":   "outerHTML",
 					"hx-target": "#rating-value",
-					"hx-get":    fmt.Sprintf("/movie/%d/rating?rating=%d", props.MovieId, props.Rating),
+					"hx-get":    fmt.Sprintf("/movie/%d/rating/edit?rating=%d", props.MovieId, props.Rating),
 				},
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var9), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
@@ -375,7 +375,7 @@ func AddRating(props AddRatingProps) templ.Component {
 				templ_7745c5c3_Err = button.Button(button.Props{
 					Rank: button.Secondary,
 					Attrs: templ.Attributes{
-						"hx-get":    fmt.Sprintf("/movie/%d/rating/edit", props.MovieId),
+						"hx-get":    fmt.Sprintf("/movie/%d/rating/new", props.MovieId),
 						"hx-target": "#rating",
 						"hx-swap":   "outerHTML",
 					},

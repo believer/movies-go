@@ -73,8 +73,8 @@ func SetupRoutes(app *fiber.App) {
 	movieGroup.Get("/:id/seen/:seenId/edit", h.RequireAuth, movieHandler.GetSeenMovie)
 	movieGroup.Put("/:id/seen/:seenId/edit", h.RequireAuth, movieHandler.UpdateSeenMovie)
 
-	movieGroup.Get("/:id/rating", h.RequireAuth, movieHandler.GetRating)
-	movieGroup.Get("/:id/rating/edit", h.RequireAuth, movieHandler.GetEditRating)
+	movieGroup.Get("/:id/rating/new", h.RequireAuth, movieHandler.GetNewRatingForm)
+	movieGroup.Get("/:id/rating/edit", h.RequireAuth, movieHandler.GetEditRatingForm)
 	movieGroup.Post("/:id/rating", h.RequireAuth, movieHandler.PostRating)
 	movieGroup.Put("/:id/rating", h.RequireAuth, movieHandler.UpdateRating)
 	movieGroup.Delete("/:id/rating", h.RequireAuth, movieHandler.DeleteRating)
