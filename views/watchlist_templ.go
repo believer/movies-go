@@ -229,7 +229,7 @@ func WatchlistList(p WatchlistListProps) templ.Component {
 									}
 									return nil
 								})
-								templ_7745c5c3_Err = link.Link(link.Props{Href: movie.LinkToCreatedYear()}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var10), templ_7745c5c3_Buffer)
+								templ_7745c5c3_Err = link.Link(link.Props{Href: movie.LinkToYear()}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var10), templ_7745c5c3_Buffer)
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
