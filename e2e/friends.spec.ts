@@ -1,4 +1,5 @@
-import { expect, test } from "./fixtures"
+import { expect, logWatch, test } from "./fixtures"
+import { interstellar } from "./seed"
 
 test("a user adds, renames and deletes a Friend", async ({ page, user: _ }) => {
 	await page.goto("/settings")
@@ -34,4 +35,22 @@ test("a user adds, renames and deletes a Friend", async ({ page, user: _ }) => {
 	await page.getByRole("button", { name: "Delete" }).click()
 	await expect(page.getByText("No friends yet")).toBeVisible()
 	expect(confirm).toBe("Delete Robyn?")
+})
+
+test("a Watch adds Friends by name", async ({ page, user }) => {
+	await logWatch(user, interstellar, "2018-06-01 20:00")
+
+	await page.goto(interstellar.path)
+	await page.getByRole("link", { name: "Edit" }).click()
+	await page.getByLabel("New friends").fill("Robin, Alex, robin")
+	await page.getByRole("button", { name: "Update watch" }).click()
+
+	await expect(page.getByText(/^(Alex, Robin|Robin, Alex)$/)).toBeVisible()
+
+	await page.goto("/settings")
+	await expect(page.getByLabel("Name of Alex")).toBeVisible()
+	await expect(page.getByLabel("Name of Robin")).toBeVisible()
+	await expect(page.getByRole("heading", { name: /^Friends/ })).toContainText(
+		"(2)"
+	)
 })

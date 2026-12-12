@@ -64,3 +64,22 @@ func TestParseWatchedAt(t *testing.T) {
 		})
 	}
 }
+
+func TestParseFriendNames(t *testing.T) {
+	tests := []struct {
+		value string
+		want  []string
+	}{
+		{"", nil},
+		{" , ", nil},
+		{"Robin", []string{"Robin"}},
+		// The first spelling of a name wins
+		{" Robin ,Alex,, robin", []string{"Robin", "Alex"}},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.value, func(t *testing.T) {
+			assert.Equal(t, tc.want, ParseFriendNames(tc.value))
+		})
+	}
+}

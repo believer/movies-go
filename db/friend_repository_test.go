@@ -3,6 +3,7 @@ package db
 import (
 	"believer/movies/types"
 	"database/sql"
+	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -108,6 +109,52 @@ func TestRenameFriend(t *testing.T) {
 
 		assert.ErrorIs(t, tf.repo.RenameFriend(tf.sam, "1", "Robyn"), sql.ErrNoRows)
 		assert.Equal(t, "Sam", tf.friendsOf(t, "2")[0].Name)
+	})
+}
+
+func TestAddWatchFriends(t *testing.T) {
+	// add lists Friends on a new Watch of user 1's and returns the Watch's
+	// Friends as user:name
+	add := func(t *testing.T, tf testFriends, ids []string, names []string) []string {
+		t.Helper()
+
+		var seenID int
+		require.NoError(t, tf.db.Get(&seenID, `INSERT INTO seen (user_id, movie_id, date) SELECT 1, id, '2022-01-01' FROM movie LIMIT 1 RETURNING id`))
+
+		tx, err := tf.db.Beginx()
+		require.NoError(t, err)
+		defer tx.Rollback()
+
+		require.NoError(t, AddWatchFriends(tx, strconv.Itoa(seenID), "1", ids, names))
+		require.NoError(t, tx.Commit())
+
+		var friends []string
+		require.NoError(t, tf.db.Select(&friends, `
+SELECT f.user_id || ':' || f.name
+FROM seen_with sw
+    INNER JOIN friend f ON f.id = sw.friend_id
+WHERE sw.seen_id = $1
+ORDER BY f.name`, seenID))
+
+		return friends
+	}
+
+	t.Run("lists Friends by ID and by name, adding names the user has no Friend for", func(t *testing.T) {
+		tf := setupFriends(t)
+
+		// ROBIN is Robin, given twice. Sam is only user 2's Friend, so user 1
+		// gets a Sam of their own.
+		friends := add(t, tf, []string{strconv.Itoa(tf.robin)}, []string{"ROBIN", "Sam", "Alex"})
+
+		assert.Equal(t, []string{"1:Alex", "1:Robin", "1:Sam"}, friends)
+		assert.Len(t, tf.friendsOf(t, "1"), 3)
+		assert.Len(t, tf.friendsOf(t, "2"), 1)
+	})
+
+	t.Run("skips IDs of other users' Friends", func(t *testing.T) {
+		tf := setupFriends(t)
+
+		assert.Empty(t, add(t, tf, []string{strconv.Itoa(tf.sam)}, nil))
 	})
 }
 

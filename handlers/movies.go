@@ -216,6 +216,7 @@ func (h *MovieHandler) PostMovieNew(c *fiber.Ctx) error {
 		Review           string   `form:"review"`
 		Series           string   `form:"series"`
 		Friend           []string `form:"friend"`
+		NewFriends       string   `form:"new_friends"`
 		WatchedAt        string   `form:"watched_at"`
 	})
 
@@ -256,9 +257,10 @@ func (h *MovieHandler) PostMovieNew(c *fiber.Ctx) error {
 		movieId, err = h.intake.AddToWatchlist(userId, ref, opts)
 	default:
 		watch := intake.Watch{
-			WatchedAt: ParseWatchedAt(data.WatchedAt, time.Now()),
-			Friends:   data.Friend,
-			Rating:    data.Rating,
+			WatchedAt:  ParseWatchedAt(data.WatchedAt, time.Now()),
+			Friends:    data.Friend,
+			NewFriends: ParseFriendNames(data.NewFriends),
+			Rating:     data.Rating,
 		}
 
 		if data.Review != "" {
@@ -428,8 +430,9 @@ func (h *MovieHandler) UpdateSeenMovie(c *fiber.Ctx) error {
 
 	// Parse form data and watched at time
 	data := new(struct {
-		Friend    []string `form:"friend"`
-		WatchedAt string   `form:"watched_at"`
+		Friend     []string `form:"friend"`
+		NewFriends string   `form:"new_friends"`
+		WatchedAt  string   `form:"watched_at"`
 	})
 
 	if err := c.BodyParser(data); err != nil {
@@ -438,7 +441,7 @@ func (h *MovieHandler) UpdateSeenMovie(c *fiber.Ctx) error {
 
 	watchedAt := ParseWatchedAt(data.WatchedAt, time.Now())
 
-	err = h.repo.UpdateSeenMovie(seenID, userID, watchedAt, data.Friend)
+	err = h.repo.UpdateSeenMovie(seenID, userID, watchedAt, data.Friend, ParseFriendNames(data.NewFriends))
 
 	if errors.Is(err, sql.ErrNoRows) {
 		return c.SendStatus(fiber.StatusNotFound)

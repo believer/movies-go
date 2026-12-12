@@ -25,7 +25,7 @@ type MovieQuerier interface {
 	GetFriends(userID string) ([]list.DataListItem, error)
 	GetSeenMovie(seenID string, userID string) (views.WatchData, error)
 	DeleteSeenMovie(tx *sqlx.Tx, seenID string, userID string) error
-	UpdateSeenMovie(seenID string, userID string, watchedAt time.Time, friends []string) error
+	UpdateSeenMovie(seenID string, userID string, watchedAt time.Time, friends []string, newFriends []string) error
 
 	// Ratings Queries
 	DeleteRating(tx *sqlx.Tx, movieID int, userID string) error
@@ -405,8 +405,9 @@ WHERE id = $1
 }
 
 // UpdateSeenMovie updates the user's Watch, or returns sql.ErrNoRows when the
-// user has no Watch with the ID. Friends that aren't the user's are skipped.
-func (r *MovieRepository) UpdateSeenMovie(seenID string, userID string, watchedAt time.Time, friends []string) error {
+// user has no Watch with the ID. It lists the Friends with the IDs and names,
+// as AddWatchFriends does.
+func (r *MovieRepository) UpdateSeenMovie(seenID string, userID string, watchedAt time.Time, friends []string, newFriends []string) error {
 	tx, err := r.db.Beginx()
 	if err != nil {
 		return err
@@ -436,23 +437,8 @@ WHERE seen_id = $1`, seenID)
 		return err
 	}
 
-	if len(friends) > 0 {
-		_, err = tx.Exec(`
-			INSERT INTO seen_with (seen_id, friend_id)
-			SELECT
-			    $1,
-			    id
-			FROM
-			    friend
-			WHERE
-			    id = ANY ($2::int[])
-			    AND user_id = $3
-			ON CONFLICT
-			    DO NOTHING
-		`, seenID, pq.Array(friends), userID)
-		if err != nil {
-			return err
-		}
+	if err := AddWatchFriends(tx, seenID, userID, friends, newFriends); err != nil {
+		return err
 	}
 
 	return tx.Commit()
