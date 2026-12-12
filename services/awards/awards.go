@@ -39,9 +39,9 @@ type ceremony struct {
 // movie, so it is looked up once.
 type film struct{ id, title, year string }
 
-// add adds the ceremony's awards for the movies with the IMDb IDs in ids.
-// progress may be nil.
-func (c ceremony) add(tx *sqlx.Tx, ids map[string]bool, progress Progress) (Report, error) {
+// add adds the ceremony's awards for the movies with the IMDb IDs in titles,
+// which holds their titles. progress may be nil.
+func (c ceremony) add(tx *sqlx.Tx, titles map[string]string, progress Progress) (Report, error) {
 	report := Report{Ceremony: c.name}
 	data, err := files.ReadFile(c.file)
 
@@ -74,7 +74,7 @@ func (c ceremony) add(tx *sqlx.Tx, ids map[string]bool, progress Progress) (Repo
 			return report, fmt.Errorf("read %s: %w", c.file, err)
 		}
 
-		if ids[r[fields["FilmId"]]] {
+		if _, ok := titles[r[fields["FilmId"]]]; ok {
 			rows = append(rows, r)
 		}
 	}
@@ -89,7 +89,7 @@ func (c ceremony) add(tx *sqlx.Tx, ids map[string]bool, progress Progress) (Repo
 	for _, r := range rows {
 		row := func(field string) string { return r[fields[field]] }
 
-		if err := c.addRow(tx, &report, row, movies); err != nil {
+		if err := c.addRow(tx, &report, titles, row, movies); err != nil {
 			return report, err
 		}
 
@@ -101,8 +101,9 @@ func (c ceremony) add(tx *sqlx.Tx, ids map[string]bool, progress Progress) (Repo
 }
 
 // addRow adds the awards in a CSV row, whose fields row returns, and counts
-// them in report. movies holds the films already looked up.
-func (c ceremony) addRow(tx *sqlx.Tx, report *Report, row func(field string) string, movies map[film]string) error {
+// them in report. titles holds the titles of the movies in the database, and
+// movies the films already looked up.
+func (c ceremony) addRow(tx *sqlx.Tx, report *Report, titles map[string]string, row func(field string) string, movies map[film]string) error {
 	year := row("Year")
 	category := row("Category")
 	winner := row("Winner") == "TRUE"
@@ -140,7 +141,10 @@ func (c ceremony) addRow(tx *sqlx.Tx, report *Report, row func(field string) str
 				continue
 			}
 
-			err = upsert(tx, report, `
+			err = upsert(tx, report, c.change(titles[imdbID], year, category, n, winner), personID, `
+				WITH old AS (
+				    SELECT winner, person_id FROM award WHERE (imdb_id, name, YEAR, person, detail) IS NOT DISTINCT FROM ($2, $1, $4, $5, NULL::text)
+				)
 				INSERT INTO award (name, imdb_id, winner, YEAR, person, person_id, type)
 				    VALUES ($1, $2, $3, $4, $5, $6, $7)
 				ON CONFLICT (imdb_id, name, YEAR, person, detail)
@@ -149,7 +153,7 @@ func (c ceremony) addRow(tx *sqlx.Tx, report *Report, row func(field string) str
 				        name = excluded.name,
 				        person_id = excluded.person_id
 				    WHERE (award.winner, award.name, award.person_id) IS DISTINCT FROM (excluded.winner, excluded.name, excluded.person_id)
-				RETURNING xmax = 0
+				RETURNING xmax = 0 AS added, (SELECT winner FROM old) AS was_winner, (SELECT person_id FROM old) AS was_person
 			`, category, imdbID, winner, year, n, personID, c.awardType)
 
 			if err != nil {
@@ -161,14 +165,17 @@ func (c ceremony) addRow(tx *sqlx.Tx, report *Report, row func(field string) str
 	case category == "Music (Original Song)":
 		detail := row("Detail")
 
-		err := upsert(tx, report, `
+		err := upsert(tx, report, c.change(titles[imdbID], year, category, detail, winner), 0, `
+			WITH old AS (
+			    SELECT winner, person_id FROM award WHERE (imdb_id, name, YEAR, person, detail) IS NOT DISTINCT FROM ($2, $1, $4, NULL::text, $5)
+			)
 			INSERT INTO award (name, imdb_id, winner, YEAR, detail, type)
 			    VALUES ($1, $2, $3, $4, $5, $6)
 			ON CONFLICT (imdb_id, name, YEAR, person, detail)
 			    DO UPDATE SET
 			        winner = excluded.winner
 			    WHERE award.winner <> excluded.winner
-			RETURNING xmax = 0
+			RETURNING xmax = 0 AS added, (SELECT winner FROM old) AS was_winner, (SELECT person_id FROM old) AS was_person
 		`, category, imdbID, winner, year, detail, c.awardType)
 
 		if err != nil {
@@ -177,14 +184,17 @@ func (c ceremony) addRow(tx *sqlx.Tx, report *Report, row func(field string) str
 
 		slog.Debug("Added award", "type", c.awardType, "category", category, "detail", detail)
 	default:
-		err := upsert(tx, report, `
+		err := upsert(tx, report, c.change(titles[imdbID], year, category, "", winner), 0, `
+			WITH old AS (
+			    SELECT winner, person_id FROM award WHERE (imdb_id, name, YEAR, person, detail) IS NOT DISTINCT FROM ($2, $1, $4, NULL::text, NULL::text)
+			)
 			INSERT INTO award (name, imdb_id, winner, YEAR, type)
 			    VALUES ($1, $2, $3, $4, $5)
 			ON CONFLICT (imdb_id, name, YEAR, person, detail)
 			    DO UPDATE SET
 			        winner = excluded.winner
 			    WHERE award.winner <> excluded.winner
-			RETURNING xmax = 0
+			RETURNING xmax = 0 AS added, (SELECT winner FROM old) AS was_winner, (SELECT person_id FROM old) AS was_person
 		`, category, imdbID, winner, year, c.awardType)
 
 		if err != nil {
@@ -197,25 +207,62 @@ func (c ceremony) addRow(tx *sqlx.Tx, report *Report, row func(field string) str
 	return nil
 }
 
-// upsert runs an award upsert that returns xmax = 0, and counts the award in
-// report. xmax is 0 on a row the upsert added and set on one it updated. An
-// award it leaves as it was returns no row.
-func upsert(tx *sqlx.Tx, report *Report, query string, args ...any) error {
-	var added bool
-	err := tx.Get(&added, query, args...)
+// change starts the Change for an award, with the person or song it names,
+// for upsert to finish.
+func (c ceremony) change(movie, year, category, subject string, winner bool) Change {
+	award := year + " " + category
+
+	if subject != "" {
+		award += ": " + subject
+	}
+
+	return Change{Movie: movie, Award: award, Winner: winner}
+}
+
+// upsert runs an award upsert that returns whether it added the award, and
+// how an award it updated was stored, and counts the award in report along
+// with change. personID is the person the award names, or 0. xmax is 0 on a row the upsert added and set on one it
+// updated. An award it leaves as it was returns no row.
+func upsert(tx *sqlx.Tx, report *Report, change Change, personID int, query string, args ...any) error {
+	var stored struct {
+		Added     bool          `db:"added"`
+		WasWinner sql.NullBool  `db:"was_winner"`
+		WasPerson sql.NullInt64 `db:"was_person"`
+	}
+
+	err := tx.Get(&stored, query, args...)
 
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		return nil
 	case err != nil:
 		return err
-	case added:
+	case stored.Added:
 		report.Added++
+		change.Added = true
 	default:
 		report.Updated++
+
+		if stored.WasWinner.Valid && stored.WasWinner.Bool != change.Winner {
+			change.Updates = append(change.Updates, fmt.Sprintf("winner: %s → %s", yesNo(stored.WasWinner.Bool), yesNo(change.Winner)))
+		}
+
+		if personID != 0 && int64(personID) != stored.WasPerson.Int64 {
+			change.Updates = append(change.Updates, "person: linked to the movie's person")
+		}
 	}
 
+	report.Changes = append(report.Changes, change)
+
 	return nil
+}
+
+func yesNo(b bool) string {
+	if b {
+		return "yes"
+	}
+
+	return "no"
 }
 
 // findMovie returns the IMDb ID of the movie in the database with the IMDb ID

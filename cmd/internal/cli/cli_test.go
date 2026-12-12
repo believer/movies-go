@@ -126,3 +126,28 @@ func TestTarget(t *testing.T) {
 	assert.Equal(t, "the database in DATABASE_URL", Target("host=localhost dbname=movies password=secret"))
 	assert.Equal(t, "the database in DATABASE_URL", Target(""))
 }
+
+func TestSection(t *testing.T) {
+	t.Run("indents items under a title, with their details beneath", func(t *testing.T) {
+		got := Section("Updated", []Item{
+			{Name: "The Dark Knight", Details: []string{"Best Supporting Actor: winner no → yes"}},
+			{Name: "Love Actually"},
+		})
+
+		assert.Equal(t, "\n  Updated:\n    - The Dark Knight\n      - Best Supporting Actor: winner no → yes\n    - Love Actually", got)
+	})
+
+	t.Run("is empty without items", func(t *testing.T) {
+		assert.Empty(t, Section("Added", nil))
+	})
+}
+
+func TestMultilineResult(t *testing.T) {
+	t.Run("puts the time on the first line, above the lines indented under it", func(t *testing.T) {
+		o, stdout, _ := output(true, false)
+
+		o.Start("Academy Awards").Done("Academy Awards: 1 updated\n  Updated:\n    - Barbie")
+
+		assert.Equal(t, "\r\033[K(⠋) Academy Awards\r\033[K(✓) Academy Awards: 1 updated 1s\n  Updated:\n    - Barbie\n", stdout.String())
+	})
+}

@@ -218,8 +218,44 @@ func (t *Task) finish(color, icon, message string) {
 
 	t.stop()
 
+	// The time goes on the first line, above any lines indented under it
+	first, rest, multiline := strings.Cut(message, "\n")
 	elapsed := o.now().Sub(t.started).Round(100 * time.Millisecond)
-	write(o.stdout, o.paint(color, icon)+" "+message+" "+o.paint(dim, elapsed.String())+"\n")
+	line := o.paint(color, icon) + " " + first + " " + o.paint(dim, elapsed.String()) + "\n"
+
+	if multiline {
+		line += rest + "\n"
+	}
+
+	write(o.stdout, line)
+}
+
+// Item is one thing a command changed, with the details of how beneath it.
+type Item struct {
+	Name    string
+	Details []string
+}
+
+// Section lists items under a title, indented beneath a task's result. It
+// starts with a newline, so it's appended to the result's message, and is
+// empty without items.
+func Section(title string, items []Item) string {
+	if len(items) == 0 {
+		return ""
+	}
+
+	var b strings.Builder
+	fmt.Fprintf(&b, "\n  %s:", title)
+
+	for _, item := range items {
+		fmt.Fprintf(&b, "\n    - %s", item.Name)
+
+		for _, d := range item.Details {
+			fmt.Fprintf(&b, "\n      - %s", d)
+		}
+	}
+
+	return b.String()
 }
 
 // stop stops the spinner and clears its line. o.mu is held.

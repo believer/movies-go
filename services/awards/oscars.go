@@ -33,7 +33,7 @@ func AddOscars(tx *sqlx.Tx, id string) error {
 		return nil
 	}
 
-	_, err := oscars.add(tx, map[string]bool{id: true}, nil)
+	_, err := oscars.add(tx, map[string]string{id: ""}, nil)
 
 	return err
 }

@@ -14,7 +14,7 @@ Pairs are keyed by TMDB IDs, not rows. A pair shows up as soon as movie intake a
    DATABASE_URL='postgres://admin:password@localhost:5432/<bench db>?sslmode=disable' go run ./cmd/sync-own-companies -dry-run
    ```
 
-   It prints how many pairs would be added, updated and removed. Paste the output into the PR.
+   It prints how many pairs would be added, updated and removed, and lists them by person and company, with an updated pair's relation before and after. Paste the output into the PR.
 
 The maintainer runs the sync against production after the PR merges. Agents never point `DATABASE_URL` at production.
 

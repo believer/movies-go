@@ -10,6 +10,7 @@ import (
 	"believer/movies/db"
 	"believer/movies/services/owncompany"
 	"flag"
+	"fmt"
 	"net/http"
 	"os"
 	"time"
@@ -77,12 +78,31 @@ func sync(out *cli.Output, dryRun bool) error {
 		return err
 	}
 
-	if !report.Changed() {
-		task.Done("%d pairs checked: unchanged", report.Checked)
-		return nil
-	}
-
-	task.Done("%d pairs checked: %s %d added, %d updated, %d removed", report.Checked, verb, report.Added, report.Updated, report.Removed)
+	task.Done("%s", describe(report, verb))
 
 	return nil
+}
+
+func describe(r owncompany.Report, verb string) string {
+	if !r.Changed() {
+		return fmt.Sprintf("%d pairs checked: unchanged", r.Checked)
+	}
+
+	var added, updated, removed []cli.Item
+
+	for _, c := range r.Changes {
+		name := c.Person + ", " + c.Company
+
+		switch c.Kind {
+		case owncompany.Added:
+			added = append(added, cli.Item{Name: name + " (" + c.Now + ")"})
+		case owncompany.Updated:
+			updated = append(updated, cli.Item{Name: name, Details: []string{c.Was + " → " + c.Now}})
+		case owncompany.Removed:
+			removed = append(removed, cli.Item{Name: name + " (" + c.Was + ")"})
+		}
+	}
+
+	return fmt.Sprintf("%d pairs checked: %s %d added, %d updated, %d removed", r.Checked, verb, r.Added, r.Updated, r.Removed) +
+		cli.Section("Added", added) + cli.Section("Updated", updated) + cli.Section("Removed", removed)
 }

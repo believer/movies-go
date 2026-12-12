@@ -47,7 +47,15 @@ func TestSync(t *testing.T) {
 		report, err := Sync(db, []OwnCompany{spielbergAmblin, kennedyAmblin, spielbergDW})
 
 		require.NoError(t, err)
-		assert.Equal(t, Report{Checked: 3, Added: 1, Updated: 1, Removed: 1}, report)
+		assert.Equal(t, 3, report.Checked)
+		assert.Equal(t, []Change{
+			{Kind: Added, Person: "person 488", Company: "company 7", Now: "owned"},
+			{Kind: Updated, Person: "person 489", Company: "company 56", Was: "founded", Now: "founded,owned"},
+			{Kind: Removed, Person: "person 1", Company: "company 1", Was: "founded"},
+		}, report.Changes)
+		assert.Equal(t, 1, report.Added)
+		assert.Equal(t, 1, report.Updated)
+		assert.Equal(t, 1, report.Removed)
 		assert.Equal(t, []row{
 			{488, 7, false, true},
 			{488, 56, true, false},
@@ -79,7 +87,25 @@ func TestPlan(t *testing.T) {
 		report, err := Plan(db, []OwnCompany{spielbergAmblin})
 
 		require.NoError(t, err)
-		assert.Equal(t, Report{Checked: 1, Added: 1, Removed: 1}, report)
+		assert.Equal(t, 1, report.Added)
+		assert.Equal(t, 1, report.Removed)
 		assert.Equal(t, []row{{1, 1, true, false}}, rows(t, db))
 	})
+}
+
+func TestChangeNames(t *testing.T) {
+	db := setupSync(t)
+	dbtest.Truncate(t, db, "person", "production_company")
+	_, err := db.Exec(`
+INSERT INTO person (id, name, original_id) VALUES (1, 'Steven Spielberg', 488);
+INSERT INTO production_company (id, tmdb_id, name) VALUES (1, 56, 'Amblin Entertainment')`)
+	require.NoError(t, err)
+
+	report, err := Plan(db, []OwnCompany{spielbergAmblin, spielbergDW})
+
+	require.NoError(t, err)
+	assert.Equal(t, []Change{
+		{Kind: Added, Person: "Steven Spielberg", Company: "Amblin Entertainment", Now: "founded"},
+		{Kind: Added, Person: "Steven Spielberg", Company: "company 7", Now: "owned"},
+	}, report.Changes)
 }

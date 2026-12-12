@@ -6,6 +6,8 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
+	"strings"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/lib/pq"
@@ -41,8 +43,21 @@ type Report struct {
 	Added    int
 	Removed  int
 	Reranked int
+	// Edits describe how the list's name, description or source changed
+	Edits []string
+	// AddedMovies, RemovedMovies and RerankedMovies name the movies behind
+	// the counts
+	AddedMovies, RemovedMovies, RerankedMovies []Placed
 	// Unresolved are the IDs TMDB doesn't know. They're left out of the list.
 	Unresolved []string
+}
+
+// Placed is a movie at a rank on a list, where 0 is unranked. Name is its
+// title, or its ID for a movie not yet in the database. Was is the rank it
+// had, and Now the rank it gets.
+type Placed struct {
+	Name     string
+	Was, Now int
 }
 
 // Changed reports whether the sync changed anything in the database.
@@ -62,6 +77,59 @@ func (s *Syncer) Plan(l List) (Report, error) {
 // list changes nothing.
 func (s *Syncer) Sync(l List) (Report, error) {
 	return s.run(l, true)
+}
+
+// name fills the report's lists of movies, ordered by rank, with the titles
+// of those in the database.
+func (s *Syncer) name(report *Report, placed map[int]Placed, added, removed, reranked []int64) error {
+	ids := slices.Concat(added, removed, reranked)
+
+	var rows []struct {
+		ID    int    `db:"id"`
+		Title string `db:"title"`
+	}
+
+	if err := s.db.Select(&rows, `SELECT id, title FROM movie WHERE id = ANY ($1)`, pq.Array(ids)); err != nil {
+		return err
+	}
+
+	titles := map[int]string{}
+
+	for _, r := range rows {
+		titles[r.ID] = r.Title
+	}
+
+	collect := func(ids []int64, dst *[]Placed, by func(Placed) int) {
+		for _, id := range ids {
+			p := placed[int(id)]
+			p.Name = titles[int(id)]
+			*dst = append(*dst, p)
+		}
+
+		slices.SortStableFunc(*dst, func(a, b Placed) int {
+			if by(a) != by(b) {
+				return by(a) - by(b)
+			}
+
+			return strings.Compare(a.Name, b.Name)
+		})
+	}
+
+	now := func(p Placed) int { return p.Now }
+	collect(added, &report.AddedMovies, now)
+	collect(removed, &report.RemovedMovies, func(p Placed) int { return p.Was })
+	collect(reranked, &report.RerankedMovies, now)
+
+	// The planned new movies were added to the report first
+	slices.SortStableFunc(report.AddedMovies, func(a, b Placed) int {
+		if a.Now != b.Now {
+			return a.Now - b.Now
+		}
+
+		return strings.Compare(a.Name, b.Name)
+	})
+
+	return nil
 }
 
 type stored struct {
@@ -135,6 +203,7 @@ func (s *Syncer) run(l List, apply bool) (Report, error) {
 		case 0:
 			// A planned new movie can't be on the list yet
 			report.Added++
+			report.AddedMovies = append(report.AddedMovies, Placed{Name: external, Now: l.Rank(i)})
 			continue
 		}
 
@@ -155,7 +224,19 @@ func (s *Syncer) run(l List, apply bool) (Report, error) {
 	case err != nil:
 		return report, err
 	default:
-		report.Updated = current.Name != l.Name || current.Description != l.Description || current.Source != l.Source
+		if current.Name != l.Name {
+			report.Edits = append(report.Edits, fmt.Sprintf("name: %s → %s", current.Name, l.Name))
+		}
+
+		if current.Description != l.Description {
+			report.Edits = append(report.Edits, "description changed")
+		}
+
+		if current.Source != l.Source {
+			report.Edits = append(report.Edits, fmt.Sprintf("source: %s → %s", current.Source, l.Source))
+		}
+
+		report.Updated = len(report.Edits) > 0
 	}
 
 	// have maps the ID of each movie on the stored list to its rank
@@ -177,6 +258,7 @@ func (s *Syncer) run(l List, apply bool) (Report, error) {
 	}
 
 	var added, addedRanks, removed, reranked, newRanks []int64
+	placed := map[int]Placed{}
 
 	for id, rank := range want {
 		old, ok := have[id]
@@ -185,16 +267,23 @@ func (s *Syncer) run(l List, apply bool) (Report, error) {
 		case !ok:
 			added = append(added, int64(id))
 			addedRanks = append(addedRanks, int64(rank))
+			placed[id] = Placed{Now: rank}
 		case old != rank:
 			reranked = append(reranked, int64(id))
 			newRanks = append(newRanks, int64(rank))
+			placed[id] = Placed{Was: old, Now: rank}
 		}
 	}
 
 	for id := range have {
 		if _, ok := want[id]; !ok {
 			removed = append(removed, int64(id))
+			placed[id] = Placed{Was: have[id]}
 		}
+	}
+
+	if err := s.name(&report, placed, added, removed, reranked); err != nil {
+		return report, err
 	}
 
 	report.Added += len(added)
