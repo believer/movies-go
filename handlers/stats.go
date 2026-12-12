@@ -11,10 +11,10 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
+	"golang.org/x/sync/errgroup"
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
 )
@@ -62,170 +62,42 @@ func (h *StatsHandler) GetStats(c *fiber.Ctx) error {
 	var awardWins types.AwardPersonStat
 	var mostAwardedMovies []types.AwardMovieStat
 
-	var errReviews, errStats, errCast, errMovies, errMoviesByYear, errRatings, errSeenThisYearByMonth, errShortestAndLongest, errTotals, errWatchedByYear, errWatchedByWeekday, errWilhelms, errYearRatings, errAwardNominations, errAwardWins, errMostAwardedMovies error
-
 	now := time.Now()
 	year := now.Format("2006")
 	currentYear := now.Format("2006-01-02 15:04:05")
 
-	var wg sync.WaitGroup
-	wg.Add(16)
+	// The queries are independent, so run them at once. Wait returns the
+	// first error.
+	var g errgroup.Group
 
-	go func() {
-		defer wg.Done()
-		reviews, errReviews = h.repo.GetReviewsCount(userId)
-	}()
+	g.Go(func() (err error) { reviews, err = h.repo.GetReviewsCount(userId); return })
+	g.Go(func() (err error) { stats, err = h.repo.GetStatsData(userId); return })
+	g.Go(func() (err error) { cast, err = h.repo.GetMostWatchedByJob("cast", userId, "All"); return })
+	g.Go(func() (err error) { movies, err = h.repo.GetMostWatchedMovies(userId); return })
+	g.Go(func() (err error) { moviesByYear, err = h.repo.GetMoviesByYear(userId, "All"); return })
+	g.Go(func() (err error) { ratings, err = h.repo.GetRatings(userId); return })
+	g.Go(func() (err error) {
+		seenThisYearByMonth, err = h.repo.GetWatchedThisYearByMonth(userId, currentYear)
+		return
+	})
+	g.Go(func() (err error) { shortestAndLongest, err = h.repo.GetShortestAndLongestMovie(userId); return })
+	g.Go(func() (err error) { totals, err = h.repo.GetTotalWatchedByJobAndYear(userId, "cast", "All"); return })
+	g.Go(func() (err error) { watchedByYear, err = h.repo.GetWatchedByYear(userId); return })
+	g.Go(func() (err error) { watchedByWeekday, err = h.repo.GetWatchedByWeekday(userId, "All"); return })
+	g.Go(func() (err error) { wilhelms, err = h.repo.GetWilhelmScreamCount(userId); return })
+	g.Go(func() (err error) { yearRatings, err = h.repo.GetRatingsThisYear(userId, currentYear); return })
+	g.Go(func() (err error) { awardNominations, err = h.repo.GetMostAwardNominations(userId); return })
+	g.Go(func() (err error) { awardWins, err = h.repo.GetMostAwardWins(userId); return })
+	g.Go(func() (err error) { mostAwardedMovies, err = h.repo.GetTopAwardedMovies(userId); return })
 
-	go func() {
-		defer wg.Done()
-		stats, errStats = h.repo.GetStatsData(userId)
-	}()
-
-	go func() {
-		defer wg.Done()
-		cast, errCast = h.repo.GetMostWatchedByJob("cast", userId, "All")
-	}()
-
-	go func() {
-		defer wg.Done()
-		movies, errMovies = h.repo.GetMostWatchedMovies(userId)
-	}()
-
-	go func() {
-		defer wg.Done()
-		moviesByYear, errMoviesByYear = h.repo.GetMoviesByYear(userId, "All")
-	}()
-
-	go func() {
-		defer wg.Done()
-		ratings, errRatings = h.repo.GetRatings(userId)
-	}()
-
-	go func() {
-		defer wg.Done()
-		seenThisYearByMonth, errSeenThisYearByMonth = h.repo.GetWatchedThisYearByMonth(userId, currentYear)
-	}()
-
-	go func() {
-		defer wg.Done()
-		shortestAndLongest, errShortestAndLongest = h.repo.GetShortestAndLongestMovie(userId)
-	}()
-
-	go func() {
-		defer wg.Done()
-		totals, errTotals = h.repo.GetTotalWatchedByJobAndYear(userId, "cast", "All")
-	}()
-
-	go func() {
-		defer wg.Done()
-		watchedByYear, errWatchedByYear = h.repo.GetWatchedByYear(userId)
-	}()
-
-	go func() {
-		defer wg.Done()
-		watchedByWeekday, errWatchedByWeekday = h.repo.GetWatchedByWeekday(userId, "All")
-	}()
-
-	go func() {
-		defer wg.Done()
-		wilhelms, errWilhelms = h.repo.GetWilhelmScreamCount(userId)
-	}()
-
-	go func() {
-		defer wg.Done()
-		yearRatings, errYearRatings = h.repo.GetRatingsThisYear(userId, currentYear)
-	}()
-
-	go func() {
-		defer wg.Done()
-		awardNominations, errAwardNominations = h.repo.GetMostAwardNominations(userId)
-	}()
-
-	go func() {
-		defer wg.Done()
-		awardWins, errAwardWins = h.repo.GetMostAwardWins(userId)
-	}()
-
-	go func() {
-		defer wg.Done()
-		mostAwardedMovies, errMostAwardedMovies = h.repo.GetTopAwardedMovies(userId)
-	}()
-
-	wg.Wait()
-
-	// Check errors
-	for _, err := range []error{errReviews, errStats, errCast, errMovies, errMoviesByYear, errRatings, errSeenThisYearByMonth, errShortestAndLongest, errTotals, errWatchedByYear, errWatchedByWeekday, errWilhelms, errYearRatings, errAwardNominations, errAwardWins, errMostAwardedMovies} {
-		if err != nil {
-			return err
-		}
+	if err := g.Wait(); err != nil {
+		return err
 	}
 
 	totalCast := 0
 
 	if len(totals) > 0 {
 		totalCast = totals[0].Count
-	}
-
-	// Process all graph data in parallel
-	var ratingsBars, yearBars, watchedByYearBar, watchedByWeekdayBar, seenThisYearByMonthBars []graph.Bar
-	var errChan = make(chan error, 5)
-
-	wg.Add(5)
-
-	go func() {
-		defer wg.Done()
-		var err error
-		ratingsBars, err = constructGraphFromData(ratings)
-		if err != nil {
-			errChan <- err
-		}
-	}()
-
-	go func() {
-		defer wg.Done()
-		var err error
-		yearBars, err = constructGraphFromData(yearRatings)
-		if err != nil {
-			errChan <- err
-		}
-	}()
-
-	go func() {
-		defer wg.Done()
-		var err error
-		watchedByYearBar, err = constructGraphFromData(watchedByYear)
-		if err != nil {
-			errChan <- err
-		}
-	}()
-
-	go func() {
-		defer wg.Done()
-		var err error
-		watchedByWeekdayBar, err = constructGraphFromData(watchedByWeekday)
-		if err != nil {
-			errChan <- err
-		}
-	}()
-
-	go func() {
-		defer wg.Done()
-		var err error
-		seenThisYearByMonthBars, err = constructGraphFromData(seenThisYearByMonth)
-		if err != nil {
-			errChan <- err
-		}
-	}()
-
-	go func() {
-		wg.Wait()
-		close(errChan)
-	}()
-
-	for err := range errChan {
-		if err != nil {
-			return err
-		}
 	}
 
 	bestYear := ""
@@ -247,15 +119,15 @@ func (h *StatsHandler) GetStats(c *fiber.Ctx) error {
 		MostWatchedCast:         cast,
 		MostWatchedMovies:       movies,
 		MoviesByYear:            moviesByYear,
-		Ratings:                 ratingsBars,
+		Ratings:                 constructGraphFromData(ratings),
 		Reviews:                 reviews,
-		SeenThisYear:            seenThisYearByMonthBars,
+		SeenThisYear:            constructGraphFromData(seenThisYearByMonth),
 		Stats:                   stats,
 		TotalCast:               format.Number(totalCast),
-		WatchedByYear:           watchedByYearBar,
-		WatchedByWeekday:        watchedByWeekdayBar,
+		WatchedByYear:           constructGraphFromData(watchedByYear),
+		WatchedByWeekday:        constructGraphFromData(watchedByWeekday),
 		Year:                    year,
-		YearRatings:             yearBars,
+		YearRatings:             constructGraphFromData(yearRatings),
 		Years:                   availableYears(),
 		ShortestAndLongestMovie: shortestAndLongest,
 		WilhelmScreams:          wilhelms[0],
@@ -345,10 +217,10 @@ func (h *StatsHandler) getGraphByYearWithQuery(userID string, year string, query
 		return nil, err
 	}
 
-	return constructGraphFromData(data)
+	return constructGraphFromData(data), nil
 }
 
-func constructGraphFromData(data []graph.GraphData) ([]graph.Bar, error) {
+func constructGraphFromData(data []graph.GraphData) []graph.Bar {
 	var graphData []graph.Bar
 
 	graphHeight := 200
@@ -406,7 +278,7 @@ func constructGraphFromData(data []graph.GraphData) ([]graph.Bar, error) {
 		})
 	}
 
-	return graphData, nil
+	return graphData
 }
 
 func (h *StatsHandler) GetRatingsByYear(c *fiber.Ctx) error {

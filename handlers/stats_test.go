@@ -39,7 +39,9 @@ func setupStatsApp(h *StatsHandler) *fiber.App {
 	return app
 }
 
-func TestGetStats(t *testing.T) {
+// mockStatsQueries mocks every query the stats page runs, with GetRatings
+// returning ratingsErr
+func mockStatsQueries(t *testing.T, ratingsErr error) *mocks.MockStatsQuerier {
 	repo := mocks.NewMockStatsQuerier(t)
 
 	repo.On("GetReviewsCount", "user-123").Return(5, nil)
@@ -51,7 +53,7 @@ func TestGetStats(t *testing.T) {
 	repo.On("GetMostWatchedByJob", "cast", "user-123", "All").Return([]types.ListItem{}, nil)
 	repo.On("GetMostWatchedMovies", "user-123").Return([]types.ListItem{}, nil)
 	repo.On("GetMoviesByYear", "user-123", "All").Return([]graph.GraphData{}, nil)
-	repo.On("GetRatings", "user-123").Return([]graph.GraphData{}, nil)
+	repo.On("GetRatings", "user-123").Return([]graph.GraphData{{Label: "8", Value: 3}}, ratingsErr)
 	repo.On("GetWatchedThisYearByMonth", "user-123", mock.AnythingOfType("string")).Return([]graph.GraphData{}, nil)
 	repo.On("GetShortestAndLongestMovie", "user-123").Return(types.Movies{}, nil)
 	repo.On("GetTotalWatchedByJobAndYear", "user-123", "cast", "All").Return([]types.ListItem{}, nil)
@@ -63,12 +65,27 @@ func TestGetStats(t *testing.T) {
 	repo.On("GetMostAwardWins", "user-123").Return(types.AwardPersonStat{}, nil)
 	repo.On("GetTopAwardedMovies", "user-123").Return([]types.AwardMovieStat{}, nil)
 
-	app := setupStatsApp(NewStatsHandler(repo))
+	return repo
+}
 
-	req := httptest.NewRequest(http.MethodGet, "/stats", nil)
-	resp, err := app.Test(req)
-	assert.NoError(t, err)
-	assert.Equal(t, http.StatusOK, resp.StatusCode)
+func TestGetStats(t *testing.T) {
+	t.Run("renders the page", func(t *testing.T) {
+		InvalidateStatsCache("user-123")
+		app := setupStatsApp(NewStatsHandler(mockStatsQueries(t, nil)))
+
+		resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/stats", nil))
+		require.NoError(t, err)
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+	})
+
+	t.Run("fails when a query fails", func(t *testing.T) {
+		InvalidateStatsCache("user-123")
+		app := setupStatsApp(NewStatsHandler(mockStatsQueries(t, sql.ErrConnDone)))
+
+		resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/stats", nil))
+		require.NoError(t, err)
+		assert.Equal(t, http.StatusInternalServerError, resp.StatusCode)
+	})
 }
 
 func TestGetBestOfTheYear(t *testing.T) {
