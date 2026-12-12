@@ -6,15 +6,12 @@
 package main
 
 import (
+	"believer/movies/cmd/internal/cli"
 	"believer/movies/db"
 	"believer/movies/services/owncompany"
 	"flag"
-	"fmt"
-	"log"
 	"net/http"
-	"net/url"
 	"os"
-	"strings"
 	"time"
 )
 
@@ -25,65 +22,67 @@ func main() {
 	dryRun := flag.Bool("dry-run", false, "report what would change, and write nothing")
 	flag.Parse()
 
-	if *fetch {
-		all, err := owncompany.Fetch(&http.Client{Timeout: time.Minute}, owncompany.WikidataEndpoint)
-
-		if err != nil {
-			log.Fatal(err)
+	cli.Run(func(out *cli.Output) error {
+		if *fetch {
+			return fetchFile(out)
 		}
 
-		if err := os.WriteFile(file, owncompany.Format(all), 0o644); err != nil {
-			log.Fatal(err)
-		}
+		return sync(out, *dryRun)
+	})
+}
 
-		fmt.Printf("Wrote %d pairs to %s\n", len(all), file)
-		return
+func fetchFile(out *cli.Output) error {
+	task := out.Start("Fetching pairs from Wikidata")
+	all, err := owncompany.Fetch(&http.Client{Timeout: time.Minute}, owncompany.WikidataEndpoint)
+
+	if err != nil {
+		return err
 	}
 
+	if err := os.WriteFile(file, owncompany.Format(all), 0o644); err != nil {
+		return err
+	}
+
+	task.Done("Wrote %d pairs to %s", len(all), file)
+
+	return nil
+}
+
+func sync(out *cli.Output, dryRun bool) error {
 	all, err := owncompany.All()
 
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
-	if err := db.InitializeConnection(); err != nil {
-		log.Fatal(err)
+	sync, verb := owncompany.Sync, "changed"
+
+	if dryRun {
+		sync, verb = owncompany.Plan, "would change"
+		out.Say("Dry run against %s: nothing is written", cli.Target(os.Getenv("DATABASE_URL")))
+	} else {
+		out.Say("Syncing %s", cli.Target(os.Getenv("DATABASE_URL")))
+	}
+
+	if err := out.Connect(); err != nil {
+		return err
 	}
 
 	defer db.CloseConnection()
 
-	sync, verb := owncompany.Sync, "changed"
-
-	if *dryRun {
-		sync, verb = owncompany.Plan, "would change"
-		fmt.Printf("Dry run against %s: nothing is written\n", target(os.Getenv("DATABASE_URL")))
-	} else {
-		fmt.Printf("Syncing %s\n", target(os.Getenv("DATABASE_URL")))
-	}
-
+	task := out.Start("Checking %d pairs", len(all))
 	report, err := sync(db.Client, all)
 
 	if err != nil {
-		db.CloseConnection()
-		log.Fatal(err)
+		return err
 	}
 
 	if !report.Changed() {
-		fmt.Printf("%d pairs checked: unchanged\n", report.Checked)
-		return
+		task.Done("%d pairs checked: unchanged", report.Checked)
+		return nil
 	}
 
-	fmt.Printf("%d pairs checked: %s %d added, %d updated, %d removed\n", report.Checked, verb, report.Added, report.Updated, report.Removed)
-}
+	task.Done("%d pairs checked: %s %d added, %d updated, %d removed", report.Checked, verb, report.Added, report.Updated, report.Removed)
 
-// target names the database in dsn by host and name, leaving out the
-// credentials
-func target(dsn string) string {
-	u, err := url.Parse(dsn)
-
-	if err != nil || u.Host == "" {
-		return "the database in DATABASE_URL"
-	}
-
-	return strings.TrimPrefix(u.Path, "/") + " on " + u.Host
+	return nil
 }

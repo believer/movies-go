@@ -7,12 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestTarget(t *testing.T) {
-	assert.Equal(t, "movies on db.example.com:5432", target("postgres://admin:secret@db.example.com:5432/movies?sslmode=require"))
-	assert.Equal(t, "the database in DATABASE_URL", target("host=localhost dbname=movies password=secret"))
-	assert.Equal(t, "the database in DATABASE_URL", target(""))
-}
-
 func TestDescribe(t *testing.T) {
 	assert.Equal(t,
 		"imdb-top-250: unchanged (250 movies, all in the database)",

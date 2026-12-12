@@ -23,7 +23,7 @@ func TestSync(t *testing.T) {
 		// The CSVs' rows without an IMDb ID would match a movie without one
 		exec(t, db, `INSERT INTO movie (id, title, imdb_id) VALUES (3, 'The Kingdom', '')`)
 
-		reports, err := Sync(db)
+		reports, err := Sync(db, nil)
 		require.NoError(t, err)
 
 		assert.Equal(t, []Report{
@@ -41,14 +41,14 @@ func TestSync(t *testing.T) {
 	t.Run("changes nothing when synced again", func(t *testing.T) {
 		db := setup(t)
 
-		_, err := Sync(db)
+		_, err := Sync(db, nil)
 		require.NoError(t, err)
 
 		// xmin is the transaction that last wrote a row
 		var before []string
 		require.NoError(t, db.Select(&before, `SELECT id || ' ' || xmin FROM award ORDER BY id`))
 
-		reports, err := Sync(db)
+		reports, err := Sync(db, nil)
 		require.NoError(t, err)
 
 		assert.Equal(t, []Report{
@@ -62,12 +62,37 @@ func TestSync(t *testing.T) {
 	})
 }
 
+func TestProgress(t *testing.T) {
+	db := setup(t)
+	exec(t, db, staleOscar)
+
+	type call struct {
+		Report
+		Total int
+	}
+
+	var calls []call
+
+	_, err := Plan(db, func(r Report, total int) {
+		calls = append(calls, call{r, total})
+	})
+	require.NoError(t, err)
+
+	require.Len(t, calls, 14+1+5+1, "a call before each ceremony's first row and after each row")
+
+	assert.Equal(t, call{Report{Ceremony: "Academy Awards"}, 14}, calls[0])
+	assert.Equal(t, 1, calls[1].Checked)
+	assert.Equal(t, call{Report{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1}, 14}, calls[14])
+	assert.Equal(t, call{Report{Ceremony: "BAFTAs"}, 5}, calls[15])
+	assert.Equal(t, call{Report{Ceremony: "BAFTAs", Checked: 5, Added: 4}, 5}, calls[20])
+}
+
 func TestPlan(t *testing.T) {
 	t.Run("reports what a sync would change, and writes nothing", func(t *testing.T) {
 		db := setup(t)
 		exec(t, db, staleOscar)
 
-		reports, err := Plan(db)
+		reports, err := Plan(db, nil)
 		require.NoError(t, err)
 
 		assert.Equal(t, []Report{

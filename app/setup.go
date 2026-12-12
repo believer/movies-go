@@ -86,7 +86,7 @@ func SetupAndRunApp(cssSources fs.FS) error {
 
 	// Apply pending migrations before serving, so new code never meets an
 	// old schema. A failure stops the app, which fails the deploy.
-	err = db.Migrate(context.Background(), db.Client.DB)
+	_, err = db.Migrate(context.Background(), db.Client.DB)
 
 	if err != nil {
 		return err
