@@ -23,8 +23,15 @@ linters:
           msg: return an error instead; only main panics
         - pattern: ^fiber\.Ctx\.Get$
           msg: read request headers through handlers.Request, e.g. req.Accepts or req.IsJSON
+        - pattern: ^views\.NotFound$
+          msg: answer a missing page with handlers.NotFound(c), which also sets the 404
   exclusions:
     rules:
+      # NotFound renders the page for every handler
+      - path: ^handlers/render\.go$
+        linters:
+          - forbidigo
+        text: views\.NotFound
       - path: (_test\.go|^main\.go|^db/mocks/)
         linters:
           - forbidigo
