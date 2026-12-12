@@ -63,6 +63,11 @@ func (h *InboxHandler) Count(c *fiber.Ctx) error {
 	return Render(c, views.InboxLink(requests+suggestions))
 }
 
+// inboxAnswered tells the nav's badge to count what waits again.
+func inboxAnswered(c *fiber.Ctx) {
+	c.Set("HX-Trigger", "inbox-answered")
+}
+
 // DismissSuggestion answers a Suggested Watch without logging it.
 func (h *InboxHandler) DismissSuggestion(c *fiber.Ctx) error {
 	userID := NewRequest(c).UserID()
@@ -88,6 +93,8 @@ func (h *InboxHandler) DismissSuggestion(c *fiber.Ctx) error {
 		return err
 	}
 
+	inboxAnswered(c)
+
 	return Render(c, views.InboxSuggestions(suggestions))
 }
 
@@ -98,6 +105,8 @@ func (h *InboxHandler) renderLinks(c *fiber.Ctx, userID string) error {
 	if err != nil {
 		return err
 	}
+
+	inboxAnswered(c)
 
 	return Render(c, views.InboxLinks(requests))
 }

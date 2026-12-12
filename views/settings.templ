@@ -85,48 +85,54 @@ templ SettingsFriends(friends []types.Friend) {
 				@list.Ol() {
 					for _, f := range friends {
 						@list.Li() {
-							@form.Form(form.Props{
-								Attrs:  friendsChange("put", fmt.Sprintf("/settings/friends/%d", f.ID), ""),
-								Submit: "Rename",
-								Inline: true,
-							}) {
-								@input.InlineText(input.InlineTextProps{
-									Name:     "name",
-									Label:    fmt.Sprintf("Name of %s", f.Name),
-									Value:    f.Name,
-									Required: true,
-								})
-							}
-							if f.Username != "" {
-								<span class="settings-friends__link">
-									if f.Linked {
-										{ "Linked to " }
-										@link.Link(link.Props{Href: f.LinkTo()}) {
-											{ f.Username }
+							<div class="settings-friend">
+								<div class="settings-friend__name">
+									@form.Form(form.Props{
+										Attrs:  friendsChange("put", fmt.Sprintf("/settings/friends/%d", f.ID), ""),
+										Submit: "Rename",
+										Inline: true,
+									}) {
+										@input.InlineText(input.InlineTextProps{
+											Name:     "name",
+											Label:    fmt.Sprintf("Name of %s", f.Name),
+											Value:    f.Name,
+											Required: true,
+										})
+									}
+									@button.Button(button.Props{
+										Rank:  button.Secondary,
+										Type:  button.TypeButton,
+										Attrs: friendsChange("delete", fmt.Sprintf("/settings/friends/%d", f.ID), friendDeleteConfirm(f)),
+									}) {
+										Delete
+									}
+								</div>
+								if f.Username != "" {
+									<div class="settings-friend__link">
+										<span class="settings-friend__username">
+											if f.Linked {
+												{ "Linked to " }
+												@link.Link(link.Props{Href: f.LinkTo()}) {
+													{ f.Username }
+												}
+											} else {
+												Asked { f.Username }
+											}
+										</span>
+										@button.Button(button.Props{
+											Rank:  button.Secondary,
+											Type:  button.TypeButton,
+											Attrs: friendsChange("delete", fmt.Sprintf("/settings/friends/%d/link", f.ID), friendUnlinkConfirm(f)),
+										}) {
+											if f.Linked {
+												Unlink
+											} else {
+												Take back
+											}
 										}
-									} else {
-										Asked { f.Username }
-									}
-								</span>
-								@button.Button(button.Props{
-									Rank:  button.Secondary,
-									Type:  button.TypeButton,
-									Attrs: friendsChange("delete", fmt.Sprintf("/settings/friends/%d/link", f.ID), friendUnlinkConfirm(f)),
-								}) {
-									if f.Linked {
-										Unlink
-									} else {
-										Take back
-									}
+									</div>
 								}
-							}
-							@button.Button(button.Props{
-								Rank:  button.Secondary,
-								Type:  button.TypeButton,
-								Attrs: friendsChange("delete", fmt.Sprintf("/settings/friends/%d", f.ID), friendDeleteConfirm(f)),
-							}) {
-								Delete
-							}
+							</div>
 						}
 					}
 				}

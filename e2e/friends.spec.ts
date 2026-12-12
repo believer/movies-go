@@ -94,6 +94,8 @@ async function linkFriend(
 	await expect(request).toBeVisible()
 	await otherPage.getByRole("button", { name: "Accept" }).click()
 	await expect(request).toHaveCount(0)
+	// Nothing waits any more, so the nav's badge goes without a reload
+	await expect(otherPage.getByRole("link", { name: /^Inbox/ })).toHaveCount(0)
 
 	return otherPage
 }

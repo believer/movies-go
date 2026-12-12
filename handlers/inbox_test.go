@@ -126,6 +126,7 @@ func TestInboxAcceptLink(t *testing.T) {
 		resp, body := it.request(t, http.MethodPost, "/inbox/links/5")
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 		assert.Contains(t, body, `id="inbox-links"`)
+		assert.Equal(t, "inbox-answered", resp.Header.Get("HX-Trigger"))
 	})
 
 	t.Run("doesn't find a request to someone else", func(t *testing.T) {
@@ -146,6 +147,7 @@ func TestInboxDeclineLink(t *testing.T) {
 		resp, body := it.request(t, http.MethodDelete, "/inbox/links/5")
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 		assert.Contains(t, body, `id="inbox-links"`)
+		assert.Equal(t, "inbox-answered", resp.Header.Get("HX-Trigger"))
 	})
 
 	t.Run("doesn't find a request to someone else", func(t *testing.T) {
@@ -166,6 +168,7 @@ func TestInboxDismissSuggestion(t *testing.T) {
 		resp, body := it.request(t, http.MethodDelete, "/inbox/suggestions/9")
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 		assert.Contains(t, body, `id="inbox-suggestions"`)
+		assert.Equal(t, "inbox-answered", resp.Header.Get("HX-Trigger"))
 	})
 
 	t.Run("doesn't find another user's", func(t *testing.T) {

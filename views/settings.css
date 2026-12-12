@@ -10,9 +10,33 @@
   }
 }
 
-/* Who a Friend is linked to, or was asked to be */
-.settings-friends__link {
+/* A Friend takes the row's width: their name to change, and below it who
+ * they're linked to, or were asked to be. A long username wraps in its own
+ * line instead of pushing the buttons out. */
+.settings-friend {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  row-gap: var(--spacing-2);
+  min-width: 0;
+}
+
+.settings-friend__name,
+.settings-friend__link {
+  display: flex;
+  column-gap: var(--spacing-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settings-friend__name .form-inline {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-friend__username {
+  min-width: 0;
   font-size: var(--text-sm);
   color: var(--color-content-secondary);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
