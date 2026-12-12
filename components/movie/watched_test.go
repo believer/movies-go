@@ -119,6 +119,13 @@ func TestWatched(t *testing.T) {
 		assert.Equal(t, "Delete this in-progress watch?", del.AttrOr("hx-confirm", ""))
 	})
 
+	// A position can pass the runtime, which only counts whole minutes
+	t.Run("progress past the runtime reads as done", func(t *testing.T) {
+		section := renderWatched(t, NewWatchedProps(playing(150), nil, false))
+
+		assert.Equal(t, "2h 28m (100%)", text(section.Find("li .watched__secondary")))
+	})
+
 	t.Run("a movie playing for the first time can get its first Watch", func(t *testing.T) {
 		section := renderWatched(t, NewWatchedProps(playing(37), nil, false), componenttest.LoggedIn())
 
