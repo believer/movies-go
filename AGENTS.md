@@ -4,6 +4,8 @@ Run `make verify E2E_PORT=<free port>` before finishing a change: `make check`, 
 
 **Screenshots**: a PR whose change shows on a page → `docs/agents/screenshots.md`.
 
+**Pull requests**: stacking, merging a stack, rebasing after a base merges, or a `*_templ.go` conflict → `docs/agents/pull-requests.md`.
+
 **Schema changes**: adding a table, column, index or view → `docs/agents/migrations.md`.
 
 **Performance checks**: timing queries on the production backup → `docs/agents/performance.md`.
