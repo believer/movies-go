@@ -185,10 +185,10 @@ func TestAddAwardsWithoutID(t *testing.T) {
 	t.Run("adds nothing for a movie without an IMDb ID", func(t *testing.T) {
 		db := setup(t)
 
-		// The 1949 BAFTAs list The Fallen Idol without an IMDb ID or
+		// The 1949 BAFTAs list Hungry Minds without an IMDb ID or
 		// nominees. Without the empty ID check, its title and year match.
 		exec(t, db, `
-INSERT INTO movie (id, title, imdb_id, release_date) VALUES (3, 'The Fallen Idol', 'tt0040338', '1948-09-30');
+INSERT INTO movie (id, title, imdb_id, release_date) VALUES (3, 'Hungry Minds', 'tt0000003', '1948-09-30');
 INSERT INTO movie_person (movie_id, person_id, job) VALUES (3, 5, 'cast');
 `)
 
