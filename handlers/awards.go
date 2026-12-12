@@ -68,12 +68,6 @@ func (h *AwardsHandler) GetAwardsByYear(c *fiber.Ctx) error {
 		return err
 	}
 
-	// Only valid types
-	validSorts := map[string]bool{"Movie": true, "Category": true}
-	if !validSorts[sort] {
-		return fiber.NewError(fiber.StatusBadRequest, "Invalid sort value")
-	}
-
 	switch sort {
 	case "Movie":
 		awards, err := h.repo.GetGroupedByMovie(year, awardType)
@@ -101,9 +95,9 @@ func (h *AwardsHandler) GetAwardsByYear(c *fiber.Ctx) error {
 			Type:   awardType,
 			Year:   year,
 		}))
+	default:
+		return fiber.NewError(fiber.StatusBadRequest, "Invalid sort value")
 	}
-
-	return Render(c, views.NotFound())
 }
 
 func awardConfigFromQuery(c *fiber.Ctx) (types.AwardConfig, error) {
