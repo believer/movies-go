@@ -546,7 +546,9 @@ func (h *MovieHandler) DeleteRating(c *fiber.Ctx) error {
 	}))
 }
 
-func (h *MovieHandler) GetRating(c *fiber.Ctx) error {
+// GetEditRatingForm returns the form that changes the user's Rating, starting
+// from the current one
+func (h *MovieHandler) GetEditRatingForm(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	movieId, err := req.ParamsInt("id")
 	currentRating := req.QueryInt("rating")
@@ -561,7 +563,8 @@ func (h *MovieHandler) GetRating(c *fiber.Ctx) error {
 	}))
 }
 
-func (h *MovieHandler) GetEditRating(c *fiber.Ctx) error {
+// GetNewRatingForm returns the form that adds a Rating
+func (h *MovieHandler) GetNewRatingForm(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	movieId, err := req.ParamsInt("id")
 
