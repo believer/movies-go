@@ -1,4 +1,4 @@
-import { test } from "@playwright/test"
+import { expect, test } from "@playwright/test"
 import { baseURL } from "../env"
 import { mintToken } from "../fixtures"
 import { section } from "../section"
@@ -36,6 +36,9 @@ for (const shot of shots) {
 		const file = `${dir}/${label}-${slug(path)}${title ? `-${slug(title)}` : ""}-${project.name}.png`
 
 		await page.goto(path)
+		// Sections that load after the page (section.Lazy) replace their
+		// placeholder, even with an empty 404 like watch providers'
+		await expect(page.locator('[hx-trigger="load"]')).toHaveCount(0)
 
 		if (!title) {
 			await page.screenshot({ path: file, fullPage: true })
