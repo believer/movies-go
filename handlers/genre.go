@@ -5,7 +5,6 @@ import (
 	"believer/movies/views"
 	"database/sql"
 	"errors"
-	"fmt"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -51,17 +50,10 @@ func (h *GenreHandler) GetGenre(c *fiber.Ctx) error {
 		return err
 	}
 
-	// When there are no more movies to show, just return 200. Otherwise we
-	// would display the "No movies seen" empty state which should only be
-	// shown at the start.
-	if len(movies) == 0 && req.Page() > 1 {
-		return c.SendStatus(fiber.StatusOK)
-	}
-
-	return Render(c, views.ListView(views.ListViewProps{
+	return renderPage(c, len(movies), views.ListView(views.ListViewProps{
 		EmptyState: "No movies for this genre",
 		Name:       genre.Name,
-		NextPage:   fmt.Sprintf("/genre/%s?page=%d", id, req.Page()+1),
+		NextPage:   nextPage(req, "/genre/"+id, len(movies)),
 		Movies:     movies,
 	}))
 }

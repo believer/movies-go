@@ -5,7 +5,6 @@ import (
 	"believer/movies/views"
 	"database/sql"
 	"errors"
-	"fmt"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -63,10 +62,10 @@ func (h *ProductionCountryHandler) GetProductionCountry(c *fiber.Ctx) error {
 		})
 	}
 
-	return Render(c, views.ListView(views.ListViewProps{
+	return renderPage(c, len(movies), views.ListView(views.ListViewProps{
 		EmptyState: "No movies for this production country",
 		Name:       country.Name,
-		NextPage:   fmt.Sprintf("/production-country/%s?page=%d", id, req.Page()+1),
+		NextPage:   nextPage(req, "/production-country/"+id, len(movies)),
 		Movies:     movies,
 	}))
 }

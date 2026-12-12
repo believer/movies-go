@@ -3,7 +3,6 @@ package handlers
 import (
 	"believer/movies/db"
 	"believer/movies/views"
-	"fmt"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -26,9 +25,9 @@ func (h *YearsHandler) GetMoviesByYear(c *fiber.Ctx) error {
 		return err
 	}
 
-	return Render(c, views.ListView(views.ListViewProps{
+	return renderPage(c, len(movies), views.ListView(views.ListViewProps{
 		EmptyState: "No movies this year",
-		NextPage:   fmt.Sprintf("/year/%s?page=%d", year, req.Page()+1),
+		NextPage:   nextPage(req, "/year/"+year, len(movies)),
 		Movies:     movies,
 		Name:       year,
 	}))
