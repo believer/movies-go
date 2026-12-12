@@ -798,8 +798,7 @@ ALTER SEQUENCE public.seen_id_seq OWNED BY public.seen.id;
 
 CREATE TABLE public.seen_with (
     seen_id integer NOT NULL,
-    other_user_id integer,
-    friend_id integer
+    friend_id integer NOT NULL
 );
 
 
@@ -1332,6 +1331,14 @@ ALTER TABLE ONLY public.seen
 
 
 --
+-- Name: seen_with seen_with_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.seen_with
+    ADD CONSTRAINT seen_with_pkey PRIMARY KEY (seen_id, friend_id);
+
+
+--
 -- Name: series_parents series_parents_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1620,26 +1627,12 @@ CREATE INDEX seen_movie_id_user_id_idx ON public.seen USING btree (user_id, movi
 
 
 --
--- Name: seen_other_user; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX seen_other_user ON public.seen_with USING btree (seen_id, other_user_id);
-
-
---
 -- Name: seen_user_id_idx; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX seen_user_id_idx ON public.seen USING btree (user_id);
 
 ALTER TABLE public.seen CLUSTER ON seen_user_id_idx;
-
-
---
--- Name: seen_with_seen_id_friend_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX seen_with_seen_id_friend_id ON public.seen_with USING btree (seen_id, friend_id);
 
 
 --
@@ -1879,14 +1872,6 @@ ALTER TABLE ONLY public.seen_with
 
 
 --
--- Name: seen_with seen_with_other_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.seen_with
-    ADD CONSTRAINT seen_with_other_user_id_fkey FOREIGN KEY (other_user_id) REFERENCES public."user"(id);
-
-
---
 -- Name: seen_with seen_with_seen_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1940,5 +1925,6 @@ INSERT INTO public.goose_db_version (version_id, is_applied) VALUES
     (5, true),
     (6, true),
     (7, true),
-    (8, true);
+    (8, true),
+    (9, true);
 
