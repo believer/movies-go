@@ -63,8 +63,27 @@ func TestPostMovieNew(t *testing.T) {
 
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 		assert.Equal(t, "/movie/1", resp.Header.Get("HX-Redirect"))
-		assert.Equal(t, 1, movies.count(t, `SELECT count(*) FROM seen WHERE movie_id = 1 AND user_id = 1 AND date::date = '2026-10-20'`))
+		assert.Equal(t, 1, movies.count(t, `SELECT count(*) FROM seen WHERE movie_id = 1 AND user_id = 1`))
 		assert.Equal(t, 1, movies.count(t, `SELECT count(*) FROM rating WHERE movie_id = 1 AND rating = 10`))
+	})
+
+	// The form names the time zone it's in. 20:00 in New York is midnight in
+	// UTC, a day later.
+	t.Run("logs the watch at the time typed, in the form's time zone", func(t *testing.T) {
+		movies := setupIntake(t)
+		movies.seedUser(t, 1)
+		movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
+
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), movies.intake))
+
+		resp := postForm(t, app, "/movie/new", url.Values{
+			"imdb_id":    {"tt0111161"},
+			"watched_at": {"2018-06-01T20:00"},
+			"time_zone":  {"America/New_York"},
+		})
+
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Equal(t, 1, movies.count(t, `SELECT count(*) FROM seen WHERE movie_id = 1 AND user_id = 1 AND date = '2018-06-02 00:00'`))
 	})
 
 	t.Run("logs a watch with new Friends", func(t *testing.T) {

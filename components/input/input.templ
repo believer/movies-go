@@ -1,6 +1,10 @@
 package input
 
-import "strings"
+import (
+	"believer/movies/timezone"
+	"strings"
+	"time"
+)
 
 type NumberProps struct {
 	Name     string
@@ -166,22 +170,29 @@ type DateTimeProps struct {
 	Name     string
 	Label    string
 	HelpText string
-	Value    string
+	// Value is the field's time, zero for an empty field
+	Value time.Time
 }
 
+// DateTime is a date and time field in the viewer's time zone, which its
+// help text names. A time_zone field names it to the form's handler too, so
+// the handler reads the time in the zone it was shown in, one field per
+// form.
 templ DateTime(props DateTimeProps) {
+	{{ zone := timezone.FromContext(ctx) }}
 	<div class="input">
 		@Label(props.Name, props.Label)
 		<input
 			type="datetime-local"
 			name={ props.Name }
 			id={ props.Name }
-			value={ props.Value }
+			if !props.Value.IsZero() {
+				value={ props.Value.In(zone).Format("2006-01-02T15:04") }
+			}
 		/>
-		if props.HelpText != "" {
-			@Help(props.HelpText)
-		}
+		@Help(strings.TrimSpace(props.HelpText + " Time zone is " + zone.String() + "."))
 	</div>
+	<input type="hidden" name="time_zone" value={ zone.String() }/>
 }
 
 /* Radio

@@ -58,6 +58,12 @@ templ Html(props ...Props) {
 				<script defer src="https://analytics.willcodefor.beer/script.js" data-website-id={ umamiWebsiteID } data-performance="true" data-errors="true"></script>
 			}
 			<script>
+				// Names the browser's time zone in timezone.Cookie, for the server
+				// to show times in. Until then, on its first page, they're in
+				// timezone.Default.
+				document.cookie = `tz=${Intl.DateTimeFormat().resolvedOptions().timeZone}; path=/; max-age=31536000; samesite=lax`;
+			</script>
+			<script>
 				const mode = localStorage.getItem("mode");
 
 				if (mode !== null) {

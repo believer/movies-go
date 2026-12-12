@@ -46,21 +46,36 @@ func TestAvailableYears(t *testing.T) {
 }
 
 func TestParseWatchedAt(t *testing.T) {
-	now := time.Date(2026, 10, 25, 21, 15, 30, 0, time.UTC)
+	stockholm, err := time.LoadLocation("Europe/Stockholm")
+	assert.NoError(t, err)
+	newYork, err := time.LoadLocation("America/New_York")
+	assert.NoError(t, err)
+
+	// Already October 26 in Stockholm
+	now := time.Date(2026, 10, 25, 23, 30, 15, 0, time.UTC)
 
 	tests := []struct {
+		name  string
 		value string
+		zone  *time.Location
 		want  time.Time
 	}{
-		{"2026-10-20T19:45", time.Date(2026, 10, 20, 19, 45, 0, 0, time.UTC)},
-		{"2026-10-20", time.Date(2026, 10, 20, 21, 15, 30, 0, time.UTC)},
-		{"", now},
-		{"yesterday", now},
+		// Summer time, UTC+2
+		{"summer", "2018-06-01T22:00", stockholm, time.Date(2018, 6, 1, 20, 0, 0, 0, time.UTC)},
+		// Winter time, UTC+1
+		{"winter", "2019-01-15T21:00", stockholm, time.Date(2019, 1, 15, 20, 0, 0, 0, time.UTC)},
+		{"another zone", "2018-06-01T20:00", newYork, time.Date(2018, 6, 2, 0, 0, 0, 0, time.UTC)},
+		// The time of day is now's in the zone, 00:30 summer time
+		{"date", "2026-10-20", stockholm, time.Date(2026, 10, 19, 22, 30, 15, 0, time.UTC)},
+		{"empty", "", stockholm, now},
+		{"not a date", "yesterday", stockholm, now},
 	}
 
 	for _, tc := range tests {
-		t.Run(tc.value, func(t *testing.T) {
-			assert.Equal(t, tc.want, ParseWatchedAt(tc.value, now))
+		t.Run(tc.name, func(t *testing.T) {
+			got := ParseWatchedAt(tc.value, tc.zone, now)
+
+			assert.True(t, tc.want.Equal(got), "want %s, got %s", tc.want, got.UTC())
 		})
 	}
 }

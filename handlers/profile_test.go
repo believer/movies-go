@@ -3,6 +3,7 @@ package handlers
 import (
 	"believer/movies/db/mocks"
 	"believer/movies/null"
+	"believer/movies/timezone"
 	"believer/movies/types"
 	"database/sql"
 	"io"
@@ -37,6 +38,8 @@ func TestGetProfile(t *testing.T) {
 	app.Use(func(c *fiber.Ctx) error {
 		c.Locals("UserId", "user-123")
 		c.Locals("IsAuthenticated", true)
+		// A day ahead of UTC at 20:00
+		c.Locals(timezone.Key, timezone.Parse("Asia/Tokyo"))
 		return c.Next()
 	})
 	app.Get("/friend/:id", NewProfileHandler(repo).GetProfile)
@@ -52,7 +55,8 @@ func TestGetProfile(t *testing.T) {
 	assert.Contains(t, body, "<title>Robin")
 	assert.Contains(t, body, "1,234")
 	assert.Contains(t, body, "7.3")
-	assert.Contains(t, body, "January 01, 2021")
+	assert.Contains(t, body, "January 02, 2021")
+	assert.Contains(t, body, `<time datetime="2022-03-04T20:00:00Z">2022-03-05</time>`)
 	assert.Contains(t, body, `href="/movie/heat-7"`)
 	assert.Contains(t, body, `href="/genre/drama-1"`)
 }

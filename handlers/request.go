@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"believer/movies/slug"
+	"believer/movies/timezone"
 	"mime"
 	"strings"
 	"time"
@@ -35,6 +36,21 @@ func (r Request) IsAuthenticated() bool {
 		}
 	}
 	return false
+}
+
+// TimeZone returns the viewer's time zone, which pages show times in.
+func (r Request) TimeZone() *time.Location {
+	return timezone.FromContext(r.Context())
+}
+
+// FormTimeZone returns the time zone a form's times are in: the one its
+// time_zone field names, which it was filled in, or the viewer's.
+func (r Request) FormTimeZone() *time.Location {
+	if name := r.FormValue("time_zone"); name != "" {
+		return timezone.Parse(name)
+	}
+
+	return r.TimeZone()
 }
 
 // MovieID returns the self-healed movie ID or "0" if parsing fails.

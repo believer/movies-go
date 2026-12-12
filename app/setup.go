@@ -5,6 +5,7 @@ import (
 	"believer/movies/db"
 	"believer/movies/handlers"
 	"believer/movies/router"
+	"believer/movies/timezone"
 	"context"
 	"errors"
 	"fmt"
@@ -110,6 +111,14 @@ func SetupAndRunApp(cssSources fs.FS) error {
 	})
 
 	app.Use(authenticate)
+
+	// Pages show times in the viewer's time zone, which the layout's script
+	// names in a cookie
+	app.Use(func(c *fiber.Ctx) error {
+		c.Locals(timezone.Key, timezone.Parse(c.Cookies(timezone.Cookie)))
+
+		return c.Next()
+	})
 
 	// Serve static files. The stylesheet URL is versioned, so it can be
 	// cached for good

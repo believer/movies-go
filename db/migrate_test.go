@@ -163,6 +163,92 @@ ORDER BY sw.seen_id, f.name`))
 	assert.Error(t, err, "friend_id is required")
 }
 
+// Pages show times in the viewer's time zone (#276). A Watch or Rating
+// saved as a date sat at midnight UTC, the day before west of UTC, and
+// moves to noon UTC. A Watch typed in Stockholm time was read as UTC, and
+// one stored later than a Rating of the movie saved up to Stockholm's
+// offset before it is late by that offset.
+func TestMigrateFixesWatchTimes(t *testing.T) {
+	db := dbtest.Scratch(t)
+	ctx := context.Background()
+
+	provider, err := newProvider(db.DB)
+	require.NoError(t, err)
+
+	_, err = provider.UpTo(ctx, 9)
+	require.NoError(t, err)
+
+	_, err = db.Exec(`
+INSERT INTO "user" (id, username, password_hash, name)
+    VALUES (1, 'one', '', 'One'), (2, 'two', '', 'Two');
+INSERT INTO movie (id, title, imdb_id)
+    SELECT id, 'Movie ' || id, 'tt' || id FROM generate_series(1, 10) AS id;
+INSERT INTO seen (id, user_id, movie_id, date) VALUES
+    -- Saved as dates
+    (1, 1, 1, '2015-03-02 00:00'),
+    -- Rated an hour before noon, so moving it first would make it late
+    (2, 1, 2, '2015-03-04 00:00'),
+    -- Typed in Stockholm time: half an hour after its Rating in winter time,
+    -- UTC+1, and an hour and a half after in summer time, UTC+2
+    (3, 1, 3, '2024-01-10 21:30'),
+    (4, 1, 4, '2024-06-10 21:30'),
+    -- Further after its Rating than the offset
+    (5, 1, 5, '2024-01-12 22:30'),
+    -- Before its Rating
+    (6, 1, 6, '2024-01-14 20:00'),
+    -- After another user's Rating of the movie
+    (7, 1, 7, '2024-01-16 21:00'),
+    -- Logged by the server's clock, in UTC
+    (8, 1, 8, '2024-01-18 21:00:30.5'),
+    -- Late, and midnight once it's fixed: a time, not a date
+    (9, 1, 9, '2024-01-20 01:00'),
+    -- Already at noon
+    (10, 1, 10, '2024-01-22 12:00');
+INSERT INTO rating (id, user_id, movie_id, rating, created_at, updated_at) VALUES
+    (1, 1, 1, 8, '2015-03-02 00:00', '2015-03-02 00:00'),
+    (2, 1, 2, 8, '2015-03-04 11:00', '2015-03-04 11:00'),
+    (3, 1, 3, 8, '2024-01-10 21:00:12.5', '2024-01-10 21:00:12.5'),
+    (4, 1, 4, 8, '2024-06-10 20:00:05', '2024-06-10 20:00:05'),
+    (5, 1, 5, 8, '2024-01-12 21:00:00.3', '2024-01-12 21:00:00.3'),
+    (6, 1, 6, 8, '2024-01-14 20:30', '2024-01-14 20:30'),
+    (7, 2, 7, 8, '2024-01-16 20:45', '2024-01-16 20:45'),
+    (8, 1, 8, 8, '2024-01-18 20:45', '2024-01-18 20:45'),
+    (9, 1, 9, 8, '2024-01-20 00:30', '2024-01-20 00:30'),
+    -- Saved as a date, and updated before it: an import's
+    (10, 1, 1, 9, '2016-05-01 00:00', '2011-08-10 00:00');`)
+	require.NoError(t, err)
+
+	_, err = Migrate(ctx, db.DB)
+	require.NoError(t, err)
+
+	var watches []string
+	require.NoError(t, db.Select(&watches, `SELECT id || ' ' || to_char(date, 'YYYY-MM-DD HH24:MI:SS.US') FROM seen ORDER BY id`))
+	assert.Equal(t, []string{
+		"1 2015-03-02 12:00:00.000000",
+		"2 2015-03-04 12:00:00.000000",
+		"3 2024-01-10 20:30:00.000000",
+		"4 2024-06-10 19:30:00.000000",
+		"5 2024-01-12 22:30:00.000000",
+		"6 2024-01-14 20:00:00.000000",
+		"7 2024-01-16 21:00:00.000000",
+		"8 2024-01-18 21:00:30.500000",
+		"9 2024-01-20 00:00:00.000000",
+		"10 2024-01-22 12:00:00.000000",
+	}, watches)
+
+	var ratings []string
+	require.NoError(t, db.Select(&ratings, `
+SELECT id || ' ' || to_char(created_at, 'YYYY-MM-DD HH24:MI') || ' ' || to_char(updated_at, 'YYYY-MM-DD HH24:MI')
+FROM rating
+WHERE id IN (1, 2, 10)
+ORDER BY id`))
+	assert.Equal(t, []string{
+		"1 2015-03-02 12:00 2015-03-02 12:00",
+		"2 2015-03-04 11:00 2015-03-04 11:00",
+		"10 2016-05-01 12:00 2011-08-10 00:00",
+	}, ratings)
+}
+
 // db/schema.sql, which tests and E2E load, records every migration, so the
 // app starting against it has nothing to apply.
 func TestMigrateSchemaFileIsUpToDate(t *testing.T) {

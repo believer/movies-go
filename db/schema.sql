@@ -1926,5 +1926,6 @@ INSERT INTO public.goose_db_version (version_id, is_applied) VALUES
     (6, true),
     (7, true),
     (8, true),
-    (9, true);
+    (9, true),
+    (10, true);
 

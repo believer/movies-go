@@ -46,6 +46,23 @@ func TestLogWatch(t *testing.T) {
 		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM review WHERE movie_id = $1 AND user_id = 1 AND private`, id))
 	})
 
+	// seen.date holds UTC, and Postgres drops the offset of a time it casts
+	// to a timestamp without time zone
+	t.Run("stores a time in another time zone as UTC", func(t *testing.T) {
+		in, _, db := setup(t)
+		seedUsers(t, db)
+
+		stockholm, err := time.LoadLocation("Europe/Stockholm")
+		require.NoError(t, err)
+
+		id, err := in.LogWatch("1", ByExternalID("tt1375666"), MovieOptions{}, Watch{WatchedAt: watchedAt.In(stockholm)})
+		require.NoError(t, err)
+
+		var date string
+		require.NoError(t, db.Get(&date, `SELECT to_char(date, 'YYYY-MM-DD HH24:MI') FROM seen WHERE movie_id = $1 AND user_id = 1`, id))
+		assert.Equal(t, "2026-10-20 19:45", date)
+	})
+
 	t.Run("removes the movie from watchlist and now playing", func(t *testing.T) {
 		in, _, db := setup(t)
 		seedUsers(t, db)

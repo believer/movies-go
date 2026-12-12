@@ -30,6 +30,11 @@ export default defineConfig({
 		/* Base URL to use in actions like `await page.goto('')`. */
 		baseURL,
 
+		/* Pages show times in the browser's time zone, so a run on CI, in UTC,
+		 * expects the same times as one here. Tests of another zone set their
+		 * own. */
+		timezoneId: "Europe/Stockholm",
+
 		/* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
 		trace: "on-first-retry",
 	},

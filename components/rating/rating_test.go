@@ -14,7 +14,7 @@ var rated = Props{MovieId: 456, Rating: 8, RatedAt: time.Date(2024, 5, 1, 20, 30
 
 func TestRating(t *testing.T) {
 	t.Run("links to the movies of the same Rating", func(t *testing.T) {
-		doc := componenttest.Render(t, Rating(rated))
+		doc := componenttest.Render(t, Rating(rated), componenttest.TimeZone("America/New_York"))
 
 		item := doc.Find("#rating")
 		require.Equal(t, 1, item.Length())
@@ -23,10 +23,11 @@ func TestRating(t *testing.T) {
 		a := item.Find("#rating-value a")
 		assert.Equal(t, "/rating/8", a.AttrOr("href", ""))
 
+		// Rated in the viewer's time zone
 		at := a.Find("time")
 		assert.Equal(t, "8", strings.TrimSpace(at.Text()))
 		assert.Equal(t, "2024-05-01T20:30:00Z", at.AttrOr("datetime", ""))
-		assert.Equal(t, "2024-05-01 20:30", at.AttrOr("title", ""))
+		assert.Equal(t, "2024-05-01 16:30", at.AttrOr("title", ""))
 	})
 
 	t.Run("a logged-out user can't change it", func(t *testing.T) {

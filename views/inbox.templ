@@ -9,6 +9,7 @@ import (
 	"believer/movies/components/list"
 	"believer/movies/components/section"
 	"believer/movies/components/separator"
+	"believer/movies/timezone"
 	"believer/movies/types"
 	"fmt"
 )
@@ -40,11 +41,11 @@ templ InboxSuggestions(suggestions []types.WatchSuggestion) {
 									{ s.Title }
 								}
 								<div class="inbox__secondary">
-									{ s.FriendName } watched it with you on { s.WatchedAt.Format("January 02, 2006") }
+									{ s.FriendName } watched it with you on { timezone.In(ctx, s.WatchedAt).Format("January 02, 2006") }
 								</div>
 								if s.LoggedAt.Valid {
 									<div class="inbox__secondary">
-										You logged it on { s.LoggedAt.Time.Format("January 02, 2006") }
+										You logged it on { timezone.In(ctx, s.LoggedAt.Time).Format("January 02, 2006") }
 									</div>
 								}
 							</div>

@@ -5,11 +5,13 @@ import (
 	"believer/movies/components/movie"
 	"believer/movies/db/dbtest"
 	"believer/movies/db/mocks"
+	"believer/movies/timezone"
 	"believer/movies/types"
 	"believer/movies/views"
 	"database/sql"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -27,6 +29,7 @@ func setupMovieApp(h *MovieHandler) *fiber.App {
 	app.Use(func(c *fiber.Ctx) error {
 		c.Locals("UserId", "user-123")
 		c.Locals("IsAuthenticated", c.Cookies("token") != "")
+		c.Locals(timezone.Key, timezone.Parse(c.Cookies(timezone.Cookie)))
 		return c.Next()
 	})
 
@@ -175,6 +178,65 @@ func TestSeenMovieNotTheUsers(t *testing.T) {
 	})
 }
 
+// Saving the edit form unchanged keeps the Watch's time (#276). The form
+// shows it in the viewer's time zone and reads it back in the same one.
+func TestSeenMovieEditKeepsTime(t *testing.T) {
+	tests := []struct {
+		name      string
+		zone      string
+		watchedAt time.Time
+		field     string
+	}{
+		// UTC+2
+		{"summer time", "Europe/Stockholm", time.Date(2018, 6, 1, 20, 0, 0, 0, time.UTC), "2018-06-01T22:00"},
+		// UTC+1
+		{"winter time", "Europe/Stockholm", time.Date(2019, 1, 15, 20, 0, 0, 0, time.UTC), "2019-01-15T21:00"},
+		// The day before in UTC-4
+		{"another zone", "America/New_York", time.Date(2018, 6, 1, 2, 0, 0, 0, time.UTC), "2018-05-31T22:00"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			repo := mocks.NewMockMovieQuerier(t)
+			repo.On("GetSeenMovie", "7", "user-123").Return(views.WatchData{Date: tc.watchedAt, SeenWith: []string{"4"}}, nil)
+			repo.On("GetFriends", "user-123").Return([]list.DataListItem{{Label: "Alex", Value: "4"}}, nil)
+			repo.On("UpdateSeenMovie", "7", "user-123", mock.MatchedBy(tc.watchedAt.Equal), []string{"4"}, []string(nil)).Return(nil)
+
+			app := setupMovieApp(NewMovieHandler(repo, nil))
+			send := func(method string, body string) *http.Response {
+				req := httptest.NewRequest(method, "/movie/456/seen/7/edit", strings.NewReader(body))
+				req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+				req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
+				req.AddCookie(&http.Cookie{Name: timezone.Cookie, Value: tc.zone})
+				resp, err := app.Test(req)
+				require.NoError(t, err)
+				require.Equal(t, http.StatusOK, resp.StatusCode)
+
+				return resp
+			}
+
+			doc, err := goquery.NewDocumentFromReader(send(http.MethodGet, "").Body)
+			require.NoError(t, err)
+
+			field := doc.Find(`input[name="watched_at"]`)
+			assert.Equal(t, tc.field, field.AttrOr("value", ""))
+			assert.Contains(t, field.Parent().Text(), "Time zone is "+tc.zone)
+
+			// Submit the form as the browser would, unchanged
+			form := url.Values{}
+			doc.Find("input[name], select[name] option[selected]").Each(func(_ int, s *goquery.Selection) {
+				if s.Is("option") {
+					form.Add(s.Parent().AttrOr("name", ""), s.AttrOr("value", ""))
+				} else {
+					form.Add(s.AttrOr("name", ""), s.AttrOr("value", ""))
+				}
+			})
+
+			send(http.MethodPut, form.Encode())
+		})
+	}
+}
+
 func TestGetMovieNewFromSuggestion(t *testing.T) {
 	t.Run("fills in the suggested Watch", func(t *testing.T) {
 		repo := mocks.NewMockMovieQuerier(t)
@@ -194,6 +256,7 @@ func TestGetMovieNewFromSuggestion(t *testing.T) {
 		app := setupMovieApp(NewMovieHandler(repo, nil))
 		req := httptest.NewRequest(http.MethodGet, "/movie/new?suggestion=9", nil)
 		req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
+		req.AddCookie(&http.Cookie{Name: timezone.Cookie, Value: "America/New_York"})
 
 		resp, err := app.Test(req)
 		require.NoError(t, err)
@@ -204,8 +267,9 @@ func TestGetMovieNewFromSuggestion(t *testing.T) {
 
 		assert.Equal(t, "9", doc.Find(`input[name="suggestion"]`).AttrOr("value", ""))
 		assert.Equal(t, "tt0113277", doc.Find(`input[name="imdb_id"]`).AttrOr("value", ""))
-		// In UTC, as the field reads it
-		assert.Equal(t, "2022-06-01T20:30", doc.Find(`input[name="watched_at"]`).AttrOr("value", ""))
+		// In the viewer's time zone, as the field reads it
+		assert.Equal(t, "2022-06-01T16:30", doc.Find(`input[name="watched_at"]`).AttrOr("value", ""))
+		assert.Equal(t, "America/New_York", doc.Find(`input[name="time_zone"]`).AttrOr("value", ""))
 		assert.Equal(t, "Robin", doc.Find(`select[name="friend"] option[selected]`).Text())
 		assert.True(t, doc.Find("details").Is("[open]"))
 	})

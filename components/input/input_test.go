@@ -2,7 +2,9 @@ package input
 
 import (
 	"believer/movies/components/componenttest"
+	"believer/movies/timezone"
 	"testing"
+	"time"
 
 	"github.com/PuerkitoBio/goquery"
 	"github.com/a-h/templ"
@@ -194,19 +196,33 @@ func TestNumber(t *testing.T) {
 }
 
 func TestDateTime(t *testing.T) {
-	doc := componenttest.Render(t, DateTime(DateTimeProps{
-		Name:     "date",
-		Label:    "Date",
-		Value:    "2024-05-01T20:30",
-		HelpText: "When you watched it",
-	}))
+	t.Run("a time in the viewer's time zone, which it names", func(t *testing.T) {
+		doc := componenttest.Render(t, DateTime(DateTimeProps{
+			Name:     "date",
+			Label:    "Date",
+			Value:    time.Date(2024, 5, 2, 0, 30, 0, 0, time.UTC),
+			HelpText: "When you watched it.",
+		}), componenttest.TimeZone("America/New_York"))
 
-	input := field(t, doc)
-	assert.Equal(t, "datetime-local", input.AttrOr("type", ""))
-	assert.Equal(t, "date", input.AttrOr("id", ""))
-	assert.Equal(t, "2024-05-01T20:30", input.AttrOr("value", ""))
-	assert.Equal(t, "Date", doc.Find(`label[for="date"]`).Text())
-	assert.Equal(t, "When you watched it", doc.Find(".help").Text())
+		input := doc.Find(`input[name="date"]`)
+		assert.Equal(t, "datetime-local", input.AttrOr("type", ""))
+		assert.Equal(t, "date", input.AttrOr("id", ""))
+		assert.Equal(t, "2024-05-01T20:30", input.AttrOr("value", ""))
+		assert.Equal(t, "Date", doc.Find(`label[for="date"]`).Text())
+		assert.Equal(t, "When you watched it. Time zone is America/New_York.", doc.Find(".help").Text())
+
+		// The form reads the time back in the same zone
+		zone := doc.Find(`input[name="time_zone"]`)
+		assert.Equal(t, "hidden", zone.AttrOr("type", ""))
+		assert.Equal(t, "America/New_York", zone.AttrOr("value", ""))
+	})
+
+	t.Run("empty without a time", func(t *testing.T) {
+		doc := componenttest.Render(t, DateTime(DateTimeProps{Name: "date", Label: "Date"}))
+
+		assert.False(t, doc.Find(`input[name="date"]`).Is("[value]"))
+		assert.Equal(t, "Time zone is "+timezone.Default.String()+".", doc.Find(".help").Text())
+	})
 }
 
 func TestRadio(t *testing.T) {

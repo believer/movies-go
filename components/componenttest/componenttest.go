@@ -3,6 +3,7 @@
 package componenttest
 
 import (
+	"believer/movies/timezone"
 	"bytes"
 	"context"
 	"testing"
@@ -20,6 +21,15 @@ type Option func(context.Context) context.Context
 func LoggedIn() Option {
 	return func(ctx context.Context) context.Context {
 		return context.WithValue(ctx, "IsAuthenticated", true) //nolint:staticcheck
+	}
+}
+
+// TimeZone renders the component for a viewer in the time zone called name,
+// as timezone.FromContext reads it. Without it the viewer is in
+// timezone.Default.
+func TimeZone(name string) Option {
+	return func(ctx context.Context) context.Context {
+		return context.WithValue(ctx, timezone.Key, timezone.Parse(name)) //nolint:staticcheck
 	}
 }
 

@@ -70,7 +70,8 @@ func TestWatched(t *testing.T) {
 		w := watches(2)
 		w[1].Friends = types.WatchFriends{{Name: "Alice"}, {ID: 3, Name: "Bob"}}
 
-		section := renderWatched(t, NewWatchedProps(inception, w, false))
+		// The viewer's time zone is a day ahead of UTC's
+		section := renderWatched(t, NewWatchedProps(inception, w, false), componenttest.TimeZone("Asia/Tokyo"))
 
 		assert.Equal(t, "Watched (2)", text(section.Find("h2")))
 
@@ -79,8 +80,8 @@ func TestWatched(t *testing.T) {
 
 		first := items.First().Find("time")
 		assert.Equal(t, "2024-05-01T20:30:00Z", first.AttrOr("datetime", ""))
-		assert.Equal(t, "2024-05-01 20:30 (Wednesday)", first.AttrOr("title", ""))
-		assert.Equal(t, "May 01, 2024", text(first))
+		assert.Equal(t, "2024-05-02 05:30 (Thursday)", first.AttrOr("title", ""))
+		assert.Equal(t, "May 02, 2024", text(first))
 		assert.Zero(t, items.First().Find(".watched__secondary").Length())
 		// The raw text, so stray whitespace shows
 		assert.Equal(t, "Alice, Bob", items.Last().Find(".watched__secondary").Text())

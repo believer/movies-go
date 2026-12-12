@@ -61,8 +61,16 @@ func (tw testWatch) assertUntouched(t *testing.T) {
 
 	watch, err := tw.repo.GetSeenMovie(tw.user2Watch, "2")
 	require.NoError(t, err)
-	assert.Equal(t, "2026-01-02T21:00", watch.Date)
+	assertUTC(t, "2026-01-02 20:00", watch.Date)
 	assert.Equal(t, []string{tw.alex}, []string(watch.SeenWith))
+}
+
+// assertUTC checks that got is the time want, in UTC. Pages show it in the
+// viewer's time zone.
+func assertUTC(t *testing.T, want string, got time.Time) {
+	t.Helper()
+
+	assert.Equal(t, want, got.UTC().Format("2006-01-02 15:04"))
 }
 
 func TestGetFriends(t *testing.T) {
@@ -93,6 +101,16 @@ func TestSeenByUser(t *testing.T) {
 		assert.Equal(t, types.WatchFriends{{Name: "Alex"}}, watches[0].Friends)
 	})
 
+	t.Run("returns the Watch's time in UTC", func(t *testing.T) {
+		tw := setupWatch(t)
+
+		watches, err := tw.repo.SeenByUser(tw.movieID, "2")
+
+		require.NoError(t, err)
+		require.Len(t, watches, 1)
+		assertUTC(t, "2026-01-02 20:00", watches[0].Date)
+	})
+
 	t.Run("gives a Friend linked both ways their ID, for their Profile", func(t *testing.T) {
 		tw := setupWatch(t)
 		alex, _ := strconv.Atoi(tw.alex)
@@ -107,6 +125,18 @@ func TestSeenByUser(t *testing.T) {
 	})
 }
 
+func TestGetByIDRatedAt(t *testing.T) {
+	ts := setupStats(t)
+	movieID := ts.movie(t, "Heat")
+	ts.rate(t, 1, movieID, 8, "2026-01-02 23:30")
+
+	movie, err := NewMovieRepository(ts.db).GetByID(strconv.Itoa(movieID), "1")
+
+	require.NoError(t, err)
+	assert.True(t, movie.RatedAt.Valid)
+	assertUTC(t, "2026-01-02 23:30", movie.RatedAt.Time)
+}
+
 func TestGetSeenMovie(t *testing.T) {
 	tw := setupWatch(t)
 
@@ -114,7 +144,7 @@ func TestGetSeenMovie(t *testing.T) {
 		watch, err := tw.repo.GetSeenMovie(tw.user2Watch, "2")
 
 		require.NoError(t, err)
-		assert.Equal(t, "2026-01-02T21:00", watch.Date)
+		assertUTC(t, "2026-01-02 20:00", watch.Date)
 	})
 
 	t.Run("doesn't return another user's Watch", func(t *testing.T) {
@@ -147,8 +177,23 @@ func TestUpdateSeenMovie(t *testing.T) {
 
 		watch, err := tw.repo.GetSeenMovie(tw.user2Watch, "2")
 		require.NoError(t, err)
-		assert.Equal(t, "2026-05-06T20:00", watch.Date)
+		assertUTC(t, "2026-05-06 18:00", watch.Date)
 		assert.Equal(t, []string{tw.sam}, []string(watch.SeenWith))
+	})
+
+	// Postgres drops the offset of a time it casts to a timestamp without
+	// time zone
+	t.Run("stores a time in another time zone as UTC", func(t *testing.T) {
+		tw := setupWatch(t)
+		stockholm, err := time.LoadLocation("Europe/Stockholm")
+		require.NoError(t, err)
+
+		err = tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 20, 0, 0, 0, stockholm), []string{tw.alex}, nil)
+		require.NoError(t, err)
+
+		watch, err := tw.repo.GetSeenMovie(tw.user2Watch, "2")
+		require.NoError(t, err)
+		assertUTC(t, "2026-05-06 18:00", watch.Date)
 	})
 
 	t.Run("keeps only the user's own Friends", func(t *testing.T) {
