@@ -1,0 +1,241 @@
+package input
+
+import (
+	"believer/movies/components/componenttest"
+	"testing"
+
+	"github.com/PuerkitoBio/goquery"
+	"github.com/a-h/templ"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+// field returns the only input in doc
+func field(t *testing.T, doc *goquery.Document) *goquery.Selection {
+	t.Helper()
+
+	input := doc.Find("input")
+	require.Equal(t, 1, input.Length())
+
+	return input
+}
+
+func TestLabel(t *testing.T) {
+	t.Run("labels the field of its name", func(t *testing.T) {
+		label := componenttest.Render(t, Label("title", "Title")).Find("label")
+
+		assert.Equal(t, "title", label.AttrOr("for", ""))
+		assert.Equal(t, "Title", label.Text())
+	})
+
+	t.Run("leaves out an empty label", func(t *testing.T) {
+		assert.Zero(t, componenttest.Render(t, Label("title", "")).Find("label").Length())
+	})
+}
+
+func TestText(t *testing.T) {
+	t.Run("a labelled text field", func(t *testing.T) {
+		doc := componenttest.Render(t, Text(TextProps{Name: "title", Label: "Title"}))
+
+		input := field(t, doc)
+		assert.Equal(t, "text", input.AttrOr("type", ""))
+		assert.Equal(t, "title", input.AttrOr("name", ""))
+		assert.Equal(t, "title", input.AttrOr("id", ""))
+		assert.Equal(t, "Title", doc.Find(`label[for="title"]`).Text())
+
+		for _, attr := range []string{"required", "value", "list", "_", "aria-describedby", "enterkeyhint"} {
+			assert.False(t, input.Is("["+attr+"]"), attr)
+		}
+
+		assert.Zero(t, doc.Find(".help").Length())
+	})
+
+	t.Run("its value, datalist, hyperscript and attributes", func(t *testing.T) {
+		doc := componenttest.Render(t, Text(TextProps{
+			Name:        "title",
+			Value:       "Inception",
+			List:        "titles",
+			Hyperscript: "on input send change",
+			Required:    true,
+			Attrs:       templ.Attributes{"hx-get": "/movie/search"},
+		}))
+
+		input := field(t, doc)
+		assert.True(t, input.Is("[required]"))
+
+		for attr, want := range map[string]string{
+			"value":  "Inception",
+			"list":   "titles",
+			"_":      "on input send change",
+			"hx-get": "/movie/search",
+		} {
+			assert.Equal(t, want, input.AttrOr(attr, ""), attr)
+		}
+	})
+
+	t.Run("a search field turns off autocorrect", func(t *testing.T) {
+		input := field(t, componenttest.Render(t, Text(TextProps{Name: "search", Search: true})))
+
+		for attr, want := range map[string]string{
+			"type":           "search",
+			"enterkeyhint":   "search",
+			"autocorrect":    "off",
+			"autocapitalize": "none",
+			"spellcheck":     "false",
+		} {
+			assert.Equal(t, want, input.AttrOr(attr, ""), attr)
+		}
+	})
+
+	t.Run("described by its help text and error", func(t *testing.T) {
+		for _, tc := range []struct {
+			name  string
+			props TextProps
+			want  string
+		}{
+			{"help", TextProps{Name: "title", HelpText: "As on IMDb"}, "title-help"},
+			{"error", TextProps{Name: "title", ErrorID: "title-error"}, "title-error"},
+			{"both", TextProps{Name: "title", HelpText: "As on IMDb", ErrorID: "title-error"}, "title-help title-error"},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				doc := componenttest.Render(t, Text(tc.props))
+
+				assert.Equal(t, tc.want, field(t, doc).AttrOr("aria-describedby", ""))
+			})
+		}
+
+		help := componenttest.Render(t, Text(TextProps{Name: "title", HelpText: "As on IMDb"})).Find("#title-help")
+		assert.Equal(t, "As on IMDb", help.Text())
+	})
+
+	t.Run("its children after the field", func(t *testing.T) {
+		doc := componenttest.Render(t, Text(TextProps{Name: "search"}), componenttest.Children(templ.Raw(`<div class="search-results"></div>`)))
+
+		assert.Equal(t, 1, doc.Find(".input > input + .search-results").Length())
+	})
+}
+
+func TestPassword(t *testing.T) {
+	t.Run("without help text", func(t *testing.T) {
+		doc := componenttest.Render(t, Password(PasswordProps{Name: "password", Label: "Password"}))
+
+		input := field(t, doc)
+		assert.Equal(t, "password", input.AttrOr("type", ""))
+		assert.Equal(t, "password", input.AttrOr("id", ""))
+		assert.False(t, input.Is("[required]"))
+		assert.Equal(t, "Password", doc.Find(`label[for="password"]`).Text())
+		assert.Zero(t, doc.Find(".help").Length())
+	})
+
+	t.Run("required, with help text", func(t *testing.T) {
+		doc := componenttest.Render(t, Password(PasswordProps{Name: "password", HelpText: "At least 8 characters", Required: true}))
+
+		assert.True(t, field(t, doc).Is("[required]"))
+		assert.Equal(t, "At least 8 characters", doc.Find(".help").Text())
+	})
+}
+
+func TestNumber(t *testing.T) {
+	// Zero is the field's unset value, so a field can't have 0 as its
+	// minimum, maximum or value
+	t.Run("leaves out its zero bounds and value", func(t *testing.T) {
+		doc := componenttest.Render(t, Number(NumberProps{Name: "position", Label: "Position"}))
+
+		input := field(t, doc)
+		assert.Equal(t, "number", input.AttrOr("type", ""))
+		assert.Equal(t, "position", input.AttrOr("id", ""))
+		assert.Equal(t, "Position", doc.Find(`label[for="position"]`).Text())
+
+		for _, attr := range []string{"min", "max", "value", "required"} {
+			assert.False(t, input.Is("["+attr+"]"), attr)
+		}
+
+		assert.Zero(t, doc.Find(".help").Length())
+	})
+
+	t.Run("its bounds, value and help text", func(t *testing.T) {
+		doc := componenttest.Render(t, Number(NumberProps{
+			Name:     "position",
+			Min:      1,
+			Max:      250,
+			Value:    12,
+			Required: true,
+			HelpText: "In minutes",
+		}))
+
+		input := field(t, doc)
+		assert.True(t, input.Is("[required]"))
+
+		for attr, want := range map[string]string{"min": "1", "max": "250", "value": "12"} {
+			assert.Equal(t, want, input.AttrOr(attr, ""), attr)
+		}
+
+		assert.Equal(t, "In minutes", doc.Find(".help").Text())
+	})
+}
+
+func TestDateTime(t *testing.T) {
+	doc := componenttest.Render(t, DateTime(DateTimeProps{
+		Name:     "date",
+		Label:    "Date",
+		Value:    "2024-05-01T20:30",
+		HelpText: "When you watched it",
+	}))
+
+	input := field(t, doc)
+	assert.Equal(t, "datetime-local", input.AttrOr("type", ""))
+	assert.Equal(t, "date", input.AttrOr("id", ""))
+	assert.Equal(t, "2024-05-01T20:30", input.AttrOr("value", ""))
+	assert.Equal(t, "Date", doc.Find(`label[for="date"]`).Text())
+	assert.Equal(t, "When you watched it", doc.Find(".help").Text())
+}
+
+func TestRadio(t *testing.T) {
+	doc := componenttest.Render(t, Radio(RadioProps{
+		ID:    "sort-title",
+		Name:  "sort",
+		Value: "title",
+		Label: "Title",
+		Attrs: templ.Attributes{"checked": true},
+	}))
+
+	input := field(t, doc)
+	assert.Equal(t, "radio", input.AttrOr("type", ""))
+	assert.Equal(t, "sort", input.AttrOr("name", ""))
+	assert.Equal(t, "title", input.AttrOr("value", ""))
+	assert.True(t, input.Is("[checked]"))
+	// Labelled by its ID, since the group's radios share a name
+	assert.Equal(t, "Title", doc.Find(`label[for="sort-title"]`).Text())
+}
+
+func TestInlineNumber(t *testing.T) {
+	t.Run("a whole number with any bounds", func(t *testing.T) {
+		input := field(t, componenttest.Render(t, InlineNumber(InlineNumberProps{Name: "rating", Label: "Rating"})))
+
+		assert.Equal(t, "number", input.AttrOr("type", ""))
+		assert.Equal(t, "Rating", input.AttrOr("aria-label", ""))
+
+		for _, attr := range []string{"step", "min", "max", "value", "required"} {
+			assert.False(t, input.Is("["+attr+"]"), attr)
+		}
+	})
+
+	// A zero is a bound like any other, unlike Number's
+	t.Run("its step, bounds and value", func(t *testing.T) {
+		input := field(t, componenttest.Render(t, InlineNumber(InlineNumberProps{
+			Name:     "rating",
+			Label:    "Rating",
+			Step:     "any",
+			Min:      "0",
+			Max:      "10",
+			Value:    "0",
+			Required: true,
+		})))
+
+		assert.True(t, input.Is("[required]"))
+
+		for attr, want := range map[string]string{"step": "any", "min": "0", "max": "10", "value": "0"} {
+			assert.Equal(t, want, input.AttrOr(attr, ""), attr)
+		}
+	})
+}
