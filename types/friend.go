@@ -4,6 +4,7 @@ import (
 	"believer/movies/slug"
 	"database/sql"
 	"strconv"
+	"time"
 )
 
 // Friend is someone a user watches movies with. See Friend in GLOSSARY.md.
@@ -65,4 +66,24 @@ type WatchFriends []WatchFriend
 
 func (w *WatchFriends) Scan(v any) error {
 	return scanJSON(v, w)
+}
+
+// WatchSuggestion is a Watch a linked Friend logged with the user. See
+// Suggested Watch in GLOSSARY.md.
+type WatchSuggestion struct {
+	ID        int       `db:"id"`
+	MovieID   int       `db:"movie_id"`
+	Title     string    `db:"title"`
+	ImdbID    string    `db:"imdb_id"`
+	WatchedAt time.Time `db:"watched_at"`
+	// FriendID and FriendName are the user's Friend who logged it
+	FriendID   int    `db:"friend_id"`
+	FriendName string `db:"friend_name"`
+	// LoggedAt is the user's own latest Watch of the movie, which is more
+	// than 24 hours from this one. Null when they have none.
+	LoggedAt sql.NullTime `db:"logged_at"`
+}
+
+func (s WatchSuggestion) Movie() Movie {
+	return Movie{ID: s.MovieID, Title: s.Title}
 }

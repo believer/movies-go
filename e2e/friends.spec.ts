@@ -8,7 +8,7 @@ import {
 	test,
 	type User,
 } from "./fixtures"
-import { inception, interstellar } from "./seed"
+import { antMan, inception, interstellar } from "./seed"
 
 test("a user adds, renames and deletes a Friend", async ({ page, user: _ }) => {
 	await page.goto("/settings")
@@ -88,13 +88,12 @@ async function linkFriend(
 
 	await otherPage.goto("/")
 	await otherPage.getByRole("link", { name: "Inbox, 1 waiting" }).click()
-	await expect(
-		otherPage.getByText(
-			`${user.username} (${user.username}) wants to link with you`
-		)
-	).toBeVisible()
+	const request = otherPage.getByText(
+		`${user.username} (${user.username}) wants to link with you`
+	)
+	await expect(request).toBeVisible()
 	await otherPage.getByRole("button", { name: "Accept" }).click()
-	await expect(otherPage.getByText("Nothing waiting")).toBeVisible()
+	await expect(request).toHaveCount(0)
 
 	return otherPage
 }
@@ -167,4 +166,54 @@ test("a Watch links a linked Friend to their Profile, which only the user sees",
 	)
 	await expect(stranger.getByRole("link", { name: "Inception" })).toHaveCount(0)
 	await stranger.context().close()
+})
+
+test("a Watch with a linked Friend waits in their Inbox, to add to their own diary", async ({
+	page,
+	user,
+	browser,
+}) => {
+	const other = await createUser()
+	const otherPage = await linkFriend(page, browser, user, other, "Robin")
+
+	await logWatch(user, antMan, "2018-08-10 20:00")
+	await page.goto(antMan.path)
+	await page.getByRole("link", { name: "Edit" }).click()
+	await page
+		.getByLabel("Friend", { exact: true })
+		.selectOption({ label: "Robin" })
+	await page.getByRole("button", { name: "Update watch" }).click()
+	await expect(page.getByRole("link", { name: "Robin" })).toBeVisible()
+
+	await otherPage.goto("/")
+	await otherPage.getByRole("link", { name: "Inbox, 1 waiting" }).click()
+	const suggestion = otherPage
+		.getByRole("listitem")
+		.filter({ hasText: "Ant-Man" })
+	await expect(suggestion).toContainText(
+		`${user.username} watched it with you on`
+	)
+	await suggestion.getByRole("link", { name: "Add to my diary" }).click()
+
+	// The form has the movie, date and Friend filled in
+	await expect(otherPage.getByLabel("IMDb ID")).toHaveValue(antMan.imdbId)
+	await expect(otherPage.getByLabel("Friend", { exact: true })).toHaveValues([
+		/\d+/,
+	])
+	await otherPage.getByLabel("Rating").fill("8")
+	await otherPage.getByRole("button", { name: "Add" }).click()
+
+	await expect(otherPage.getByRole("heading", { name: /^Watched/ })).toHaveText(
+		"Watched (1)"
+	)
+	// The Friend on the new Watch is the user, linked to their Profile
+	await expect(
+		otherPage.getByRole("link", { name: user.username })
+	).toBeVisible()
+
+	await otherPage.goto("/inbox")
+	await expect(otherPage.getByText("Nothing waiting")).toHaveCount(2)
+	await expect(otherPage.getByRole("link", { name: /^Inbox/ })).toHaveCount(0)
+
+	await otherPage.context().close()
 })

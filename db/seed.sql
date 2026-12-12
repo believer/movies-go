@@ -264,8 +264,14 @@ INSERT INTO friend (id, user_id, name, link_username, linked_user_id) VALUES
     (1, 1, 'Robin', 'friend', 2),
     (2, 2, 'Sasha', 'admin', 1);
 
+-- User 2 watched The Lion King with Sasha, so it waits in user 1's Inbox:
+-- user 1 has never watched it
 INSERT INTO seen_with (seen_id, friend_id) VALUES
-    (2, 1);
+    (2, 1),
+    (14, 2);
+
+INSERT INTO watch_suggestion (id, seen_id, user_id) VALUES
+    (1, 14, 1);
 
 -- User 1 rerates The Dark Knight lower, so "latest rating wins" differs from
 -- "highest rating wins"
@@ -314,6 +320,7 @@ SELECT setval(pg_get_serial_sequence('public.person', 'id'), (SELECT max(id) FRO
 SELECT setval(pg_get_serial_sequence('public.award', 'id'), (SELECT max(id) FROM award));
 SELECT setval(pg_get_serial_sequence('public.seen', 'id'), (SELECT max(id) FROM seen));
 SELECT setval(pg_get_serial_sequence('public.friend', 'id'), (SELECT max(id) FROM friend));
+SELECT setval(pg_get_serial_sequence('public.watch_suggestion', 'id'), (SELECT max(id) FROM watch_suggestion));
 SELECT setval(pg_get_serial_sequence('public.rating', 'id'), (SELECT max(id) FROM rating));
 SELECT setval(pg_get_serial_sequence('public.review', 'id'), (SELECT max(id) FROM review));
 SELECT setval(pg_get_serial_sequence('public.watchlist', 'id'), (SELECT max(id) FROM watchlist));

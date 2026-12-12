@@ -575,6 +575,53 @@ ALTER SEQUENCE public.official_list_movie_id_seq OWNED BY public.official_list_m
 
 
 --
+-- Name: seen; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.seen (
+    id integer NOT NULL,
+    movie_id integer NOT NULL,
+    date timestamp without time zone DEFAULT now() NOT NULL,
+    user_id integer NOT NULL
+);
+
+
+--
+-- Name: watch_suggestion; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.watch_suggestion (
+    id integer NOT NULL,
+    seen_id integer NOT NULL,
+    user_id integer NOT NULL,
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    answered_at timestamp without time zone
+);
+
+
+--
+-- Name: open_watch_suggestion; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.open_watch_suggestion AS
+ SELECT ws.id,
+    ws.user_id,
+    s.movie_id,
+    s.date AS watched_at,
+    lf.id AS friend_id,
+    lf.name AS friend_name,
+    ( SELECT max(mine.date) AS max
+           FROM public.seen mine
+          WHERE ((mine.user_id = ws.user_id) AND (mine.movie_id = s.movie_id))) AS logged_at
+   FROM ((public.watch_suggestion ws
+     JOIN public.seen s ON ((s.id = ws.seen_id)))
+     JOIN public.linked_friend lf ON (((lf.user_id = ws.user_id) AND (lf.linked_user_id = s.user_id))))
+  WHERE ((ws.answered_at IS NULL) AND (NOT (EXISTS ( SELECT 1
+           FROM public.seen mine
+          WHERE ((mine.user_id = ws.user_id) AND (mine.movie_id = s.movie_id) AND ((mine.date >= (s.date - '24:00:00'::interval)) AND (mine.date <= (s.date + '24:00:00'::interval))))))));
+
+
+--
 -- Name: own_company; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -726,18 +773,6 @@ CREATE TABLE public.schema_migrations (
 
 
 --
--- Name: seen; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.seen (
-    id integer NOT NULL,
-    movie_id integer NOT NULL,
-    date timestamp without time zone DEFAULT now() NOT NULL,
-    user_id integer NOT NULL
-);
-
-
---
 -- Name: seen_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -862,6 +897,26 @@ CREATE SEQUENCE public.user_sampleid_seq
 --
 
 ALTER SEQUENCE public.user_sampleid_seq OWNED BY public."user".id;
+
+
+--
+-- Name: watch_suggestion_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.watch_suggestion_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: watch_suggestion_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.watch_suggestion_id_seq OWNED BY public.watch_suggestion.id;
 
 
 --
@@ -1044,6 +1099,13 @@ ALTER TABLE ONLY public.series ALTER COLUMN id SET DEFAULT nextval('public.serie
 --
 
 ALTER TABLE ONLY public."user" ALTER COLUMN id SET DEFAULT nextval('public.user_sampleid_seq'::regclass);
+
+
+--
+-- Name: watch_suggestion id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watch_suggestion ALTER COLUMN id SET DEFAULT nextval('public.watch_suggestion_id_seq'::regclass);
 
 
 --
@@ -1299,6 +1361,22 @@ ALTER TABLE ONLY public.official_list_movie
 
 ALTER TABLE ONLY public."user"
     ADD CONSTRAINT user_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: watch_suggestion watch_suggestion_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watch_suggestion
+    ADD CONSTRAINT watch_suggestion_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: watch_suggestion watch_suggestion_seen_id_user_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watch_suggestion
+    ADD CONSTRAINT watch_suggestion_seen_id_user_id_key UNIQUE (seen_id, user_id);
 
 
 --
@@ -1579,6 +1657,13 @@ CREATE UNIQUE INDEX user_username_key ON public."user" USING btree (username);
 
 
 --
+-- Name: watch_suggestion_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX watch_suggestion_user_id ON public.watch_suggestion USING btree (user_id) WHERE (answered_at IS NULL);
+
+
+--
 -- Name: movie update_ab_time; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -1826,6 +1911,22 @@ ALTER TABLE ONLY public.series_parents
 
 
 --
+-- Name: watch_suggestion watch_suggestion_seen_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watch_suggestion
+    ADD CONSTRAINT watch_suggestion_seen_id_fkey FOREIGN KEY (seen_id) REFERENCES public.seen(id) ON DELETE CASCADE;
+
+
+--
+-- Name: watch_suggestion watch_suggestion_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watch_suggestion
+    ADD CONSTRAINT watch_suggestion_user_id_fkey FOREIGN KEY (user_id) REFERENCES public."user"(id);
+
+
+--
 -- PostgreSQL database dump complete
 --
 
@@ -1838,5 +1939,6 @@ INSERT INTO public.goose_db_version (version_id, is_applied) VALUES
     (4, true),
     (5, true),
     (6, true),
-    (7, true);
+    (7, true),
+    (8, true);
 

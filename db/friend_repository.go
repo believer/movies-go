@@ -28,6 +28,9 @@ type FriendQuerier interface {
 	CountLinkRequests(userID string) (int, error)
 	AcceptLink(friendID int, userID string) error
 	DeclineLink(friendID int, userID string) error
+	GetWatchSuggestions(userID string) ([]types.WatchSuggestion, error)
+	CountWatchSuggestions(userID string) (int, error)
+	DismissWatchSuggestion(id int, userID string) error
 }
 
 type FriendRepository struct {
@@ -91,7 +94,8 @@ func (r *FriendRepository) RenameFriend(id int, userID string, name string) erro
 
 // AddWatchFriends lists Friends on the user's Watch: the user's Friends with
 // the IDs, and with the names in any case. A name the user has no Friend for
-// adds one. IDs of other users' Friends are skipped.
+// adds one. IDs of other users' Friends are skipped. It then suggests the
+// Watch to the linked Friends on it, and takes it back from the others.
 func AddWatchFriends(tx *sqlx.Tx, seenID string, userID string, ids []string, names []string) error {
 	if len(names) > 0 {
 		_, err := tx.Exec(`
@@ -108,7 +112,7 @@ ON CONFLICT (user_id, lower(name))
 	}
 
 	if len(ids) == 0 && len(names) == 0 {
-		return nil
+		return suggestWatch(tx, seenID)
 	}
 
 	_, err := tx.Exec(`
@@ -129,7 +133,11 @@ WHERE
 ON CONFLICT
     DO NOTHING`, seenID, userID, pq.Array(ids), pq.Array(names))
 
-	return err
+	if err != nil {
+		return err
+	}
+
+	return suggestWatch(tx, seenID)
 }
 
 // DeleteFriend deletes the user's Friend, which takes them off the user's

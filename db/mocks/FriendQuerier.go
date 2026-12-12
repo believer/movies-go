@@ -220,6 +220,66 @@ func (_c *MockFriendQuerier_CountLinkRequests_Call) RunAndReturn(run func(userID
 	return _c
 }
 
+// CountWatchSuggestions provides a mock function for the type MockFriendQuerier
+func (_mock *MockFriendQuerier) CountWatchSuggestions(userID string) (int, error) {
+	ret := _mock.Called(userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CountWatchSuggestions")
+	}
+
+	var r0 int
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) (int, error)); ok {
+		return returnFunc(userID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) int); ok {
+		r0 = returnFunc(userID)
+	} else {
+		r0 = ret.Get(0).(int)
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(userID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockFriendQuerier_CountWatchSuggestions_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CountWatchSuggestions'
+type MockFriendQuerier_CountWatchSuggestions_Call struct {
+	*mock.Call
+}
+
+// CountWatchSuggestions is a helper method to define mock.On call
+//   - userID string
+func (_e *MockFriendQuerier_Expecter) CountWatchSuggestions(userID any) *MockFriendQuerier_CountWatchSuggestions_Call {
+	return &MockFriendQuerier_CountWatchSuggestions_Call{Call: _e.mock.On("CountWatchSuggestions", userID)}
+}
+
+func (_c *MockFriendQuerier_CountWatchSuggestions_Call) Run(run func(userID string)) *MockFriendQuerier_CountWatchSuggestions_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFriendQuerier_CountWatchSuggestions_Call) Return(n int, err error) *MockFriendQuerier_CountWatchSuggestions_Call {
+	_c.Call.Return(n, err)
+	return _c
+}
+
+func (_c *MockFriendQuerier_CountWatchSuggestions_Call) RunAndReturn(run func(userID string) (int, error)) *MockFriendQuerier_CountWatchSuggestions_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // DeclineLink provides a mock function for the type MockFriendQuerier
 func (_mock *MockFriendQuerier) DeclineLink(friendID int, userID string) error {
 	ret := _mock.Called(friendID, userID)
@@ -330,6 +390,63 @@ func (_c *MockFriendQuerier_DeleteFriend_Call) Return(err error) *MockFriendQuer
 }
 
 func (_c *MockFriendQuerier_DeleteFriend_Call) RunAndReturn(run func(id int, userID string) error) *MockFriendQuerier_DeleteFriend_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// DismissWatchSuggestion provides a mock function for the type MockFriendQuerier
+func (_mock *MockFriendQuerier) DismissWatchSuggestion(id int, userID string) error {
+	ret := _mock.Called(id, userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for DismissWatchSuggestion")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(int, string) error); ok {
+		r0 = returnFunc(id, userID)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockFriendQuerier_DismissWatchSuggestion_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DismissWatchSuggestion'
+type MockFriendQuerier_DismissWatchSuggestion_Call struct {
+	*mock.Call
+}
+
+// DismissWatchSuggestion is a helper method to define mock.On call
+//   - id int
+//   - userID string
+func (_e *MockFriendQuerier_Expecter) DismissWatchSuggestion(id any, userID any) *MockFriendQuerier_DismissWatchSuggestion_Call {
+	return &MockFriendQuerier_DismissWatchSuggestion_Call{Call: _e.mock.On("DismissWatchSuggestion", id, userID)}
+}
+
+func (_c *MockFriendQuerier_DismissWatchSuggestion_Call) Run(run func(id int, userID string)) *MockFriendQuerier_DismissWatchSuggestion_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 int
+		if args[0] != nil {
+			arg0 = args[0].(int)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFriendQuerier_DismissWatchSuggestion_Call) Return(err error) *MockFriendQuerier_DismissWatchSuggestion_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockFriendQuerier_DismissWatchSuggestion_Call) RunAndReturn(run func(id int, userID string) error) *MockFriendQuerier_DismissWatchSuggestion_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -454,6 +571,68 @@ func (_c *MockFriendQuerier_GetLinkRequests_Call) Return(linkRequests []types.Li
 }
 
 func (_c *MockFriendQuerier_GetLinkRequests_Call) RunAndReturn(run func(userID string) ([]types.LinkRequest, error)) *MockFriendQuerier_GetLinkRequests_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetWatchSuggestions provides a mock function for the type MockFriendQuerier
+func (_mock *MockFriendQuerier) GetWatchSuggestions(userID string) ([]types.WatchSuggestion, error) {
+	ret := _mock.Called(userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetWatchSuggestions")
+	}
+
+	var r0 []types.WatchSuggestion
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) ([]types.WatchSuggestion, error)); ok {
+		return returnFunc(userID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) []types.WatchSuggestion); ok {
+		r0 = returnFunc(userID)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]types.WatchSuggestion)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(userID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockFriendQuerier_GetWatchSuggestions_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetWatchSuggestions'
+type MockFriendQuerier_GetWatchSuggestions_Call struct {
+	*mock.Call
+}
+
+// GetWatchSuggestions is a helper method to define mock.On call
+//   - userID string
+func (_e *MockFriendQuerier_Expecter) GetWatchSuggestions(userID any) *MockFriendQuerier_GetWatchSuggestions_Call {
+	return &MockFriendQuerier_GetWatchSuggestions_Call{Call: _e.mock.On("GetWatchSuggestions", userID)}
+}
+
+func (_c *MockFriendQuerier_GetWatchSuggestions_Call) Run(run func(userID string)) *MockFriendQuerier_GetWatchSuggestions_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFriendQuerier_GetWatchSuggestions_Call) Return(watchSuggestions []types.WatchSuggestion, err error) *MockFriendQuerier_GetWatchSuggestions_Call {
+	_c.Call.Return(watchSuggestions, err)
+	return _c
+}
+
+func (_c *MockFriendQuerier_GetWatchSuggestions_Call) RunAndReturn(run func(userID string) ([]types.WatchSuggestion, error)) *MockFriendQuerier_GetWatchSuggestions_Call {
 	_c.Call.Return(run)
 	return _c
 }

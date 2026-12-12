@@ -95,6 +95,26 @@ func TestLogWatch(t *testing.T) {
 		assert.Equal(t, []string{"Alex", "Mine", "Theirs"}, friends)
 	})
 
+	t.Run("answers the suggestion it was logged from, if it's the user's", func(t *testing.T) {
+		in, _, db := setup(t)
+		seedUsers(t, db)
+
+		// User 2's Watches of a movie, suggested to user 1 and to user 2
+		var movieID, seenID, mine, theirs int
+		require.NoError(t, db.Get(&movieID, `INSERT INTO movie (title, imdb_id) VALUES ('Heat', 'tt0113277') RETURNING id`))
+		require.NoError(t, db.Get(&seenID, `INSERT INTO seen (user_id, movie_id, date) VALUES (2, $1, '2020-01-01') RETURNING id`, movieID))
+		require.NoError(t, db.Get(&mine, `INSERT INTO watch_suggestion (seen_id, user_id) VALUES ($1, 1) RETURNING id`, seenID))
+		require.NoError(t, db.Get(&theirs, `INSERT INTO watch_suggestion (seen_id, user_id) VALUES ($1, 2) RETURNING id`, seenID))
+
+		for _, id := range []int{mine, theirs} {
+			_, err := in.LogWatch("1", ByID(movieID), MovieOptions{}, Watch{WatchedAt: watchedAt, SuggestionID: id})
+			require.NoError(t, err)
+		}
+
+		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM watch_suggestion WHERE id = $1 AND answered_at IS NOT NULL`, mine))
+		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM watch_suggestion WHERE id = $1 AND answered_at IS NULL`, theirs))
+	})
+
 	t.Run("records only the user's own Friends", func(t *testing.T) {
 		in, _, db := setup(t)
 		seedUsers(t, db)

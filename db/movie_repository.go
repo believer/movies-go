@@ -26,6 +26,7 @@ type MovieQuerier interface {
 	GetSeenMovie(seenID string, userID string) (views.WatchData, error)
 	DeleteSeenMovie(tx *sqlx.Tx, seenID string, userID string) error
 	UpdateSeenMovie(seenID string, userID string, watchedAt time.Time, friends []string, newFriends []string) error
+	GetWatchSuggestion(id int, userID string) (types.WatchSuggestion, error)
 
 	// Ratings Queries
 	DeleteRating(tx *sqlx.Tx, movieID int, userID string) error

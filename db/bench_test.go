@@ -316,6 +316,7 @@ func BenchmarkMovie(b *testing.B) {
 	db, a := benchDB(b)
 	r := NewMovieRepository(db)
 	movieID := strconv.Itoa(a.MovieID)
+	suggestionID := benchSuggestion(b, db, a)
 
 	// UpdateSeenMovie writes the Watch's own date and friends back
 	var watch struct {
@@ -360,6 +361,7 @@ GROUP BY
 		{name: "Cast", run: func() error { _, _, err := r.Cast(movieID); return err }},
 		{name: "CastMostCredited", run: func() error { _, _, err := r.Cast(strconv.Itoa(a.CreditedMovieID)); return err }},
 		{name: "GetFriends", run: func() error { _, err := r.GetFriends(a.UserID); return err }},
+		{name: "GetWatchSuggestion", run: func() error { _, err := r.GetWatchSuggestion(suggestionID, a.UserID); return err }},
 		{name: "GetSeenMovie", run: func() error { _, err := r.GetSeenMovie(a.SeenID, a.UserID); return err }},
 		{name: "DeleteSeenMovie", before: begin, after: rollback, run: func() error {
 			return r.DeleteSeenMovie(tx, a.SeenID, a.UserID)
@@ -493,6 +495,44 @@ func BenchmarkReview(b *testing.B) {
 	})
 }
 
+// benchSuggestion suggests a Watch to the user from a user of its own,
+// linked both ways, for the length of the benchmark, and returns its ID. The
+// Watch is dated long before any of the user's, so none hides it.
+func benchSuggestion(b *testing.B, db *sqlx.DB, a benchArgs) int {
+	b.Helper()
+
+	var suggesterID int
+
+	if err := db.Get(&suggesterID, `INSERT INTO "user" (username, password_hash, name) VALUES ('benchmark-suggester', '', 'Benchmark suggester') RETURNING id`); err != nil {
+		b.Fatal(err)
+	}
+
+	b.Cleanup(func() {
+		benchExec(b, db, `DELETE FROM seen WHERE user_id = $1`, suggesterID)
+		benchExec(b, db, `DELETE FROM friend WHERE user_id = $1 OR linked_user_id = $1`, suggesterID)
+		benchExec(b, db, `DELETE FROM "user" WHERE id = $1`, suggesterID)
+	})
+
+	benchExec(b, db, `INSERT INTO friend (user_id, name, link_username, linked_user_id) VALUES ($1, 'Benchmark suggester', 'benchmark-suggester', $2)`, a.UserID, suggesterID)
+	benchExec(b, db, `INSERT INTO friend (user_id, name, link_username, linked_user_id) SELECT $1, 'Benchmark', username, id FROM "user" WHERE id = $2`, suggesterID, a.UserID)
+
+	var id int
+
+	err := db.Get(&id, `
+WITH watch AS (
+    INSERT INTO seen (user_id, movie_id, date) VALUES ($1, $2, '1900-01-01') RETURNING id
+)
+INSERT INTO watch_suggestion (seen_id, user_id)
+SELECT id, $3 FROM watch
+RETURNING id`, suggesterID, a.MovieID, a.UserID)
+
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	return id
+}
+
 func BenchmarkFriend(b *testing.B) {
 	db, a := benchDB(b)
 	r := NewFriendRepository(db)
@@ -560,7 +600,17 @@ LIMIT 1`, a.UserID)
 		benchExec(b, db, `DELETE FROM friend WHERE user_id = $1 OR linked_user_id = $1`, askerID)
 	}
 
+	suggestionID := benchSuggestion(b, db, a)
+
 	runBench(b, []benchCase{
+		{name: "GetWatchSuggestions", run: func() error { _, err := r.GetWatchSuggestions(a.UserID); return err }},
+		{name: "CountWatchSuggestions", run: func() error { _, err := r.CountWatchSuggestions(a.UserID); return err }},
+		{name: "DismissWatchSuggestion",
+			run: func() error { return r.DismissWatchSuggestion(suggestionID, a.UserID) },
+			after: func(b *testing.B) {
+				benchExec(b, db, `UPDATE watch_suggestion SET answered_at = NULL WHERE id = $1`, suggestionID)
+			},
+		},
 		{name: "RequestLink",
 			before: addBenchFriend,
 			run:    func() error { return r.RequestLink(benchID, a.UserID, "benchmark-asker") },
