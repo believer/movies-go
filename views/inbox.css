@@ -1,3 +1,9 @@
+/* Holds the nav's link to the Inbox, which is empty when nothing waits, so
+ * the badge has somewhere to come back to */
+.inbox-count {
+  display: contents;
+}
+
 /* How much waits in the Inbox, on the corner of the nav's link to it */
 .inbox-link__count {
   position: absolute;
