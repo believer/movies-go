@@ -17,7 +17,8 @@ var ErrAlreadyWatchlisted = errors.New("movie already on watchlist")
 // Watch is one viewing of a movie. See Watch in GLOSSARY.md.
 type Watch struct {
 	WatchedAt time.Time
-	// Friends are the IDs of the users the movie was watched with.
+	// Friends are the IDs of the user's Friends the movie was watched with.
+	// Other users' Friends are skipped.
 	Friends []string
 	// Rating is skipped when zero.
 	Rating int
@@ -158,12 +159,17 @@ RETURNING
 	}
 
 	_, err = tx.Exec(`
-INSERT INTO seen_with (seen_id, other_user_id)
+INSERT INTO seen_with (seen_id, friend_id)
 SELECT
     $1,
-    UNNEST($2::text[])::int
+    id
+FROM
+    friend
+WHERE
+    id = ANY ($2::int[])
+    AND user_id = $3
 ON CONFLICT
-    DO NOTHING`, seenID, pq.Array(w.Friends))
+    DO NOTHING`, seenID, pq.Array(w.Friends), userID)
 
 	if err != nil {
 		return fmt.Errorf("insert friends: %w", err)

@@ -544,16 +544,16 @@ func (r *StatsRepository) GetSeenWith(userID string) ([]types.ListItem, error) {
 	var items []types.ListItem
 	err := r.db.Select(&items, `
 SELECT
-    u.name,
+    f.name,
     COUNT(*)
 FROM
     seen s
     INNER JOIN seen_with sw ON sw.seen_id = s.id
-    INNER JOIN "user" u ON u.id = sw.other_user_id
+    INNER JOIN friend f ON f.id = sw.friend_id
 WHERE
     s.user_id = $1
 GROUP BY
-    1
+    f.id
 ORDER BY
     2 DESC
 `, userID)

@@ -1,6 +1,7 @@
 package db
 
 import (
+	"believer/movies/components/list"
 	"believer/movies/views"
 	"database/sql"
 	"strconv"
@@ -13,20 +14,25 @@ import (
 
 type testWatch struct {
 	testStats
-	repo *MovieRepository
-	// user2Watch is user 2's Watch, seen with user 3
+	repo    *MovieRepository
+	movieID string
+	// user2Watch is user 2's Watch, seen with their Friend Alex
 	user2Watch string
+	// alex and sam are user 2's Friends, mine is user 1's
+	alex, sam, mine string
 }
 
-// setupWatch gives user 2 a Watch of a movie, seen with user 3, for tests
-// that act on it as user 1. User 1 has a Watch of the movie too, so a rule
-// like "any Watch the user has" doesn't pass.
+// setupWatch gives user 2 a Watch of a movie, seen with their Friend Alex,
+// for tests that act on it as user 1. User 1 has a Watch of the movie too,
+// so a rule like "any Watch the user has" doesn't pass.
 func setupWatch(t *testing.T) testWatch {
 	t.Helper()
 
 	ts := setupStats(t)
-	ts.seedUser(t, 3)
 	movieID := ts.movie(t, "Heat")
+	alex := ts.friend(t, 2, "Alex")
+	sam := ts.friend(t, 2, "Sam")
+	mine := ts.friend(t, 1, "Mine")
 
 	var seenID int
 
@@ -34,10 +40,18 @@ func setupWatch(t *testing.T) testWatch {
 		t.Fatal(err)
 	}
 
-	ts.exec(t, `INSERT INTO seen_with (seen_id, other_user_id) VALUES ($1, 3)`, seenID)
+	ts.exec(t, `INSERT INTO seen_with (seen_id, friend_id) VALUES ($1, $2)`, seenID, alex)
 	ts.watch(t, 1, movieID, "2026-01-03 20:00")
 
-	return testWatch{ts, NewMovieRepository(ts.db), strconv.Itoa(seenID)}
+	return testWatch{
+		testStats:  ts,
+		repo:       NewMovieRepository(ts.db),
+		movieID:    strconv.Itoa(movieID),
+		user2Watch: strconv.Itoa(seenID),
+		alex:       strconv.Itoa(alex),
+		sam:        strconv.Itoa(sam),
+		mine:       strconv.Itoa(mine),
+	}
 }
 
 // assertUntouched checks that user 2's Watch keeps its date and seen-with.
@@ -47,7 +61,33 @@ func (tw testWatch) assertUntouched(t *testing.T) {
 	watch, err := tw.repo.GetSeenMovie(tw.user2Watch, "2")
 	require.NoError(t, err)
 	assert.Equal(t, "2026-01-02T21:00", watch.Date)
-	assert.Equal(t, []string{"3"}, []string(watch.SeenWith))
+	assert.Equal(t, []string{tw.alex}, []string(watch.SeenWith))
+}
+
+func TestGetFriends(t *testing.T) {
+	tw := setupWatch(t)
+	tw.seedUser(t, 3)
+	// Added last, so ordering by ID puts Ada last
+	ada := strconv.Itoa(tw.friend(t, 2, "ada"))
+
+	friends, err := tw.repo.GetFriends("2")
+
+	require.NoError(t, err)
+	assert.Equal(t, []list.DataListItem{
+		{Label: "ada", Value: ada},
+		{Label: "Alex", Value: tw.alex},
+		{Label: "Sam", Value: tw.sam},
+	}, friends)
+}
+
+func TestSeenByUser(t *testing.T) {
+	tw := setupWatch(t)
+
+	watches, err := tw.repo.SeenByUser(tw.movieID, "2")
+
+	require.NoError(t, err)
+	require.Len(t, watches, 1)
+	assert.Equal(t, []string{"Alex"}, []string(watches[0].SeenWith))
 }
 
 func TestGetSeenMovie(t *testing.T) {
@@ -71,7 +111,7 @@ func TestUpdateSeenMovie(t *testing.T) {
 	t.Run("doesn't update another user's Watch", func(t *testing.T) {
 		tw := setupWatch(t)
 
-		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "1", time.Date(2026, 5, 6, 0, 0, 0, 0, time.UTC), []string{"1"})
+		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "1", time.Date(2026, 5, 6, 0, 0, 0, 0, time.UTC), []string{tw.mine})
 
 		assert.ErrorIs(t, err, sql.ErrNoRows)
 		tw.assertUntouched(t)
@@ -80,13 +120,24 @@ func TestUpdateSeenMovie(t *testing.T) {
 	t.Run("updates the user's Watch", func(t *testing.T) {
 		tw := setupWatch(t)
 
-		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 18, 0, 0, 0, time.UTC), []string{"1"})
+		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 18, 0, 0, 0, time.UTC), []string{tw.sam})
 		require.NoError(t, err)
 
 		watch, err := tw.repo.GetSeenMovie(tw.user2Watch, "2")
 		require.NoError(t, err)
 		assert.Equal(t, "2026-05-06T20:00", watch.Date)
-		assert.Equal(t, []string{"1"}, []string(watch.SeenWith))
+		assert.Equal(t, []string{tw.sam}, []string(watch.SeenWith))
+	})
+
+	t.Run("keeps only the user's own Friends", func(t *testing.T) {
+		tw := setupWatch(t)
+
+		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 18, 0, 0, 0, time.UTC), []string{tw.sam, tw.mine})
+		require.NoError(t, err)
+
+		watch, err := tw.repo.GetSeenMovie(tw.user2Watch, "2")
+		require.NoError(t, err)
+		assert.Equal(t, []string{tw.sam}, []string(watch.SeenWith))
 	})
 }
 

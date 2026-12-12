@@ -326,7 +326,7 @@ func BenchmarkMovie(b *testing.B) {
 	err := db.Get(&watch, `
 SELECT
     s.date,
-    COALESCE(ARRAY_AGG(sw.other_user_id::text ORDER BY sw.other_user_id) FILTER (WHERE sw.other_user_id IS NOT NULL), '{}') AS friends
+    COALESCE(ARRAY_AGG(sw.friend_id::text ORDER BY sw.friend_id) FILTER (WHERE sw.friend_id IS NOT NULL), '{}') AS friends
 FROM
     seen s
     LEFT JOIN seen_with sw ON sw.seen_id = s.id
