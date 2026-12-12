@@ -6,10 +6,99 @@ import "believer/movies/components/input"
 import "believer/movies/components/link"
 import "believer/movies/components/checkbox"
 import "believer/movies/components/form"
+import "believer/movies/components/button"
+import "believer/movies/components/empty-state"
+import "believer/movies/components/list"
+import "believer/movies/types"
+import "fmt"
 
 type SettingsProps struct {
+	Friends   []types.Friend
 	IsAdmin   bool
 	Providers []checkbox.Props
+}
+
+// friendsChange sends a request that answers with the Friends section, read
+// again, and morphs it into the page, so focus stays where it was. A confirm
+// asks first.
+func friendsChange(method string, url string, confirm string) templ.Attributes {
+	attrs := templ.Attributes{
+		"hx-" + method: url,
+		"hx-target":    "#friends",
+		"hx-swap":      "outerMorph",
+	}
+
+	if confirm != "" {
+		attrs["hx-confirm"] = confirm
+	}
+
+	return attrs
+}
+
+// friendDeleteConfirm asks before deleting a Friend, saying how many Watches
+// lose them.
+func friendDeleteConfirm(f types.Friend) string {
+	switch f.Watches {
+	case 0:
+		return fmt.Sprintf("Delete %s?", f.Name)
+	case 1:
+		return fmt.Sprintf("Delete %s? 1 Watch will no longer list them.", f.Name)
+	}
+
+	return fmt.Sprintf("Delete %s? %d Watches will no longer list them.", f.Name, f.Watches)
+}
+
+// SettingsFriends is the user's Friends, to add, rename and delete. Each
+// change answers with it, read again.
+templ SettingsFriends(friends []types.Friend) {
+	<div id="friends">
+		@section.Section(section.Props{Title: "Friends", NumberOfItems: len(friends)}) {
+			if len(friends) == 0 {
+				@emptystate.EmptyState() {
+					No friends yet
+				}
+			} else {
+				@list.Ol() {
+					for _, f := range friends {
+						@list.Li() {
+							@form.Form(form.Props{
+								Attrs:  friendsChange("put", fmt.Sprintf("/settings/friends/%d", f.ID), ""),
+								Submit: "Rename",
+								Inline: true,
+							}) {
+								@input.InlineText(input.InlineTextProps{
+									Name:     "name",
+									Label:    fmt.Sprintf("Name of %s", f.Name),
+									Value:    f.Name,
+									Required: true,
+								})
+							}
+							@button.Button(button.Props{
+								Rank:  button.Secondary,
+								Type:  button.TypeButton,
+								Attrs: friendsChange("delete", fmt.Sprintf("/settings/friends/%d", f.ID), friendDeleteConfirm(f)),
+							}) {
+								Delete
+							}
+						}
+					}
+				}
+			}
+			@form.Error("friends-rename-error")
+			@form.Form(form.Props{
+				Attrs:   friendsChange("post", "/settings/friends", ""),
+				Submit:  "Add friend",
+				ErrorID: "friends-add-error",
+			}) {
+				@input.Text(input.TextProps{
+					Name:     "name",
+					Label:    "New friend",
+					Required: true,
+					ErrorID:  "friends-add-error",
+				})
+			}
+		}
+	</div>
 }
 
 templ Settings(props SettingsProps) {
@@ -76,6 +165,7 @@ templ Settings(props SettingsProps) {
 					</section>
 				}
 			}
+			@SettingsFriends(props.Friends)
 			if props.IsAdmin {
 				@section.Section(section.Props{Title: "Admin"}) {
 					@link.Link(link.Props{Href: "/admin"}) {

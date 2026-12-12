@@ -25,11 +25,10 @@ templ MultiSelect(props MultiSelectProps) {
 			for _, o := range props.Options {
 				<option
 					value={ o.Value }
-					label={ o.Label }
 					if slices.Contains(props.Selected, o.Value) {
 						selected
 					}
-				></option>
+				>{ o.Label }</option>
 			}
 		</select>
 	</div>

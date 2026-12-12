@@ -260,3 +260,32 @@ templ InlineNumber(p InlineNumberProps) {
 		}
 	/>
 }
+
+/* Inline text
+ * =========================================================== */
+
+type InlineTextProps struct {
+	Name string
+	// Label names the field for screen readers, as for InlineNumber
+	Label string
+	// Value is the field's text. Empty leaves it blank.
+	Value    string
+	Required bool
+}
+
+// InlineText is a text field without a visible label, for a form in a list
+// row, such as a name to change.
+templ InlineText(p InlineTextProps) {
+	<input
+		class="input-inline-text"
+		type="text"
+		name={ p.Name }
+		aria-label={ p.Label }
+		if p.Value != "" {
+			value={ p.Value }
+		}
+		if p.Required {
+			required
+		}
+	/>
+}

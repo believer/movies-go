@@ -216,10 +216,10 @@ func SetupRoutes(app *fiber.App) {
 	settingsGroup := app.Group("/settings", h.RequireAuth)
 
 	settingsRepo := db.NewSettingsRepository(db.Client)
-	settingsHandler := h.NewSettingsHandler(settingsRepo, adminRepo)
+	friendRepo := db.NewFriendRepository(db.Client)
+	settingsHandler := h.NewSettingsHandler(settingsRepo, adminRepo, friendRepo)
 
-	settingsGroup.Get("/", settingsHandler.Settings)
-	settingsGroup.Put("/watch-providers", settingsHandler.SettingsWatchProviders)
+	h.SettingsRoutes(settingsGroup, settingsHandler)
 
 	// Now playing
 	// --------------------------

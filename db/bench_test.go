@@ -493,6 +493,54 @@ func BenchmarkReview(b *testing.B) {
 	})
 }
 
+func BenchmarkFriend(b *testing.B) {
+	db, a := benchDB(b)
+	r := NewFriendRepository(db)
+
+	// RenameFriend writes the name of the user's Friend on the most Watches
+	// back
+	var friend struct {
+		ID   int    `db:"id"`
+		Name string `db:"name"`
+	}
+
+	err := db.Get(&friend, `
+SELECT f.id, f.name
+FROM friend f
+    LEFT JOIN seen_with sw ON sw.friend_id = f.id
+WHERE f.user_id = $1
+GROUP BY f.id
+ORDER BY count(sw.seen_id) DESC, f.id
+LIMIT 1`, a.UserID)
+
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	// AddFriend and DeleteFriend use a Friend of their own
+	const benchName = "Benchmark friend"
+	var benchID int
+
+	runBench(b, []benchCase{
+		{name: "GetFriends", run: func() error { _, err := r.GetFriends(a.UserID); return err }},
+		{name: "AddFriend",
+			run: func() error { return r.AddFriend(a.UserID, benchName) },
+			after: func(b *testing.B) {
+				benchExec(b, db, `DELETE FROM friend WHERE user_id = $1 AND name = $2`, a.UserID, benchName)
+			},
+		},
+		{name: "RenameFriend", run: func() error { return r.RenameFriend(friend.ID, a.UserID, friend.Name) }},
+		{name: "DeleteFriend",
+			before: func(b *testing.B) {
+				if err := db.Get(&benchID, `INSERT INTO friend (user_id, name) VALUES ($1, $2) RETURNING id`, a.UserID, benchName); err != nil {
+					b.Fatal(err)
+				}
+			},
+			run: func() error { return r.DeleteFriend(benchID, a.UserID) },
+		},
+	})
+}
+
 func BenchmarkSeries(b *testing.B) {
 	db, a := benchDB(b)
 	r := NewSeriesRepository(db)

@@ -1,8 +1,11 @@
 package handlers
 
 import (
+	"believer/movies/db"
 	"believer/movies/db/mocks"
+	"believer/movies/types"
 	"bytes"
+	"database/sql"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -12,22 +15,64 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
-func setupSettingsApp(h *SettingsHandler) *fiber.App {
-	app := fiber.New()
+type settingsTest struct {
+	app     *fiber.App
+	repo    *mocks.MockSettingsQuerier
+	admins  *mocks.MockAdminQuerier
+	friends *mocks.MockFriendQuerier
+}
 
-	app.Use(func(c *fiber.Ctx) error {
+func setupSettingsApp(t *testing.T) settingsTest {
+	t.Helper()
+
+	st := settingsTest{
+		repo:    mocks.NewMockSettingsQuerier(t),
+		admins:  mocks.NewMockAdminQuerier(t),
+		friends: mocks.NewMockFriendQuerier(t),
+	}
+
+	st.app = fiber.New()
+
+	st.app.Use(func(c *fiber.Ctx) error {
 		c.Locals("UserId", "user-123")
 		c.Locals("IsAuthenticated", c.Cookies("token") != "")
 		return c.Next()
 	})
 
-	app.Get("/settings", h.Settings)
-	app.Put("/settings/watch-providers", h.SettingsWatchProviders)
+	SettingsRoutes(st.app.Group("/settings"), NewSettingsHandler(st.repo, st.admins, st.friends))
 
-	return app
+	return st
 }
+
+func (st settingsTest) request(t *testing.T, method string, path string, form url.Values) (*http.Response, string) {
+	t.Helper()
+
+	var body io.Reader
+
+	if form != nil {
+		body = strings.NewReader(form.Encode())
+	}
+
+	req := httptest.NewRequest(method, path, body)
+	req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
+
+	if form != nil {
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	}
+
+	resp, err := st.app.Test(req)
+	require.NoError(t, err)
+
+	b, err := io.ReadAll(resp.Body)
+	require.NoError(t, err)
+
+	return resp, string(b)
+}
+
+var robin = types.Friend{ID: 5, Name: "Robin", Watches: 2}
 
 func TestSettings(t *testing.T) {
 	for _, tc := range []struct {
@@ -38,39 +83,36 @@ func TestSettings(t *testing.T) {
 		{"authorized as a user", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			repo := mocks.NewMockSettingsQuerier(t)
-			repo.On("GetWatchProviders", "user-123").Return("Netflix,HBO Max", nil)
+			st := setupSettingsApp(t)
+			st.repo.On("GetWatchProviders", "user-123").Return("Netflix,HBO Max", nil)
+			st.admins.On("IsAdmin", "user-123").Return(tc.isAdmin, nil)
+			st.friends.On("GetFriends", "user-123").Return([]types.Friend{
+				{ID: 7, Name: "Alex"},
+				robin,
+				{ID: 8, Name: "Sam", Watches: 1},
+			}, nil)
 
-			admins := mocks.NewMockAdminQuerier(t)
-			admins.On("IsAdmin", "user-123").Return(tc.isAdmin, nil)
-
-			app := setupSettingsApp(NewSettingsHandler(repo, admins))
-
-			req := httptest.NewRequest(http.MethodGet, "/settings", nil)
-			req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
-
-			resp, err := app.Test(req)
-			assert.NoError(t, err)
+			resp, body := st.request(t, http.MethodGet, "/settings", nil)
 			assert.Equal(t, http.StatusOK, resp.StatusCode)
 
-			body, err := io.ReadAll(resp.Body)
-			assert.NoError(t, err)
-
 			// Only admins get the link to the admin area
-			assert.Equal(t, tc.isAdmin, strings.Contains(string(body), `href="/admin"`))
+			assert.Equal(t, tc.isAdmin, strings.Contains(body, `href="/admin"`))
+
+			// Deleting says how many Watches lose the Friend
+			assert.Contains(t, body, `value="Robin"`)
+			assert.Contains(t, body, `hx-confirm="Delete Alex?"`)
+			assert.Contains(t, body, `hx-confirm="Delete Robin? 2 Watches will no longer list them."`)
+			assert.Contains(t, body, `hx-confirm="Delete Sam? 1 Watch will no longer list them."`)
 		})
 	}
 }
 
 func TestSettingsWatchProviders(t *testing.T) {
 	t.Run("authorized", func(t *testing.T) {
-		repo := mocks.NewMockSettingsQuerier(t)
-		repo.On("UpdateWatchProviders", "user-123", "Netflix,HBO Max").Return(nil)
-
-		admins := mocks.NewMockAdminQuerier(t)
-		admins.On("IsAdmin", "user-123").Return(false, nil)
-
-		app := setupSettingsApp(NewSettingsHandler(repo, admins))
+		st := setupSettingsApp(t)
+		st.repo.On("UpdateWatchProviders", "user-123", "Netflix,HBO Max").Return(nil)
+		st.admins.On("IsAdmin", "user-123").Return(false, nil)
+		st.friends.On("GetFriends", "user-123").Return([]types.Friend{}, nil)
 
 		form := url.Values{}
 		form.Add("providers", "Netflix")
@@ -80,8 +122,107 @@ func TestSettingsWatchProviders(t *testing.T) {
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
 
-		resp, err := app.Test(req)
+		resp, err := st.app.Test(req)
 		assert.NoError(t, err)
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
+	})
+}
+
+func TestSettingsAddFriend(t *testing.T) {
+	t.Run("adds the Friend and answers with the Friends", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.friends.On("AddFriend", "user-123", "Robin").Return(nil)
+		st.friends.On("GetFriends", "user-123").Return([]types.Friend{robin}, nil)
+
+		resp, body := st.request(t, http.MethodPost, "/settings/friends", url.Values{"name": {" Robin "}})
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Contains(t, body, `id="friends"`)
+		assert.Contains(t, body, `value="Robin"`)
+	})
+
+	t.Run("rejects a taken name", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.friends.On("AddFriend", "user-123", "robin").Return(db.ErrFriendNameTaken)
+
+		resp, body := st.request(t, http.MethodPost, "/settings/friends", url.Values{"name": {"robin"}})
+		assert.Equal(t, http.StatusConflict, resp.StatusCode)
+		assert.Equal(t, "#friends-add-error", resp.Header.Get("HX-Retarget"))
+		assert.Equal(t, "You already have a friend called robin", body)
+	})
+
+	t.Run("rejects a blank name", func(t *testing.T) {
+		st := setupSettingsApp(t)
+
+		resp, body := st.request(t, http.MethodPost, "/settings/friends", url.Values{"name": {"  "}})
+		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
+		assert.Equal(t, "#friends-add-error", resp.Header.Get("HX-Retarget"))
+		assert.Equal(t, "Name the friend", body)
+	})
+}
+
+func TestSettingsRenameFriend(t *testing.T) {
+	t.Run("renames the Friend and answers with the Friends", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.friends.On("RenameFriend", 5, "user-123", "Robyn").Return(nil)
+		st.friends.On("GetFriends", "user-123").Return([]types.Friend{{ID: 5, Name: "Robyn"}}, nil)
+
+		resp, body := st.request(t, http.MethodPut, "/settings/friends/5", url.Values{"name": {"Robyn "}})
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Contains(t, body, `value="Robyn"`)
+	})
+
+	t.Run("rejects a taken name", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.friends.On("RenameFriend", 5, "user-123", "Alex").Return(db.ErrFriendNameTaken)
+
+		resp, body := st.request(t, http.MethodPut, "/settings/friends/5", url.Values{"name": {"Alex"}})
+		assert.Equal(t, http.StatusConflict, resp.StatusCode)
+		assert.Equal(t, "#friends-rename-error", resp.Header.Get("HX-Retarget"))
+		assert.Equal(t, "You already have a friend called Alex", body)
+	})
+
+	t.Run("rejects a blank name", func(t *testing.T) {
+		st := setupSettingsApp(t)
+
+		resp, body := st.request(t, http.MethodPut, "/settings/friends/5", url.Values{"name": {""}})
+		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
+		assert.Equal(t, "#friends-rename-error", resp.Header.Get("HX-Retarget"))
+		assert.Equal(t, "Name the friend", body)
+	})
+
+	t.Run("doesn't find another user's Friend", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.friends.On("RenameFriend", 6, "user-123", "Robyn").Return(sql.ErrNoRows)
+
+		resp, _ := st.request(t, http.MethodPut, "/settings/friends/6", url.Values{"name": {"Robyn"}})
+		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+	})
+
+	t.Run("doesn't find an ID that isn't a number", func(t *testing.T) {
+		st := setupSettingsApp(t)
+
+		resp, _ := st.request(t, http.MethodPut, "/settings/friends/robin", url.Values{"name": {"Robyn"}})
+		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+	})
+}
+
+func TestSettingsDeleteFriend(t *testing.T) {
+	t.Run("deletes the Friend and answers with the Friends", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.friends.On("DeleteFriend", 5, "user-123").Return(nil)
+		st.friends.On("GetFriends", "user-123").Return([]types.Friend{}, nil)
+
+		resp, body := st.request(t, http.MethodDelete, "/settings/friends/5", nil)
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Contains(t, body, `id="friends"`)
+		assert.NotContains(t, body, "Robin")
+	})
+
+	t.Run("doesn't find another user's Friend", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.friends.On("DeleteFriend", 6, "user-123").Return(sql.ErrNoRows)
+
+		resp, _ := st.request(t, http.MethodDelete, "/settings/friends/6", nil)
+		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
 	})
 }

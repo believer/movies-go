@@ -33,6 +33,25 @@ func TestLabel(t *testing.T) {
 	})
 }
 
+func TestInlineText(t *testing.T) {
+	t.Run("a text field labelled for screen readers", func(t *testing.T) {
+		input := field(t, componenttest.Render(t, InlineText(InlineTextProps{Name: "name", Label: "Name of Robin", Value: "Robin", Required: true})))
+
+		assert.Equal(t, "text", input.AttrOr("type", ""))
+		assert.Equal(t, "name", input.AttrOr("name", ""))
+		assert.Equal(t, "Name of Robin", input.AttrOr("aria-label", ""))
+		assert.Equal(t, "Robin", input.AttrOr("value", ""))
+		assert.True(t, input.Is("[required]"))
+	})
+
+	t.Run("leaves out what it isn't given", func(t *testing.T) {
+		input := field(t, componenttest.Render(t, InlineText(InlineTextProps{Name: "name", Label: "Name"})))
+
+		assert.False(t, input.Is("[value]"))
+		assert.False(t, input.Is("[required]"))
+	})
+}
+
 func TestText(t *testing.T) {
 	t.Run("a labelled text field", func(t *testing.T) {
 		doc := componenttest.Render(t, Text(TextProps{Name: "title", Label: "Title"}))

@@ -5,18 +5,32 @@ import (
 	"believer/movies/db"
 	"believer/movies/slug"
 	"believer/movies/views"
+	"database/sql"
+	"errors"
+	"fmt"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
 )
 
 type SettingsHandler struct {
-	repo   db.SettingsQuerier
-	admins db.AdminQuerier
+	repo    db.SettingsQuerier
+	admins  db.AdminQuerier
+	friends db.FriendQuerier
 }
 
-func NewSettingsHandler(repo db.SettingsQuerier, admins db.AdminQuerier) *SettingsHandler {
-	return &SettingsHandler{repo, admins}
+func NewSettingsHandler(repo db.SettingsQuerier, admins db.AdminQuerier, friends db.FriendQuerier) *SettingsHandler {
+	return &SettingsHandler{repo, admins, friends}
+}
+
+// SettingsRoutes adds the settings routes to the settings group, so the
+// router and the tests share them.
+func SettingsRoutes(r fiber.Router, h *SettingsHandler) {
+	r.Get("/", h.Settings)
+	r.Put("/watch-providers", h.SettingsWatchProviders)
+	r.Post("/friends", h.AddFriend)
+	r.Put("/friends/:id", h.RenameFriend)
+	r.Delete("/friends/:id", h.DeleteFriend)
 }
 
 func (h *SettingsHandler) Settings(c *fiber.Ctx) error {
@@ -62,10 +76,96 @@ func (h *SettingsHandler) render(c *fiber.Ctx, userID string, selectedProviders 
 		return err
 	}
 
+	friends, err := h.friends.GetFriends(userID)
+
+	if err != nil {
+		return err
+	}
+
 	return Render(c, views.Settings(views.SettingsProps{
+		Friends:   friends,
 		IsAdmin:   isAdmin,
 		Providers: watchProviders(selectedProviders),
 	}))
+}
+
+// friendError answers a Friends form with the message for a Friend write
+// error, or returns the error when it has none.
+func friendError(c *fiber.Ctx, target string, name string, err error) error {
+	switch {
+	case errors.Is(err, db.ErrFriendNameTaken):
+		return formError(c, fiber.StatusConflict, target, fmt.Sprintf("You already have a friend called %s", name))
+	case errors.Is(err, sql.ErrNoRows):
+		return c.SendStatus(fiber.StatusNotFound)
+	}
+
+	return err
+}
+
+// renderFriends answers a change with the user's Friends, read again.
+func (h *SettingsHandler) renderFriends(c *fiber.Ctx, userID string) error {
+	friends, err := h.friends.GetFriends(userID)
+
+	if err != nil {
+		return err
+	}
+
+	return Render(c, views.SettingsFriends(friends))
+}
+
+func (h *SettingsHandler) AddFriend(c *fiber.Ctx) error {
+	const target = "#friends-add-error"
+
+	userID := NewRequest(c).UserID()
+	name := strings.TrimSpace(c.FormValue("name"))
+
+	if name == "" {
+		return formError(c, fiber.StatusUnprocessableEntity, target, "Name the friend")
+	}
+
+	if err := h.friends.AddFriend(userID, name); err != nil {
+		return friendError(c, target, name, err)
+	}
+
+	return h.renderFriends(c, userID)
+}
+
+func (h *SettingsHandler) RenameFriend(c *fiber.Ctx) error {
+	const target = "#friends-rename-error"
+
+	userID := NewRequest(c).UserID()
+	id, err := c.ParamsInt("id")
+
+	if err != nil {
+		return c.SendStatus(fiber.StatusNotFound)
+	}
+
+	name := strings.TrimSpace(c.FormValue("name"))
+
+	if name == "" {
+		return formError(c, fiber.StatusUnprocessableEntity, target, "Name the friend")
+	}
+
+	if err := h.friends.RenameFriend(id, userID, name); err != nil {
+		return friendError(c, target, name, err)
+	}
+
+	return h.renderFriends(c, userID)
+}
+
+func (h *SettingsHandler) DeleteFriend(c *fiber.Ctx) error {
+	userID := NewRequest(c).UserID()
+	id, err := c.ParamsInt("id")
+
+	if err != nil {
+		return c.SendStatus(fiber.StatusNotFound)
+	}
+
+	if err := h.friends.DeleteFriend(id, userID); err != nil {
+		return friendError(c, "#friends-rename-error", "", err)
+	}
+
+	return h.renderFriends(c, userID)
 }
 
 func watchProviders(selectedProviders string) []checkbox.Props {
