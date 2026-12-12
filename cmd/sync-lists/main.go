@@ -5,15 +5,14 @@
 package main
 
 import (
+	"believer/movies/cmd/internal/cli"
 	"believer/movies/db"
 	"believer/movies/services/intake"
 	"believer/movies/services/lists"
 	"believer/movies/services/tmdb"
+	"errors"
 	"flag"
 	"fmt"
-	"log"
-	"log/slog"
-	"net/url"
 	"os"
 	"strings"
 )
@@ -23,26 +22,34 @@ func main() {
 	dryRun := flag.Bool("dry-run", false, "report what would change, and write nothing")
 	flag.Parse()
 
-	// Intake logs every step of adding a movie; the progress lines below
-	// say enough
-	slog.SetLogLoggerLevel(slog.LevelWarn)
+	cli.Run(func(out *cli.Output) error {
+		return run(out, *slug, *dryRun)
+	})
+}
 
+func run(out *cli.Output, slug string, dryRun bool) error {
 	all, err := lists.All()
 
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
-	if *slug != "" {
-		all = only(all, *slug)
+	if slug != "" {
+		all = only(all, slug)
 	}
 
 	if len(all) == 0 {
-		log.Fatalf("no list with the slug %q", *slug)
+		return fmt.Errorf("no list with the slug %q", slug)
 	}
 
-	if err := db.InitializeConnection(); err != nil {
-		log.Fatal(err)
+	if dryRun {
+		out.Say("Dry run against %s: nothing is written", cli.Target(os.Getenv("DATABASE_URL")))
+	} else {
+		out.Say("Syncing %s", cli.Target(os.Getenv("DATABASE_URL")))
+	}
+
+	if err := out.Connect(); err != nil {
+		return err
 	}
 
 	defer db.CloseConnection()
@@ -51,41 +58,44 @@ func main() {
 	syncer := lists.New(db.Client, intake.New(db.Client, source), source)
 	sync, verb := syncer.Sync, "adding"
 
-	if *dryRun {
+	if dryRun {
 		sync, verb = syncer.Plan, "would add"
-		fmt.Printf("Dry run against %s: nothing is written\n", target(os.Getenv("DATABASE_URL")))
-	} else {
-		fmt.Printf("Syncing %s\n", target(os.Getenv("DATABASE_URL")))
-	}
-
-	syncer.Progress = func(id string, n, total int) {
-		fmt.Printf("  %s %s (%d/%d)\n", verb, id, n, total)
 	}
 
 	var reports []lists.Report
 
 	for _, list := range all {
-		fmt.Printf("%s: checking %d movies…\n", list.Slug, len(list.IDs))
+		task := out.Start("%s: checking %d movies", list.Slug, len(list.IDs))
+
+		syncer.Progress = func(id string, n, total int) {
+			task.Update("%s: %s %s", list.Slug, verb, id)
+			task.Progress(n-1, total)
+		}
 
 		report, err := sync(list)
 
 		if err != nil {
-			db.CloseConnection()
-			log.Fatal(err)
+			return err
 		}
 
-		fmt.Println(describe(report))
+		if len(report.Unresolved) > 0 {
+			task.Warn("%s", describe(report))
+		} else {
+			task.Done("%s", describe(report))
+		}
+
 		reports = append(reports, report)
 	}
 
-	fmt.Println(summary(reports, *dryRun))
-
 	for _, r := range reports {
 		if len(r.Unresolved) > 0 {
-			db.CloseConnection()
-			os.Exit(1)
+			return errors.New(summary(reports, dryRun))
 		}
 	}
+
+	out.Done("%s", summary(reports, dryRun))
+
+	return nil
 }
 
 func only(all []lists.List, slug string) []lists.List {
@@ -96,18 +106,6 @@ func only(all []lists.List, slug string) []lists.List {
 	}
 
 	return nil
-}
-
-// target names the database in dsn by host and name, leaving out the
-// credentials
-func target(dsn string) string {
-	u, err := url.Parse(dsn)
-
-	if err != nil || u.Host == "" {
-		return "the database in DATABASE_URL"
-	}
-
-	return strings.TrimPrefix(u.Path, "/") + " on " + u.Host
 }
 
 func describe(r lists.Report) string {

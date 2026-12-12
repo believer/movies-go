@@ -4,19 +4,39 @@
 package main
 
 import (
+	"believer/movies/cmd/internal/cli"
 	"believer/movies/db"
 	"context"
-	"log"
+	"os"
+	"strings"
 )
 
 func main() {
-	if err := db.InitializeConnection(); err != nil {
-		log.Fatal(err)
+	cli.Run(run)
+}
+
+func run(out *cli.Output) error {
+	out.Say("Migrating %s", cli.Target(os.Getenv("DATABASE_URL")))
+
+	if err := out.Connect(); err != nil {
+		return err
 	}
 
 	defer db.CloseConnection()
 
-	if err := db.Migrate(context.Background(), db.Client.DB); err != nil {
-		log.Fatal(err)
+	task := out.Start("Applying pending migrations")
+	applied, err := db.Migrate(context.Background(), db.Client.DB)
+
+	if err != nil {
+		return err
 	}
+
+	if len(applied) == 0 {
+		task.Done("Up to date: no migrations to apply")
+		return nil
+	}
+
+	task.Done("Applied %s", strings.Join(applied, ", "))
+
+	return nil
 }

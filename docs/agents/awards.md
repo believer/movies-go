@@ -26,7 +26,7 @@ Year,CanonicalCategory,Category,Film,FilmId,Nominees,Winner,Detail
    DATABASE_URL='postgres://admin:password@localhost:5432/<bench db>?sslmode=disable' go run ./cmd/sync-awards -dry-run
    ```
 
-   It adds the awards in a transaction it rolls back, so it writes nothing. It prints the database it runs against, then per ceremony how many of the file's rows have their movie in the database, and how many awards would be added and updated: `would change 0 added, 18 updated`, or `unchanged`. Paste the output into the PR.
+   It adds the awards in a transaction it rolls back, so it writes nothing. It prints the database it runs against, then per ceremony how many of the file's rows have their movie in the database, and how many awards would be added and updated: `would change 0 added, 18 updated`, or `unchanged`. A last line says the transaction rolled back, or committed without `-dry-run`. In a terminal, a progress bar shows the rows checked so far. Paste the output into the PR.
 3. To see a real sync, run it again on the copy without `-dry-run`. A second run prints `unchanged` for both ceremonies.
 
 The maintainer runs the sync against production after the PR merges. Agents never point `DATABASE_URL` at production.

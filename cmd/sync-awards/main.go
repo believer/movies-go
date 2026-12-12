@@ -5,60 +5,72 @@
 package main
 
 import (
+	"believer/movies/cmd/internal/cli"
 	"believer/movies/db"
 	"believer/movies/services/awards"
 	"flag"
 	"fmt"
-	"log"
-	"net/url"
 	"os"
-	"strings"
 )
 
 func main() {
 	dryRun := flag.Bool("dry-run", false, "report what would change, and write nothing")
 	flag.Parse()
 
-	if err := db.InitializeConnection(); err != nil {
-		log.Fatal(err)
+	cli.Run(func(out *cli.Output) error {
+		return run(out, *dryRun)
+	})
+}
+
+func run(out *cli.Output, dryRun bool) error {
+	sync, verb := awards.Sync, "changed"
+
+	if dryRun {
+		sync, verb = awards.Plan, "would change"
+		out.Say("Dry run against %s: nothing is written", cli.Target(os.Getenv("DATABASE_URL")))
+	} else {
+		out.Say("Syncing %s", cli.Target(os.Getenv("DATABASE_URL")))
+	}
+
+	if err := out.Connect(); err != nil {
+		return err
 	}
 
 	defer db.CloseConnection()
 
-	sync, verb := awards.Sync, "changed"
+	// A task per ceremony, finished once its last row is checked
+	var task *cli.Task
 
-	if *dryRun {
-		sync, verb = awards.Plan, "would change"
-		fmt.Printf("Dry run against %s: nothing is written\n", target(os.Getenv("DATABASE_URL")))
-	} else {
-		fmt.Printf("Syncing %s\n", target(os.Getenv("DATABASE_URL")))
-	}
-
-	reports, err := sync(db.Client)
-
-	if err != nil {
-		db.CloseConnection()
-		log.Fatal(err)
-	}
-
-	for _, r := range reports {
-		if !r.Changed() {
-			fmt.Printf("%s: %d nominations checked: unchanged\n", r.Ceremony, r.Checked)
-			continue
+	_, err := sync(db.Client, func(r awards.Report, total int) {
+		if task == nil {
+			task = out.Start("%s: checking %d nominations", r.Ceremony, total)
 		}
 
-		fmt.Printf("%s: %d nominations checked: %s %d added, %d updated\n", r.Ceremony, r.Checked, verb, r.Added, r.Updated)
+		task.Progress(r.Checked, total)
+
+		if r.Checked == total {
+			task.Done("%s", describe(r, verb))
+			task = nil
+		}
+	})
+
+	if err != nil {
+		return err
 	}
+
+	if dryRun {
+		out.Done("Rolled back: nothing was written")
+	} else {
+		out.Done("Committed")
+	}
+
+	return nil
 }
 
-// target names the database in dsn by host and name, leaving out the
-// credentials
-func target(dsn string) string {
-	u, err := url.Parse(dsn)
-
-	if err != nil || u.Host == "" {
-		return "the database in DATABASE_URL"
+func describe(r awards.Report, verb string) string {
+	if !r.Changed() {
+		return fmt.Sprintf("%s: %d nominations checked: unchanged", r.Ceremony, r.Checked)
 	}
 
-	return strings.TrimPrefix(u.Path, "/") + " on " + u.Host
+	return fmt.Sprintf("%s: %d nominations checked: %s %d added, %d updated", r.Ceremony, r.Checked, verb, r.Added, r.Updated)
 }

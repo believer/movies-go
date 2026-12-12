@@ -32,7 +32,7 @@ tt6751668 # Parasite (2019)
    DATABASE_URL='postgres://admin:password@localhost:5432/<bench db>?sslmode=disable' TMDB_API_KEY=… go run ./cmd/sync-lists -dry-run -list <slug>
    ```
 
-   It writes nothing, and checks every movie missing from the database on TMDB. It prints the database it runs against, then per list a line as it starts, one per movie it would add (`would add tt… (3/22)`), and the result: `unchanged (250 movies, all in the database)`, or how the list's movies change. A last line totals the lists. IDs TMDB doesn't know are printed and make it exit 1. Paste the output into the PR.
+   It writes nothing, and checks every movie missing from the database on TMDB. It prints the database it runs against, then per list the result: `unchanged (250 movies, all in the database)`, or how the list's movies change. In a terminal, a progress bar shows each movie it would add while it checks. A last line totals the lists. IDs TMDB doesn't know are printed and make it exit 1. Paste the output into the PR.
 3. To see a real sync, run it again on the copy without `-dry-run`.
 
 The maintainer runs the sync against production after the PR merges. Agents never point `DATABASE_URL` at production.

@@ -22,19 +22,25 @@ func (r Report) Changed() bool {
 	return r.Added > 0 || r.Updated > 0
 }
 
+// Progress is called with a ceremony's report so far before its first row
+// and after each row, along with how many of its rows have their movie in
+// the database.
+type Progress func(r Report, total int)
+
 // Plan reports what Sync would change. It adds the awards in a transaction
-// it rolls back, so it writes nothing.
-func Plan(db *sqlx.DB) ([]Report, error) {
-	return run(db, false)
+// it rolls back, so it writes nothing. progress may be nil.
+func Plan(db *sqlx.DB, progress Progress) ([]Report, error) {
+	return run(db, progress, false)
 }
 
 // Sync adds the awards in oscars.csv and baftas.csv to every movie in the
 // database, in one transaction, touching only the awards that change.
-func Sync(db *sqlx.DB) ([]Report, error) {
-	return run(db, true)
+// progress may be nil.
+func Sync(db *sqlx.DB, progress Progress) ([]Report, error) {
+	return run(db, progress, true)
 }
 
-func run(db *sqlx.DB, commit bool) ([]Report, error) {
+func run(db *sqlx.DB, progress Progress, commit bool) ([]Report, error) {
 	tx, err := db.Beginx()
 
 	if err != nil {
@@ -61,7 +67,7 @@ func run(db *sqlx.DB, commit bool) ([]Report, error) {
 
 	// In the order movie intake adds them
 	for _, c := range []ceremony{oscars, baftas} {
-		report, err := c.add(tx, inDatabase)
+		report, err := c.add(tx, inDatabase, progress)
 
 		if err != nil {
 			return nil, fmt.Errorf("add %s: %w", c.name, err)

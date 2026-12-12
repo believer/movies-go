@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"log/slog"
+	"path"
 
 	"github.com/pressly/goose/v3"
 	"github.com/pressly/goose/v3/lock"
@@ -55,18 +56,19 @@ func applyBaseline(ctx context.Context, tx *sql.Tx) error {
 }
 
 // Migrate applies the migrations db is missing. A Postgres advisory lock
-// keeps two machines starting at once from running them both.
-func Migrate(ctx context.Context, db *sql.DB) error {
+// keeps two machines starting at once from running them both. It returns
+// the names of the migrations it applied.
+func Migrate(ctx context.Context, db *sql.DB) ([]string, error) {
 	dir, err := fs.Sub(migrations, "migrations")
 
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	locker, err := lock.NewPostgresSessionLocker()
 
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	provider, err := goose.NewProvider(
@@ -79,18 +81,29 @@ func Migrate(ctx context.Context, db *sql.DB) error {
 	)
 
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	results, err := provider.Up(ctx)
 
 	if err != nil {
-		return fmt.Errorf("migrate database: %w", err)
+		return nil, fmt.Errorf("migrate database: %w", err)
 	}
+
+	applied := make([]string, 0, len(results))
 
 	for _, result := range results {
 		slog.Info("Applied migration", "version", result.Source.Version, "duration", result.Duration)
+
+		// The baseline is a Go migration, with no file
+		name := "baseline"
+
+		if result.Source.Path != "" {
+			name = path.Base(result.Source.Path)
+		}
+
+		applied = append(applied, name)
 	}
 
-	return nil
+	return applied, nil
 }

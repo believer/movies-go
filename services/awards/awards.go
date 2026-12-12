@@ -35,8 +35,13 @@ type ceremony struct {
 	matchTitle bool
 }
 
+// film is a movie as the CSV rows name it. A film's rows find the same
+// movie, so it is looked up once.
+type film struct{ id, title, year string }
+
 // add adds the ceremony's awards for the movies with the IMDb IDs in ids.
-func (c ceremony) add(tx *sqlx.Tx, ids map[string]bool) (Report, error) {
+// progress may be nil.
+func (c ceremony) add(tx *sqlx.Tx, ids map[string]bool, progress Progress) (Report, error) {
 	report := Report{Ceremony: c.name}
 	data, err := files.ReadFile(c.file)
 
@@ -57,9 +62,8 @@ func (c ceremony) add(tx *sqlx.Tx, ids map[string]bool) (Report, error) {
 		fields[name] = i
 	}
 
-	// A film's rows find the same movie, so it is looked up once
-	type film struct{ id, title, year string }
-	movies := map[film]string{}
+	// The rows are read up front, so progress knows how many there are
+	var rows [][]string
 
 	for {
 		r, err := csvReader.Read()
@@ -70,104 +74,127 @@ func (c ceremony) add(tx *sqlx.Tx, ids map[string]bool) (Report, error) {
 			return report, fmt.Errorf("read %s: %w", c.file, err)
 		}
 
-		if !ids[r[fields["FilmId"]]] {
-			continue
-		}
-
-		report.Checked++
-
-		year := r[fields["Year"]]
-		category := r[fields["Category"]]
-		winner := r[fields["Winner"]] == "TRUE"
-
-		f := film{r[fields["FilmId"]], r[fields["Film"]], year}
-		imdbID, ok := movies[f]
-
-		if !ok {
-			imdbID, err = c.findMovie(tx, f.id, f.title, f.year)
-
-			if err != nil {
-				return report, err
-			}
-
-			movies[f] = imdbID
-		}
-
-		// We can only add where movie exists in database, otherwise
-		// we get a violation on the foreign key to the movie table
-		if imdbID == "" {
-			continue
-		}
-
-		switch {
-		case c.namesPeople(category):
-			for _, n := range strings.Split(r[fields["Nominees"]], ", ") {
-				personID, err := findPerson(tx, imdbID, n)
-
-				if err != nil {
-					return report, err
-				}
-
-				if personID == 0 {
-					continue
-				}
-
-				err = upsert(tx, &report, `
-					INSERT INTO award (name, imdb_id, winner, YEAR, person, person_id, type)
-					    VALUES ($1, $2, $3, $4, $5, $6, $7)
-					ON CONFLICT (imdb_id, name, YEAR, person, detail)
-					    DO UPDATE SET
-					        winner = excluded.winner,
-					        name = excluded.name,
-					        person_id = excluded.person_id
-					    WHERE (award.winner, award.name, award.person_id) IS DISTINCT FROM (excluded.winner, excluded.name, excluded.person_id)
-					RETURNING xmax = 0
-				`, category, imdbID, winner, year, n, personID, c.awardType)
-
-				if err != nil {
-					return report, fmt.Errorf("add %s %s to %s: %w", year, category, n, err)
-				}
-
-				slog.Debug("Added award", "type", c.awardType, "category", category, "person", n)
-			}
-		case category == "Music (Original Song)":
-			detail := r[fields["Detail"]]
-
-			err = upsert(tx, &report, `
-				INSERT INTO award (name, imdb_id, winner, YEAR, detail, type)
-				    VALUES ($1, $2, $3, $4, $5, $6)
-				ON CONFLICT (imdb_id, name, YEAR, person, detail)
-				    DO UPDATE SET
-				        winner = excluded.winner
-				    WHERE award.winner <> excluded.winner
-				RETURNING xmax = 0
-			`, category, imdbID, winner, year, detail, c.awardType)
-
-			if err != nil {
-				return report, fmt.Errorf("add %s %s for %s: %w", year, category, detail, err)
-			}
-
-			slog.Debug("Added award", "type", c.awardType, "category", category, "detail", detail)
-		default:
-			err = upsert(tx, &report, `
-				INSERT INTO award (name, imdb_id, winner, YEAR, type)
-				    VALUES ($1, $2, $3, $4, $5)
-				ON CONFLICT (imdb_id, name, YEAR, person, detail)
-				    DO UPDATE SET
-				        winner = excluded.winner
-				    WHERE award.winner <> excluded.winner
-				RETURNING xmax = 0
-			`, category, imdbID, winner, year, c.awardType)
-
-			if err != nil {
-				return report, fmt.Errorf("add %s %s: %w", year, category, err)
-			}
-
-			slog.Debug("Added award", "type", c.awardType, "category", category, "imdb_id", imdbID)
+		if ids[r[fields["FilmId"]]] {
+			rows = append(rows, r)
 		}
 	}
 
+	if progress == nil {
+		progress = func(Report, int) {}
+	}
+
+	progress(report, len(rows))
+	movies := map[film]string{}
+
+	for _, r := range rows {
+		row := func(field string) string { return r[fields[field]] }
+
+		if err := c.addRow(tx, &report, row, movies); err != nil {
+			return report, err
+		}
+
+		report.Checked++
+		progress(report, len(rows))
+	}
+
 	return report, nil
+}
+
+// addRow adds the awards in a CSV row, whose fields row returns, and counts
+// them in report. movies holds the films already looked up.
+func (c ceremony) addRow(tx *sqlx.Tx, report *Report, row func(field string) string, movies map[film]string) error {
+	year := row("Year")
+	category := row("Category")
+	winner := row("Winner") == "TRUE"
+
+	f := film{row("FilmId"), row("Film"), year}
+	imdbID, ok := movies[f]
+
+	if !ok {
+		var err error
+		imdbID, err = c.findMovie(tx, f.id, f.title, f.year)
+
+		if err != nil {
+			return err
+		}
+
+		movies[f] = imdbID
+	}
+
+	// We can only add where movie exists in database, otherwise
+	// we get a violation on the foreign key to the movie table
+	if imdbID == "" {
+		return nil
+	}
+
+	switch {
+	case c.namesPeople(category):
+		for _, n := range strings.Split(row("Nominees"), ", ") {
+			personID, err := findPerson(tx, imdbID, n)
+
+			if err != nil {
+				return err
+			}
+
+			if personID == 0 {
+				continue
+			}
+
+			err = upsert(tx, report, `
+				INSERT INTO award (name, imdb_id, winner, YEAR, person, person_id, type)
+				    VALUES ($1, $2, $3, $4, $5, $6, $7)
+				ON CONFLICT (imdb_id, name, YEAR, person, detail)
+				    DO UPDATE SET
+				        winner = excluded.winner,
+				        name = excluded.name,
+				        person_id = excluded.person_id
+				    WHERE (award.winner, award.name, award.person_id) IS DISTINCT FROM (excluded.winner, excluded.name, excluded.person_id)
+				RETURNING xmax = 0
+			`, category, imdbID, winner, year, n, personID, c.awardType)
+
+			if err != nil {
+				return fmt.Errorf("add %s %s to %s: %w", year, category, n, err)
+			}
+
+			slog.Debug("Added award", "type", c.awardType, "category", category, "person", n)
+		}
+	case category == "Music (Original Song)":
+		detail := row("Detail")
+
+		err := upsert(tx, report, `
+			INSERT INTO award (name, imdb_id, winner, YEAR, detail, type)
+			    VALUES ($1, $2, $3, $4, $5, $6)
+			ON CONFLICT (imdb_id, name, YEAR, person, detail)
+			    DO UPDATE SET
+			        winner = excluded.winner
+			    WHERE award.winner <> excluded.winner
+			RETURNING xmax = 0
+		`, category, imdbID, winner, year, detail, c.awardType)
+
+		if err != nil {
+			return fmt.Errorf("add %s %s for %s: %w", year, category, detail, err)
+		}
+
+		slog.Debug("Added award", "type", c.awardType, "category", category, "detail", detail)
+	default:
+		err := upsert(tx, report, `
+			INSERT INTO award (name, imdb_id, winner, YEAR, type)
+			    VALUES ($1, $2, $3, $4, $5)
+			ON CONFLICT (imdb_id, name, YEAR, person, detail)
+			    DO UPDATE SET
+			        winner = excluded.winner
+			    WHERE award.winner <> excluded.winner
+			RETURNING xmax = 0
+		`, category, imdbID, winner, year, c.awardType)
+
+		if err != nil {
+			return fmt.Errorf("add %s %s: %w", year, category, err)
+		}
+
+		slog.Debug("Added award", "type", c.awardType, "category", category, "imdb_id", imdbID)
+	}
+
+	return nil
 }
 
 // upsert runs an award upsert that returns xmax = 0, and counts the award in

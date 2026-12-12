@@ -42,7 +42,10 @@ func TestMigrateEmptyDatabase(t *testing.T) {
 	// One connection, so the queries below run on the one the baseline used
 	db.SetMaxOpenConns(1)
 
-	require.NoError(t, Migrate(context.Background(), db.DB))
+	applied, err := Migrate(context.Background(), db.DB)
+	require.NoError(t, err)
+
+	assert.Equal(t, []string{"baseline", "00002_add_latest_rating.sql"}, applied[:2])
 
 	assert.Equal(t, []int64{0, 1}, appliedVersions(t, db)[:2])
 
@@ -61,7 +64,8 @@ func TestMigrateBaselinesExistingSchema(t *testing.T) {
 	_, err := db.Exec(`INSERT INTO movie (title, imdb_id) VALUES ('Inception', 'tt1375666')`)
 	require.NoError(t, err)
 
-	require.NoError(t, Migrate(context.Background(), db.DB))
+	_, err = Migrate(context.Background(), db.DB)
+	require.NoError(t, err)
 
 	assert.Equal(t, []int64{0, 1}, appliedVersions(t, db)[:2])
 
@@ -77,7 +81,10 @@ func TestMigrateSchemaFileIsUpToDate(t *testing.T) {
 	loadSQL(t, db, "schema.sql")
 	before := appliedVersions(t, db)
 
-	require.NoError(t, Migrate(context.Background(), db.DB))
+	applied, err := Migrate(context.Background(), db.DB)
+	require.NoError(t, err)
+
+	assert.Empty(t, applied)
 
 	assert.Equal(t, before, appliedVersions(t, db))
 }
