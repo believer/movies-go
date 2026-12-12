@@ -2,6 +2,7 @@ package layout
 
 import (
 	"believer/movies/components/componenttest"
+	"believer/movies/timezone"
 	"strings"
 	"testing"
 
@@ -51,6 +52,12 @@ func TestHtml(t *testing.T) {
 		doc := componenttest.Render(t, Html(Props{DisplayAdd: true}), componenttest.LoggedIn())
 
 		assert.Equal(t, 1, doc.Find(`nav a[href="/movie/new"][aria-label="Add movie"]`).Length())
+	})
+
+	t.Run("names the browser's time zone in the cookie the server reads", func(t *testing.T) {
+		scripts := componenttest.Render(t, Html()).Find("head script").Text()
+
+		assert.Contains(t, scripts, "document.cookie = `"+timezone.Cookie+"=${Intl.DateTimeFormat().resolvedOptions().timeZone};")
 	})
 
 	t.Run("analytics only with a website ID", func(t *testing.T) {

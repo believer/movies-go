@@ -125,6 +125,12 @@ func (h *FeedHandler) GetFeed(c *fiber.Ctx) error {
 		key := "TBD"
 
 		if m.WatchedAt.Valid {
+			// The feed dates Watches in the viewer's time zone. A search
+			// lists release dates, which have none.
+			if searchQuery == "" {
+				m.WatchedAt.Time = m.WatchedAt.Time.In(req.TimeZone())
+			}
+
 			key = m.WatchedAt.Time.Format("2006-01-January")
 		}
 

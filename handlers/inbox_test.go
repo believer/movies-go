@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"believer/movies/db/mocks"
+	"believer/movies/timezone"
 	"believer/movies/types"
 	"database/sql"
 	"io"
@@ -30,6 +31,8 @@ func setupInboxApp(t *testing.T) inboxTest {
 	it.app.Use(func(c *fiber.Ctx) error {
 		c.Locals("UserId", "user-123")
 		c.Locals("IsAuthenticated", true)
+		// A day ahead of UTC at 20:00
+		c.Locals(timezone.Key, timezone.Parse("Asia/Tokyo"))
 		return c.Next()
 	})
 
@@ -77,11 +80,11 @@ func TestInbox(t *testing.T) {
 		assert.Contains(t, body, `hx-post="/inbox/links/5"`)
 		assert.Contains(t, body, `hx-delete="/inbox/links/5"`)
 
-		assert.Contains(t, body, "Robin watched it with you on June 01, 2022")
+		assert.Contains(t, body, "Robin watched it with you on June 02, 2022")
 		assert.Contains(t, body, `href="/movie/heat-7"`)
 		assert.Contains(t, body, `href="/movie/new?suggestion=9"`)
 		assert.Contains(t, body, `hx-delete="/inbox/suggestions/9"`)
-		assert.Contains(t, body, "You logged it on May 03, 2022")
+		assert.Contains(t, body, "You logged it on May 04, 2022")
 		assert.Equal(t, 1, strings.Count(body, "You logged it on"))
 	})
 

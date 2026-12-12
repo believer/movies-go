@@ -1,4 +1,4 @@
-import { acceptDialogs, expect, test } from "./fixtures"
+import { acceptDialogs, expect, logWatch, test } from "./fixtures"
 import { batmanBegins, interstellar } from "./seed"
 
 test("a user logs a Watch of a movie in the diary", async ({
@@ -34,6 +34,68 @@ test("a user logs a Watch of a movie in the diary", async ({
 	// biome-ignore lint/plugin/no-markup-locator: a feed card is an unlabelled <li>
 	await expect(page.locator(".feed-list__card")).toHaveCount(1)
 })
+
+test.describe("in New York", () => {
+	test.use({ timezoneId: "America/New_York" })
+
+	test("a user logs a Watch at the time they type", async ({
+		page,
+		user: _,
+	}) => {
+		// The first page names the browser's time zone for the form
+		await page.goto(batmanBegins.path)
+		await page.getByRole("link", { name: "Add watch" }).click()
+
+		await page.getByLabel("Rating").fill("7")
+		await page.getByText("Additional fields").click()
+		await expect(page.getByText("Time zone is America/New_York.")).toBeVisible()
+		await page.getByLabel("Watched at").fill("2018-06-01T20:00")
+		await page.getByRole("button", { name: "Add" }).click()
+
+		await expect(
+			page.getByRole("heading", { name: "Batman Begins", level: 1 })
+		).toBeVisible()
+		await expect(page.getByTitle("2018-06-01 20:00 (Friday)")).toBeVisible()
+	})
+})
+
+/* The edit form shows a Watch in the browser's time zone, Stockholm here, and
+ * reads it back in the same one (#276). June is in summer time, UTC+2, and
+ * January in winter time, UTC+1. */
+for (const { season, loggedAt, shown } of [
+	{
+		season: "summer",
+		loggedAt: "2018-06-01 20:00",
+		shown: "2018-06-01 22:00 (Friday)",
+	},
+	{
+		season: "winter",
+		loggedAt: "2019-01-11 20:00",
+		shown: "2019-01-11 21:00 (Friday)",
+	},
+]) {
+	test(`saving a Watch unchanged keeps its time in ${season} time`, async ({
+		page,
+		user,
+	}) => {
+		await logWatch(user, interstellar, loggedAt)
+
+		await page.goto(interstellar.path)
+		await expect(page.getByTitle(shown)).toBeVisible()
+		await page.getByRole("link", { name: "Edit" }).click()
+
+		await expect(page.getByLabel("Watched at")).toHaveValue(
+			shown.slice(0, 16).replace(" ", "T")
+		)
+		await expect(page.getByText("Time zone is Europe/Stockholm.")).toBeVisible()
+		await page.getByRole("button", { name: "Update watch" }).click()
+
+		await expect(
+			page.getByRole("heading", { name: "Interstellar", level: 1 })
+		).toBeVisible()
+		await expect(page.getByTitle(shown)).toBeVisible()
+	})
+}
 
 test("a user adds and deletes a rewatch", async ({ page, user: _ }) => {
 	acceptDialogs(page)

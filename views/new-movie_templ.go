@@ -34,15 +34,6 @@ type NewMovieProps struct {
 	Suggestion types.WatchSuggestion
 }
 
-// watchedAt is the suggested date, in UTC as the field reads it.
-func (p NewMovieProps) watchedAt() string {
-	if p.Suggestion.ID == 0 {
-		return ""
-	}
-
-	return p.Suggestion.WatchedAt.UTC().Format("2006-01-02T15:04")
-}
-
 // friends are the suggested Friend, for the picker.
 func (p NewMovieProps) friends() pq.StringArray {
 	if p.Suggestion.ID == 0 {
@@ -105,7 +96,7 @@ func NewMovie(props NewMovieProps) templ.Component {
 					var templ_7745c5c3_Var4 string
 					templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.ResolveAttributeValue(strconv.Itoa(props.Suggestion.ID))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/new-movie.templ`, Line: 56, Col: 84}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/new-movie.templ`, Line: 47, Col: 84}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
 					if templ_7745c5c3_Err != nil {
@@ -128,7 +119,7 @@ func NewMovie(props NewMovieProps) templ.Component {
 					var templ_7745c5c3_Var5 string
 					templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(props.Movie.Title)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/new-movie.templ`, Line: 60, Col: 32}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/new-movie.templ`, Line: 51, Col: 32}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 					if templ_7745c5c3_Err != nil {
@@ -228,7 +219,8 @@ func NewMovie(props NewMovieProps) templ.Component {
 						Name:     "watched_at",
 						Label:    "Watched at",
 						HelpText: "Defaults to current time if left empty.",
-						Value:    props.watchedAt(),
+						// Zero, for an empty field, without a suggestion
+						Value: props.Suggestion.WatchedAt,
 					}).Render(ctx, templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err

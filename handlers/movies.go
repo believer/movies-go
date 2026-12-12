@@ -277,7 +277,7 @@ func (h *MovieHandler) PostMovieNew(c *fiber.Ctx) error {
 		movieId, err = h.intake.AddToWatchlist(userId, ref, opts)
 	default:
 		watch := intake.Watch{
-			WatchedAt:    ParseWatchedAt(data.WatchedAt, time.Now()),
+			WatchedAt:    ParseWatchedAt(data.WatchedAt, req.FormTimeZone(), time.Now()),
 			Friends:      data.Friend,
 			NewFriends:   ParseFriendNames(data.NewFriends),
 			Rating:       data.Rating,
@@ -460,7 +460,7 @@ func (h *MovieHandler) UpdateSeenMovie(c *fiber.Ctx) error {
 		return err
 	}
 
-	watchedAt := ParseWatchedAt(data.WatchedAt, time.Now())
+	watchedAt := ParseWatchedAt(data.WatchedAt, req.FormTimeZone(), time.Now())
 
 	err = h.repo.UpdateSeenMovie(seenID, userID, watchedAt, data.Friend, ParseFriendNames(data.NewFriends))
 

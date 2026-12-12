@@ -49,5 +49,7 @@ test("an invalid token cookie shows the page logged out and is cleared", async (
 	expect(response?.status()).toBe(200)
 	await expect(page.getByRole("link", { name: "Login" })).toBeVisible()
 	await expect(page.getByRole("link", { name: "Settings" })).toHaveCount(0)
-	expect(await context.cookies()).toEqual([])
+	expect(
+		(await context.cookies()).filter(({ name }) => name === "token")
+	).toEqual([])
 })

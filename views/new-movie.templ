@@ -26,15 +26,6 @@ type NewMovieProps struct {
 	Suggestion types.WatchSuggestion
 }
 
-// watchedAt is the suggested date, in UTC as the field reads it.
-func (p NewMovieProps) watchedAt() string {
-	if p.Suggestion.ID == 0 {
-		return ""
-	}
-
-	return p.Suggestion.WatchedAt.UTC().Format("2006-01-02T15:04")
-}
-
 // friends are the suggested Friend, for the picker.
 func (p NewMovieProps) friends() pq.StringArray {
 	if p.Suggestion.ID == 0 {
@@ -93,7 +84,8 @@ templ NewMovie(props NewMovieProps) {
 					Name:     "watched_at",
 					Label:    "Watched at",
 					HelpText: "Defaults to current time if left empty.",
-					Value:    props.watchedAt(),
+					// Zero, for an empty field, without a suggestion
+					Value: props.Suggestion.WatchedAt,
 				})
 				@multiselect.MultiSelect(multiselect.MultiSelectProps{
 					Label:    "Friend",

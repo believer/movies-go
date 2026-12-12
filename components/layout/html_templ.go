@@ -157,7 +157,7 @@ func Html(props ...Props) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<script>\n\t\t\t\tconst mode = localStorage.getItem(\"mode\");\n\n\t\t\t\tif (mode !== null) {\n\t\t\t\t\tdocument\n\t\t\t\t\t\t.querySelector(\"html\")\n\t\t\t\t\t\t.style.setProperty(\"color-scheme\", mode);\n\t\t\t\t}\n\t\t\t</script></head><nav><section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<script>\n\t\t\t\t// Names the browser's time zone in timezone.Cookie, for the server\n\t\t\t\t// to show times in. Until then, on its first page, they're in\n\t\t\t\t// timezone.Default.\n\t\t\t\tdocument.cookie = `tz=${Intl.DateTimeFormat().resolvedOptions().timeZone}; path=/; max-age=31536000; samesite=lax`;\n\t\t\t</script><script>\n\t\t\t\tconst mode = localStorage.getItem(\"mode\");\n\n\t\t\t\tif (mode !== null) {\n\t\t\t\t\tdocument\n\t\t\t\t\t\t.querySelector(\"html\")\n\t\t\t\t\t\t.style.setProperty(\"color-scheme\", mode);\n\t\t\t\t}\n\t\t\t</script></head><nav><section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

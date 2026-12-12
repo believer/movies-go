@@ -7,6 +7,7 @@ import (
 	"believer/movies/components/input"
 	"believer/movies/components/link"
 	"believer/movies/components/list"
+	"believer/movies/timezone"
 	"fmt"
 	"strconv"
 	"time"
@@ -28,8 +29,8 @@ templ GetRating(props Props) {
 	<div class="rating" id="rating-value">
 		@link.Link(link.Props{Href: fmt.Sprintf("/rating/%d", props.Rating)}) {
 			<time
-				title={ props.RatedAt.Format("2006-01-02 15:04") }
-				datetime={ props.RatedAt.Format("2006-01-02T15:04:05Z") }
+				title={ timezone.In(ctx, props.RatedAt).Format("2006-01-02 15:04") }
+				datetime={ props.RatedAt.UTC().Format(time.RFC3339) }
 			>
 				{ props.Rating }
 			</time>

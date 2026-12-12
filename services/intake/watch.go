@@ -166,11 +166,12 @@ func (i *Intake) AddToWatchlist(userID string, ref MovieRef, opts MovieOptions) 
 func insertWatch(tx *sqlx.Tx, userID string, movieID int, w Watch) error {
 	var seenID int
 
+	// seen.date holds UTC. Postgres would drop another zone's offset.
 	err := tx.Get(&seenID, `
 INSERT INTO seen (user_id, movie_id, date)
     VALUES ($1, $2, $3)
 RETURNING
-    id`, userID, movieID, w.WatchedAt)
+    id`, userID, movieID, w.WatchedAt.UTC())
 
 	if err != nil {
 		return fmt.Errorf("insert watch: %w", err)

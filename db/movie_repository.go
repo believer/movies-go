@@ -119,7 +119,7 @@ SELECT
                 JOIN movie_country mc2 ON mc2.country_id = pc.id
                 WHERE
                     mc2.movie_id = m.id ORDER BY pc.id, pc.name) AS uniq_pc ORDER BY name ASC)), '[]') AS production_countries,
-    r.created_at at time zone 'UTC' at time zone 'Europe/Stockholm' AS "rated_at",
+    r.created_at AS "rated_at",
     COALESCE(ARRAY_TO_JSON(ARRAY_AGG(DISTINCT jsonb_build_object('name', g.name, 'id', g.id::text)) FILTER (WHERE g.name IS NOT NULL)), '[]') AS genres,
     COALESCE(ARRAY_TO_JSON(ARRAY_AGG(DISTINCT jsonb_build_object('name', l.english_name, 'id', l.id::text)) FILTER (WHERE l.english_name IS NOT NULL)), '[]') AS languages
 FROM
@@ -193,7 +193,7 @@ func (r *MovieRepository) SeenByUser(id string, userID string) ([]movie.WatchedA
 	err := r.db.Select(&watchedAt, `
 SELECT
     s.id,
-    date at time zone 'UTC' at time zone 'Europe/Stockholm' AS date,
+    date,
     COALESCE(ARRAY_AGG(f.name) FILTER (WHERE f.name IS NOT NULL), '{}') AS seen_with,
     COALESCE(JSON_AGG(JSON_BUILD_OBJECT('id', lf.id, 'name', f.name) ORDER BY lower(f.name), f.id) FILTER (WHERE f.id IS NOT NULL), '[]') AS friends
 FROM
@@ -367,7 +367,7 @@ func (r *MovieRepository) GetSeenMovie(seenID string, userID string) (views.Watc
 	var watch views.WatchData
 	err := r.db.Get(&watch, `
 SELECT
-    TO_CHAR(date AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Stockholm', 'YYYY-MM-DD"T"HH24:MI') AS date,
+    date,
     COALESCE(ARRAY_AGG(sw.friend_id) FILTER (WHERE sw.friend_id IS NOT NULL), '{}') AS seen_with
 FROM
     seen s
@@ -417,13 +417,14 @@ func (r *MovieRepository) UpdateSeenMovie(seenID string, userID string, watchedA
 	}
 	defer tx.Rollback()
 
+	// seen.date holds UTC. Postgres would drop another zone's offset.
 	res, err := tx.Exec(`UPDATE
     seen
 SET
     date = $1
 WHERE
     id = $2
-    AND user_id = $3`, watchedAt, seenID, userID)
+    AND user_id = $3`, watchedAt.UTC(), seenID, userID)
 	if err != nil {
 		return err
 	}

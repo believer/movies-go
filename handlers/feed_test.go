@@ -2,14 +2,21 @@ package handlers
 
 import (
 	"believer/movies/db/mocks"
+	"believer/movies/null"
+	"believer/movies/timezone"
 	"believer/movies/types"
+	"database/sql"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+	"time"
 
+	"github.com/PuerkitoBio/goquery"
 	"github.com/gofiber/fiber/v2"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func setupFeedApp(feedRepo *mocks.MockFeedQuerier, nowPlayingRepo *mocks.MockNowPlayingQuerier) *fiber.App {
@@ -18,6 +25,7 @@ func setupFeedApp(feedRepo *mocks.MockFeedQuerier, nowPlayingRepo *mocks.MockNow
 	app.Use(func(c *fiber.Ctx) error {
 		c.Locals("UserId", "user-123")
 		c.Locals("IsAuthenticated", false)
+		c.Locals(timezone.Key, timezone.Parse(c.Cookies(timezone.Cookie)))
 		return c.Next()
 	})
 
@@ -129,5 +137,50 @@ func TestGetFeed(t *testing.T) {
 		resp, err := app.Test(req)
 		assert.NoError(t, err)
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
+	})
+
+	// April 30 at 23:30 in UTC is May 1 in Stockholm, and still April 30 in
+	// New York
+	t.Run("dates and groups Watches in the viewer's time zone", func(t *testing.T) {
+		tests := []struct {
+			zone  string
+			month string
+			date  string
+			title string
+		}{
+			{"Europe/Stockholm", "May", "May 1 2022", "2022-05-01 01:30"},
+			{"America/New_York", "April", "April 30 2022", "2022-04-30 19:30"},
+		}
+
+		for _, tc := range tests {
+			t.Run(tc.zone, func(t *testing.T) {
+				feedRepo := mocks.NewMockFeedQuerier(t)
+				nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
+
+				watchedAt := time.Date(2022, 4, 30, 23, 30, 0, 0, time.UTC)
+				feedRepo.On("GetFeedMovies", "user-123", 0).Return(types.Movies{
+					{ID: 1, Title: "Inception", WatchedAt: null.Time{NullTime: sql.NullTime{Time: watchedAt, Valid: true}}},
+				}, nil)
+				nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
+
+				app := setupFeedApp(feedRepo, nowPlayingRepo)
+
+				req := httptest.NewRequest(http.MethodGet, "/", nil)
+				req.AddCookie(&http.Cookie{Name: timezone.Cookie, Value: tc.zone})
+				resp, err := app.Test(req)
+				require.NoError(t, err)
+				require.Equal(t, http.StatusOK, resp.StatusCode)
+
+				doc, err := goquery.NewDocumentFromReader(resp.Body)
+				require.NoError(t, err)
+
+				assert.Equal(t, tc.month, strings.TrimSpace(doc.Find(".feed-list__month").Text()))
+
+				watched := doc.Find(".feed-list__card time")
+				assert.Equal(t, tc.date, strings.TrimSpace(watched.Text()))
+				assert.Equal(t, tc.title, watched.AttrOr("title", ""))
+				assert.Equal(t, "2022-04-30T23:30:00Z", watched.AttrOr("datetime", ""))
+			})
+		}
 	})
 }

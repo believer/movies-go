@@ -13,6 +13,28 @@ test("the feed lists the latest Watch first", async ({ page }) => {
 	await expect(firstCard.locator("time")).toHaveText("April 9 2022")
 })
 
+test.describe("in Tokyo", () => {
+	test.use({ timezoneId: "Asia/Tokyo" })
+
+	test("the feed dates Watches in the browser's time zone", async ({
+		page,
+	}) => {
+		// The first page names the browser's time zone for the next ones
+		await page.goto("/")
+		await page.reload()
+
+		// biome-ignore lint/plugin/no-markup-locator: a feed card is an unlabelled <li>
+		const firstCard = page.locator(".feed-list__card").first()
+
+		// Logged at 20:00 UTC, the next morning in Tokyo
+		await expect(firstCard.getByRole("heading")).toHaveText(
+			"Kingsman: The Secret Service"
+		)
+		// biome-ignore lint/plugin/no-markup-locator: a <time> has no role to find it by
+		await expect(firstCard.locator("time")).toHaveText("April 10 2022")
+	})
+})
+
 test("the feed groups Watches by year", async ({ page }) => {
 	await page.goto("/")
 

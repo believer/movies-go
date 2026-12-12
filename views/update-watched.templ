@@ -9,10 +9,11 @@ import (
 	"believer/movies/components/multi-select"
 	"fmt"
 	"github.com/lib/pq"
+	"time"
 )
 
 type WatchData struct {
-	Date     string         `db:"date"`
+	Date     time.Time      `db:"date"`
 	SeenWith pq.StringArray `db:"seen_with"`
 }
 
@@ -39,7 +40,7 @@ templ UpdateWatched(props UpdateWatchedProps) {
 			@input.DateTime(input.DateTimeProps{
 				Name:     "watched_at",
 				Label:    "Watched at",
-				HelpText: "Defaults to current time if left empty. Time zone is UTC.",
+				HelpText: "Defaults to current time if left empty.",
 				Value:    props.Watch.Date,
 			})
 			@multiselect.MultiSelect(multiselect.MultiSelectProps{

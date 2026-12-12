@@ -17,10 +17,11 @@ import (
 	"believer/movies/components/multi-select"
 	"fmt"
 	"github.com/lib/pq"
+	"time"
 )
 
 type WatchData struct {
-	Date     string         `db:"date"`
+	Date     time.Time      `db:"date"`
 	SeenWith pq.StringArray `db:"seen_with"`
 }
 
@@ -109,7 +110,7 @@ func UpdateWatched(props UpdateWatchedProps) templ.Component {
 				templ_7745c5c3_Err = input.DateTime(input.DateTimeProps{
 					Name:     "watched_at",
 					Label:    "Watched at",
-					HelpText: "Defaults to current time if left empty. Time zone is UTC.",
+					HelpText: "Defaults to current time if left empty.",
 					Value:    props.Watch.Date,
 				}).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {

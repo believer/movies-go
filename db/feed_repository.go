@@ -108,7 +108,7 @@ SELECT
     m.title,
     COALESCE(m.overview, '') AS overview,
     m.release_date,
-    s.date at time zone 'UTC' at time zone 'Europe/Stockholm' AS watched_at,
+    s.date AS watched_at,
     COALESCE(ARRAY_TO_JSON(ARRAY (
                 SELECT
                     jsonb_build_object('id', s2.id::text, 'name', s2.name, 'number_in_series', ms2.number_in_series)

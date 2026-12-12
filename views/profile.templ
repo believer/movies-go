@@ -8,8 +8,10 @@ import (
 	"believer/movies/components/section"
 	"believer/movies/components/separator"
 	"believer/movies/format"
+	"believer/movies/timezone"
 	"believer/movies/types"
 	"strconv"
+	"time"
 )
 
 type ProfileProps struct {
@@ -29,7 +31,7 @@ templ Profile(p ProfileProps) {
 				}
 				if p.Profile.LastTogether.Valid {
 					@list.DlItem(list.DlProps{Detail: "Last together"}) {
-						{ p.Profile.LastTogether.Time.Format("January 02, 2006") }
+						{ timezone.In(ctx, p.Profile.LastTogether.Time).Format("January 02, 2006") }
 					}
 				}
 			}
@@ -71,7 +73,7 @@ templ Profile(p ProfileProps) {
 								if m.Rating.Valid {
 									<span>{ strconv.FormatInt(m.Rating.Int64, 10) }</span>
 								}
-								<time datetime={ m.ISOWatchedAt() }>{ m.WatchedAt.Time.Format("2006-01-02") }</time>
+								<time datetime={ m.WatchedAt.Time.UTC().Format(time.RFC3339) }>{ timezone.In(ctx, m.WatchedAt.Time).Format("2006-01-02") }</time>
 							}
 						}
 					}

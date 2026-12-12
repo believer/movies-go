@@ -8,6 +8,7 @@ import (
 	"believer/movies/components/separator"
 	"believer/movies/types"
 	"fmt"
+	"time"
 )
 
 type FeedProps struct {
@@ -114,7 +115,7 @@ templ Feed(props FeedProps) {
 												if movie.WatchedAt.Valid {
 													<time
 														title={ movie.WatchedAt.Time.Format("2006-01-02 15:04") }
-														datetime={ movie.WatchedAt.Time.Format("2006-01-02T15:04:05Z") }
+														datetime={ movie.WatchedAt.Time.UTC().Format(time.RFC3339) }
 													>
 														{ movie.WatchedAt.Time.Format("January 2 2006") }
 													</time>
