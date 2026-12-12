@@ -128,11 +128,51 @@ func describe(r lists.Report) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s: %s", r.Slug, strings.Join(changes, "; "))
 
+	var edits []cli.Item
+
+	for _, e := range r.Edits {
+		edits = append(edits, cli.Item{Name: e})
+	}
+
+	b.WriteString(cli.Section("List changed", edits))
+	b.WriteString(cli.Section("Added", items(r.AddedMovies, func(p lists.Placed) string { return rank(p.Now) })))
+	b.WriteString(cli.Section("Removed", items(r.RemovedMovies, func(p lists.Placed) string { return rank(p.Was) })))
+	b.WriteString(cli.Section("Reranked", items(r.RerankedMovies, func(p lists.Placed) string {
+		return fmt.Sprintf(": %s → %s", orUnranked(p.Was), orUnranked(p.Now))
+	})))
+
 	if len(r.Unresolved) > 0 {
 		fmt.Fprintf(&b, "\n  not on TMDB, left out (%d): %s", len(r.Unresolved), strings.Join(r.Unresolved, " "))
 	}
 
 	return b.String()
+}
+
+func items(movies []lists.Placed, suffix func(lists.Placed) string) []cli.Item {
+	var out []cli.Item
+
+	for _, m := range movies {
+		out = append(out, cli.Item{Name: m.Name + suffix(m)})
+	}
+
+	return out
+}
+
+// rank is how a movie's rank is shown beside its title, if it has one
+func rank(n int) string {
+	if n == 0 {
+		return ""
+	}
+
+	return fmt.Sprintf(" (#%d)", n)
+}
+
+func orUnranked(n int) string {
+	if n == 0 {
+		return "unranked"
+	}
+
+	return fmt.Sprintf("#%d", n)
 }
 
 func summary(reports []lists.Report, dryRun bool) string {

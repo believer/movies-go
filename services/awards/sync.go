@@ -15,6 +15,21 @@ type Report struct {
 	Added   int
 	// Updated counts the awards whose winner or person changed
 	Updated int
+	// Changes lists each award added or updated, in the order of the CSV
+	Changes []Change
+}
+
+// Change is an award a sync adds or updates.
+type Change struct {
+	// Added is false for an award that was stored and changed
+	Added bool
+	Movie string
+	// Award is the year and category, with the person or song it names
+	Award string
+	// Winner is whether the award is a win
+	Winner bool
+	// Updates say how an updated award was stored differently
+	Updates []string
 }
 
 // Changed reports whether the sync changed anything in the database.
@@ -51,16 +66,19 @@ func run(db *sqlx.DB, progress Progress, commit bool) ([]Report, error) {
 
 	// The movies are read once, rather than looked up for each row of the
 	// CSVs. A movie without an IMDb ID would match the rows without one.
-	var ids []string
+	var movies []struct {
+		ImdbID string `db:"imdb_id"`
+		Title  string `db:"title"`
+	}
 
-	if err := tx.Select(&ids, `SELECT imdb_id FROM movie WHERE imdb_id <> ''`); err != nil {
+	if err := tx.Select(&movies, `SELECT imdb_id, title FROM movie WHERE imdb_id <> ''`); err != nil {
 		return nil, err
 	}
 
-	inDatabase := make(map[string]bool, len(ids))
+	inDatabase := make(map[string]string, len(movies))
 
-	for _, id := range ids {
-		inDatabase[id] = true
+	for _, m := range movies {
+		inDatabase[m.ImdbID] = m.Title
 	}
 
 	var reports []Report

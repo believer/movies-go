@@ -1,6 +1,9 @@
 package owncompany
 
 import (
+	"fmt"
+	"slices"
+
 	"github.com/jmoiron/sqlx"
 	"github.com/lib/pq"
 )
@@ -13,6 +16,28 @@ type Report struct {
 	// Updated counts the pairs whose founded or owned changed
 	Updated int
 	Removed int
+	// Changes lists each pair added, updated or removed, in that order
+	Changes []Change
+}
+
+// Kind is how a sync changes a pair.
+type Kind string
+
+const (
+	Added   Kind = "added"
+	Updated Kind = "updated"
+	Removed Kind = "removed"
+)
+
+// Change is a pair a sync adds, updates or removes. Was and Now are its
+// relation before and after: founded, owned or founded,owned, and empty
+// where the pair isn't stored, or won't be.
+type Change struct {
+	Kind Kind
+	// Person and Company are names from the database, or the TMDB ID where
+	// it doesn't have them
+	Person, Company string
+	Was, Now        string
 }
 
 // Changed reports whether the sync changed anything in the database.
@@ -62,6 +87,9 @@ func run(db *sqlx.DB, all []OwnCompany, commit bool) (Report, error) {
 	// one round trip rather than one per pair
 	var upsert, remove []OwnCompany
 
+	var added, updated, removed []OwnCompany
+	was := map[pair]OwnCompany{}
+
 	for _, o := range all {
 		key := pair{o.PersonID, o.CompanyID}
 		old, ok := existing[key]
@@ -70,16 +98,41 @@ func run(db *sqlx.DB, all []OwnCompany, commit bool) (Report, error) {
 		switch {
 		case !ok:
 			report.Added++
-			upsert = append(upsert, o)
+			added = append(added, o)
 		case old.Founded != o.Founded || old.Owned != o.Owned:
 			report.Updated++
-			upsert = append(upsert, o)
+			updated = append(updated, o)
+			was[key] = old
 		}
 	}
 
 	for _, o := range existing {
 		report.Removed++
-		remove = append(remove, o)
+		removed = append(removed, o)
+	}
+
+	sortPairs(removed)
+	upsert = slices.Concat(added, updated)
+	remove = removed
+
+	if report.Changed() {
+		names, err := lookupNames(tx, slices.Concat(upsert, remove))
+
+		if err != nil {
+			return report, err
+		}
+
+		for _, o := range added {
+			report.Changes = append(report.Changes, names.change(Added, o, OwnCompany{}, o))
+		}
+
+		for _, o := range updated {
+			report.Changes = append(report.Changes, names.change(Updated, o, was[pair{o.PersonID, o.CompanyID}], o))
+		}
+
+		for _, o := range removed {
+			report.Changes = append(report.Changes, names.change(Removed, o, o, OwnCompany{}))
+		}
 	}
 
 	if !commit {
@@ -115,6 +168,68 @@ WHERE o.person_tmdb_id = r.person_tmdb_id
 	}
 
 	return report, tx.Commit()
+}
+
+// nameLookup holds the names of the people and companies in the database
+type nameLookup struct {
+	people, companies map[int]string
+}
+
+func lookupNames(tx *sqlx.Tx, pairs []OwnCompany) (nameLookup, error) {
+	var people, companies pq.Int64Array
+
+	for _, o := range pairs {
+		people = append(people, int64(o.PersonID))
+		companies = append(companies, int64(o.CompanyID))
+	}
+
+	n := nameLookup{people: map[int]string{}, companies: map[int]string{}}
+
+	for _, q := range []struct {
+		query string
+		ids   pq.Int64Array
+		names map[int]string
+	}{
+		{`SELECT original_id, name FROM person WHERE original_id = ANY ($1)`, people, n.people},
+		{`SELECT tmdb_id, name FROM production_company WHERE tmdb_id = ANY ($1)`, companies, n.companies},
+	} {
+		var rows []struct {
+			ID   int    `db:"id"`
+			Name string `db:"name"`
+		}
+
+		if err := tx.Select(&rows, `SELECT id, name FROM (`+q.query+`) AS t (id, name)`, q.ids); err != nil {
+			return n, err
+		}
+
+		for _, r := range rows {
+			q.names[r.ID] = r.Name
+		}
+	}
+
+	return n, nil
+}
+
+func (n nameLookup) change(kind Kind, o, was, now OwnCompany) Change {
+	c := Change{Kind: kind, Person: n.people[o.PersonID], Company: n.companies[o.CompanyID]}
+
+	if c.Person == "" {
+		c.Person = fmt.Sprintf("person %d", o.PersonID)
+	}
+
+	if c.Company == "" {
+		c.Company = fmt.Sprintf("company %d", o.CompanyID)
+	}
+
+	if was.Founded || was.Owned {
+		c.Was = was.relation()
+	}
+
+	if now.Founded || now.Owned {
+		c.Now = now.relation()
+	}
+
+	return c
 }
 
 func columns(all []OwnCompany) (persons, companies pq.Int64Array, founded, owned pq.BoolArray) {

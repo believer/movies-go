@@ -24,6 +24,23 @@ func TestDescribe(t *testing.T) {
 	)
 }
 
+func TestDescribeMovies(t *testing.T) {
+	assert.Equal(t,
+		"best-of: name, description or source changed; 2 movies added, 1 removed, 1 reranked"+
+			"\n  List changed:\n    - name: Old → Best of"+
+			"\n  Added:\n    - Heat (#1)\n    - tt0078748"+
+			"\n  Removed:\n    - Vertigo (#3)"+
+			"\n  Reranked:\n    - Alien: #2 → unranked",
+		describe(lists.Report{
+			Slug: "best-of", Checked: 3, Updated: true, Added: 2, Removed: 1, Reranked: 1,
+			Edits:          []string{"name: Old → Best of"},
+			AddedMovies:    []lists.Placed{{Name: "Heat", Now: 1}, {Name: "tt0078748"}},
+			RemovedMovies:  []lists.Placed{{Name: "Vertigo", Was: 3}},
+			RerankedMovies: []lists.Placed{{Name: "Alien", Was: 2}},
+		}),
+	)
+}
+
 func TestSummary(t *testing.T) {
 	reports := []lists.Report{
 		{Slug: "a", Checked: 1},

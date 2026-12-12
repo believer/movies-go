@@ -18,7 +18,7 @@ func AddBaftas(tx *sqlx.Tx, id string) error {
 		return nil
 	}
 
-	_, err := baftas.add(tx, map[string]bool{id: true}, nil)
+	_, err := baftas.add(tx, map[string]string{id: ""}, nil)
 
 	return err
 }

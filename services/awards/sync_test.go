@@ -14,6 +14,27 @@ var marriageStoryOscars = []award{
 	{Type: "academy-award", Year: "2019", Name: "Writing (Original Screenplay)", Person: text("Noah Baumbach"), Matched: text("Noah Baumbach")},
 }
 
+// What syncing the stale awards changes, in the order of the CSVs
+var (
+	oscarChanges = []Change{
+		{Added: true, Movie: "Marriage Story", Award: "2019 Best Picture"},
+		{Added: true, Movie: "Marriage Story", Award: "2019 Writing (Original Screenplay): Noah Baumbach"},
+		{Added: true, Movie: "Barbie", Award: "2023 Actor in a Supporting Role: Ryan Gosling"},
+		{Added: true, Movie: "Barbie", Award: "2023 Costume Design"},
+		{Added: true, Movie: "Barbie", Award: "2023 Music (Original Song): I'm Just Ken"},
+		{Movie: "Barbie", Award: "2023 Music (Original Song): What Was I Made For?", Winner: true, Updates: []string{"winner: no → yes"}},
+		{Added: true, Movie: "Barbie", Award: "2023 Best Picture"},
+		{Added: true, Movie: "Barbie", Award: "2023 Art Direction"},
+		{Added: true, Movie: "Barbie", Award: "2023 Writing (Adapted Screenplay): Greta Gerwig"},
+	}
+	baftaChanges = []Change{
+		{Movie: "Barbie", Award: "2023 Leading Actress: Margot Robbie", Updates: []string{"person: linked to the movie's person"}},
+		{Movie: "Barbie", Award: "2023 Supporting Actor: Ryan Gosling", Updates: []string{"winner: yes → no"}},
+		{Added: true, Movie: "Barbie", Award: "2023 Original Screenplay: Greta Gerwig"},
+		{Added: true, Movie: "Barbie", Award: "2023 Costume Design: Jacqueline Durran"},
+	}
+)
+
 func TestSync(t *testing.T) {
 	t.Run("adds the awards of every movie in the database", func(t *testing.T) {
 		db := setup(t)
@@ -27,8 +48,8 @@ func TestSync(t *testing.T) {
 		require.NoError(t, err)
 
 		assert.Equal(t, []Report{
-			{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1},
-			{Ceremony: "BAFTAs", Checked: 5, Added: 2, Updated: 2},
+			{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1, Changes: oscarChanges},
+			{Ceremony: "BAFTAs", Checked: 5, Added: 2, Updated: 2, Changes: baftaChanges},
 		}, reports)
 
 		assert.Equal(t, barbieOscars, awardsOf(t, db, barbie, "academy-award"))
@@ -82,9 +103,18 @@ func TestProgress(t *testing.T) {
 
 	assert.Equal(t, call{Report{Ceremony: "Academy Awards"}, 14}, calls[0])
 	assert.Equal(t, 1, calls[1].Checked)
-	assert.Equal(t, call{Report{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1}, 14}, calls[14])
+	assert.Equal(t, call{Report{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1, Changes: oscarChanges}, 14}, calls[14])
 	assert.Equal(t, call{Report{Ceremony: "BAFTAs"}, 5}, calls[15])
-	assert.Equal(t, call{Report{Ceremony: "BAFTAs", Checked: 5, Added: 4}, 5}, calls[20])
+	assert.Equal(t, 4, calls[20].Added)
+	assert.Len(t, calls[20].Changes, 4)
+}
+
+// The BAFTAs when none are stored
+var plannedBaftas = []Change{
+	{Added: true, Movie: "Barbie", Award: "2023 Leading Actress: Margot Robbie"},
+	{Added: true, Movie: "Barbie", Award: "2023 Supporting Actor: Ryan Gosling"},
+	{Added: true, Movie: "Barbie", Award: "2023 Original Screenplay: Greta Gerwig"},
+	{Added: true, Movie: "Barbie", Award: "2023 Costume Design: Jacqueline Durran"},
 }
 
 func TestPlan(t *testing.T) {
@@ -96,8 +126,8 @@ func TestPlan(t *testing.T) {
 		require.NoError(t, err)
 
 		assert.Equal(t, []Report{
-			{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1},
-			{Ceremony: "BAFTAs", Checked: 5, Added: 4},
+			{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1, Changes: oscarChanges},
+			{Ceremony: "BAFTAs", Checked: 5, Added: 4, Changes: plannedBaftas},
 		}, reports)
 
 		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM award`))

@@ -11,6 +11,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"strings"
 )
 
 func main() {
@@ -72,5 +73,35 @@ func describe(r awards.Report, verb string) string {
 		return fmt.Sprintf("%s: %d nominations checked: unchanged", r.Ceremony, r.Checked)
 	}
 
-	return fmt.Sprintf("%s: %d nominations checked: %s %d added, %d updated", r.Ceremony, r.Checked, verb, r.Added, r.Updated)
+	var added, updated []cli.Item
+
+	for _, c := range r.Changes {
+		if c.Added {
+			label := c.Award
+
+			if c.Winner {
+				label += " (winner)"
+			}
+
+			added = appendTo(added, c.Movie, label)
+		} else {
+			updated = appendTo(updated, c.Movie, c.Award+" ("+strings.Join(c.Updates, "; ")+")")
+		}
+	}
+
+	return fmt.Sprintf("%s: %d nominations checked: %s %d added, %d updated", r.Ceremony, r.Checked, verb, r.Added, r.Updated) +
+		cli.Section("Added", added) + cli.Section("Updated", updated)
+}
+
+// appendTo adds detail under the item for movie, which goes last if it is
+// new
+func appendTo(items []cli.Item, movie, detail string) []cli.Item {
+	for i := range items {
+		if items[i].Name == movie {
+			items[i].Details = append(items[i].Details, detail)
+			return items
+		}
+	}
+
+	return append(items, cli.Item{Name: movie, Details: []string{detail}})
 }

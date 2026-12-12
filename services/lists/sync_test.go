@@ -96,11 +96,12 @@ func TestSync(t *testing.T) {
 		require.NoError(t, err)
 
 		assert.Equal(t, Report{
-			Slug:      "best-of",
-			Checked:   3,
-			Created:   true,
-			NewMovies: []string{"348", "tt0052357"},
-			Added:     3,
+			Slug:        "best-of",
+			Checked:     3,
+			Created:     true,
+			NewMovies:   []string{"348", "tt0052357"},
+			Added:       3,
+			AddedMovies: []Placed{{Name: "Heat", Now: 1}, {Name: "Alien", Now: 2}, {Name: "Vertigo", Now: 3}},
 		}, report)
 		assert.Equal(t, []string{"348", "tt0052357"}, fake.Calls(), "movies in the database aren't fetched")
 
@@ -158,7 +159,12 @@ func TestSync(t *testing.T) {
 		report, err := s.Sync(withIDs(bestOf, "tt0113277", "tt0078748"))
 		require.NoError(t, err)
 
-		assert.Equal(t, Report{Slug: "best-of", Checked: 2, Updated: true, Removed: 1, Reranked: 2}, report)
+		assert.Equal(t, Report{
+			Slug: "best-of", Checked: 2, Updated: true, Removed: 1, Reranked: 2,
+			Edits:          []string{"name: Old name → Best of", "description changed", "source: Old source → Somewhere"},
+			RemovedMovies:  []Placed{{Name: "Vertigo", Was: 2}},
+			RerankedMovies: []Placed{{Name: "Heat", Was: 3, Now: 1}, {Name: "Alien", Was: 1, Now: 2}},
+		}, report)
 		assert.Equal(t, 7, listID(t, db, "best-of"), "the list keeps its ID, and so its URL")
 		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM official_list`))
 		assert.Equal(t, []ranked{{"tt0113277", 1}, {"tt0078748", 2}}, ranks(t, db, 7))
@@ -181,7 +187,7 @@ func TestSync(t *testing.T) {
 		report, err := s.Sync(withIDs(bestOf, "tt0113277", "tt0078748"))
 		require.NoError(t, err)
 
-		assert.Equal(t, Report{Slug: "best-of", Checked: 2, NewMovies: []string{"tt0078748"}, Added: 1}, report)
+		assert.Equal(t, Report{Slug: "best-of", Checked: 2, NewMovies: []string{"tt0078748"}, Added: 1, AddedMovies: []Placed{{Name: "Alien", Now: 2}}}, report)
 
 		var updatedAt time.Time
 		require.NoError(t, db.Get(&updatedAt, `SELECT updated_at FROM official_list`))
@@ -262,12 +268,13 @@ func TestPlan(t *testing.T) {
 		require.NoError(t, err)
 
 		assert.Equal(t, Report{
-			Slug:       "best-of",
-			Checked:    3,
-			Created:    true,
-			NewMovies:  []string{"348"},
-			Added:      2,
-			Unresolved: []string{unknown},
+			Slug:        "best-of",
+			Checked:     3,
+			Created:     true,
+			NewMovies:   []string{"348"},
+			Added:       2,
+			AddedMovies: []Placed{{Name: "Heat", Now: 1}, {Name: "348", Now: 2}},
+			Unresolved:  []string{unknown},
 		}, report)
 		assert.Equal(t, []string{"348", unknown}, fake.Calls(), "only missing movies are checked on TMDB")
 
@@ -301,7 +308,12 @@ func TestPlan(t *testing.T) {
 		report, err := s.Plan(renamed)
 		require.NoError(t, err)
 
-		assert.Equal(t, Report{Slug: "best-of", Checked: 2, Updated: true, Removed: 1, Reranked: 2}, report)
+		assert.Equal(t, Report{
+			Slug: "best-of", Checked: 2, Updated: true, Removed: 1, Reranked: 2,
+			Edits:          []string{"source: Somewhere → Elsewhere"},
+			RemovedMovies:  []Placed{{Name: "Vertigo", Was: 3}},
+			RerankedMovies: []Placed{{Name: "Alien", Was: 2, Now: 1}, {Name: "Heat", Was: 1, Now: 2}},
+		}, report)
 		assert.Equal(t, []ranked{{"tt0113277", 1}, {"tt0078748", 2}, {"tt0052357", 3}}, ranks(t, db, listID(t, db, "best-of")))
 	})
 }
