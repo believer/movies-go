@@ -16,14 +16,28 @@ import (
 
 func main() {
 	dryRun := flag.Bool("dry-run", false, "report what would change, and write nothing")
+	only := flag.String("only", "", "sync only these ceremonies, comma separated: "+strings.Join(awards.Keys(), ", "))
 	flag.Parse()
 
 	cli.Run(func(out *cli.Output) error {
-		return run(out, *dryRun)
+		return run(out, *dryRun, parseOnly(*only))
 	})
 }
 
-func run(out *cli.Output, dryRun bool) error {
+// parseOnly splits the comma separated ceremonies of -only
+func parseOnly(s string) []string {
+	var keys []string
+
+	for _, key := range strings.Split(s, ",") {
+		if key = strings.TrimSpace(key); key != "" {
+			keys = append(keys, key)
+		}
+	}
+
+	return keys
+}
+
+func run(out *cli.Output, dryRun bool, only []string) error {
 	sync, verb := awards.Sync, "changed"
 
 	if dryRun {
@@ -42,7 +56,7 @@ func run(out *cli.Output, dryRun bool) error {
 	// A task per ceremony, finished once its last row is checked
 	var task *cli.Task
 
-	_, err := sync(db.Client, func(r awards.Report, total int) {
+	reports, err := sync(db.Client, func(r awards.Report, total int) {
 		if task == nil {
 			task = out.Start("%s: checking %d nominations", r.Ceremony, total)
 		}
@@ -53,10 +67,16 @@ func run(out *cli.Output, dryRun bool) error {
 			task.Done("%s", describe(r, verb))
 			task = nil
 		}
-	})
+	}, only...)
 
 	if err != nil {
 		return err
+	}
+
+	for _, r := range reports {
+		if r.Skipped {
+			out.Say("%s", describe(r, verb))
+		}
 	}
 
 	if dryRun {
@@ -69,6 +89,10 @@ func run(out *cli.Output, dryRun bool) error {
 }
 
 func describe(r awards.Report, verb string) string {
+	if r.Skipped {
+		return r.Ceremony + ": skipped"
+	}
+
 	if !r.Changed() {
 		return fmt.Sprintf("%s: %d nominations checked: unchanged", r.Ceremony, r.Checked)
 	}

@@ -7,7 +7,17 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+func TestParseOnly(t *testing.T) {
+	assert.Empty(t, parseOnly(""))
+	assert.Equal(t, []string{"oscars", "baftas"}, parseOnly("oscars, baftas,"))
+}
+
 func TestDescribe(t *testing.T) {
+	assert.Equal(t,
+		"BAFTAs: skipped",
+		describe(awards.Report{Ceremony: "BAFTAs", Skipped: true}, "changed"),
+	)
+
 	assert.Equal(t,
 		"BAFTAs: 5 nominations checked: unchanged",
 		describe(awards.Report{Ceremony: "BAFTAs", Checked: 5}, "changed"),
