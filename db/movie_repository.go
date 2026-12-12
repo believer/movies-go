@@ -193,11 +193,13 @@ func (r *MovieRepository) SeenByUser(id string, userID string) ([]movie.WatchedA
 SELECT
     s.id,
     date at time zone 'UTC' at time zone 'Europe/Stockholm' AS date,
-    COALESCE(ARRAY_AGG(f.name) FILTER (WHERE f.name IS NOT NULL), '{}') AS seen_with
+    COALESCE(ARRAY_AGG(f.name) FILTER (WHERE f.name IS NOT NULL), '{}') AS seen_with,
+    COALESCE(JSON_AGG(JSON_BUILD_OBJECT('id', lf.id, 'name', f.name) ORDER BY lower(f.name), f.id) FILTER (WHERE f.id IS NOT NULL), '[]') AS friends
 FROM
     seen s
     LEFT JOIN seen_with sw ON sw.seen_id = s.id
     LEFT JOIN friend f ON f.id = sw.friend_id
+    LEFT JOIN linked_friend lf ON lf.id = f.id
 WHERE
     s.movie_id = $1
     AND s.user_id = $2

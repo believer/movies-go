@@ -124,15 +124,35 @@ func TestGetWilhelmScream(t *testing.T) {
 }
 
 func TestGetSeenWith(t *testing.T) {
-	repo := mocks.NewMockStatsQuerier(t)
-	repo.On("GetSeenWith", "user-123").Return([]types.ListItem{}, nil)
+	seenWith := []types.ListItem{{Name: "Sam", Count: 2}, {Name: "Kim", ID: "3", Count: 1}}
 
-	app := setupStatsApp(NewStatsHandler(repo))
+	t.Run("links a linked Friend to their Profile", func(t *testing.T) {
+		repo := mocks.NewMockStatsQuerier(t)
+		repo.On("GetSeenWith", "user-123").Return(seenWith, nil)
 
-	req := httptest.NewRequest(http.MethodGet, "/stats/seen-with", nil)
-	resp, err := app.Test(req)
-	assert.NoError(t, err)
-	assert.Equal(t, http.StatusOK, resp.StatusCode)
+		app := fiber.New()
+		app.Use(func(c *fiber.Ctx) error {
+			c.Locals("UserId", "user-123")
+			c.Locals("IsAuthenticated", true)
+			return c.Next()
+		})
+		app.Get("/stats/seen-with", NewStatsHandler(repo).GetSeenWith)
+
+		body := getBody(t, app, "/stats/seen-with")
+		assert.Contains(t, body, `href="/friend/kim-3"`)
+		assert.NotContains(t, body, `href="/friend/sam`)
+	})
+
+	// The stats page falls back to user 1's without a login, and a Profile
+	// needs one
+	t.Run("links no Profile without a login", func(t *testing.T) {
+		repo := mocks.NewMockStatsQuerier(t)
+		repo.On("GetSeenWith", "user-123").Return(seenWith, nil)
+
+		body := getBody(t, setupStatsApp(NewStatsHandler(repo)), "/stats/seen-with")
+		assert.Contains(t, body, "Kim")
+		assert.NotContains(t, body, `href="/friend/`)
+	})
 }
 
 // getBody requests path and returns the response's body.

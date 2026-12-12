@@ -100,7 +100,10 @@ templ SettingsFriends(friends []types.Friend) {
 							if f.Username != "" {
 								<span class="settings-friends__link">
 									if f.Linked {
-										Linked to { f.Username }
+										{ "Linked to " }
+										@link.Link(link.Props{Href: f.LinkTo()}) {
+											{ f.Username }
+										}
 									} else {
 										Asked { f.Username }
 									}

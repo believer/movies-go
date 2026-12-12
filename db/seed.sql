@@ -258,10 +258,11 @@ INSERT INTO seen (id, movie_id, user_id, date) VALUES
 
 -- Each user has a Friend of their own. User 1 watched The Dark Knight with
 -- theirs
-INSERT INTO friend (id, user_id, name, link_username) VALUES
-    (1, 1, 'Robin', NULL),
-    -- User 2 asks to link their Friend to user 1's account
-    (2, 2, 'Sasha', 'admin');
+-- Robin and Sasha are users 2 and 1, linked both ways, so each sees the
+-- other's Profile
+INSERT INTO friend (id, user_id, name, link_username, linked_user_id) VALUES
+    (1, 1, 'Robin', 'friend', 2),
+    (2, 2, 'Sasha', 'admin', 1);
 
 INSERT INTO seen_with (seen_id, friend_id) VALUES
     (2, 1);

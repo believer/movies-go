@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"fmt"
 	"math"
+	"strconv"
 	"testing"
 	"time"
 
@@ -988,8 +989,17 @@ func TestGetSeenWith(t *testing.T) {
 	watchWith(2, heat, sam)
 	watchWith(2, alien, sam)
 
+	// Kim is linked to user 1 both ways, so they link to their Profile
+	kim := ts.friend(t, 2, "Kim")
+	watchWith(2, heat, kim)
+	ts.exec(t, `UPDATE friend SET link_username = 'user1', linked_user_id = 1 WHERE id = $1`, kim)
+	ts.exec(t, `INSERT INTO friend (user_id, name, link_username, linked_user_id) VALUES (1, 'Two', 'user2', 2)`)
+
 	items, err := NewStatsRepository(ts.db).GetSeenWith("2")
 	require.NoError(t, err)
 
-	assert.Equal(t, []types.ListItem{{Name: "Sam", Count: 2}}, items)
+	assert.Equal(t, []types.ListItem{
+		{Name: "Sam", Count: 2},
+		{Name: "Kim", ID: strconv.Itoa(kim), Count: 1},
+	}, items)
 }

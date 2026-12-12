@@ -12,6 +12,7 @@ import (
 
 type StatsListProps struct {
 	Data []types.ListItem
+	// Root links each item with an ID to its page under the root
 	Root string
 }
 
@@ -30,7 +31,7 @@ templ StatsList(p StatsListProps) {
 		@list.Ol() {
 			for _, item := range p.Data {
 				@list.Li(list.LiProps{Items: len(p.Data), Style: list.Numbered}) {
-					if p.Root != "" {
+					if p.Root != "" && item.ID != "" {
 						@link.Link(link.Props{Href: item.LinkTo(p.Root)}) {
 							{ item.Name }
 						}

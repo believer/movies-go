@@ -2,6 +2,7 @@ package db
 
 import (
 	"believer/movies/components/list"
+	"believer/movies/types"
 	"believer/movies/views"
 	"database/sql"
 	"strconv"
@@ -81,13 +82,29 @@ func TestGetFriends(t *testing.T) {
 }
 
 func TestSeenByUser(t *testing.T) {
-	tw := setupWatch(t)
+	t.Run("lists the Watch's Friends", func(t *testing.T) {
+		tw := setupWatch(t)
 
-	watches, err := tw.repo.SeenByUser(tw.movieID, "2")
+		watches, err := tw.repo.SeenByUser(tw.movieID, "2")
 
-	require.NoError(t, err)
-	require.Len(t, watches, 1)
-	assert.Equal(t, []string{"Alex"}, []string(watches[0].SeenWith))
+		require.NoError(t, err)
+		require.Len(t, watches, 1)
+		assert.Equal(t, []string{"Alex"}, []string(watches[0].SeenWith))
+		assert.Equal(t, types.WatchFriends{{Name: "Alex"}}, watches[0].Friends)
+	})
+
+	t.Run("gives a Friend linked both ways their ID, for their Profile", func(t *testing.T) {
+		tw := setupWatch(t)
+		alex, _ := strconv.Atoi(tw.alex)
+		tw.exec(t, `UPDATE friend SET link_username = 'user1', linked_user_id = 1 WHERE id = $1`, alex)
+		tw.exec(t, `UPDATE friend SET link_username = 'user2', linked_user_id = 2 WHERE name = 'Mine'`)
+
+		watches, err := tw.repo.SeenByUser(tw.movieID, "2")
+
+		require.NoError(t, err)
+		require.Len(t, watches, 1)
+		assert.Equal(t, types.WatchFriends{{ID: alex, Name: "Alex"}}, watches[0].Friends)
+	})
 }
 
 func TestGetSeenMovie(t *testing.T) {

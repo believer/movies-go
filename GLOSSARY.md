@@ -19,6 +19,9 @@ _Avoid_: other user, seen with
 **Linked friend**:
 A friend linked to their own account. The user asks by username, and the link holds once that account accepts. It goes both ways: accepting gives the other user a linked friend too. Either side can unlink.
 
+**Profile**:
+What a user sees of a linked friend: how often and when they last watched together, and the friend's own latest watches and stats. Only while the link holds both ways.
+
 **Inbox**:
 Where a user's link requests wait for them to accept or decline.
 

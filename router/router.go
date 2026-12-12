@@ -227,6 +227,12 @@ func SetupRoutes(app *fiber.App) {
 
 	h.InboxRoutes(inboxGroup, h.NewInboxHandler(friendRepo))
 
+	// Profiles of linked Friends
+	// --------------------------
+	profileHandler := h.NewProfileHandler(db.NewProfileRepository(db.Client))
+
+	app.Get("/friend/:id", h.RequireAuth, profileHandler.GetProfile)
+
 	// Now playing
 	// --------------------------
 	nowPlayingGroup := app.Group("/now-playing")

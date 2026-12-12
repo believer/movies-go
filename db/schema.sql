@@ -251,6 +251,22 @@ CREATE VIEW public.latest_rating AS
 
 
 --
+-- Name: linked_friend; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.linked_friend AS
+ SELECT f.id,
+    f.user_id,
+    f.name,
+    f.link_username AS username,
+    f.linked_user_id
+   FROM public.friend f
+  WHERE ((f.linked_user_id IS NOT NULL) AND (EXISTS ( SELECT 1
+           FROM public.friend back
+          WHERE ((back.user_id = f.linked_user_id) AND (back.linked_user_id = f.user_id)))));
+
+
+--
 -- Name: movie; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1821,5 +1837,6 @@ INSERT INTO public.goose_db_version (version_id, is_applied) VALUES
     (3, true),
     (4, true),
     (5, true),
-    (6, true);
+    (6, true),
+    (7, true);
 

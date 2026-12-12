@@ -1,0 +1,82 @@
+package views
+
+import (
+	"believer/movies/components/empty-state"
+	"believer/movies/components/layout"
+	"believer/movies/components/link"
+	"believer/movies/components/list"
+	"believer/movies/components/section"
+	"believer/movies/components/separator"
+	"believer/movies/format"
+	"believer/movies/types"
+	"strconv"
+)
+
+type ProfileProps struct {
+	Profile types.Profile
+	Watches types.Movies
+	Genres  []types.ListItem
+}
+
+// Profile is what the user sees of a linked Friend: their time together,
+// and the Friend's own latest Watches and stats.
+templ Profile(p ProfileProps) {
+	@layout.Layout(layout.Props{Title: p.Profile.Name, Subtitle: p.Profile.Username}) {
+		@section.Section(section.Props{Title: "Together"}) {
+			@list.Dl() {
+				@list.DlItem(list.DlProps{Detail: "Watches together", IsTabular: true}) {
+					{ format.Number(p.Profile.WatchedTogether) }
+				}
+				if p.Profile.LastTogether.Valid {
+					@list.DlItem(list.DlProps{Detail: "Last together"}) {
+						{ p.Profile.LastTogether.Time.Format("January 02, 2006") }
+					}
+				}
+			}
+		}
+		@section.Section(section.Props{Title: "Stats"}) {
+			@list.Dl() {
+				@list.DlItem(list.DlProps{Detail: "Movies", IsTabular: true}) {
+					{ format.Number(p.Profile.Movies) }
+				}
+				@list.DlItem(list.DlProps{Detail: "This year", IsTabular: true}) {
+					{ format.Number(p.Profile.MoviesThisYear) }
+				}
+				@list.DlItem(list.DlProps{Detail: "Average rating", IsTabular: true}) {
+					{ strconv.FormatFloat(p.Profile.AverageRating, 'f', 1, 64) }
+				}
+			}
+		}
+		if len(p.Genres) > 0 {
+			@StatsSection(StatsSectionProps{
+				Data:  p.Genres,
+				Root:  "genre",
+				Title: "Top genres",
+			})
+		}
+		@section.Section(section.Props{Title: "Latest watches"}) {
+			if len(p.Watches) == 0 {
+				@emptystate.EmptyState() {
+					No movies seen
+				}
+			} else {
+				@list.Ol() {
+					for _, m := range p.Watches {
+						@list.Li() {
+							@link.Link(link.Props{Href: m.LinkTo()}) {
+								{ m.Title }
+							}
+							@separator.Separator()
+							@list.Trailing() {
+								if m.Rating.Valid {
+									<span>{ strconv.FormatInt(m.Rating.Int64, 10) }</span>
+								}
+								<time datetime={ m.ISOWatchedAt() }>{ m.WatchedAt.Time.Format("2006-01-02") }</time>
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
