@@ -84,6 +84,7 @@ templ Html(props ...Props) {
 			</section>
 			@auth.IsAuthenticated() {
 				<section>
+					<div hx-get="/inbox/count" hx-trigger="load" hx-swap="outerHTML"></div>
 					if p.DisplayAdd {
 						@link.Link(link.Props{
 							Class: "link--button link--new",

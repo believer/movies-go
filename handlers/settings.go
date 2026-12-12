@@ -8,6 +8,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
@@ -29,8 +30,10 @@ func SettingsRoutes(r fiber.Router, h *SettingsHandler) {
 	r.Get("/", h.Settings)
 	r.Put("/watch-providers", h.SettingsWatchProviders)
 	r.Post("/friends", h.AddFriend)
+	r.Post("/friends/link", h.LinkFriend)
 	r.Put("/friends/:id", h.RenameFriend)
 	r.Delete("/friends/:id", h.DeleteFriend)
+	r.Delete("/friends/:id/link", h.UnlinkFriend)
 }
 
 func (h *SettingsHandler) Settings(c *fiber.Ctx) error {
@@ -95,6 +98,8 @@ func friendError(c *fiber.Ctx, target string, name string, err error) error {
 	switch {
 	case errors.Is(err, db.ErrFriendNameTaken):
 		return formError(c, fiber.StatusConflict, target, fmt.Sprintf("You already have a friend called %s", name))
+	case errors.Is(err, db.ErrUsernameAsked):
+		return formError(c, fiber.StatusConflict, target, fmt.Sprintf("Another friend is linked to %s, or asked to be", name))
 	case errors.Is(err, sql.ErrNoRows):
 		return c.SendStatus(fiber.StatusNotFound)
 	}
@@ -148,6 +153,47 @@ func (h *SettingsHandler) RenameFriend(c *fiber.Ctx) error {
 
 	if err := h.friends.RenameFriend(id, userID, name); err != nil {
 		return friendError(c, target, name, err)
+	}
+
+	return h.renderFriends(c, userID)
+}
+
+// LinkFriend asks an account to link with one of the user's Friends. The
+// answer is the same whether the username exists or not.
+func (h *SettingsHandler) LinkFriend(c *fiber.Ctx) error {
+	const target = "#friends-link-error"
+
+	userID := NewRequest(c).UserID()
+	id, err := strconv.Atoi(c.FormValue("friend"))
+
+	if err != nil {
+		return formError(c, fiber.StatusUnprocessableEntity, target, "Pick a friend to link")
+	}
+
+	username := strings.TrimSpace(c.FormValue("username"))
+
+	if username == "" {
+		return formError(c, fiber.StatusUnprocessableEntity, target, "Enter their username")
+	}
+
+	if err := h.friends.RequestLink(id, userID, username); err != nil {
+		return friendError(c, target, username, err)
+	}
+
+	return h.renderFriends(c, userID)
+}
+
+// UnlinkFriend takes back a request, or unlinks a Friend on both sides.
+func (h *SettingsHandler) UnlinkFriend(c *fiber.Ctx) error {
+	userID := NewRequest(c).UserID()
+	id, err := c.ParamsInt("id")
+
+	if err != nil {
+		return c.SendStatus(fiber.StatusNotFound)
+	}
+
+	if err := h.friends.Unlink(id, userID); err != nil {
+		return friendError(c, "#friends-rename-error", "", err)
 	}
 
 	return h.renderFriends(c, userID)

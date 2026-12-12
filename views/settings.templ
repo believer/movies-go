@@ -11,6 +11,7 @@ import "believer/movies/components/empty-state"
 import "believer/movies/components/list"
 import "believer/movies/types"
 import "fmt"
+import "strconv"
 
 type SettingsProps struct {
 	Friends   []types.Friend
@@ -48,8 +49,31 @@ func friendDeleteConfirm(f types.Friend) string {
 	return fmt.Sprintf("Delete %s? %d Watches will no longer list them.", f.Name, f.Watches)
 }
 
-// SettingsFriends is the user's Friends, to add, rename and delete. Each
-// change answers with it, read again.
+// friendUnlinkConfirm asks before unlinking a Friend. Taking back a request
+// needs no asking.
+func friendUnlinkConfirm(f types.Friend) string {
+	if !f.Linked {
+		return ""
+	}
+
+	return fmt.Sprintf("Unlink %s from %s?", f.Name, f.Username)
+}
+
+// unlinkedFriends are the Friends neither linked nor asked to be.
+func unlinkedFriends(friends []types.Friend) []types.Friend {
+	var unlinked []types.Friend
+
+	for _, f := range friends {
+		if f.Username == "" {
+			unlinked = append(unlinked, f)
+		}
+	}
+
+	return unlinked
+}
+
+// SettingsFriends is the user's Friends, to add, rename, delete and link to
+// their accounts. Each change answers with it, read again.
 templ SettingsFriends(friends []types.Friend) {
 	<div id="friends">
 		@section.Section(section.Props{Title: "Friends", NumberOfItems: len(friends)}) {
@@ -73,6 +97,26 @@ templ SettingsFriends(friends []types.Friend) {
 									Required: true,
 								})
 							}
+							if f.Username != "" {
+								<span class="settings-friends__link">
+									if f.Linked {
+										Linked to { f.Username }
+									} else {
+										Asked { f.Username }
+									}
+								</span>
+								@button.Button(button.Props{
+									Rank:  button.Secondary,
+									Type:  button.TypeButton,
+									Attrs: friendsChange("delete", fmt.Sprintf("/settings/friends/%d/link", f.ID), friendUnlinkConfirm(f)),
+								}) {
+									if f.Linked {
+										Unlink
+									} else {
+										Take back
+									}
+								}
+							}
 							@button.Button(button.Props{
 								Rank:  button.Secondary,
 								Type:  button.TypeButton,
@@ -85,6 +129,30 @@ templ SettingsFriends(friends []types.Friend) {
 				}
 			}
 			@form.Error("friends-rename-error")
+			{{ unlinked := unlinkedFriends(friends) }}
+			if len(unlinked) > 0 {
+				@form.Form(form.Props{
+					Attrs:   friendsChange("post", "/settings/friends/link", ""),
+					Submit:  "Ask to link",
+					ErrorID: "friends-link-error",
+				}) {
+					<div class="input">
+						@input.Label("link-friend", "Link a friend to their account")
+						<select id="link-friend" name="friend" required>
+							for _, f := range unlinked {
+								<option value={ strconv.Itoa(f.ID) }>{ f.Name }</option>
+							}
+						</select>
+					</div>
+					@input.Text(input.TextProps{
+						Name:     "username",
+						Label:    "Their username",
+						HelpText: "They see your request in their inbox. Once they accept, you're linked.",
+						Required: true,
+						ErrorID:  "friends-link-error",
+					})
+				}
+			}
 			@form.Form(form.Props{
 				Attrs:   friendsChange("post", "/settings/friends", ""),
 				Submit:  "Add friend",

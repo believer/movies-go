@@ -8,15 +8,26 @@ import (
 	"github.com/lib/pq"
 )
 
-// ErrFriendNameTaken is returned when another of the user's Friends has the
-// name, in any case.
-var ErrFriendNameTaken = errors.New("friend name taken")
+var (
+	// ErrFriendNameTaken is returned when another of the user's Friends has
+	// the name, in any case.
+	ErrFriendNameTaken = errors.New("friend name taken")
+	// ErrUsernameAsked is returned when another of the user's Friends is
+	// linked to the username, or asked to be.
+	ErrUsernameAsked = errors.New("username asked")
+)
 
 type FriendQuerier interface {
 	GetFriends(userID string) ([]types.Friend, error)
 	AddFriend(userID string, name string) error
 	RenameFriend(id int, userID string, name string) error
 	DeleteFriend(id int, userID string) error
+	RequestLink(id int, userID string, username string) error
+	Unlink(id int, userID string) error
+	GetLinkRequests(userID string) ([]types.LinkRequest, error)
+	CountLinkRequests(userID string) (int, error)
+	AcceptLink(friendID int, userID string) error
+	DeclineLink(friendID int, userID string) error
 }
 
 type FriendRepository struct {
@@ -35,7 +46,9 @@ func (r *FriendRepository) GetFriends(userID string) ([]types.Friend, error) {
 SELECT
     f.id,
     f.name,
-    COUNT(sw.seen_id) AS watches
+    COUNT(sw.seen_id) AS watches,
+    COALESCE(f.link_username, '') AS username,
+    f.linked_user_id IS NOT NULL AS linked
 FROM
     friend f
     LEFT JOIN seen_with sw ON sw.friend_id = f.id

@@ -1,0 +1,15 @@
+/* How much waits in the Inbox, on the corner of the nav's link to it */
+.inbox-link__count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 1lh;
+  padding-inline: var(--spacing-1);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-background-primary);
+  text-align: center;
+  background: var(--color-content-highlight);
+  border-radius: var(--spacing-max);
+  translate: 25% -25%;
+}
