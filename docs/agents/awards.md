@@ -10,7 +10,7 @@ Year,CanonicalCategory,Category,Film,FilmId,Nominees,Winner,Detail
 ```
 
 - A row per movie and category. `baftas.csv` has `Year,Category,Film,FilmId,Nominees,Winner`.
-- `FilmId` is the movie's IMDb ID. A row without one is never added: BAFTAs before 2022 have none.
+- `FilmId` is the movie's IMDb ID. A row without one is never added. Pre-2022 BAFTA rows got theirs from Wikidata's IMDb IDs and the diary; the rows still without one are films that Wikidata doesn't match and the diary doesn't have, so they can't show up until one is filled in.
 - `Year` is the movies' year for the Academy Awards (2025 for the ceremony in March 2026) and the ceremony's year for the BAFTAs (2026 for the ceremony in February 2026).
 - `Category` is the award's name. Copy it from the ceremony's earlier rows, since the Academy Award categories that name people are matched by name.
 - `Nominees` separates names with a comma and a space. An award that names people goes to each nominee among the movie's people: a person whose name contains the nominee's, ignoring case. A nominee who isn't among them gets no award.
