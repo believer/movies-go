@@ -193,14 +193,14 @@ func (r *MovieRepository) SeenByUser(id string, userID string) ([]movie.WatchedA
 SELECT
     s.id,
     date at time zone 'UTC' at time zone 'Europe/Stockholm' AS date,
-    COALESCE(ARRAY_AGG(u.name) FILTER (WHERE u.name IS NOT NULL), '{}') AS seen_with
+    COALESCE(ARRAY_AGG(f.name) FILTER (WHERE f.name IS NOT NULL), '{}') AS seen_with
 FROM
     seen s
     LEFT JOIN seen_with sw ON sw.seen_id = s.id
-    LEFT JOIN "user" u ON u.id = sw.other_user_id
+    LEFT JOIN friend f ON f.id = sw.friend_id
 WHERE
-    movie_id = $1
-    AND user_id = $2
+    s.movie_id = $1
+    AND s.user_id = $2
 GROUP BY
     1
 ORDER BY
@@ -340,6 +340,7 @@ func zipCast(names []string, ids []int32, characters []string) []views.CastAndCr
 // Seen/Watched Queries
 // =====================================================
 
+// GetFriends returns the user's Friends by name.
 func (r *MovieRepository) GetFriends(userID string) ([]list.DataListItem, error) {
 	var friends []list.DataListItem
 	err := r.db.Select(&friends, `
@@ -347,9 +348,12 @@ func (r *MovieRepository) GetFriends(userID string) ([]list.DataListItem, error)
 		    id AS "value",
 		    name
 		FROM
-		    "user"
+		    friend
 		WHERE
-		    id != $1
+		    user_id = $1
+		ORDER BY
+		    lower(name),
+		    id
 		`, userID)
 	return friends, err
 }
@@ -361,7 +365,7 @@ func (r *MovieRepository) GetSeenMovie(seenID string, userID string) (views.Watc
 	err := r.db.Get(&watch, `
 SELECT
     TO_CHAR(date AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Stockholm', 'YYYY-MM-DD"T"HH24:MI') AS date,
-    COALESCE(ARRAY_AGG(sw.other_user_id) FILTER (WHERE sw.other_user_id IS NOT NULL), '{}') AS seen_with
+    COALESCE(ARRAY_AGG(sw.friend_id) FILTER (WHERE sw.friend_id IS NOT NULL), '{}') AS seen_with
 FROM
     seen s
     LEFT JOIN seen_with sw ON sw.seen_id = s.id
@@ -401,7 +405,7 @@ WHERE id = $1
 }
 
 // UpdateSeenMovie updates the user's Watch, or returns sql.ErrNoRows when the
-// user has no Watch with the ID.
+// user has no Watch with the ID. Friends that aren't the user's are skipped.
 func (r *MovieRepository) UpdateSeenMovie(seenID string, userID string, watchedAt time.Time, friends []string) error {
 	tx, err := r.db.Beginx()
 	if err != nil {
@@ -434,13 +438,18 @@ WHERE seen_id = $1`, seenID)
 
 	if len(friends) > 0 {
 		_, err = tx.Exec(`
-			INSERT INTO seen_with (seen_id, other_user_id)
+			INSERT INTO seen_with (seen_id, friend_id)
 			SELECT
 			    $1,
-			    UNNEST($2::text[])::int
+			    id
+			FROM
+			    friend
+			WHERE
+			    id = ANY ($2::int[])
+			    AND user_id = $3
 			ON CONFLICT
 			    DO NOTHING
-		`, seenID, pq.Array(friends))
+		`, seenID, pq.Array(friends), userID)
 		if err != nil {
 			return err
 		}

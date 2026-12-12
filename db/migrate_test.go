@@ -74,6 +74,41 @@ func TestMigrateBaselinesExistingSchema(t *testing.T) {
 	assert.Equal(t, []string{"Inception"}, titles)
 }
 
+// Before Friends, a Watch was seen with other users. Migrating gives each
+// user a Friend for every user they watched with, and only those, and points
+// their Watches at them.
+func TestMigrateBackfillsFriends(t *testing.T) {
+	db := dbtest.Scratch(t)
+	loadSQL(t, db, "migrations/baseline.sql")
+
+	_, err := db.Exec(`
+INSERT INTO "user" (id, username, password_hash, name)
+    VALUES (1, 'one', '', 'One'), (2, 'two', '', 'Two'), (3, 'three', '', 'Three');
+INSERT INTO movie (id, title, imdb_id) VALUES (1, 'Heat', 'tt0113277');
+-- User 1 watches twice with user 2 and once with user 3, user 2 once with
+-- user 1. Nobody watches with themselves or with every user
+INSERT INTO seen (id, user_id, movie_id, date) VALUES
+    (1, 1, 1, '2020-01-01'), (2, 1, 1, '2021-01-01'), (3, 2, 1, '2020-01-01');
+INSERT INTO seen_with (seen_id, other_user_id) VALUES (1, 2), (1, 3), (2, 2), (3, 1);`)
+	require.NoError(t, err)
+
+	_, err = Migrate(context.Background(), db.DB)
+	require.NoError(t, err)
+
+	var friends []string
+	require.NoError(t, db.Select(&friends, `SELECT user_id || ':' || name FROM friend ORDER BY user_id, name`))
+	assert.Equal(t, []string{"1:Three", "1:Two", "2:One"}, friends)
+
+	var seenWith []string
+	require.NoError(t, db.Select(&seenWith, `
+SELECT sw.seen_id || ':' || f.name
+FROM seen_with sw
+    INNER JOIN friend f ON f.id = sw.friend_id
+        AND f.user_id = (SELECT user_id FROM seen WHERE id = sw.seen_id)
+ORDER BY sw.seen_id, f.name`))
+	assert.Equal(t, []string{"1:Three", "1:Two", "2:Two", "3:One"}, seenWith)
+}
+
 // db/schema.sql, which tests and E2E load, records every migration, so the
 // app starting against it has nothing to apply.
 func TestMigrateSchemaFileIsUpToDate(t *testing.T) {

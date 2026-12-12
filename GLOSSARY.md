@@ -12,6 +12,10 @@ _Avoid_: add movie, import, api
 A single viewing of a movie by a user on a date, possibly with friends.
 _Avoid_: seen, view
 
+**Friend**:
+Someone a user watches movies with. Each user keeps their own friends, and nobody else sees them. A friend is a name, not an account.
+_Avoid_: other user, seen with
+
 **Rating**:
 A user's score for a movie. A user can rate a movie again, and the latest rating is the one that counts.
 

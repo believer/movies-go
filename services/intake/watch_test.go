@@ -15,7 +15,9 @@ func seedUsers(t *testing.T, db *sqlx.DB) {
 
 	_, err := db.Exec(`
 INSERT INTO "user" (id, username, password_hash, name)
-    VALUES (1, 'me', '', 'Me'), (2, 'friend', '', 'Friend')`)
+    VALUES (1, 'me', '', 'Me'), (2, 'other', '', 'Other');
+INSERT INTO friend (id, user_id, name)
+    VALUES (1, 1, 'Mine'), (2, 2, 'Theirs')`)
 	require.NoError(t, err)
 }
 
@@ -28,7 +30,7 @@ func TestLogWatch(t *testing.T) {
 
 		id, err := in.LogWatch("1", ByExternalID("tt1375666"), MovieOptions{}, Watch{
 			WatchedAt: watchedAt,
-			Friends:   []string{"2"},
+			Friends:   []string{"1"},
 			Rating:    9,
 			Review:    &Review{Content: "Dreams within dreams", Private: true},
 		})
@@ -38,7 +40,7 @@ func TestLogWatch(t *testing.T) {
 		require.NoError(t, db.Get(&date, `SELECT date FROM seen WHERE movie_id = $1 AND user_id = 1`, id))
 		assert.True(t, watchedAt.Equal(date), "watched at %s, stored %s", watchedAt, date)
 
-		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM seen_with sw INNER JOIN seen s ON s.id = sw.seen_id WHERE s.movie_id = $1 AND sw.other_user_id = 2`, id))
+		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM seen_with sw INNER JOIN seen s ON s.id = sw.seen_id WHERE s.movie_id = $1 AND sw.friend_id = 1`, id))
 		assert.Equal(t, 9, count(t, db, `SELECT rating FROM rating WHERE movie_id = $1 AND user_id = 1`, id))
 		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM review WHERE movie_id = $1 AND user_id = 1 AND private`, id))
 	})
@@ -64,15 +66,31 @@ func TestLogWatch(t *testing.T) {
 		in, _, db := setup(t)
 		seedUsers(t, db)
 
-		// User 999 doesn't exist, so inserting the friend fails
+		// A Friend ID that isn't a number fails the insert
 		_, err := in.LogWatch("1", ByExternalID("tt1375666"), MovieOptions{}, Watch{
 			WatchedAt: watchedAt,
-			Friends:   []string{"999"},
+			Friends:   []string{"mine"},
 		})
 		assert.Error(t, err)
 
 		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM movie`))
 		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM seen`))
+	})
+
+	t.Run("records only the user's own Friends", func(t *testing.T) {
+		in, _, db := setup(t)
+		seedUsers(t, db)
+
+		// Friend 2 is user 2's
+		id, err := in.LogWatch("1", ByExternalID("tt1375666"), MovieOptions{}, Watch{
+			WatchedAt: watchedAt,
+			Friends:   []string{"1", "2"},
+		})
+		require.NoError(t, err)
+
+		var friends []int
+		require.NoError(t, db.Select(&friends, `SELECT sw.friend_id FROM seen_with sw INNER JOIN seen s ON s.id = sw.seen_id WHERE s.movie_id = $1`, id))
+		assert.Equal(t, []int{1}, friends)
 	})
 
 	t.Run("records each watch of the same movie", func(t *testing.T) {

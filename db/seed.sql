@@ -256,9 +256,14 @@ INSERT INTO seen (id, movie_id, user_id, date) VALUES
     (14, 12, 2, '2021-06-12 15:00'),
     (15, 5, 2, '2022-01-08 19:00');
 
--- User 2 watched The Dark Knight with user 1
-INSERT INTO seen_with (seen_id, other_user_id) VALUES
-    (2, 2);
+-- Each user has a Friend of their own. User 1 watched The Dark Knight with
+-- theirs
+INSERT INTO friend (id, user_id, name) VALUES
+    (1, 1, 'Robin'),
+    (2, 2, 'Sasha');
+
+INSERT INTO seen_with (seen_id, friend_id) VALUES
+    (2, 1);
 
 -- User 1 rerates The Dark Knight lower, so "latest rating wins" differs from
 -- "highest rating wins"
@@ -306,6 +311,7 @@ SELECT setval(pg_get_serial_sequence('public.official_list', 'id'), (SELECT max(
 SELECT setval(pg_get_serial_sequence('public.person', 'id'), (SELECT max(id) FROM person));
 SELECT setval(pg_get_serial_sequence('public.award', 'id'), (SELECT max(id) FROM award));
 SELECT setval(pg_get_serial_sequence('public.seen', 'id'), (SELECT max(id) FROM seen));
+SELECT setval(pg_get_serial_sequence('public.friend', 'id'), (SELECT max(id) FROM friend));
 SELECT setval(pg_get_serial_sequence('public.rating', 'id'), (SELECT max(id) FROM rating));
 SELECT setval(pg_get_serial_sequence('public.review', 'id'), (SELECT max(id) FROM review));
 SELECT setval(pg_get_serial_sequence('public.watchlist', 'id'), (SELECT max(id) FROM watchlist));

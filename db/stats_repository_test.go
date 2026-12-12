@@ -39,6 +39,19 @@ func (ts testStats) seedUser(t *testing.T, id int) {
 	ts.exec(t, `INSERT INTO "user" (id, username, password_hash, name) VALUES ($1, $2, '', $2)`, id, fmt.Sprintf("user%d", id))
 }
 
+// friend adds a Friend of the user and returns their ID.
+func (ts testStats) friend(t *testing.T, userID int, name string) int {
+	t.Helper()
+
+	var id int
+
+	if err := ts.db.Get(&id, `INSERT INTO friend (user_id, name) VALUES ($1, $2) RETURNING id`, userID, name); err != nil {
+		t.Fatal(err)
+	}
+
+	return id
+}
+
 func (ts testStats) exec(t *testing.T, query string, args ...any) {
 	t.Helper()
 
@@ -958,8 +971,6 @@ func TestGetActorDirectorPairs(t *testing.T) {
 
 func TestGetSeenWith(t *testing.T) {
 	ts := setupStats(t)
-	ts.seedUser(t, 3)
-	ts.seedUser(t, 4)
 
 	heat := ts.movie(t, "Heat")
 	alien := ts.movie(t, "Alien")
@@ -968,15 +979,17 @@ func TestGetSeenWith(t *testing.T) {
 	watchWith := func(userID int, movieID int, friendID int) {
 		var seenID int
 		require.NoError(t, ts.db.Get(&seenID, `INSERT INTO seen (user_id, movie_id, date) VALUES ($1, $2, '2020-01-01') RETURNING id`, userID, movieID))
-		ts.exec(t, `INSERT INTO seen_with (seen_id, other_user_id) VALUES ($1, $2)`, seenID, friendID)
+		ts.exec(t, `INSERT INTO seen_with (seen_id, friend_id) VALUES ($1, $2)`, seenID, friendID)
 	}
 
-	watchWith(1, heat, 3)
-	watchWith(2, heat, 4)
-	watchWith(2, alien, 4)
+	// Both users have a Friend called Sam, who are different people
+	watchWith(1, heat, ts.friend(t, 1, "Sam"))
+	sam := ts.friend(t, 2, "Sam")
+	watchWith(2, heat, sam)
+	watchWith(2, alien, sam)
 
 	items, err := NewStatsRepository(ts.db).GetSeenWith("2")
 	require.NoError(t, err)
 
-	assert.Equal(t, []types.ListItem{{Name: "user4", Count: 2}}, items)
+	assert.Equal(t, []types.ListItem{{Name: "Sam", Count: 2}}, items)
 }

@@ -100,6 +100,38 @@ CREATE TABLE public.award (
 
 
 --
+-- Name: friend; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.friend (
+    id integer NOT NULL,
+    user_id integer NOT NULL,
+    name text NOT NULL,
+    created_at timestamp without time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: friend_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.friend_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: friend_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.friend_id_seq OWNED BY public.friend.id;
+
+
+--
 -- Name: genre; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -713,7 +745,8 @@ ALTER SEQUENCE public.seen_id_seq OWNED BY public.seen.id;
 
 CREATE TABLE public.seen_with (
     seen_id integer NOT NULL,
-    other_user_id integer NOT NULL
+    other_user_id integer,
+    friend_id integer
 );
 
 
@@ -863,6 +896,13 @@ ALTER TABLE ONLY public.award ALTER COLUMN id SET DEFAULT nextval('public.untitl
 
 
 --
+-- Name: friend id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.friend ALTER COLUMN id SET DEFAULT nextval('public.friend_id_seq'::regclass);
+
+
+--
 -- Name: genre id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1001,6 +1041,14 @@ ALTER TABLE ONLY public.watchlist ALTER COLUMN id SET DEFAULT nextval('public.wa
 
 ALTER TABLE ONLY public.award
     ADD CONSTRAINT award_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: friend friend_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.friend
+    ADD CONSTRAINT friend_pkey PRIMARY KEY (id);
 
 
 --
@@ -1259,6 +1307,13 @@ CREATE UNIQUE INDEX award_unique ON public.award USING btree (imdb_id, name, yea
 
 
 --
+-- Name: friend_user_id_name; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX friend_user_id_name ON public.friend USING btree (user_id, lower(name));
+
+
+--
 -- Name: idx_movie_person_job; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1464,6 +1519,13 @@ ALTER TABLE public.seen CLUSTER ON seen_user_id_idx;
 
 
 --
+-- Name: seen_with_seen_id_friend_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX seen_with_seen_id_friend_id ON public.seen_with USING btree (seen_id, friend_id);
+
+
+--
 -- Name: series_name; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1498,6 +1560,14 @@ ALTER TABLE ONLY public.award
 
 ALTER TABLE ONLY public.award
     ADD CONSTRAINT award_person_id_fkey FOREIGN KEY (person_id) REFERENCES public.person(id);
+
+
+--
+-- Name: friend friend_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.friend
+    ADD CONSTRAINT friend_user_id_fkey FOREIGN KEY (user_id) REFERENCES public."user"(id);
 
 
 --
@@ -1669,6 +1739,14 @@ ALTER TABLE ONLY public.seen
 
 
 --
+-- Name: seen_with seen_with_friend_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.seen_with
+    ADD CONSTRAINT seen_with_friend_id_fkey FOREIGN KEY (friend_id) REFERENCES public.friend(id) ON DELETE CASCADE;
+
+
+--
 -- Name: seen_with seen_with_other_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1710,5 +1788,6 @@ INSERT INTO public.goose_db_version (version_id, is_applied) VALUES
     (1, true),
     (2, true),
     (3, true),
-    (4, true);
+    (4, true),
+    (5, true);
 
