@@ -50,7 +50,7 @@ templ ListView(props ...ListViewProps) {
 						}
 					}
 				}
-				if p.NextPage != "" && len(p.Movies) >= 50 {
+				if p.NextPage != "" {
 					<li
 						hx-get={ p.NextPage }
 						hx-trigger="intersect rootMargin:'0px 0px 1000px 0px'"

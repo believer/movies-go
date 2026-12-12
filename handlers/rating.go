@@ -30,17 +30,10 @@ func (h *RatingsHandler) GetMoviesByRating(c *fiber.Ctx) error {
 		return fiber.ErrInternalServerError
 	}
 
-	// When there are no more movies to show, just return 200. Otherwise we
-	// would display the "No movies seen" empty state which should only be
-	// shown at the start.
-	if len(movies) == 0 && req.Page() > 1 {
-		return c.SendStatus(fiber.StatusOK)
-	}
-
-	return Render(c, views.ListView(views.ListViewProps{
+	return renderPage(c, len(movies), views.ListView(views.ListViewProps{
 		EmptyState: "No movies for this rating",
 		Name:       fmt.Sprintf("Movies rated %d", rating),
-		NextPage:   fmt.Sprintf("/rating/%d?page=%d", rating, req.Page()+1),
+		NextPage:   nextPage(req, fmt.Sprintf("/rating/%d", rating), len(movies)),
 		Movies:     movies,
 	}))
 }

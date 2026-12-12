@@ -447,7 +447,6 @@ func (h *StatsHandler) GetBestOfTheYear(c *fiber.Ctx) error {
 
 func (h *StatsHandler) GetWilhelmScream(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	page := req.Page()
 	userId := req.UserID()
 
 	movies, err := h.repo.GetWilhelmMovies(userId, req.Offset())
@@ -456,10 +455,10 @@ func (h *StatsHandler) GetWilhelmScream(c *fiber.Ctx) error {
 		return err
 	}
 
-	return Render(c, views.ListView(views.ListViewProps{
+	return renderPage(c, len(movies), views.ListView(views.ListViewProps{
 		EmptyState: "No movies with the Wilhelm scream",
 		Name:       "Wilhelm screams",
-		NextPage:   fmt.Sprintf("/stats/wilhelm-scream?page=%d", page+1),
+		NextPage:   nextPage(req, "/stats/wilhelm-scream", len(movies)),
 		Movies:     movies,
 	}))
 }

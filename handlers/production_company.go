@@ -5,7 +5,6 @@ import (
 	"believer/movies/views"
 	"database/sql"
 	"errors"
-	"fmt"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -20,8 +19,7 @@ func NewProductionCompanyHandler(repo db.ProductionCompanyQuerier) *ProductionCo
 
 func (h *ProductionCompanyHandler) ListProductionCompanies(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	page := req.Page()
-	companies, err := h.repo.ListProductionCompanies(page)
+	companies, err := h.repo.ListProductionCompanies(req.Page())
 
 	if err != nil {
 		return err
@@ -31,9 +29,9 @@ func (h *ProductionCompanyHandler) ListProductionCompanies(c *fiber.Ctx) error {
 		return c.JSON(companies)
 	}
 
-	return Render(c, views.RootView(views.RootViewProps{
+	return renderPage(c, len(companies), views.RootView(views.RootViewProps{
 		EmptyState: "No production companies",
-		NextPage:   fmt.Sprintf("/production-company?page=%d", page+1),
+		NextPage:   nextPage(req, "/production-company", len(companies)),
 		Title:      "Production companies",
 		Items:      views.ToViewItems(companies),
 	}))
@@ -72,10 +70,10 @@ func (h *ProductionCompanyHandler) GetProductionCompany(c *fiber.Ctx) error {
 		})
 	}
 
-	return Render(c, views.ProductionCompany(views.ListViewProps{
+	return renderPage(c, len(movies), views.ProductionCompany(views.ListViewProps{
 		EmptyState: "No movies for this production company",
 		Name:       company.Name,
-		NextPage:   fmt.Sprintf("/production-company/%s?page=%d", id, req.Page()+1),
+		NextPage:   nextPage(req, "/production-company/"+id, len(movies)),
 		Movies:     movies,
 	}, owners))
 }
