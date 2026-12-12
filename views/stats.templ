@@ -12,14 +12,6 @@ import (
 	"fmt"
 )
 
-templ statsSection(job string) {
-	<section
-		hx-get={ fmt.Sprintf("/stats/most-watched-person/%s", job) }
-		hx-trigger="load"
-		hx-swap="outerHTML"
-	></section>
-}
-
 type StatsProps struct {
 	AwardNominations        types.AwardPersonStat  `json:"awardNominations"`
 	AwardWins               types.AwardPersonStat  `json:"awardWins"`
@@ -146,11 +138,7 @@ templ Stats(props StatsProps) {
 							}
 						}
 					}
-					<section
-						hx-get="/stats/streaks"
-						hx-trigger="load"
-						hx-swap="outerHTML"
-					></section>
+					@section.Lazy("/stats/streaks")
 					@graph.Graph(graph.Props{
 						Bars:  props.WatchedByYear,
 						Title: "Watched by year",
@@ -189,16 +177,8 @@ templ Stats(props StatsProps) {
 						SelectedYear: "All",
 						Years:        append([]string{"All"}, props.Years...),
 					})
-					<section
-						hx-get="/stats/best-of-the-year"
-						hx-trigger="load"
-						hx-swap="outerHTML"
-					></section>
-					<section
-						hx-get="/stats/hot-takes"
-						hx-trigger="load"
-						hx-swap="outerHTML"
-					></section>
+					@section.Lazy("/stats/best-of-the-year")
+					@section.Lazy("/stats/hot-takes")
 					@MoviesByYear(MoviesByYearProps{
 						BestYear: props.BestYear,
 						Movies:   props.MoviesByYear,
@@ -227,50 +207,18 @@ templ Stats(props StatsProps) {
 						Year:  "All",
 						Years: append([]string{"All"}, props.Years...),
 					})
-					@statsSection("director")
-					@statsSection("writer")
-					@statsSection("composer")
-					@statsSection("producer")
-					<section
-						hx-get="/stats/highest-ranked-person"
-						hx-trigger="load"
-						hx-swap="outerHTML"
-					></section>
-					<section
-						hx-get="/stats/actor-director-pairs"
-						hx-trigger="load"
-						hx-swap="outerHTML"
-					></section>
-					<section
-						hx-get="/stats/own-productions"
-						hx-trigger="load"
-						hx-swap="outerHTML"
-					></section>
-					<section
-						hx-get="/genre/stats"
-						hx-trigger="load"
-						hx-swap="outerHTML"
-					></section>
-					<section
-						hx-get="/language/stats"
-						hx-trigger="load"
-						hx-swap="outerHTML"
-					></section>
-					<section
-						hx-get="/production-company/stats"
-						hx-trigger="load"
-						hx-swap="outerHTML"
-					></section>
-					<section
-						hx-get="/production-country/stats"
-						hx-trigger="load"
-						hx-swap="outerHTML"
-					></section>
-					<section
-						hx-get="/stats/seen-with"
-						hx-trigger="load"
-						hx-swap="outerHTML"
-					></section>
+					@section.Lazy("/stats/most-watched-person/director")
+					@section.Lazy("/stats/most-watched-person/writer")
+					@section.Lazy("/stats/most-watched-person/composer")
+					@section.Lazy("/stats/most-watched-person/producer")
+					@section.Lazy("/stats/highest-ranked-person")
+					@section.Lazy("/stats/actor-director-pairs")
+					@section.Lazy("/stats/own-productions")
+					@section.Lazy("/genre/stats")
+					@section.Lazy("/language/stats")
+					@section.Lazy("/production-company/stats")
+					@section.Lazy("/production-country/stats")
+					@section.Lazy("/stats/seen-with")
 				</div>
 			</div>
 		</div>

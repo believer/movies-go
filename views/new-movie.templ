@@ -9,6 +9,7 @@ import (
 	"believer/movies/components/list"
 	"believer/movies/components/movie"
 	"believer/movies/components/multi-select"
+	"believer/movies/components/section"
 	"believer/movies/components/textarea"
 	"believer/movies/types"
 )
@@ -94,7 +95,7 @@ templ NewMovie(props NewMovieProps) {
             `,
 					}) {
 						<div class="new-movie__selected-series" id="series_name"></div>
-						<div hx-get="/movie/new/series" hx-swap="outerHTML" hx-trigger="load"></div>
+						@section.Lazy("/movie/new/series")
 					}
 					@input.Number(input.NumberProps{
 						Name:  "number_in_series",
