@@ -465,7 +465,7 @@ func (h *StatsHandler) GetWilhelmScream(c *fiber.Ctx) error {
 }
 
 func (h *StatsHandler) GetSeenWith(c *fiber.Ctx) error {
-	items, err := h.repo.GetSeenWith()
+	items, err := h.repo.GetSeenWith(NewRequest(c).UserID())
 
 	if err != nil {
 		return err

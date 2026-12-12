@@ -556,6 +556,7 @@ func BenchmarkStats(b *testing.B) {
 		{name: "GetRatingsForYear", run: func() error { _, err := r.GetRatingsForYear(a.WatchYear, a.UserID); return err }},
 		{name: "GetBestOfTheYear", run: func() error { _, err := r.GetBestOfTheYear(a.UserID, a.WatchYear); return err }},
 		{name: "GetWilhelmMovies", run: func() error { _, err := r.GetWilhelmMovies(a.UserID, 0); return err }},
+		{name: "GetSeenWith", run: func() error { _, err := r.GetSeenWith(a.UserID); return err }},
 		{name: "GetHighestRankedPersonByJob", run: func() error {
 			_, err := r.GetHighestRankedPersonByJob(a.UserID, "cast")
 			return err
