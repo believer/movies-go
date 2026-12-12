@@ -316,3 +316,46 @@ func TestLookup(t *testing.T) {
 		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM movie`))
 	})
 }
+
+func TestLookupAll(t *testing.T) {
+	t.Run("finds each movie by ID, IMDb or TMDB ID in the order asked, without fetching", func(t *testing.T) {
+		in, fake, db := setup(t)
+
+		inceptionID, err := in.EnsureMovie(ByExternalID("tt1375666"), MovieOptions{})
+		require.NoError(t, err)
+
+		// Added second, so its ID is higher, and asked for first
+		var heatID int
+		require.NoError(t, db.Get(&heatID, `INSERT INTO movie (title, imdb_id, tmdb_id) VALUES ('Heat', 'tt0113277', 949) RETURNING id`))
+
+		ids, err := in.LookupAll([]MovieRef{
+			ByExternalID("949"),
+			ByExternalID("tt9999999"),
+			ByExternalID("tt1375666"),
+			ByID(inceptionID),
+			ByExternalID("27205"),
+			ByID(heatID + 1000),
+		})
+		require.NoError(t, err)
+
+		assert.Equal(t, []int{heatID, 0, inceptionID, inceptionID, inceptionID, 0}, ids)
+		assert.Equal(t, []string{"tt1375666"}, fake.Calls())
+	})
+
+	t.Run("returns no IDs for no movies", func(t *testing.T) {
+		in, _, _ := setup(t)
+
+		ids, err := in.LookupAll(nil)
+		require.NoError(t, err)
+
+		assert.Empty(t, ids)
+	})
+
+	t.Run("rejects an ID that is neither an IMDb nor a TMDB ID", func(t *testing.T) {
+		in, _, _ := setup(t)
+
+		_, err := in.LookupAll([]MovieRef{ByExternalID("inception")})
+
+		assert.EqualError(t, err, `"inception" is neither an IMDb nor a TMDB ID`)
+	})
+}

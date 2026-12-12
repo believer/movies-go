@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strconv"
 	"strings"
 
 	"github.com/jmoiron/sqlx"
@@ -235,6 +236,90 @@ func (i *Intake) Lookup(ref MovieRef) (int, error) {
 	}
 
 	return id, err
+}
+
+// LookupAll is Lookup for many movies in one query, so a long list costs one
+// round trip to the database rather than one per movie. It returns their IDs
+// in the order of refs, 0 for each one that isn't there.
+func (i *Intake) LookupAll(refs []MovieRef) ([]int, error) {
+	var ids, tmdbIDs []int64
+	var imdbIDs []string
+	// tmdbRefs holds the TMDB ID of each ref that has one, as a number,
+	// since 007 and 7 are the same movie
+	tmdbRefs := map[int]int64{}
+
+	for n, ref := range refs {
+		switch {
+		case ref.id != 0:
+			ids = append(ids, int64(ref.id))
+		case strings.HasPrefix(ref.external, "tt"):
+			imdbIDs = append(imdbIDs, ref.external)
+		case ref.external != "":
+			tmdbID, err := strconv.ParseInt(ref.external, 10, 32)
+
+			if err != nil {
+				return nil, fmt.Errorf("%q is neither an IMDb nor a TMDB ID", ref.external)
+			}
+
+			tmdbRefs[n] = tmdbID
+			tmdbIDs = append(tmdbIDs, tmdbID)
+		}
+	}
+
+	var rows []struct {
+		ID     int            `db:"id"`
+		ImdbID sql.NullString `db:"imdb_id"`
+		TmdbID sql.NullInt64  `db:"tmdb_id"`
+	}
+
+	err := i.db.Select(&rows, `
+SELECT
+    id,
+    imdb_id,
+    tmdb_id
+FROM
+    movie
+WHERE
+    id = ANY ($1)
+    OR imdb_id = ANY ($2)
+    OR tmdb_id = ANY ($3)`, pq.Array(ids), pq.Array(imdbIDs), pq.Array(tmdbIDs))
+
+	if err != nil {
+		return nil, err
+	}
+
+	byID := map[int]bool{}
+	byImdb := map[string]int{}
+	byTmdb := map[int64]int{}
+
+	for _, r := range rows {
+		byID[r.ID] = true
+
+		if r.ImdbID.Valid {
+			byImdb[r.ImdbID.String] = r.ID
+		}
+
+		if r.TmdbID.Valid {
+			byTmdb[r.TmdbID.Int64] = r.ID
+		}
+	}
+
+	found := make([]int, len(refs))
+
+	for n, ref := range refs {
+		switch {
+		case ref.id != 0:
+			if byID[ref.id] {
+				found[n] = ref.id
+			}
+		case strings.HasPrefix(ref.external, "tt"):
+			found[n] = byImdb[ref.external]
+		case ref.external != "":
+			found[n] = byTmdb[tmdbRefs[n]]
+		}
+	}
+
+	return found, nil
 }
 
 func (i *Intake) resolve(ref MovieRef) (pending, error) {
