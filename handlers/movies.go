@@ -342,16 +342,7 @@ func (h *MovieHandler) DeleteSeenMovie(c *fiber.Ctx) error {
 
 	InvalidateStatsCache(userID)
 
-	watchedAt, err := h.repo.SeenByUser(strconv.Itoa(movieId), userID)
-
-	if err != nil {
-		return err
-	}
-
-	return Render(c, movie.Watched(movie.WatchedProps{
-		WatchedAt: watchedAt,
-		ID:        movieId,
-	}))
+	return h.renderWatched(c, strconv.Itoa(movieId), userID)
 }
 
 func (h *MovieHandler) DeleteNowPlaying(c *fiber.Ctx) error {
@@ -363,11 +354,6 @@ func (h *MovieHandler) DeleteNowPlaying(c *fiber.Ctx) error {
 	}
 	userID := req.UserID()
 
-	movieSimple, err := h.repo.GetMovieTitleAndImdbID(movieIdStr)
-	if err != nil {
-		return err
-	}
-
 	err = h.repo.DeleteNowPlayingDirect(userID, movieId)
 	if err != nil {
 		return err
@@ -375,24 +361,28 @@ func (h *MovieHandler) DeleteNowPlaying(c *fiber.Ctx) error {
 
 	InvalidateStatsCache(userID)
 
-	watchedAt, err := h.repo.SeenByUser(movieIdStr, userID)
+	return h.renderWatched(c, movieIdStr, userID)
+}
+
+// renderWatched renders the movie's Watched section as the movie page shows
+// it, for the handlers that change it
+func (h *MovieHandler) renderWatched(c *fiber.Ctx, movieID string, userID string) error {
+	m, err := h.repo.GetByID(movieID, userID)
 	if err != nil {
 		return err
 	}
 
-	isInWatchlist, err := h.repo.IsWatchlisted(movieIdStr, userID)
+	watchedAt, err := h.repo.SeenByUser(movieID, userID)
 	if err != nil {
 		return err
 	}
 
-	return Render(c, movie.Watched(movie.WatchedProps{
-		WatchedAt:   watchedAt,
-		IsUnseen:    len(watchedAt) == 0,
-		InWatchlist: isInWatchlist,
-		ImdbId:      movieSimple.ImdbId,
-		ID:          movieId,
-		NowPlaying:  nil,
-	}))
+	isInWatchlist, err := h.repo.IsWatchlisted(movieID, userID)
+	if err != nil {
+		return err
+	}
+
+	return Render(c, movie.Watched(movie.NewWatchedProps(m, watchedAt, isInWatchlist)))
 }
 
 func (h *MovieHandler) GetSeenMovie(c *fiber.Ctx) error {

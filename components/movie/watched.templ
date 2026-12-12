@@ -29,6 +29,24 @@ type WatchedProps struct {
 	NowPlaying  *types.Movie
 }
 
+// NewWatchedProps returns the Watched section's props for movie m, with the
+// user's Watches of it and whether it's on their watchlist
+func NewWatchedProps(m types.Movie, watchedAt []WatchedAt, inWatchlist bool) WatchedProps {
+	p := WatchedProps{
+		WatchedAt:   watchedAt,
+		IsUnseen:    len(watchedAt) == 0,
+		InWatchlist: inWatchlist,
+		ImdbId:      m.ImdbId,
+		ID:          m.ID,
+	}
+
+	if m.NowPlaying {
+		p.NowPlaying = &m
+	}
+
+	return p
+}
+
 func itemsCount(watchedCount int, nowPlaying bool) int {
 	if nowPlaying {
 		return watchedCount + 1
