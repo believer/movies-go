@@ -2,27 +2,25 @@
 # builds with the Go that CI tests with
 ARG GO_VERSION
 
-# Install
-FROM golang:${GO_VERSION}-alpine AS install
+# Build
+FROM golang:${GO_VERSION}-alpine AS build
 
-COPY . /app
 WORKDIR /app
+
+# Download modules in a layer of their own, cached until go.mod or go.sum
+# changes
+COPY go.mod go.sum ./
 RUN go mod download && go mod verify
 
-# Build
-FROM golang:${GO_VERSION} AS build
-
-COPY --from=install /app /app
-WORKDIR /app
+COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -buildvcs=false -o movies
 
-# App
+# App. The binary embeds the migrations and the stylesheet sources, and templ
+# compiles the views into Go, so only public/ is read from disk
 FROM alpine:latest AS deploy
 
 WORKDIR /app
-COPY --from=build /app/db /app/db
 COPY --from=build /app/public /app/public
-COPY --from=build /app/views /app/views
 COPY --from=build /app/movies /app
 
 CMD ["/app/movies"]
