@@ -30,11 +30,6 @@ type Series struct {
 	ParentSeries ParentSeriesMult `db:"parent_series"`
 }
 
-// Link to series
-func (s Series) LinkToParent(id int) string {
-	return seriesLink(s.Name, id)
-}
-
 // AdminSeries is a series as the admin area manages it: its parents, its
 // child series and its own movies, without those of its child series.
 type AdminSeries struct {

@@ -85,17 +85,6 @@ func (a AwardMovieStat) LinkTo() string {
 	return fmt.Sprintf("/movie/%s-%d", slug.Make(a.Title), a.ID)
 }
 
-// Awards for person
-// ======================================================
-
-type GroupedAward struct {
-	Name     string `json:"name"`
-	Winner   bool   `json:"winner"`
-	Nominees Awards `json:"nominees"`
-}
-
-type GroupedAwards map[string]GroupedAward
-
 // Awards
 // ======================================================
 

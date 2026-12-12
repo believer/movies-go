@@ -75,8 +75,3 @@ type Persons []Person
 func (u *Persons) Scan(v any) error {
 	return scanJSON(v, u)
 }
-
-type Cast struct {
-	Job    string  `db:"job"`
-	Person Persons `db:"person"`
-}
