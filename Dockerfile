@@ -15,6 +15,10 @@ RUN go mod download && go mod verify
 COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -buildvcs=false -o movies
 
+# The commands in cmd, such as sync-lists, so make prod-sync runs them beside
+# the database. They embed the files they sync.
+RUN CGO_ENABLED=0 GOOS=linux go build -buildvcs=false -o bin/ ./cmd/...
+
 # App. The binary embeds the migrations and the stylesheet sources, and templ
 # compiles the views into Go, so only public/ is read from disk
 FROM alpine:latest AS deploy
@@ -22,5 +26,6 @@ FROM alpine:latest AS deploy
 WORKDIR /app
 COPY --from=build /app/public /app/public
 COPY --from=build /app/movies /app
+COPY --from=build /app/bin /app/bin
 
 CMD ["/app/movies"]
