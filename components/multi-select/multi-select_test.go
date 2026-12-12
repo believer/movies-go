@@ -30,8 +30,9 @@ func TestMultiSelect(t *testing.T) {
 	assert.Equal(t, "3", sel.AttrOr("size", ""))
 	assert.Equal(t, "Genres", doc.Find(`label[for="genres"]`).Text())
 
+	// An option's text names it, for screen readers too
 	selected := sel.Find("option[selected]").Map(func(_ int, s *goquery.Selection) string {
-		return s.AttrOr("label", "")
+		return s.Text()
 	})
 
 	assert.Equal(t, []string{"Action", "Sci-Fi"}, selected)

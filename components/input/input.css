@@ -89,3 +89,12 @@
     appearance: none;
   }
 }
+
+.input-inline-text {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding-inline: var(--spacing-2);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius, var(--spacing-1));
+}
