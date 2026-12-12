@@ -162,49 +162,6 @@ func SetupRoutes(app *fiber.App) {
 	// --------------------------
 	awardsGroup := app.Group("/awards")
 
-	// Updating awards twice per year (nominations and wins)
-	// - Update the CSV for award type
-	// - Uncomment the route for award type
-	// - Update year in awards file to only update new year
-	// - After testing locally, comment out the local DATABASE_URL
-	// - Run against production database
-
-	// awardsGroup.Get("/baftas", func(c *fiber.Ctx) error {
-	// 	tx := db.Client.MustBegin()
-	//
-	// 	if err := awards.AddBaftas(tx, ""); err != nil {
-	// 		tx.Rollback()
-	// 		return err
-	// 	}
-	//
-	// 	err := tx.Commit()
-	//
-	// 	if err != nil {
-	// 		err = tx.Rollback()
-	// 		return err
-	// 	}
-	//
-	// 	return c.SendStatus(200)
-	// })
-
-	// awardsGroup.Get("/oscars", func(c *fiber.Ctx) error {
-	// 	tx := db.Client.MustBegin()
-	//
-	// 	if err := awards.AddOscars(tx, ""); err != nil {
-	// 		tx.Rollback()
-	// 		return err
-	// 	}
-	//
-	// 	err := tx.Commit()
-	//
-	// 	if err != nil {
-	// 		err = tx.Rollback()
-	// 		return err
-	// 	}
-	//
-	// 	return c.SendStatus(200)
-	// })
-
 	awardsRepo := db.NewAwardsRepository(db.Client)
 	awardsHandler := h.NewAwardsHandler(awardsRepo)
 

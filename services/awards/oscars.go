@@ -18,6 +18,7 @@ var oscarPersonCategories = map[string]bool{
 }
 
 var oscars = ceremony{
+	name:      "Academy Awards",
 	file:      "oscars.csv",
 	awardType: "academy-award",
 	namesPeople: func(category string) bool {
@@ -32,5 +33,7 @@ func AddOscars(tx *sqlx.Tx, id string) error {
 		return nil
 	}
 
-	return oscars.add(tx, id)
+	_, err := oscars.add(tx, map[string]bool{id: true})
+
+	return err
 }

@@ -1,0 +1,38 @@
+# Awards
+
+The Academy Awards and BAFTAs live in two CSV files in `services/awards/`, embedded in the binary: `oscars.csv` and `baftas.csv`. Movie intake adds a movie's awards from them. `cmd/sync-awards` adds them to the movies already in the diary, after a ceremony's nominations or wins go into a file.
+
+## The files
+
+```
+Year,CanonicalCategory,Category,Film,FilmId,Nominees,Winner,Detail
+2023,MUSIC (Original Song),Music (Original Song),Barbie,tt1517268,"Billie Eilish, Finneas O'Connell",TRUE,What Was I Made For?
+```
+
+- A row per movie and category. `baftas.csv` has `Year,Category,Film,FilmId,Nominees,Winner`.
+- `FilmId` is the movie's IMDb ID. A row without one is never added: BAFTAs before 2022 have none.
+- `Year` is the movies' year for the Academy Awards (2025 for the ceremony in March 2026) and the ceremony's year for the BAFTAs (2026 for the ceremony in February 2026).
+- `Category` is the award's name. Copy it from the ceremony's earlier rows, since the Academy Award categories that name people are matched by name.
+- `Nominees` separates names with a comma and a space. An award that names people goes to each nominee among the movie's people: a person whose name contains the nominee's, ignoring case. A nominee who isn't among them gets no award.
+- `Winner` is `TRUE` for a win.
+- Academy Awards for acting, directing, cinematography, film editing, original score and writing name people. The rest go to the movie, and Original Song keeps the song from `Detail`. Every BAFTA names people, so Best Film goes to the producers among the movie's people.
+
+## Updating a file
+
+1. Add the ceremony's rows when the nominations are announced, and set `Winner` to `TRUE` on the winning rows after the ceremony.
+2. Dry-run the sync against a copy of the production backup, migrated by your checkout: `make bench-db` builds one and prints its name (`make db-up` loads the backup). The backup itself lacks any table production hasn't migrated to yet.
+
+   ```sh
+   DATABASE_URL='postgres://admin:password@localhost:5432/<bench db>?sslmode=disable' go run ./cmd/sync-awards -dry-run
+   ```
+
+   It adds the awards in a transaction it rolls back, so it writes nothing. It prints the database it runs against, then per ceremony how many of the file's rows have their movie in the database, and how many awards would be added and updated: `would change 0 added, 18 updated`, or `unchanged`. Paste the output into the PR.
+3. To see a real sync, run it again on the copy without `-dry-run`. A second run prints `unchanged` for both ceremonies.
+
+The maintainer runs the sync against production after the PR merges. Agents never point `DATABASE_URL` at production.
+
+## What a sync does
+
+- Reads the IMDb IDs of the movies in the database once, then adds the awards of every row whose `FilmId` is one of them, as movie intake does for one movie, in one transaction.
+- Updates an award's winner and person when they change, and leaves the rest untouched. Running it again changes nothing.
+- Never removes an award. Delete an award whose row left a file by hand.

@@ -54,11 +54,13 @@ var (
 	}
 )
 
-// Stored awards the CSVs overwrite: the song won, and Ryan Gosling didn't,
-// and his award gets his person ID
+// Stored awards the CSVs overwrite: the song won, Ryan Gosling didn't, and
+// Margot Robbie's award gets her person ID
 const (
-	staleOscar = `INSERT INTO award (name, imdb_id, winner, year, detail, type) VALUES ('Music (Original Song)', 'tt1517268', false, '2023', 'What Was I Made For?', 'academy-award')`
-	staleBafta = `INSERT INTO award (name, imdb_id, winner, year, person, type) VALUES ('Supporting Actor', 'tt1517268', true, '2023', 'Ryan Gosling', 'bafta')`
+	staleOscar  = `INSERT INTO award (name, imdb_id, winner, year, detail, type) VALUES ('Music (Original Song)', 'tt1517268', false, '2023', 'What Was I Made For?', 'academy-award')`
+	staleBaftas = `
+INSERT INTO award (name, imdb_id, winner, year, person, person_id, type)
+    VALUES ('Supporting Actor', 'tt1517268', true, '2023', 'Ryan Gosling', 2, 'bafta'), ('Leading Actress', 'tt1517268', false, '2023', 'Margot Robbie', NULL, 'bafta')`
 )
 
 // setup puts Barbie in the database with some of its nominees among its
@@ -162,7 +164,7 @@ func TestAddOscars(t *testing.T) {
 func TestAddBaftas(t *testing.T) {
 	t.Run("adds a movie's BAFTAs, naming people in every category", func(t *testing.T) {
 		db := setup(t)
-		exec(t, db, staleBafta)
+		exec(t, db, staleBaftas)
 
 		add(t, db, AddBaftas, barbie)
 
