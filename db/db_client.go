@@ -1,6 +1,7 @@
 package db
 
 import (
+	"errors"
 	"log/slog"
 	"os"
 	"time"
@@ -25,6 +26,13 @@ const (
 
 func InitializeConnection() error {
 	connectionString := os.Getenv("DATABASE_URL")
+
+	// lib/pq treats an empty connection string as localhost with SSL, so it
+	// would fail with an SSL error rather than say what's missing
+	if connectionString == "" {
+		return errors.New("DATABASE_URL isn't set")
+	}
+
 	db, err := sqlx.Connect("postgres", connectionString)
 	if err != nil {
 		return err
