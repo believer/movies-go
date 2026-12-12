@@ -50,6 +50,22 @@ func TestGetFeed(t *testing.T) {
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 	})
 
+	t.Run("a page below 1 shows the first page", func(t *testing.T) {
+		for _, page := range []string{"0", "-3"} {
+			feedRepo := mocks.NewMockFeedQuerier(t)
+			nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
+
+			feedRepo.On("GetFeedMovies", "user-123", 0).Return(types.Movies{{ID: 1, Title: "Inception"}}, nil)
+			nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
+
+			app := setupFeedApp(feedRepo, nowPlayingRepo)
+
+			resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/?page="+page, nil))
+			assert.NoError(t, err)
+			assert.Equal(t, http.StatusOK, resp.StatusCode, page)
+		}
+	})
+
 	t.Run("empty home feed shows now playing", func(t *testing.T) {
 		feedRepo := mocks.NewMockFeedQuerier(t)
 		nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
