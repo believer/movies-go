@@ -92,11 +92,6 @@ func (h *WatchlistHandler) GetWatchlistUnreleasedMovies(c *fiber.Ctx) error {
 
 func (h *WatchlistHandler) DeleteFromWatchlist(c *fiber.Ctx) error {
 	req := NewRequest(c)
-
-	if !req.IsAuthenticated() {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
-
 	err := h.repo.DeleteFromWatchlist(req.IDString(), req.UserID())
 
 	if err != nil {

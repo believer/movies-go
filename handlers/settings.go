@@ -22,10 +22,6 @@ func NewSettingsHandler(repo db.SettingsQuerier, admins db.AdminQuerier) *Settin
 func (h *SettingsHandler) Settings(c *fiber.Ctx) error {
 	req := NewRequest(c)
 
-	if !req.IsAuthenticated() {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
-
 	userId := req.UserID()
 	storedProviders, err := h.repo.GetWatchProviders(userId)
 
@@ -38,10 +34,6 @@ func (h *SettingsHandler) Settings(c *fiber.Ctx) error {
 
 func (h *SettingsHandler) SettingsWatchProviders(c *fiber.Ctx) error {
 	req := NewRequest(c)
-
-	if !req.IsAuthenticated() {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
 
 	userId := req.UserID()
 	formData := new(struct {

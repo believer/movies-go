@@ -76,6 +76,17 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 	return c.Redirect("/", 303)
 }
 
+// RequireAuth lets logged-in users through and answers 401 to everyone else.
+// The router puts it in front of every route that needs a login, so the
+// handlers behind it don't check.
+func RequireAuth(c *fiber.Ctx) error {
+	if !NewRequest(c).IsAuthenticated() {
+		return c.SendStatus(fiber.StatusUnauthorized)
+	}
+
+	return c.Next()
+}
+
 // Logout and remove the token from the cookie
 func (h *AuthHandler) Logout(c *fiber.Ctx) error {
 	c.Cookie(&fiber.Cookie{

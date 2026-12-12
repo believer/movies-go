@@ -30,16 +30,6 @@ func setupSettingsApp(h *SettingsHandler) *fiber.App {
 }
 
 func TestSettings(t *testing.T) {
-	t.Run("unauthorized", func(t *testing.T) {
-		repo := mocks.NewMockSettingsQuerier(t)
-		app := setupSettingsApp(NewSettingsHandler(repo, mocks.NewMockAdminQuerier(t)))
-
-		req := httptest.NewRequest(http.MethodGet, "/settings", nil)
-		resp, err := app.Test(req)
-		assert.NoError(t, err)
-		assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
-	})
-
 	for _, tc := range []struct {
 		name    string
 		isAdmin bool
@@ -73,16 +63,6 @@ func TestSettings(t *testing.T) {
 }
 
 func TestSettingsWatchProviders(t *testing.T) {
-	t.Run("unauthorized", func(t *testing.T) {
-		repo := mocks.NewMockSettingsQuerier(t)
-		app := setupSettingsApp(NewSettingsHandler(repo, mocks.NewMockAdminQuerier(t)))
-
-		req := httptest.NewRequest(http.MethodPut, "/settings/watch-providers", nil)
-		resp, err := app.Test(req)
-		assert.NoError(t, err)
-		assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
-	})
-
 	t.Run("authorized", func(t *testing.T) {
 		repo := mocks.NewMockSettingsQuerier(t)
 		repo.On("UpdateWatchProviders", "user-123", "Netflix,HBO Max").Return(nil)

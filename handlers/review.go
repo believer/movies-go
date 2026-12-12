@@ -20,25 +20,15 @@ func NewReviewHandler(repo db.ReviewQuerier) *ReviewHandler {
 
 func (h *ReviewHandler) AddMovieReview(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	isAuth := req.IsAuthenticated()
 	movieID := req.Query("movieId")
-
-	if !isAuth {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
 
 	return Render(c, review.AddReview(movieID))
 }
 
 func (h *ReviewHandler) InsertMovieReview(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	isAuth := req.IsAuthenticated()
 	movieID := req.QueryInt("movieId")
 	userID := req.UserID()
-
-	if !isAuth {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
 
 	data := new(struct {
 		IsPrivate bool   `form:"review_private"`
@@ -61,14 +51,9 @@ func (h *ReviewHandler) InsertMovieReview(c *fiber.Ctx) error {
 
 func (h *ReviewHandler) EditMovieReview(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	isAuth := req.IsAuthenticated()
 	movieID := req.QueryInt("movieId")
-
-	if !isAuth {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
-
 	id := req.Params("id")
+
 	reviewData, err := h.repo.GetReviewByID(id, req.UserID())
 	if errors.Is(err, sql.ErrNoRows) {
 		return c.SendStatus(fiber.StatusNotFound)
@@ -85,11 +70,6 @@ func (h *ReviewHandler) UpdateMovieReview(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	movieID := req.QueryInt("movieId")
 	id := req.Params("id")
-	isAuth := req.IsAuthenticated()
-
-	if !isAuth {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
 
 	data := new(struct {
 		Review          string `form:"review"`
@@ -119,12 +99,7 @@ func (h *ReviewHandler) UpdateMovieReview(c *fiber.Ctx) error {
 func (h *ReviewHandler) DeleteMovieReview(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	id := req.Params("id")
-	isAuth := req.IsAuthenticated()
 	movieID := req.QueryInt("movieId")
-
-	if !isAuth {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
 
 	err := h.repo.DeleteReview(id, req.UserID())
 	if errors.Is(err, sql.ErrNoRows) {

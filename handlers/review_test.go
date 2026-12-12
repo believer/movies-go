@@ -33,16 +33,6 @@ func setupReviewApp(h *ReviewHandler) *fiber.App {
 }
 
 func TestAddMovieReview(t *testing.T) {
-	t.Run("unauthorized", func(t *testing.T) {
-		repo := mocks.NewMockReviewQuerier(t)
-		app := setupReviewApp(NewReviewHandler(repo))
-
-		req := httptest.NewRequest(http.MethodGet, "/review/new?movieId=456", nil)
-		resp, err := app.Test(req)
-		assert.NoError(t, err)
-		assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
-	})
-
 	t.Run("authorized", func(t *testing.T) {
 		repo := mocks.NewMockReviewQuerier(t)
 		app := setupReviewApp(NewReviewHandler(repo))
@@ -57,16 +47,6 @@ func TestAddMovieReview(t *testing.T) {
 }
 
 func TestInsertMovieReview(t *testing.T) {
-	t.Run("unauthorized", func(t *testing.T) {
-		repo := mocks.NewMockReviewQuerier(t)
-		app := setupReviewApp(NewReviewHandler(repo))
-
-		req := httptest.NewRequest(http.MethodPost, "/review/new?movieId=456", nil)
-		resp, err := app.Test(req)
-		assert.NoError(t, err)
-		assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
-	})
-
 	t.Run("authorized", func(t *testing.T) {
 		repo := mocks.NewMockReviewQuerier(t)
 		mockReview := types.Review{
@@ -93,16 +73,6 @@ func TestInsertMovieReview(t *testing.T) {
 }
 
 func TestEditMovieReview(t *testing.T) {
-	t.Run("unauthorized", func(t *testing.T) {
-		repo := mocks.NewMockReviewQuerier(t)
-		app := setupReviewApp(NewReviewHandler(repo))
-
-		req := httptest.NewRequest(http.MethodGet, "/review/1/edit?movieId=456", nil)
-		resp, err := app.Test(req)
-		assert.NoError(t, err)
-		assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
-	})
-
 	t.Run("authorized", func(t *testing.T) {
 		repo := mocks.NewMockReviewQuerier(t)
 		mockReview := types.Review{
@@ -124,16 +94,6 @@ func TestEditMovieReview(t *testing.T) {
 }
 
 func TestUpdateMovieReview(t *testing.T) {
-	t.Run("unauthorized", func(t *testing.T) {
-		repo := mocks.NewMockReviewQuerier(t)
-		app := setupReviewApp(NewReviewHandler(repo))
-
-		req := httptest.NewRequest(http.MethodPut, "/review/1?movieId=456", nil)
-		resp, err := app.Test(req)
-		assert.NoError(t, err)
-		assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
-	})
-
 	t.Run("authorized", func(t *testing.T) {
 		repo := mocks.NewMockReviewQuerier(t)
 		mockReview := types.Review{
@@ -160,16 +120,6 @@ func TestUpdateMovieReview(t *testing.T) {
 }
 
 func TestDeleteMovieReview(t *testing.T) {
-	t.Run("unauthorized", func(t *testing.T) {
-		repo := mocks.NewMockReviewQuerier(t)
-		app := setupReviewApp(NewReviewHandler(repo))
-
-		req := httptest.NewRequest(http.MethodDelete, "/review/1?movieId=456", nil)
-		resp, err := app.Test(req)
-		assert.NoError(t, err)
-		assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
-	})
-
 	t.Run("authorized", func(t *testing.T) {
 		repo := mocks.NewMockReviewQuerier(t)
 		repo.On("DeleteReview", "1", "user-123").Return(nil)

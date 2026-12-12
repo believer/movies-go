@@ -196,12 +196,6 @@ func (h *MovieHandler) GetMovieNew(c *fiber.Ctx) error {
 }
 
 func (h *MovieHandler) GetMovieNewSeries(c *fiber.Ctx) error {
-	req := NewRequest(c)
-
-	if !req.IsAuthenticated() {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
-
 	options, err := h.repo.GetAllSeries()
 
 	if err != nil {
@@ -214,10 +208,6 @@ func (h *MovieHandler) GetMovieNewSeries(c *fiber.Ctx) error {
 // Handle adding a movie
 func (h *MovieHandler) PostMovieNew(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	if !req.IsAuthenticated() {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
-
 	data := new(struct {
 		DryRun           bool     `form:"dry_run"`
 		HasWilhelmScream bool     `form:"wilhelm_scream"`
@@ -323,15 +313,10 @@ func (h *MovieHandler) DeleteSeenMovie(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	movieId, err := req.ParamsInt("id")
 	seenId := req.Params("seenId")
-	isAuth := req.IsAuthenticated()
 	userID := req.UserID()
 
 	if err != nil {
 		return err
-	}
-
-	if !isAuth {
-		return c.SendStatus(fiber.StatusUnauthorized)
 	}
 
 	tx, err := h.repo.Begin()
@@ -376,12 +361,7 @@ func (h *MovieHandler) DeleteNowPlaying(c *fiber.Ctx) error {
 	if err != nil {
 		return err
 	}
-	isAuth := req.IsAuthenticated()
 	userID := req.UserID()
-
-	if !isAuth {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
 
 	movieSimple, err := h.repo.GetMovieTitleAndImdbID(movieIdStr)
 	if err != nil {
@@ -421,10 +401,6 @@ func (h *MovieHandler) GetSeenMovie(c *fiber.Ctx) error {
 	seenId := req.Params("seenId")
 	userId := req.UserID()
 
-	if !req.IsAuthenticated() {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
-
 	if err != nil {
 		return err
 	}
@@ -457,15 +433,10 @@ func (h *MovieHandler) UpdateSeenMovie(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	movieId, err := req.ParamsInt("id")
 	seenID := req.Params("seenId")
-	isAuth := req.IsAuthenticated()
 	userID := req.UserID()
 
 	if err != nil {
 		return err
-	}
-
-	if !isAuth {
-		return c.SendStatus(fiber.StatusUnauthorized)
 	}
 
 	// Parse form data and watched at time
@@ -499,13 +470,8 @@ func (h *MovieHandler) UpdateSeenMovie(c *fiber.Ctx) error {
 
 func (h *MovieHandler) CreateSeenMovie(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	isAuth := req.IsAuthenticated()
 	userID := req.UserID()
 	movieId := req.Params("id")
-
-	if !isAuth {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
 
 	id, err := strconv.Atoi(movieId)
 
@@ -533,10 +499,6 @@ func (h *MovieHandler) CreateSeenMovie(c *fiber.Ctx) error {
 func (h *MovieHandler) HandleSearch(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	query := req.Query("search")
-
-	if !req.IsAuthenticated() {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
 
 	if query == "" {
 		return Render(c, views.MovieSearch([]tmdb.SearchResult{}))
@@ -566,16 +528,11 @@ func (h *MovieHandler) HandleSearch(c *fiber.Ctx) error {
 
 func (h *MovieHandler) DeleteRating(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	isAuth := req.IsAuthenticated()
 	movieId, err := req.ParamsInt("id")
 	userId := req.UserID()
 
 	if err != nil {
 		return err
-	}
-
-	if !isAuth {
-		return c.SendStatus(fiber.StatusUnauthorized)
 	}
 
 	tx, err := h.repo.Begin()
@@ -604,16 +561,11 @@ func (h *MovieHandler) DeleteRating(c *fiber.Ctx) error {
 
 func (h *MovieHandler) GetRating(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	isAuth := req.IsAuthenticated()
 	movieId, err := req.ParamsInt("id")
 	currentRating := req.QueryInt("rating")
 
 	if err != nil {
 		return err
-	}
-
-	if !isAuth {
-		return c.SendStatus(fiber.StatusUnauthorized)
 	}
 
 	return Render(c, rating.EditRating(rating.EditRatingProps{
@@ -624,15 +576,10 @@ func (h *MovieHandler) GetRating(c *fiber.Ctx) error {
 
 func (h *MovieHandler) GetEditRating(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	isAuth := req.IsAuthenticated()
 	movieId, err := req.ParamsInt("id")
 
 	if err != nil {
 		return err
-	}
-
-	if !isAuth {
-		return c.SendStatus(fiber.StatusUnauthorized)
 	}
 
 	return Render(c, rating.AddRatingForm(rating.AddRatingProps{
@@ -642,16 +589,11 @@ func (h *MovieHandler) GetEditRating(c *fiber.Ctx) error {
 
 func (h *MovieHandler) PostRating(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	isAuth := req.IsAuthenticated()
 	movieId, err := req.ParamsInt("id")
 	userId := req.UserID()
 
 	if err != nil {
 		return err
-	}
-
-	if !isAuth {
-		return c.SendStatus(fiber.StatusUnauthorized)
 	}
 
 	data := new(struct {
@@ -697,16 +639,11 @@ func (h *MovieHandler) PostRating(c *fiber.Ctx) error {
 
 func (h *MovieHandler) UpdateRating(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	isAuth := req.IsAuthenticated()
 	movieId, err := req.ParamsInt("id")
 	userId := req.UserID()
 
 	if err != nil {
 		return err
-	}
-
-	if !isAuth {
-		return c.SendStatus(fiber.StatusUnauthorized)
 	}
 
 	data := new(struct {
@@ -796,10 +733,6 @@ func (h *MovieHandler) WatchProviders(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	id := req.MovieID()
 	userID := req.UserID()
-
-	if !req.IsAuthenticated() {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
 
 	storedProviders, err := h.repo.GetUserWatchProviders(userID)
 
@@ -907,10 +840,6 @@ type Progress struct {
 func (h *MovieHandler) PlaybackProgress(c *fiber.Ctx) error {
 	var data Progress
 	req := NewRequest(c)
-
-	if !req.IsAuthenticated() {
-		return c.SendStatus(fiber.StatusUnauthorized)
-	}
 
 	if err := c.BodyParser(&data); err != nil {
 		return err
