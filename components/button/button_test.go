@@ -1,93 +1,50 @@
 package button
 
 import (
-	"bytes"
-	"context"
+	"believer/movies/components/componenttest"
 	"testing"
 
 	"github.com/PuerkitoBio/goquery"
 	"github.com/a-h/templ"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
-func setup(props Props) (*goquery.Document, error) {
-	var buf bytes.Buffer
+func render(t *testing.T, props ...Props) *goquery.Selection {
+	t.Helper()
 
-	// Add child
-	child := templ.Raw("Save changes")
-	ctx := templ.WithChildren(context.Background(), child)
+	btn := componenttest.Render(t, Button(props...), componenttest.Text("Save changes")).Find("button")
+	require.Equal(t, 1, btn.Length())
 
-	_ = Button(props).Render(ctx, &buf)
-
-	return goquery.NewDocumentFromReader(&buf)
+	return btn
 }
 
-func TestButton_Primary(t *testing.T) {
-	doc, err := setup(Props{})
-	if err != nil {
-		t.Fatal(err)
-	}
+func TestButton(t *testing.T) {
+	t.Run("defaults to a primary button that doesn't submit", func(t *testing.T) {
+		btn := render(t)
 
-	btn := doc.Find("button[type='button']")
+		assert.True(t, btn.HasClass("button"))
+		assert.False(t, btn.HasClass("secondary"))
+		assert.Equal(t, "button", btn.AttrOr("type", ""))
+		assert.Equal(t, "Save changes", btn.Find(".content").Text())
+		// Hidden until a request runs
+		assert.Equal(t, "Sending...", btn.Find(".loading").Text())
+	})
 
-	hasBtnClass := btn.HasClass("button")
-	isSecondary := btn.HasClass("secondary")
+	t.Run("secondary", func(t *testing.T) {
+		btn := render(t, Props{Rank: Secondary})
 
-	if !hasBtnClass {
-		t.Error("missing button class")
-	}
+		assert.True(t, btn.HasClass("button"))
+		assert.True(t, btn.HasClass("secondary"))
+	})
 
-	if isSecondary {
-		t.Error("button is not primary")
-	}
+	t.Run("submit", func(t *testing.T) {
+		assert.Equal(t, "submit", render(t, Props{Type: TypeSubmit}).AttrOr("type", ""))
+	})
 
-	// Only render one button
-	if btn.Length() != 1 {
-		t.Fatalf("expected exactly one button, got %d", btn.Length())
-	}
+	t.Run("adds its attributes", func(t *testing.T) {
+		btn := render(t, Props{Attrs: templ.Attributes{"hx-delete": "/movie/1/rating"}})
 
-	// Loading text is alwayas present, but hidden
-	if btn.Find(".loading").Text() != "Sending..." {
-		t.Error("expected loading text")
-	}
-}
-
-func TestButton_Secondary(t *testing.T) {
-	doc, err := setup(Props{Rank: Secondary})
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	btn := doc.Find("button[type='button']")
-
-	if !btn.HasClass("secondary") {
-		t.Error("expected secondary class")
-	}
-}
-
-func TestButton_Submit(t *testing.T) {
-	doc, err := setup(Props{Type: TypeSubmit})
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	btn := doc.Find("button[type='submit']")
-
-	if btn.Length() != 1 {
-		t.Fatalf("expected exactly one button, got %d", btn.Length())
-	}
-}
-
-func TestButton_CustomAttributes(t *testing.T) {
-	doc, err := setup(Props{Attrs: templ.Attributes{
-		"data-testid": "hello",
-	}})
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	btn := doc.Find("button[type='button']")
-
-	if val, ok := btn.Attr("data-testid"); !ok || val != "hello" {
-		t.Fatalf("expected exactly one button, got %d", btn.Length())
-	}
+		assert.Equal(t, "/movie/1/rating", btn.AttrOr("hx-delete", ""))
+	})
 }

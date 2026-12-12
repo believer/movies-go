@@ -85,7 +85,7 @@ templ Watched(props WatchedProps) {
 								Currently watching
 							</div>
 							<div class="watched__secondary">
-								{ props.NowPlaying.PositionFormatted() } ({ fmt.Sprintf("%.0f", (props.NowPlaying.Position / float64(props.NowPlaying.Runtime)) * 100) }%)
+								{ props.NowPlaying.PositionFormatted() } ({ props.NowPlaying.PositionPercent() })
 							</div>
 						</div>
 						@auth.IsAuthenticated() {
