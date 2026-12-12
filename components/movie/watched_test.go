@@ -68,7 +68,7 @@ func TestNewWatchedProps(t *testing.T) {
 func TestWatched(t *testing.T) {
 	t.Run("lists the Watches with who they were with", func(t *testing.T) {
 		w := watches(2)
-		w[1].SeenWith = []string{"Alice", "Bob"}
+		w[1].Friends = types.WatchFriends{{Name: "Alice"}, {ID: 3, Name: "Bob"}}
 
 		section := renderWatched(t, NewWatchedProps(inception, w, false))
 
@@ -82,7 +82,23 @@ func TestWatched(t *testing.T) {
 		assert.Equal(t, "2024-05-01 20:30 (Wednesday)", first.AttrOr("title", ""))
 		assert.Equal(t, "May 01, 2024", text(first))
 		assert.Zero(t, items.First().Find(".watched__secondary").Length())
-		assert.Equal(t, "Alice, Bob", text(items.Last().Find(".watched__secondary")))
+		// The raw text, so stray whitespace shows
+		assert.Equal(t, "Alice, Bob", items.Last().Find(".watched__secondary").Text())
+		// A linked Friend's Profile needs a login
+		assert.Zero(t, section.Find(".watched__secondary a").Length())
+	})
+
+	t.Run("a logged-in user follows a linked Friend to their Profile", func(t *testing.T) {
+		w := watches(1)
+		w[0].Friends = types.WatchFriends{{Name: "Alice"}, {ID: 3, Name: "Bob"}}
+
+		section := renderWatched(t, NewWatchedProps(inception, w, false), componenttest.LoggedIn())
+
+		links := section.Find(".watched__secondary a")
+		require.Equal(t, 1, links.Length())
+		assert.Equal(t, "/friend/bob-3", links.AttrOr("href", ""))
+		assert.Equal(t, "Bob", text(links))
+		assert.Equal(t, "Alice, Bob", section.Find(".watched__secondary").Text())
 	})
 
 	t.Run("a logged-out user can't change them", func(t *testing.T) {

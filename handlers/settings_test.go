@@ -107,7 +107,8 @@ func TestSettings(t *testing.T) {
 
 			// A linked or asked Friend says so, and only the others can be
 			// picked to link
-			assert.Contains(t, body, "Linked to sam")
+			assert.Contains(t, body, "Linked to <a")
+			assert.Contains(t, body, `href="/friend/sam-8">sam</a>`)
 			assert.Contains(t, body, "Asked kim")
 			assert.Contains(t, body, `hx-confirm="Unlink Sam from sam?"`)
 			assert.Contains(t, body, `<option value="7">Alex</option>`)

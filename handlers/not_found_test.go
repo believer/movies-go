@@ -119,6 +119,25 @@ func TestMissingPagesAnswerNotFound(t *testing.T) {
 				return NewListHandler(repo).GetListById
 			},
 		},
+		{
+			// Another user's Friend, or one not linked both ways
+			name:  "friend profile",
+			route: "/friend/:id",
+			path:  "/friend/robin-999",
+			handler: func(t *testing.T) fiber.Handler {
+				repo := mocks.NewMockProfileQuerier(t)
+				repo.On("GetProfile", 999, "user-123").Return(types.Profile{}, sql.ErrNoRows)
+				return NewProfileHandler(repo).GetProfile
+			},
+		},
+		{
+			name:  "friend profile with an ID that isn't a number",
+			route: "/friend/:id",
+			path:  "/friend/robin",
+			handler: func(t *testing.T) fiber.Handler {
+				return NewProfileHandler(mocks.NewMockProfileQuerier(t)).GetProfile
+			},
+		},
 	}
 
 	for _, tt := range tests {

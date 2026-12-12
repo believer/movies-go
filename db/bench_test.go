@@ -605,6 +605,56 @@ LIMIT 1`, a.UserID)
 	})
 }
 
+func BenchmarkProfile(b *testing.B) {
+	db, a := benchDB(b)
+	r := NewProfileRepository(db)
+
+	// The user links a Friend of their own with the user with the next most
+	// Watches, both ways, for the length of the benchmark
+	var other struct {
+		ID       int    `db:"id"`
+		Username string `db:"username"`
+	}
+
+	err := db.Get(&other, `
+SELECT u.id, u.username
+FROM "user" u
+    INNER JOIN seen s ON s.user_id = u.id
+WHERE u.id != $1
+GROUP BY u.id
+ORDER BY count(*) DESC, u.id
+LIMIT 1`, a.UserID)
+
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	var friendID int
+
+	err = db.Get(&friendID, `
+INSERT INTO friend (user_id, name, link_username, linked_user_id)
+SELECT $1, 'Benchmark profile', $2, $3
+RETURNING id`, a.UserID, other.Username, other.ID)
+
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	benchExec(b, db, `
+INSERT INTO friend (user_id, name, link_username, linked_user_id)
+SELECT $1, 'Benchmark profile', username, id FROM "user" WHERE id = $2`, other.ID, a.UserID)
+
+	b.Cleanup(func() {
+		benchExec(b, db, `DELETE FROM friend WHERE name = 'Benchmark profile' AND user_id IN ($1, $2)`, a.UserID, other.ID)
+	})
+
+	runBench(b, []benchCase{
+		{name: "GetProfile", run: func() error { _, err := r.GetProfile(friendID, a.UserID); return err }},
+		{name: "GetProfileWatches", run: func() error { _, err := r.GetProfileWatches(friendID, a.UserID); return err }},
+		{name: "GetProfileGenres", run: func() error { _, err := r.GetProfileGenres(friendID, a.UserID); return err }},
+	})
+}
+
 func BenchmarkSeries(b *testing.B) {
 	db, a := benchDB(b)
 	r := NewSeriesRepository(db)

@@ -1,6 +1,14 @@
+import type { Browser, Page } from "@playwright/test"
 import { baseURL } from "./env"
-import { createUser, expect, logWatch, mintToken, test } from "./fixtures"
-import { interstellar } from "./seed"
+import {
+	createUser,
+	expect,
+	logWatch,
+	mintToken,
+	test,
+	type User,
+} from "./fixtures"
+import { inception, interstellar } from "./seed"
 
 test("a user adds, renames and deletes a Friend", async ({ page, user: _ }) => {
 	await page.goto("/settings")
@@ -56,15 +64,18 @@ test("a Watch adds Friends by name", async ({ page, user }) => {
 	)
 })
 
-test("two users link a Friend, and either side unlinks both", async ({
-	page,
-	user,
-	browser,
-}) => {
-	const other = await createUser()
-
+/* Links the user's new Friend, called name, with the other user: asks in
+ * Settings, then accepts in the other user's Inbox. Returns the other user's
+ * page. */
+async function linkFriend(
+	page: Page,
+	browser: Browser,
+	user: User,
+	other: User,
+	name: string
+): Promise<Page> {
 	await page.goto("/settings")
-	await page.getByLabel("New friend").fill("Robin")
+	await page.getByLabel("New friend").fill(name)
 	await page.getByRole("button", { name: "Add friend" }).click()
 	await page.getByLabel("Their username").fill(other.username)
 	await page.getByRole("button", { name: "Ask to link" }).click()
@@ -73,11 +84,7 @@ test("two users link a Friend, and either side unlinks both", async ({
 	// The request waits in the other user's Inbox, not the asking user's
 	await expect(page.getByRole("link", { name: /^Inbox/ })).toHaveCount(0)
 
-	const otherContext = await browser.newContext()
-	await otherContext.addCookies([
-		{ name: "token", value: mintToken(other.id), url: baseURL },
-	])
-	const otherPage = await otherContext.newPage()
+	const otherPage = await loggedIn(browser, other)
 
 	await otherPage.goto("/")
 	await otherPage.getByRole("link", { name: "Inbox, 1 waiting" }).click()
@@ -88,6 +95,28 @@ test("two users link a Friend, and either side unlinks both", async ({
 	).toBeVisible()
 	await otherPage.getByRole("button", { name: "Accept" }).click()
 	await expect(otherPage.getByText("Nothing waiting")).toBeVisible()
+
+	return otherPage
+}
+
+/* A page in a browser context of its own, logged in as the user */
+async function loggedIn(browser: Browser, user: User): Promise<Page> {
+	const context = await browser.newContext()
+
+	await context.addCookies([
+		{ name: "token", value: mintToken(user.id), url: baseURL },
+	])
+
+	return context.newPage()
+}
+
+test("two users link a Friend, and either side unlinks both", async ({
+	page,
+	user,
+	browser,
+}) => {
+	const other = await createUser()
+	const otherPage = await linkFriend(page, browser, user, other, "Robin")
 
 	// Accepting gives the other user a linked Friend too
 	await otherPage.goto("/settings")
@@ -103,5 +132,39 @@ test("two users link a Friend, and either side unlinks both", async ({
 	await otherPage.goto("/settings")
 	await expect(otherPage.getByText("Linked to")).toHaveCount(0)
 
-	await otherContext.close()
+	await otherPage.context().close()
+})
+
+test("a Watch links a linked Friend to their Profile, which only the user sees", async ({
+	page,
+	user,
+	browser,
+}) => {
+	const other = await createUser()
+	const otherPage = await linkFriend(page, browser, user, other, "Robin")
+	await otherPage.context().close()
+
+	await logWatch(other, inception, "2018-05-04 20:00")
+	await logWatch(user, interstellar, "2018-06-01 20:00")
+
+	await page.goto(interstellar.path)
+	await page.getByRole("link", { name: "Edit" }).click()
+	await page
+		.getByLabel("Friend", { exact: true })
+		.selectOption({ label: "Robin" })
+	await page.getByRole("button", { name: "Update watch" }).click()
+
+	await page.getByRole("link", { name: "Robin" }).click()
+	await expect(page.getByRole("heading", { level: 1 })).toContainText("Robin")
+	await expect(page.getByLabel("Watches together")).toHaveText("1")
+	await expect(page.getByLabel("Movies", { exact: true })).toHaveText("1")
+	await expect(page.getByRole("link", { name: "Inception" })).toBeVisible()
+
+	const stranger = await loggedIn(browser, await createUser())
+	await stranger.goto(page.url())
+	await expect(stranger.getByRole("heading", { level: 1 })).toHaveText(
+		"Not found"
+	)
+	await expect(stranger.getByRole("link", { name: "Inception" })).toHaveCount(0)
+	await stranger.context().close()
 })

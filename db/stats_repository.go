@@ -545,17 +545,22 @@ func (r *StatsRepository) GetSeenWith(userID string) ([]types.ListItem, error) {
 	err := r.db.Select(&items, `
 SELECT
     f.name,
-    COUNT(*)
+    COALESCE(lf.id::text, '') AS id,
+    COUNT(*) AS count
 FROM
     seen s
     INNER JOIN seen_with sw ON sw.seen_id = s.id
     INNER JOIN friend f ON f.id = sw.friend_id
+    -- A Friend linked both ways links to their Profile
+    LEFT JOIN linked_friend lf ON lf.id = f.id
 WHERE
     s.user_id = $1
 GROUP BY
-    f.id
+    f.id,
+    lf.id
 ORDER BY
-    2 DESC
+    count DESC,
+    f.id
 `, userID)
 	return items, err
 }

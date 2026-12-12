@@ -464,14 +464,23 @@ func (h *StatsHandler) GetWilhelmScream(c *fiber.Ctx) error {
 }
 
 func (h *StatsHandler) GetSeenWith(c *fiber.Ctx) error {
-	items, err := h.repo.GetSeenWith(NewRequest(c).UserID())
+	req := NewRequest(c)
+	items, err := h.repo.GetSeenWith(req.UserID())
 
 	if err != nil {
 		return err
 	}
 
+	// A linked Friend links to their Profile, which needs a login
+	root := ""
+
+	if req.IsAuthenticated() {
+		root = "friend"
+	}
+
 	return Render(c, views.StatsSection(views.StatsSectionProps{
 		Data:  items,
+		Root:  root,
 		Title: "Seen with",
 	}))
 }
