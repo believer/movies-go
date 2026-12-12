@@ -11,7 +11,7 @@ PROXY_PORT ?= 7331
 # Override PORT and PROXY_PORT to run beside another checkout, e.g.
 # make dev PORT=8099 PROXY_PORT=7399. A change to any watched file restarts
 # --cmd, which rebuilds the embedded stylesheet and works out its hash again.
-# A worktree has no .env: copy .env and .env.local from the main checkout.
+# A worktree has no .env: run make worktree-env first.
 # make check (and so make verify) regenerates the templ files outside watch
 # mode, which leaves a running make dev failing every render: restart it.
 dev:
@@ -22,6 +22,19 @@ dev:
 		--watch-pattern='.+\.(css|go|sql|templ)$$' \
 		--ignore-pattern='playwright-report' \
 		--cmd='go run .'
+
+# The main checkout, the first in git worktree list
+MAIN_CHECKOUT = $(shell git worktree list --porcelain | sed -n '1s/^worktree //p')
+
+# Copy .env and .env.local from the main checkout, then point DATABASE_URL at
+# postgres_local's movies: .env's is production, and .env.local's wins
+.PHONY: worktree-env
+worktree-env:
+	@test "$(MAIN_CHECKOUT)" != "$(CURDIR)" || { echo "❌ Run it in a worktree: the main checkout has its own .env"; exit 1; }
+	@cp "$(MAIN_CHECKOUT)/.env" .env
+	@cp "$(MAIN_CHECKOUT)/.env.local" .env.local 2>/dev/null || true
+	@printf '\nDATABASE_URL=postgres://admin:password@localhost:5432/movies?sslmode=disable\n' >> .env.local
+	@echo "\033[0;32m(✓)\033[0;37m Copied .env, with DATABASE_URL on postgres_local's movies"
 
 # Runs psql in the postgres_test container. Override it to reach another
 # server, e.g. make e2e-db PSQL="psql -h localhost -U admin", and the
