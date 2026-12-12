@@ -9,3 +9,10 @@
     margin-block-end: var(--spacing-6);
   }
 }
+
+/* Who a Friend is linked to, or was asked to be */
+.settings-friends__link {
+  font-size: var(--text-sm);
+  color: var(--color-content-secondary);
+  white-space: nowrap;
+}

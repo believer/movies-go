@@ -89,7 +89,8 @@ func TestSettings(t *testing.T) {
 			st.friends.On("GetFriends", "user-123").Return([]types.Friend{
 				{ID: 7, Name: "Alex"},
 				robin,
-				{ID: 8, Name: "Sam", Watches: 1},
+				{ID: 8, Name: "Sam", Watches: 1, Username: "sam", Linked: true},
+				{ID: 9, Name: "Kim", Username: "kim"},
 			}, nil)
 
 			resp, body := st.request(t, http.MethodGet, "/settings", nil)
@@ -103,6 +104,15 @@ func TestSettings(t *testing.T) {
 			assert.Contains(t, body, `hx-confirm="Delete Alex?"`)
 			assert.Contains(t, body, `hx-confirm="Delete Robin? 2 Watches will no longer list them."`)
 			assert.Contains(t, body, `hx-confirm="Delete Sam? 1 Watch will no longer list them."`)
+
+			// A linked or asked Friend says so, and only the others can be
+			// picked to link
+			assert.Contains(t, body, "Linked to sam")
+			assert.Contains(t, body, "Asked kim")
+			assert.Contains(t, body, `hx-confirm="Unlink Sam from sam?"`)
+			assert.Contains(t, body, `<option value="7">Alex</option>`)
+			assert.NotContains(t, body, `<option value="8">`)
+			assert.NotContains(t, body, `<option value="9">`)
 		})
 	}
 }
@@ -223,6 +233,72 @@ func TestSettingsDeleteFriend(t *testing.T) {
 		st.friends.On("DeleteFriend", 6, "user-123").Return(sql.ErrNoRows)
 
 		resp, _ := st.request(t, http.MethodDelete, "/settings/friends/6", nil)
+		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+	})
+}
+
+func TestSettingsLinkFriend(t *testing.T) {
+	t.Run("asks the username and answers with the Friends", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.friends.On("RequestLink", 5, "user-123", "robin").Return(nil)
+		st.friends.On("GetFriends", "user-123").Return([]types.Friend{{ID: 5, Name: "Robin", Username: "robin"}}, nil)
+
+		resp, body := st.request(t, http.MethodPost, "/settings/friends/link", url.Values{"friend": {"5"}, "username": {" robin "}})
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Contains(t, body, "Asked robin")
+	})
+
+	t.Run("rejects a username another Friend asked", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.friends.On("RequestLink", 5, "user-123", "robin").Return(db.ErrUsernameAsked)
+
+		resp, body := st.request(t, http.MethodPost, "/settings/friends/link", url.Values{"friend": {"5"}, "username": {"robin"}})
+		assert.Equal(t, http.StatusConflict, resp.StatusCode)
+		assert.Equal(t, "#friends-link-error", resp.Header.Get("HX-Retarget"))
+		assert.Equal(t, "Another friend is linked to robin, or asked to be", body)
+	})
+
+	t.Run("rejects a blank username", func(t *testing.T) {
+		st := setupSettingsApp(t)
+
+		resp, body := st.request(t, http.MethodPost, "/settings/friends/link", url.Values{"friend": {"5"}, "username": {" "}})
+		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
+		assert.Equal(t, "Enter their username", body)
+	})
+
+	t.Run("rejects a missing Friend", func(t *testing.T) {
+		st := setupSettingsApp(t)
+
+		resp, body := st.request(t, http.MethodPost, "/settings/friends/link", url.Values{"username": {"robin"}})
+		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
+		assert.Equal(t, "Pick a friend to link", body)
+	})
+
+	t.Run("doesn't find another user's Friend", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.friends.On("RequestLink", 6, "user-123", "robin").Return(sql.ErrNoRows)
+
+		resp, _ := st.request(t, http.MethodPost, "/settings/friends/link", url.Values{"friend": {"6"}, "username": {"robin"}})
+		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+	})
+}
+
+func TestSettingsUnlinkFriend(t *testing.T) {
+	t.Run("unlinks and answers with the Friends", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.friends.On("Unlink", 5, "user-123").Return(nil)
+		st.friends.On("GetFriends", "user-123").Return([]types.Friend{{ID: 5, Name: "Robin"}}, nil)
+
+		resp, body := st.request(t, http.MethodDelete, "/settings/friends/5/link", nil)
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Contains(t, body, `value="Robin"`)
+	})
+
+	t.Run("doesn't find another user's Friend", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.friends.On("Unlink", 6, "user-123").Return(sql.ErrNoRows)
+
+		resp, _ := st.request(t, http.MethodDelete, "/settings/friends/6/link", nil)
 		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
 	})
 }

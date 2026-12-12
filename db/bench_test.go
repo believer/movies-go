@@ -521,7 +521,71 @@ LIMIT 1`, a.UserID)
 	const benchName = "Benchmark friend"
 	var benchID int
 
+	// Link requests to the user come from an account of their own, whose
+	// name no Friend of the user's has
+	var username string
+
+	if err := db.Get(&username, `SELECT username FROM "user" WHERE id = $1`, a.UserID); err != nil {
+		b.Fatal(err)
+	}
+
+	var askerID int
+
+	if err := db.Get(&askerID, `INSERT INTO "user" (username, password_hash, name) VALUES ('benchmark-asker', '', 'Benchmark asker') RETURNING id`); err != nil {
+		b.Fatal(err)
+	}
+
+	b.Cleanup(func() {
+		benchExec(b, db, `DELETE FROM friend WHERE user_id = $1 OR linked_user_id = $1`, askerID)
+		benchExec(b, db, `DELETE FROM "user" WHERE id = $1`, askerID)
+	})
+
+	addBenchFriend := func(b *testing.B) {
+		if err := db.Get(&benchID, `INSERT INTO friend (user_id, name) VALUES ($1, $2) RETURNING id`, a.UserID, benchName); err != nil {
+			b.Fatal(err)
+		}
+	}
+
+	deleteBenchFriend := func(b *testing.B) {
+		benchExec(b, db, `DELETE FROM friend WHERE id = $1`, benchID)
+	}
+
+	askUser := func(b *testing.B) {
+		if err := db.Get(&benchID, `INSERT INTO friend (user_id, name, link_username) VALUES ($1, 'Benchmark', $2) RETURNING id`, askerID, username); err != nil {
+			b.Fatal(err)
+		}
+	}
+
+	forgetAsker := func(b *testing.B) {
+		benchExec(b, db, `DELETE FROM friend WHERE user_id = $1 OR linked_user_id = $1`, askerID)
+	}
+
 	runBench(b, []benchCase{
+		{name: "RequestLink",
+			before: addBenchFriend,
+			run:    func() error { return r.RequestLink(benchID, a.UserID, "benchmark-asker") },
+			after:  deleteBenchFriend,
+		},
+		{name: "Unlink",
+			before: func(b *testing.B) {
+				addBenchFriend(b)
+				benchExec(b, db, `UPDATE friend SET link_username = 'benchmark-asker' WHERE id = $1`, benchID)
+			},
+			run:   func() error { return r.Unlink(benchID, a.UserID) },
+			after: deleteBenchFriend,
+		},
+		{name: "GetLinkRequests", run: func() error { _, err := r.GetLinkRequests(a.UserID); return err }},
+		{name: "CountLinkRequests", run: func() error { _, err := r.CountLinkRequests(a.UserID); return err }},
+		{name: "AcceptLink",
+			before: askUser,
+			run:    func() error { return r.AcceptLink(benchID, a.UserID) },
+			after:  forgetAsker,
+		},
+		{name: "DeclineLink",
+			before: askUser,
+			run:    func() error { return r.DeclineLink(benchID, a.UserID) },
+			after:  forgetAsker,
+		},
 		{name: "GetFriends", run: func() error { _, err := r.GetFriends(a.UserID); return err }},
 		{name: "AddFriend",
 			run: func() error { return r.AddFriend(a.UserID, benchName) },

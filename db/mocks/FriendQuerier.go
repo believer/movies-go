@@ -46,6 +46,63 @@ func (_m *MockFriendQuerier) EXPECT() *MockFriendQuerier_Expecter {
 	return &MockFriendQuerier_Expecter{mock: &_m.Mock}
 }
 
+// AcceptLink provides a mock function for the type MockFriendQuerier
+func (_mock *MockFriendQuerier) AcceptLink(friendID int, userID string) error {
+	ret := _mock.Called(friendID, userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for AcceptLink")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(int, string) error); ok {
+		r0 = returnFunc(friendID, userID)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockFriendQuerier_AcceptLink_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'AcceptLink'
+type MockFriendQuerier_AcceptLink_Call struct {
+	*mock.Call
+}
+
+// AcceptLink is a helper method to define mock.On call
+//   - friendID int
+//   - userID string
+func (_e *MockFriendQuerier_Expecter) AcceptLink(friendID any, userID any) *MockFriendQuerier_AcceptLink_Call {
+	return &MockFriendQuerier_AcceptLink_Call{Call: _e.mock.On("AcceptLink", friendID, userID)}
+}
+
+func (_c *MockFriendQuerier_AcceptLink_Call) Run(run func(friendID int, userID string)) *MockFriendQuerier_AcceptLink_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 int
+		if args[0] != nil {
+			arg0 = args[0].(int)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFriendQuerier_AcceptLink_Call) Return(err error) *MockFriendQuerier_AcceptLink_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockFriendQuerier_AcceptLink_Call) RunAndReturn(run func(friendID int, userID string) error) *MockFriendQuerier_AcceptLink_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // AddFriend provides a mock function for the type MockFriendQuerier
 func (_mock *MockFriendQuerier) AddFriend(userID string, name string) error {
 	ret := _mock.Called(userID, name)
@@ -99,6 +156,123 @@ func (_c *MockFriendQuerier_AddFriend_Call) Return(err error) *MockFriendQuerier
 }
 
 func (_c *MockFriendQuerier_AddFriend_Call) RunAndReturn(run func(userID string, name string) error) *MockFriendQuerier_AddFriend_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// CountLinkRequests provides a mock function for the type MockFriendQuerier
+func (_mock *MockFriendQuerier) CountLinkRequests(userID string) (int, error) {
+	ret := _mock.Called(userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CountLinkRequests")
+	}
+
+	var r0 int
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) (int, error)); ok {
+		return returnFunc(userID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) int); ok {
+		r0 = returnFunc(userID)
+	} else {
+		r0 = ret.Get(0).(int)
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(userID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockFriendQuerier_CountLinkRequests_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CountLinkRequests'
+type MockFriendQuerier_CountLinkRequests_Call struct {
+	*mock.Call
+}
+
+// CountLinkRequests is a helper method to define mock.On call
+//   - userID string
+func (_e *MockFriendQuerier_Expecter) CountLinkRequests(userID any) *MockFriendQuerier_CountLinkRequests_Call {
+	return &MockFriendQuerier_CountLinkRequests_Call{Call: _e.mock.On("CountLinkRequests", userID)}
+}
+
+func (_c *MockFriendQuerier_CountLinkRequests_Call) Run(run func(userID string)) *MockFriendQuerier_CountLinkRequests_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFriendQuerier_CountLinkRequests_Call) Return(n int, err error) *MockFriendQuerier_CountLinkRequests_Call {
+	_c.Call.Return(n, err)
+	return _c
+}
+
+func (_c *MockFriendQuerier_CountLinkRequests_Call) RunAndReturn(run func(userID string) (int, error)) *MockFriendQuerier_CountLinkRequests_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// DeclineLink provides a mock function for the type MockFriendQuerier
+func (_mock *MockFriendQuerier) DeclineLink(friendID int, userID string) error {
+	ret := _mock.Called(friendID, userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for DeclineLink")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(int, string) error); ok {
+		r0 = returnFunc(friendID, userID)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockFriendQuerier_DeclineLink_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DeclineLink'
+type MockFriendQuerier_DeclineLink_Call struct {
+	*mock.Call
+}
+
+// DeclineLink is a helper method to define mock.On call
+//   - friendID int
+//   - userID string
+func (_e *MockFriendQuerier_Expecter) DeclineLink(friendID any, userID any) *MockFriendQuerier_DeclineLink_Call {
+	return &MockFriendQuerier_DeclineLink_Call{Call: _e.mock.On("DeclineLink", friendID, userID)}
+}
+
+func (_c *MockFriendQuerier_DeclineLink_Call) Run(run func(friendID int, userID string)) *MockFriendQuerier_DeclineLink_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 int
+		if args[0] != nil {
+			arg0 = args[0].(int)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFriendQuerier_DeclineLink_Call) Return(err error) *MockFriendQuerier_DeclineLink_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockFriendQuerier_DeclineLink_Call) RunAndReturn(run func(friendID int, userID string) error) *MockFriendQuerier_DeclineLink_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -222,6 +396,68 @@ func (_c *MockFriendQuerier_GetFriends_Call) RunAndReturn(run func(userID string
 	return _c
 }
 
+// GetLinkRequests provides a mock function for the type MockFriendQuerier
+func (_mock *MockFriendQuerier) GetLinkRequests(userID string) ([]types.LinkRequest, error) {
+	ret := _mock.Called(userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetLinkRequests")
+	}
+
+	var r0 []types.LinkRequest
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) ([]types.LinkRequest, error)); ok {
+		return returnFunc(userID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) []types.LinkRequest); ok {
+		r0 = returnFunc(userID)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]types.LinkRequest)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(userID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockFriendQuerier_GetLinkRequests_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetLinkRequests'
+type MockFriendQuerier_GetLinkRequests_Call struct {
+	*mock.Call
+}
+
+// GetLinkRequests is a helper method to define mock.On call
+//   - userID string
+func (_e *MockFriendQuerier_Expecter) GetLinkRequests(userID any) *MockFriendQuerier_GetLinkRequests_Call {
+	return &MockFriendQuerier_GetLinkRequests_Call{Call: _e.mock.On("GetLinkRequests", userID)}
+}
+
+func (_c *MockFriendQuerier_GetLinkRequests_Call) Run(run func(userID string)) *MockFriendQuerier_GetLinkRequests_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFriendQuerier_GetLinkRequests_Call) Return(linkRequests []types.LinkRequest, err error) *MockFriendQuerier_GetLinkRequests_Call {
+	_c.Call.Return(linkRequests, err)
+	return _c
+}
+
+func (_c *MockFriendQuerier_GetLinkRequests_Call) RunAndReturn(run func(userID string) ([]types.LinkRequest, error)) *MockFriendQuerier_GetLinkRequests_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // RenameFriend provides a mock function for the type MockFriendQuerier
 func (_mock *MockFriendQuerier) RenameFriend(id int, userID string, name string) error {
 	ret := _mock.Called(id, userID, name)
@@ -281,6 +517,126 @@ func (_c *MockFriendQuerier_RenameFriend_Call) Return(err error) *MockFriendQuer
 }
 
 func (_c *MockFriendQuerier_RenameFriend_Call) RunAndReturn(run func(id int, userID string, name string) error) *MockFriendQuerier_RenameFriend_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// RequestLink provides a mock function for the type MockFriendQuerier
+func (_mock *MockFriendQuerier) RequestLink(id int, userID string, username string) error {
+	ret := _mock.Called(id, userID, username)
+
+	if len(ret) == 0 {
+		panic("no return value specified for RequestLink")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(int, string, string) error); ok {
+		r0 = returnFunc(id, userID, username)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockFriendQuerier_RequestLink_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'RequestLink'
+type MockFriendQuerier_RequestLink_Call struct {
+	*mock.Call
+}
+
+// RequestLink is a helper method to define mock.On call
+//   - id int
+//   - userID string
+//   - username string
+func (_e *MockFriendQuerier_Expecter) RequestLink(id any, userID any, username any) *MockFriendQuerier_RequestLink_Call {
+	return &MockFriendQuerier_RequestLink_Call{Call: _e.mock.On("RequestLink", id, userID, username)}
+}
+
+func (_c *MockFriendQuerier_RequestLink_Call) Run(run func(id int, userID string, username string)) *MockFriendQuerier_RequestLink_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 int
+		if args[0] != nil {
+			arg0 = args[0].(int)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFriendQuerier_RequestLink_Call) Return(err error) *MockFriendQuerier_RequestLink_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockFriendQuerier_RequestLink_Call) RunAndReturn(run func(id int, userID string, username string) error) *MockFriendQuerier_RequestLink_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// Unlink provides a mock function for the type MockFriendQuerier
+func (_mock *MockFriendQuerier) Unlink(id int, userID string) error {
+	ret := _mock.Called(id, userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for Unlink")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(int, string) error); ok {
+		r0 = returnFunc(id, userID)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockFriendQuerier_Unlink_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Unlink'
+type MockFriendQuerier_Unlink_Call struct {
+	*mock.Call
+}
+
+// Unlink is a helper method to define mock.On call
+//   - id int
+//   - userID string
+func (_e *MockFriendQuerier_Expecter) Unlink(id any, userID any) *MockFriendQuerier_Unlink_Call {
+	return &MockFriendQuerier_Unlink_Call{Call: _e.mock.On("Unlink", id, userID)}
+}
+
+func (_c *MockFriendQuerier_Unlink_Call) Run(run func(id int, userID string)) *MockFriendQuerier_Unlink_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 int
+		if args[0] != nil {
+			arg0 = args[0].(int)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFriendQuerier_Unlink_Call) Return(err error) *MockFriendQuerier_Unlink_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockFriendQuerier_Unlink_Call) RunAndReturn(run func(id int, userID string) error) *MockFriendQuerier_Unlink_Call {
 	_c.Call.Return(run)
 	return _c
 }

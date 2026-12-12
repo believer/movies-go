@@ -1,0 +1,90 @@
+package handlers
+
+import (
+	"believer/movies/db"
+	"believer/movies/views"
+	"database/sql"
+	"errors"
+
+	"github.com/gofiber/fiber/v2"
+)
+
+type InboxHandler struct {
+	friends db.FriendQuerier
+}
+
+func NewInboxHandler(friends db.FriendQuerier) *InboxHandler {
+	return &InboxHandler{friends}
+}
+
+// InboxRoutes adds the Inbox routes to the inbox group, so the router and
+// the tests share them.
+func InboxRoutes(r fiber.Router, h *InboxHandler) {
+	r.Get("/", h.Inbox)
+	r.Get("/count", h.Count)
+	r.Post("/links/:id", h.AcceptLink)
+	r.Delete("/links/:id", h.DeclineLink)
+}
+
+func (h *InboxHandler) Inbox(c *fiber.Ctx) error {
+	requests, err := h.friends.GetLinkRequests(NewRequest(c).UserID())
+
+	if err != nil {
+		return err
+	}
+
+	return Render(c, views.Inbox(requests))
+}
+
+// Count answers with the nav's link to the Inbox, or nothing when nothing
+// waits.
+func (h *InboxHandler) Count(c *fiber.Ctx) error {
+	count, err := h.friends.CountLinkRequests(NewRequest(c).UserID())
+
+	if err != nil {
+		return err
+	}
+
+	return Render(c, views.InboxLink(count))
+}
+
+// renderLinks answers a change with the user's link requests, read again.
+func (h *InboxHandler) renderLinks(c *fiber.Ctx, userID string) error {
+	requests, err := h.friends.GetLinkRequests(userID)
+
+	if err != nil {
+		return err
+	}
+
+	return Render(c, views.InboxLinks(requests))
+}
+
+func (h *InboxHandler) AcceptLink(c *fiber.Ctx) error {
+	return h.answerLink(c, h.friends.AcceptLink)
+}
+
+func (h *InboxHandler) DeclineLink(c *fiber.Ctx) error {
+	return h.answerLink(c, h.friends.DeclineLink)
+}
+
+// answerLink accepts or declines the request of the Friend in the path.
+func (h *InboxHandler) answerLink(c *fiber.Ctx, answer func(friendID int, userID string) error) error {
+	userID := NewRequest(c).UserID()
+	id, err := c.ParamsInt("id")
+
+	if err != nil {
+		return c.SendStatus(fiber.StatusNotFound)
+	}
+
+	err = answer(id, userID)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return c.SendStatus(fiber.StatusNotFound)
+	}
+
+	if err != nil {
+		return err
+	}
+
+	return h.renderLinks(c, userID)
+}

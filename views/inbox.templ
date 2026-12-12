@@ -1,0 +1,86 @@
+package views
+
+import (
+	"believer/movies/components/button"
+	"believer/movies/components/empty-state"
+	"believer/movies/components/icon"
+	"believer/movies/components/layout"
+	"believer/movies/components/link"
+	"believer/movies/components/list"
+	"believer/movies/components/section"
+	"believer/movies/components/separator"
+	"believer/movies/types"
+	"fmt"
+)
+
+// Inbox is what waits for the user: requests to link their account.
+templ Inbox(requests []types.LinkRequest) {
+	@layout.Layout(layout.Props{Title: "Inbox"}) {
+		@InboxLinks(requests)
+	}
+}
+
+// inboxLinkChange answers a link request and morphs in the requests left.
+func inboxLinkChange(method string, friendID int) templ.Attributes {
+	return templ.Attributes{
+		"hx-" + method: fmt.Sprintf("/inbox/links/%d", friendID),
+		"hx-target":    "#inbox-links",
+		"hx-swap":      "outerMorph",
+	}
+}
+
+// InboxLinks is the requests from other users to link one of their Friends
+// to the user's account. Each answer answers with it, read again.
+templ InboxLinks(requests []types.LinkRequest) {
+	<div id="inbox-links">
+		@section.Section(section.Props{Title: "Link requests", NumberOfItems: len(requests)}) {
+			if len(requests) == 0 {
+				@emptystate.EmptyState() {
+					Nothing waiting
+				}
+			} else {
+				@list.Ol() {
+					for _, r := range requests {
+						@list.Li() {
+							<span>{ r.Name } ({ r.Username }) wants to link with you</span>
+							@separator.Separator()
+							@list.Trailing() {
+								@button.Button(button.Props{
+									Rank:  button.Secondary,
+									Type:  button.TypeButton,
+									Attrs: inboxLinkChange("post", r.FriendID),
+								}) {
+									Accept
+								}
+								@button.Button(button.Props{
+									Rank:  button.Secondary,
+									Type:  button.TypeButton,
+									Attrs: inboxLinkChange("delete", r.FriendID),
+								}) {
+									Decline
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+// InboxLink is the nav's link to the Inbox, with how much waits. It's empty
+// when nothing does.
+templ InboxLink(count int) {
+	if count > 0 {
+		@link.Link(link.Props{
+			Class: "link--button inbox-link",
+			Href:  "/inbox",
+			Attrs: templ.Attributes{
+				"aria-label": fmt.Sprintf("Inbox, %d waiting", count),
+			},
+		}) {
+			@icon.Icon(icon.Props{Name: icon.Inbox})
+			<span class="inbox-link__count">{ count }</span>
+		}
+	}
+}

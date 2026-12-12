@@ -221,6 +221,12 @@ func SetupRoutes(app *fiber.App) {
 
 	h.SettingsRoutes(settingsGroup, settingsHandler)
 
+	// Inbox
+	// --------------------------
+	inboxGroup := app.Group("/inbox", h.RequireAuth)
+
+	h.InboxRoutes(inboxGroup, h.NewInboxHandler(friendRepo))
+
 	// Now playing
 	// --------------------------
 	nowPlayingGroup := app.Group("/now-playing")

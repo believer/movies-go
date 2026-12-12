@@ -16,6 +16,12 @@ _Avoid_: seen, view
 Someone a user watches movies with. Each user keeps their own friends, and nobody else sees them. A friend is a name, not an account.
 _Avoid_: other user, seen with
 
+**Linked friend**:
+A friend linked to their own account. The user asks by username, and the link holds once that account accepts. It goes both ways: accepting gives the other user a linked friend too. Either side can unlink.
+
+**Inbox**:
+Where a user's link requests wait for them to accept or decline.
+
 **Rating**:
 A user's score for a movie. A user can rate a movie again, and the latest rating is the one that counts.
 

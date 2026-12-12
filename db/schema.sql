@@ -107,7 +107,9 @@ CREATE TABLE public.friend (
     id integer NOT NULL,
     user_id integer NOT NULL,
     name text NOT NULL,
-    created_at timestamp without time zone DEFAULT now() NOT NULL
+    created_at timestamp without time zone DEFAULT now() NOT NULL,
+    link_username text,
+    linked_user_id integer
 );
 
 
@@ -1307,6 +1309,27 @@ CREATE UNIQUE INDEX award_unique ON public.award USING btree (imdb_id, name, yea
 
 
 --
+-- Name: friend_link_username; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX friend_link_username ON public.friend USING btree (link_username) WHERE (linked_user_id IS NULL);
+
+
+--
+-- Name: friend_user_id_link_username; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX friend_user_id_link_username ON public.friend USING btree (user_id, link_username);
+
+
+--
+-- Name: friend_user_id_linked_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX friend_user_id_linked_user_id ON public.friend USING btree (user_id, linked_user_id);
+
+
+--
 -- Name: friend_user_id_name; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1563,6 +1586,14 @@ ALTER TABLE ONLY public.award
 
 
 --
+-- Name: friend friend_linked_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.friend
+    ADD CONSTRAINT friend_linked_user_id_fkey FOREIGN KEY (linked_user_id) REFERENCES public."user"(id);
+
+
+--
 -- Name: friend friend_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1789,5 +1820,6 @@ INSERT INTO public.goose_db_version (version_id, is_applied) VALUES
     (2, true),
     (3, true),
     (4, true),
-    (5, true);
+    (5, true),
+    (6, true);
 
