@@ -36,9 +36,9 @@
     /* A number moves with the title it numbers. :has() can't nest, so this
      * can't repeat the title's own condition. */
     &.numbered:has(
-        > .link:first-child,
-        > :first-child > .link:last-child
-      )::before {
+      > .link:first-child,
+      > :first-child > .link:last-child
+    )::before {
       translate: 0 var(--raise);
     }
 
