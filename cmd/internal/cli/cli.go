@@ -7,10 +7,12 @@
 package cli
 
 import (
+	"flag"
 	"fmt"
 	"io"
 	"log/slog"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -75,12 +77,36 @@ func isTerminal(f *os.File) bool {
 	return err == nil && info.Mode()&os.ModeCharDevice != 0
 }
 
-// Run runs a command's main, and exits 1 with its error, if any.
+// Run parses the command's flags, unless it has, runs its main, and exits 1
+// with its error, if any. An argument that isn't a flag exits 1 without
+// running main: flag parsing stops at it and ignores the flags after it, so a
+// mistyped -list would sync every list.
 func Run(main func(*Output) error) {
-	os.Exit(run(New(), main))
+	if !flag.Parsed() {
+		flag.Parse()
+	}
+
+	os.Exit(run(New(), flag.Args(), main))
 }
 
-func run(o *Output, main func(*Output) error) int {
+func run(o *Output, args []string, main func(*Output) error) int {
+	if len(args) > 0 {
+		quoted := make([]string, len(args))
+
+		for i, arg := range args {
+			quoted[i] = strconv.Quote(arg)
+		}
+
+		noun := "arguments"
+
+		if len(args) == 1 {
+			noun = "argument"
+		}
+
+		o.Fail(fmt.Errorf("unexpected %s %s: the command takes flags only, see -h", noun, strings.Join(quoted, " ")))
+		return 1
+	}
+
 	if err := main(o); err != nil {
 		o.Fail(err)
 		return 1

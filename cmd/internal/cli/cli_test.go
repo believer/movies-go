@@ -94,7 +94,7 @@ func TestRun(t *testing.T) {
 	t.Run("exits 1 with the error", func(t *testing.T) {
 		o, _, stderr := output(false, false)
 
-		code := run(o, func(*Output) error { return errors.New("DATABASE_URL isn't set") })
+		code := run(o, nil, func(*Output) error { return errors.New("DATABASE_URL isn't set") })
 
 		assert.Equal(t, 1, code)
 		assert.Equal(t, "❌ DATABASE_URL isn't set\n", stderr.String())
@@ -103,8 +103,32 @@ func TestRun(t *testing.T) {
 	t.Run("exits 0 without one", func(t *testing.T) {
 		o, _, stderr := output(false, false)
 
-		assert.Equal(t, 0, run(o, func(*Output) error { return nil }))
+		assert.Equal(t, 0, run(o, nil, func(*Output) error { return nil }))
 		assert.Empty(t, stderr.String())
+	})
+
+	// Flag parsing stops at the first argument that isn't a flag, so
+	// sync-lists - list imdb-top-250, from -list broken across two lines,
+	// would otherwise sync every list
+	t.Run("exits 1 on arguments that aren't flags, without running", func(t *testing.T) {
+		o, _, stderr := output(false, false)
+		ran := false
+
+		code := run(o, []string{"-", "list", "imdb-top-250"}, func(*Output) error {
+			ran = true
+			return nil
+		})
+
+		assert.Equal(t, 1, code)
+		assert.False(t, ran)
+		assert.Equal(t, "❌ unexpected arguments \"-\" \"list\" \"imdb-top-250\": the command takes flags only, see -h\n", stderr.String())
+	})
+
+	t.Run("names a single unexpected argument", func(t *testing.T) {
+		o, _, stderr := output(false, false)
+
+		assert.Equal(t, 1, run(o, []string{"oscars"}, func(*Output) error { return nil }))
+		assert.Equal(t, "❌ unexpected argument \"oscars\": the command takes flags only, see -h\n", stderr.String())
 	})
 }
 
