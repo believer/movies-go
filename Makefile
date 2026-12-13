@@ -202,8 +202,16 @@ smoke:
 # finished. Agents never run it.
 PRIMARY_REGION = $(shell sed -n 's/^primary_region = "\(.*\)"/\1/p' fly.toml)
 
+define newline
+
+
+endef
+
+# make runs each line of a recipe as a command of its own, so a line break in
+# SYNC, as copying a wrapped line leaves, would split the command
 .PHONY: prod-sync
 prod-sync:
+	$(if $(findstring $(newline),$(SYNC)),$(error ❌ SYNC has a line break: put the command on one line))
 	@test -n "$(SYNC)" || { echo "❌ Name the command, e.g. make prod-sync SYNC='sync-lists -dry-run'"; exit 1; }
 	@fly console --region $(PRIMARY_REGION) --command "/app/bin/$(SYNC)"
 
