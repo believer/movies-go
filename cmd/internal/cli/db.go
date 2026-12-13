@@ -3,21 +3,43 @@ package cli
 import (
 	"believer/movies/db"
 	"net/url"
+	"os"
 	"strings"
 )
 
 // Connect connects to the database in DATABASE_URL as a step of its own,
-// since reaching a remote database can take a moment.
+// since reaching a remote database can take a moment. It connects with
+// withBinaryParameters.
 func (o *Output) Connect() error {
 	task := o.Start("Connecting")
 
-	if err := db.InitializeConnection(); err != nil {
+	if err := db.Connect(withBinaryParameters(os.Getenv("DATABASE_URL"))); err != nil {
 		return err
 	}
 
 	task.Done("Connected")
 
 	return nil
+}
+
+// withBinaryParameters turns on lib/pq's binary_parameters in dsn, unless dsn
+// sets it. lib/pq then sends a query with arguments in one round trip rather
+// than two, which halves the time a sync's many small queries spend on a
+// distant database.
+func withBinaryParameters(dsn string) string {
+	if dsn == "" || strings.Contains(dsn, "binary_parameters") {
+		return dsn
+	}
+
+	if !strings.HasPrefix(dsn, "postgres://") && !strings.HasPrefix(dsn, "postgresql://") {
+		return dsn + " binary_parameters=yes"
+	}
+
+	if strings.Contains(dsn, "?") {
+		return dsn + "&binary_parameters=yes"
+	}
+
+	return dsn + "?binary_parameters=yes"
 }
 
 // Target names the database in dsn by host and name, leaving out the

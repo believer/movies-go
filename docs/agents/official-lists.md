@@ -35,11 +35,11 @@ tt6751668 # Parasite (2019)
    It writes nothing, and checks every movie missing from the database on TMDB. It prints the database it runs against, then per list the result: `unchanged (250 movies, all in the database)`, or how the list's movies change: the movies added, removed and reranked by title and rank, and what changed in its name, description or source. In a terminal, a progress bar shows each movie it would add while it checks. A last line totals the lists. IDs TMDB doesn't know are printed and make it exit 1. Paste the output into the PR.
 3. To see a real sync, run it again on the copy without `-dry-run`.
 
-The maintainer runs the sync against production after the PR merges. Agents never point `DATABASE_URL` at production.
+Once the PR merges and deploys, the maintainer runs the sync on production with `make prod-sync SYNC='sync-lists -list <slug>'`, on a temporary Machine beside the database (see the `Makefile`). Agents never run it, and never point `DATABASE_URL` at production.
 
 ## What a sync does
 
-- Adds each missing movie with movie intake, which fetches it from TMDB.
+- Looks up the list's movies in the database in one query, and adds each missing one with movie intake, which fetches it from TMDB.
 - Creates the list, or updates its name, description and source, keeping its ID.
 - Adds, removes and reranks the list's movies in one transaction, touching only the movies that changed. Running it again changes nothing.
 - Leaves out IDs TMDB doesn't know, and exits 1 at the end. The other movies keep the ranks from their place in the file.

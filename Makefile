@@ -194,6 +194,19 @@ test-all: test e2e
 smoke:
 	@pnpm exec playwright test -c playwright.smoke.config.ts
 
+# Run a command from cmd on production, e.g.
+# make prod-sync SYNC='sync-lists -dry-run -list imdb-top-250'. fly console
+# runs it on a temporary Machine beside the database, from the deployed image
+# and with the app's secrets, and destroys the Machine when it exits. The
+# commands embed the files they sync, so run it once the merge's deploy has
+# finished. Agents never run it.
+PRIMARY_REGION = $(shell sed -n 's/^primary_region = "\(.*\)"/\1/p' fly.toml)
+
+.PHONY: prod-sync
+prod-sync:
+	@test -n "$(SYNC)" || { echo "❌ Name the command, e.g. make prod-sync SYNC='sync-lists -dry-run'"; exit 1; }
+	@fly console --region $(PRIMARY_REGION) --command "/app/bin/$(SYNC)"
+
 # Playwright starts its own server on port 8090 against movies_e2e_8090, with
 # a TMDB stub on 8091, so this runs beside make dev. Playwright's global setup
 # rebuilds the database, but the server starts before it, so the database is

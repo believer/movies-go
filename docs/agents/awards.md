@@ -30,7 +30,7 @@ Year,CanonicalCategory,Category,Film,FilmId,Nominees,Winner,Detail
 3. To see a real sync, run it again on the copy without `-dry-run`. A second run prints `unchanged` for both ceremonies.
 4. When only one file changed, add `-only oscars` or `-only baftas` (comma separated for several) to sync just that ceremony. The others print `skipped` and aren't read. An unknown name is an error, and nothing is written.
 
-The maintainer runs the sync against production after the PR merges. Agents never point `DATABASE_URL` at production.
+Once the PR merges and deploys, the maintainer runs the sync on production with `make prod-sync SYNC='sync-awards'`, on a temporary Machine beside the database (see the `Makefile`). Agents never run it, and never point `DATABASE_URL` at production.
 
 ## What a sync does
 

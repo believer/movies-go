@@ -16,7 +16,7 @@ Pairs are keyed by TMDB IDs, not rows. A pair shows up as soon as movie intake a
 
    It prints how many pairs would be added, updated and removed, and lists them by person and company, with an updated pair's relation before and after. Paste the output into the PR.
 
-The maintainer runs the sync against production after the PR merges. Agents never point `DATABASE_URL` at production.
+Once the PR merges and deploys, the maintainer runs the sync on production with `make prod-sync SYNC='sync-own-companies'`, on a temporary Machine beside the database (see the `Makefile`). Agents never run it, and never point `DATABASE_URL` at production.
 
 ## Adding a pair by hand
 

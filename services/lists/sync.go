@@ -142,20 +142,23 @@ type stored struct {
 func (s *Syncer) run(l List, apply bool) (Report, error) {
 	report := Report{Slug: l.Slug, Checked: len(l.IDs)}
 
-	// movieIDs holds the database ID of each of the list's movies, 0 for
-	// one missing from the database
-	movieIDs := make([]int, len(l.IDs))
-	var missing []int
+	refs := make([]intake.MovieRef, len(l.IDs))
 
 	for i, external := range l.IDs {
-		id, err := s.intake.Lookup(intake.ByExternalID(external))
+		refs[i] = intake.ByExternalID(external)
+	}
 
-		if err != nil {
-			return report, fmt.Errorf("%s: %s: %w", l.Slug, external, err)
-		}
+	// movieIDs holds the database ID of each of the list's movies, 0 for
+	// one missing from the database
+	movieIDs, err := s.intake.LookupAll(refs)
 
-		movieIDs[i] = id
+	if err != nil {
+		return report, fmt.Errorf("%s: %w", l.Slug, err)
+	}
 
+	var missing []int
+
+	for i, id := range movieIDs {
 		if id == 0 {
 			missing = append(missing, i)
 		}
@@ -216,7 +219,7 @@ func (s *Syncer) run(l List, apply bool) (Report, error) {
 	}
 
 	var current stored
-	err := s.db.Get(&current, `SELECT id, name, COALESCE(description, '') AS description, source FROM official_list WHERE slug = $1`, l.Slug)
+	err = s.db.Get(&current, `SELECT id, name, COALESCE(description, '') AS description, source FROM official_list WHERE slug = $1`, l.Slug)
 
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
