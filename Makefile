@@ -208,12 +208,16 @@ define newline
 endef
 
 # make runs each line of a recipe as a command of its own, so a line break in
-# SYNC, as copying a wrapped line leaves, would split the command
+# SYNC, as copying a wrapped line leaves, would split the command.
+#
+# fly console takes only the memory from fly.toml's [[vm]], not its size, and
+# then rejects a Machine without a CPU kind, so the size is passed. A sync
+# peaks under 25 MB.
 .PHONY: prod-sync
 prod-sync:
 	$(if $(findstring $(newline),$(SYNC)),$(error ❌ SYNC has a line break: put the command on one line))
 	@test -n "$(SYNC)" || { echo "❌ Name the command, e.g. make prod-sync SYNC='sync-lists -dry-run'"; exit 1; }
-	@fly console --region $(PRIMARY_REGION) --command "/app/bin/$(SYNC)"
+	@fly console --region $(PRIMARY_REGION) --vm-size shared-cpu-1x --command "/app/bin/$(SYNC)"
 
 # Playwright starts its own server on port 8090 against movies_e2e_8090, with
 # a TMDB stub on 8091, so this runs beside make dev. Playwright's global setup
