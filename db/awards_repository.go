@@ -158,11 +158,11 @@ SELECT
     jsonb_agg(
         CASE WHEN person IS NOT NULL
             AND person_id IS NOT NULL THEN
-            JSONB_BUILD_OBJECT('person', person, 'person_id', person_id, 'winner', winner, 'detail', detail, 'movie_id', m.id, 'title', m.title)
+            JSONB_BUILD_OBJECT('person', person, 'personId', person_id, 'winner', winner, 'detail', detail, 'movieId', m.id, 'title', m.title)
         WHEN person IS NOT NULL THEN
-            JSONB_BUILD_OBJECT('person', person, 'winner', winner, 'detail', detail, 'movie_id', m.id, 'title', m.title)
+            JSONB_BUILD_OBJECT('person', person, 'winner', winner, 'detail', detail, 'movieId', m.id, 'title', m.title)
         WHEN person IS NULL THEN
-            JSONB_BUILD_OBJECT('movie_id', m.id, 'title', m.title, 'detail', detail)
+            JSONB_BUILD_OBJECT('movieId', m.id, 'title', m.title, 'detail', detail)
         ELSE
             JSONB_BUILD_OBJECT('person', 'N/A')
         END ORDER BY person, title ASC) AS nominees
