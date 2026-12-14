@@ -1,5 +1,6 @@
 # Upgrades arrive as PRs that PR checks test, so drift in Playwright or the
-# actions shows up before it breaks main
+# actions shows up before it breaks main. They merge by themselves once those
+# pass (workflows/dependabot-auto-merge.yml).
 version: 2
 updates:
   - package-ecosystem: npm
