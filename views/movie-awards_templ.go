@@ -634,7 +634,7 @@ func PersonAwards(props PersonAwardsProps) templ.Component {
 								}
 								return nil
 							})
-							templ_7745c5c3_Err = link.Link(link.Props{Href: award.LinkToYear()}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var25), templ_7745c5c3_Buffer)
+							templ_7745c5c3_Err = link.Link(link.Props{Href: award.LinkToYear(props.Type)}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var25), templ_7745c5c3_Buffer)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}

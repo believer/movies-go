@@ -55,8 +55,8 @@ func (a *Award) LinkToPerson() string {
 	return "#"
 }
 
-func (a *Award) LinkToYear() string {
-	return fmt.Sprintf("/awards/year/%s", a.Year)
+func (a *Award) LinkToYear(awardType string) string {
+	return fmt.Sprintf("/awards/year/%s?type=%s", a.Year, awardType)
 }
 
 // Awards for person

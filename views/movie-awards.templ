@@ -213,7 +213,7 @@ templ PersonAwards(props PersonAwardsProps) {
 										Nominated
 									}
 								</span>
-								@link.Link(link.Props{Href: award.LinkToYear()}) {
+								@link.Link(link.Props{Href: award.LinkToYear(props.Type)}) {
 									{ award.Year }
 								}
 							</span>
