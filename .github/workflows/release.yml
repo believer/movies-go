@@ -10,20 +10,28 @@ on:
 permissions:
   contents: read
 
-# Cancel previously running workflows
-concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   test:
     name: Checks
     uses: ./.github/workflows/pr.yml
+    # A newer merge cancels an older one's checks, as the newer release
+    # carries its changes
+    concurrency:
+      group: release-checks-${{ github.ref }}
+      cancel-in-progress: true
 
   deploy:
     name: Deploy app
     needs: [test]
     runs-on: ubuntu-latest
+    # A deploy cancelled halfway can leave machines on different releases, so
+    # one in progress always finishes. A newer deploy waits for it and replaces
+    # any older one still waiting. The smoke check stays out of the group: a
+    # waiting job is replaced by any job queued after it, so a smoke check
+    # queued behind a waiting deploy would cancel that deploy.
+    concurrency:
+      group: release-deploy
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
       - uses: superfly/flyctl-actions/setup-flyctl@master
