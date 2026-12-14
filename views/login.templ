@@ -3,6 +3,7 @@ package views
 import "believer/movies/components/form"
 import "believer/movies/components/input"
 import "believer/movies/components/layout"
+import "believer/movies/components/link"
 
 templ Login() {
 	@layout.Html(layout.Props{Title: "Login"}) {
@@ -14,11 +15,19 @@ templ Login() {
 				"hx-replace-url": "/",
 			},
 			Submit:  "Login",
+			Actions: authLink("/signup", "Sign up"),
 			ErrorID: "error",
 			Page:    true,
 		}) {
 			@input.Text(input.TextProps{Name: "username", Label: "Username", ErrorID: "error"})
 			@input.Password(input.PasswordProps{Name: "password", Label: "Password"})
 		}
+	}
+}
+
+// authLink goes from the login form to the sign-up form, or back.
+templ authLink(href string, label string) {
+	@link.Link(link.Props{Href: href}) {
+		{ label }
 	}
 }

@@ -21,6 +21,8 @@ var publicRoutes = map[string]bool{
 	"GET /login":   true,
 	"POST /login":  true,
 	"POST /logout": true,
+	"GET /signup":  true,
+	"POST /signup": true,
 
 	"GET /watchlist/":                  true,
 	"GET /watchlist/movies":            true,

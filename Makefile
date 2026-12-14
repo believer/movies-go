@@ -136,12 +136,6 @@ GOLANGCI_LINT := go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v
 # generated files: the *_templ.go files and db/mocks/.
 DEADCODE := go run golang.org/x/tools/cmd/deadcode@v0.54.0
 
-# Unreachable functions kept on purpose, as a grep -E alternation of the
-# names deadcode prints, each with its reason.
-# AuthHandler.Signup: no route serves it, kept until deciding whether
-# accounts get a signup route.
-DEADCODE_KEEP := AuthHandler\.Signup
-
 # Biome from node_modules. CI runs a standalone binary, with BIOME=biome.
 BIOME ?= pnpm exec biome
 
@@ -175,9 +169,9 @@ check:
 		fi
 	@out=$$($(GOLANGCI_LINT) run ./... 2>&1) || { echo "$$out"; exit 1; }
 	@out=$$($(DEADCODE) -test ./... 2>&1) || { echo "$$out"; exit 1; }; \
-		dead=$$(echo "$$out" | grep ': unreachable func: ' | grep -v -E ': unreachable func: ($(DEADCODE_KEEP))$$'); \
+		dead=$$(echo "$$out" | grep ': unreachable func: '); \
 		if [ -n "$$dead" ]; then \
-			echo "❌ Unreachable from main, the cmd/ commands and tests, delete it or add it to DEADCODE_KEEP:"; \
+			echo "❌ Unreachable from main, the cmd/ commands and tests, delete it:"; \
 			echo "$$dead"; \
 			exit 1; \
 		fi
