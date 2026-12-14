@@ -98,6 +98,10 @@ jobs:
       # Postgres instead of the postgres_test container
       PSQL: psql -h localhost -U admin
       PGPASSWORD: password
+      # Chromium tests the server in the Docker image production runs, as
+      # make e2e-image does, so a Dockerfile change is tested before it
+      # deploys. The other browsers test a go build.
+      E2E_IMAGE: ${{ matrix.browser == 'chromium' && 'movies:e2e' || '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -137,6 +141,9 @@ jobs:
             sleep 15
           done
           exit 1
+      - name: Build image
+        if: ${{ env.E2E_IMAGE }}
+        run: make image
       - name: Run E2E tests
         run: pnpm exec playwright test --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@v7

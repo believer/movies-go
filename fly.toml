@@ -10,6 +10,13 @@ primary_region = "arn"
 [env]
   PORT = "8080"
 
+# A rolling deploy gives a stopped machine the new release without starting
+# it, so with every machine stopped nothing gets checked. A canary boots one
+# new machine with the release and checks its health first, and a release
+# that can't start fails the deploy before any machine is updated.
+[deploy]
+  strategy = "canary"
+
 [http_service]
   internal_port = 8080
   force_https = true

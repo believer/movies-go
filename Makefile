@@ -225,6 +225,24 @@ prod-sync:
 e2e: e2e-db
 	@pnpm exec playwright test
 
+# The Docker image production runs, tagged per checkout. The release builds
+# it on Fly with go.mod's Go, and so does this.
+E2E_IMAGE ?= movies:e2e-$(CHECKOUT)
+
+.PHONY: image
+image:
+	@docker build -q --build-arg GO_VERSION="$$(sed -n 's/^go //p' go.mod)" -t $(E2E_IMAGE) . > /dev/null
+	@echo "\033[0;32m(✓)\033[0;37m Built $(E2E_IMAGE)"
+
+# The Chromium E2E suite against the server in the image, rather than a go
+# build, so the Dockerfile and what reaches the image are tested too. CI's
+# Chromium job runs it this way. The container shares the host's network,
+# which on macOS takes OrbStack or Docker Desktop's host networking. Pass
+# E2E_PORT as for make e2e.
+.PHONY: e2e-image
+e2e-image: image e2e-db
+	@E2E_IMAGE=$(E2E_IMAGE) pnpm exec playwright test --project=chromium
+
 # PR screenshots of pages before (BASE) and after (this checkout), printed as a
 # Markdown table, e.g. make shots SHOTS='/movie/the-dark-knight-2#Cast'.
 # BASE= shoots only after, SCHEME=light the light color scheme instead of dark,

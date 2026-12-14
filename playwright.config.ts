@@ -1,6 +1,24 @@
 import { defineConfig, devices } from "@playwright/test"
 import { adminSecret, baseURL, databaseURL, port, tmdbBaseURL } from "./e2e/env"
 
+const serverEnv = {
+	PORT: String(port),
+	DATABASE_URL: databaseURL,
+	ADMIN_SECRET: adminSecret,
+	APP_ENV: "development",
+	TMDB_BASE_URL: tmdbBaseURL,
+	TMDB_API_KEY: "e2e",
+}
+
+/* E2E_IMAGE runs the server from that Docker image instead of a go build:
+ * the image production runs (make e2e-image). The container shares the
+ * host's network to reach the database and the TMDB stub, and docker run
+ * passes it the server's env by name. */
+const image = process.env.E2E_IMAGE
+const dockerEnv = Object.keys(serverEnv)
+	.map((name) => `-e ${name}`)
+	.join(" ")
+
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
@@ -87,16 +105,16 @@ export default defineConfig({
 	 * on the port fails the run instead of being reused, since it may run old
 	 * code or env. Set E2E_REUSE=1 to reuse one on purpose. */
 	webServer: {
-		command: "go build -o tmp/e2e-server . && exec ./tmp/e2e-server",
+		command: image
+			? `exec docker run --rm --init --network host ${dockerEnv} ${image}`
+			: "go build -o tmp/e2e-server . && exec ./tmp/e2e-server",
+		/* docker run passes SIGTERM on to the container and stops it, where
+		 * Playwright's default SIGKILL would leave it running */
+		gracefulShutdown: image
+			? { signal: "SIGTERM", timeout: 10_000 }
+			: undefined,
 		url: `${baseURL}/health`,
-		env: {
-			PORT: String(port),
-			DATABASE_URL: databaseURL,
-			ADMIN_SECRET: adminSecret,
-			APP_ENV: "development",
-			TMDB_BASE_URL: tmdbBaseURL,
-			TMDB_API_KEY: "e2e",
-		},
+		env: serverEnv,
 		reuseExistingServer: process.env.E2E_REUSE === "1",
 		timeout: 120_000,
 	},

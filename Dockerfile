@@ -20,8 +20,10 @@ RUN CGO_ENABLED=0 GOOS=linux go build -buildvcs=false -o movies
 RUN CGO_ENABLED=0 GOOS=linux go build -buildvcs=false -o bin/ ./cmd/...
 
 # App. The binary embeds the migrations and the stylesheet sources, and templ
-# compiles the views into Go, so only public/ is read from disk
-FROM alpine:latest AS deploy
+# compiles the views into Go, so only public/ is read from disk. Pinned, so
+# the image the PR checks test is the one production runs; Dependabot raises
+# the version.
+FROM alpine:3.25 AS deploy
 
 WORKDIR /app
 COPY --from=build /app/public /app/public
