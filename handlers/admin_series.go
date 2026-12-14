@@ -14,12 +14,11 @@ import (
 )
 
 type AdminSeriesHandler struct {
-	repo  db.SeriesQuerier
-	admin db.AdminQuerier
+	repo db.SeriesQuerier
 }
 
-func NewAdminSeriesHandler(repo db.SeriesQuerier, admin db.AdminQuerier) *AdminSeriesHandler {
-	return &AdminSeriesHandler{repo, admin}
+func NewAdminSeriesHandler(repo db.SeriesQuerier) *AdminSeriesHandler {
+	return &AdminSeriesHandler{repo}
 }
 
 // AdminSeriesRoutes adds the series routes to the admin group, so the router
@@ -34,7 +33,7 @@ func AdminSeriesRoutes(r fiber.Router, h *AdminSeriesHandler) {
 	r.Post("/series/:id/parents", h.AddParent)
 	r.Delete("/series/:id/parents/:parentId", h.RemoveParent)
 	r.Get("/series/:id/movies", h.SearchMovies)
-	r.Post("/series/:id/movies", h.AddMovie)
+	r.Post("/series/:id/movies", h.AddMovies)
 	r.Put("/series/:id/movies/:movieId", h.SetMovieNumber)
 	r.Delete("/series/:id/movies/:movieId", h.RemoveMovie)
 }
@@ -59,7 +58,7 @@ func seriesError(c *fiber.Ctx, target string, name string, err error) error {
 	case errors.Is(err, db.ErrSeriesLoop):
 		return formError(c, fiber.StatusUnprocessableEntity, target, fmt.Sprintf("%s is this series or one of its child series", name))
 	case errors.Is(err, db.ErrAlreadyInSeries):
-		return formError(c, fiber.StatusConflict, target, "The movie is already in the series. Change its number instead.")
+		return formError(c, fiber.StatusConflict, target, "A movie is already in the series. Change its number instead.")
 	case errors.Is(err, db.ErrSeriesNotEmpty):
 		return formError(c, fiber.StatusConflict, target, "Only a series without movies, parents or child series can be deleted")
 	case errors.Is(err, sql.ErrNoRows):
@@ -245,7 +244,7 @@ func (h *AdminSeriesHandler) SearchMovies(c *fiber.Ctx) error {
 		return c.SendStatus(fiber.StatusNotFound)
 	}
 
-	movies, err := h.admin.SearchMovies(c.Query("search"))
+	movies, err := h.repo.SearchMoviesToAdd(id, c.Query("search"))
 
 	if err != nil {
 		return err
@@ -254,7 +253,9 @@ func (h *AdminSeriesHandler) SearchMovies(c *fiber.Ctx) error {
 	return Render(c, views.AdminSeriesMovieResults(id, movies))
 }
 
-func (h *AdminSeriesHandler) AddMovie(c *fiber.Ctx) error {
+// AddMovies adds the movies given a number, from pairs of movie_id and
+// number fields. Movies left without a number aren't added.
+func (h *AdminSeriesHandler) AddMovies(c *fiber.Ctx) error {
 	const target = "#admin-series-movie-error"
 
 	id, err := c.ParamsInt("id")
@@ -263,19 +264,43 @@ func (h *AdminSeriesHandler) AddMovie(c *fiber.Ctx) error {
 		return c.SendStatus(fiber.StatusNotFound)
 	}
 
-	movieID, err := strconv.Atoi(c.FormValue("movie_id"))
+	args := c.Request().PostArgs()
+	movieIDs := args.PeekMulti("movie_id")
+	numbers := args.PeekMulti("number")
 
-	if err != nil {
+	if len(movieIDs) != len(numbers) {
 		return formError(c, fiber.StatusUnprocessableEntity, target, "Pick a movie to add")
 	}
 
-	number, ok := formNumber(c, "number")
+	var movies []db.MovieNumber
 
-	if !ok {
-		return formError(c, fiber.StatusUnprocessableEntity, target, "Give the movie a number in the series")
+	for i, value := range numbers {
+		value := strings.TrimSpace(string(value))
+
+		if value == "" {
+			continue
+		}
+
+		movieID, err := strconv.Atoi(string(movieIDs[i]))
+
+		if err != nil {
+			return formError(c, fiber.StatusUnprocessableEntity, target, "Pick a movie to add")
+		}
+
+		number, err := strconv.ParseFloat(value, 64)
+
+		if err != nil {
+			return formError(c, fiber.StatusUnprocessableEntity, target, "Give the movies to add a number in the series")
+		}
+
+		movies = append(movies, db.MovieNumber{MovieID: movieID, Number: number})
 	}
 
-	if err := h.repo.AddMovieToSeries(id, movieID, number); err != nil {
+	if len(movies) == 0 {
+		return formError(c, fiber.StatusUnprocessableEntity, target, "Give the movies to add a number in the series")
+	}
+
+	if err := h.repo.AddMoviesToSeries(id, movies); err != nil {
 		return seriesError(c, target, "", err)
 	}
 

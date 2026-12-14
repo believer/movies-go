@@ -51,8 +51,9 @@ export async function logWatch(user: User, movie: SeedMovie, date: string) {
 
 /* A movie of its own for a test that changes movies everyone sees, such as
  * the series they're in. Its title is unique, so no other test finds it. */
-export async function createMovie(): Promise<{ id: number; title: string }> {
-	const title = `E2E movie ${randomUUID()}`
+export async function createMovie(
+	title = `E2E movie ${randomUUID()}`
+): Promise<{ id: number; title: string }> {
 	const [{ id }] = await query<{ id: number }>(
 		"INSERT INTO movie (title, imdb_id) VALUES ($1, $1) RETURNING id",
 		[title]

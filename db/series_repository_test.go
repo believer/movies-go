@@ -3,6 +3,8 @@ package db
 import (
 	"believer/movies/db/dbtest"
 	"database/sql"
+	"fmt"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -291,22 +293,61 @@ func TestSeriesMovies(t *testing.T) {
 		return result
 	}
 
-	t.Run("adds a movie", func(t *testing.T) {
+	t.Run("adds movies", func(t *testing.T) {
 		ts := setupSeries(t)
 		trilogy := ts.series(t, "The Dark Knight Trilogy")
 		batman := ts.series(t, "Batman")
 		begins := ts.movie(t, "Batman Begins")
+		darkKnight := ts.movie(t, "The Dark Knight")
+		rises := ts.movie(t, "The Dark Knight Rises")
 		ts.inSeries(t, batman, begins, 5)
 
-		require.NoError(t, ts.repo.AddMovieToSeries(trilogy, begins, 1.5))
-		assert.Equal(t, map[int]float64{begins: 1.5}, numbers(t, ts, trilogy))
+		require.NoError(t, ts.repo.AddMoviesToSeries(trilogy, []MovieNumber{{begins, 1.5}, {darkKnight, 2}}))
+		assert.Equal(t, map[int]float64{begins: 1.5, darkKnight: 2}, numbers(t, ts, trilogy))
 
-		// Already there, under another number
-		assert.ErrorIs(t, ts.repo.AddMovieToSeries(trilogy, begins, 2), ErrAlreadyInSeries)
-		assert.Equal(t, map[int]float64{begins: 1.5}, numbers(t, ts, trilogy))
+		// One already there, under another number, adds none of them
+		assert.ErrorIs(t, ts.repo.AddMoviesToSeries(trilogy, []MovieNumber{{rises, 3}, {begins, 2}}), ErrAlreadyInSeries)
+		assert.Equal(t, map[int]float64{begins: 1.5, darkKnight: 2}, numbers(t, ts, trilogy))
 
-		assert.ErrorIs(t, ts.repo.AddMovieToSeries(999, begins, 1), sql.ErrNoRows)
-		assert.ErrorIs(t, ts.repo.AddMovieToSeries(trilogy, 999, 1), sql.ErrNoRows)
+		assert.ErrorIs(t, ts.repo.AddMoviesToSeries(999, []MovieNumber{{rises, 1}}), sql.ErrNoRows)
+		assert.ErrorIs(t, ts.repo.AddMoviesToSeries(trilogy, []MovieNumber{{rises, 3}, {999, 1}}), sql.ErrNoRows)
+		assert.Equal(t, map[int]float64{begins: 1.5, darkKnight: 2}, numbers(t, ts, trilogy))
+	})
+
+	t.Run("finds movies to add, without the series' own", func(t *testing.T) {
+		ts := setupSeries(t)
+		resident := ts.series(t, "Resident Evil")
+		other := ts.series(t, "Milla Jovovich")
+
+		// More matches than a search returns, so the series' movies can't
+		// be filtered out after the limit
+		var ids []int
+
+		for i := range 22 {
+			id := ts.movie(t, fmt.Sprintf("Resident Evil %d", i))
+			ts.exec(t, `UPDATE movie SET release_date = $2 WHERE id = $1`, id, fmt.Sprintf("%d-01-01", 2000+i))
+			ids = append(ids, id)
+		}
+
+		// The two latest are in the series, one only in another series
+		ts.inSeries(t, resident, ids[21], 1)
+		ts.inSeries(t, resident, ids[20], 2)
+		ts.inSeries(t, other, ids[19], 1)
+		ts.movie(t, "Heat")
+
+		movies, err := ts.repo.SearchMoviesToAdd(resident, "resident evil")
+		require.NoError(t, err)
+
+		var found []int
+
+		for _, m := range movies {
+			found = append(found, m.ID)
+		}
+
+		// Latest release first
+		want := slices.Clone(ids[:20])
+		slices.Reverse(want)
+		assert.Equal(t, want, found)
 	})
 
 	t.Run("changes a movie's number", func(t *testing.T) {

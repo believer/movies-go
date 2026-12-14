@@ -21,7 +21,6 @@ import (
 type adminSeriesTest struct {
 	app    *fiber.App
 	series *mocks.MockSeriesQuerier
-	admin  *mocks.MockAdminQuerier
 }
 
 // setupAdminSeriesApp signs in user 1 as an admin, with the routes behind
@@ -34,7 +33,7 @@ func setupAdminSeriesApp(t *testing.T) adminSeriesTest {
 	admin.On("IsAdmin", "1").Return(true, nil)
 
 	adminHandler := NewAdminHandler(admin, nil)
-	h := NewAdminSeriesHandler(series, admin)
+	h := NewAdminSeriesHandler(series)
 
 	app := fiber.New()
 
@@ -47,7 +46,7 @@ func setupAdminSeriesApp(t *testing.T) adminSeriesTest {
 	group := app.Group("/admin", adminHandler.RequireAdmin)
 	AdminSeriesRoutes(group, h)
 
-	return adminSeriesTest{app, series, admin}
+	return adminSeriesTest{app, series}
 }
 
 func (at adminSeriesTest) request(t *testing.T, method string, path string, form url.Values) (*http.Response, string) {
@@ -256,41 +255,73 @@ func TestAdminSeriesParents(t *testing.T) {
 func TestAdminSeriesMovies(t *testing.T) {
 	t.Run("finds movies to add", func(t *testing.T) {
 		at := setupAdminSeriesApp(t)
-		at.admin.On("SearchMovies", "rises").Return(types.Movies{{ID: 5, Title: "The Dark Knight Rises"}}, nil)
+		at.series.On("SearchMoviesToAdd", 1, "dark knight").Return(types.Movies{
+			{ID: 5, Title: "The Dark Knight Rises"},
+			{ID: 2, Title: "The Dark Knight"},
+		}, nil)
 
-		resp, body := at.request(t, http.MethodGet, "/admin/series/1/movies?search=rises", nil)
+		resp, body := at.request(t, http.MethodGet, "/admin/series/1/movies?search=dark+knight", nil)
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 		assert.Contains(t, body, "The Dark Knight Rises")
-		assert.Contains(t, body, `hx-post="/admin/series/1/movies"`)
+		// One form adds them all
+		assert.Equal(t, 1, strings.Count(body, `hx-post="/admin/series/1/movies"`))
 		assert.Contains(t, body, `name="movie_id" value="5"`)
+		assert.Contains(t, body, `name="movie_id" value="2"`)
+		assert.Contains(t, body, "Add movies")
 	})
 
-	t.Run("adds a movie", func(t *testing.T) {
+	t.Run("adds the movies given a number", func(t *testing.T) {
 		at := setupAdminSeriesApp(t)
-		at.series.On("AddMovieToSeries", 1, 5, 3.5).Return(nil)
+		at.series.On("AddMoviesToSeries", 1, []db.MovieNumber{{MovieID: 5, Number: 3.5}, {MovieID: 7, Number: 4}}).Return(nil)
 		at.expectManage()
 
-		resp, _ := at.request(t, http.MethodPost, "/admin/series/1/movies", url.Values{"movie_id": {"5"}, "number": {"3.5"}})
+		resp, _ := at.request(t, http.MethodPost, "/admin/series/1/movies", url.Values{
+			"movie_id": {"5", "6", "7"},
+			"number":   {"3.5", " ", "4"},
+		})
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
+	})
+
+	t.Run("rejects movies without a number", func(t *testing.T) {
+		at := setupAdminSeriesApp(t)
+
+		resp, body := at.request(t, http.MethodPost, "/admin/series/1/movies", url.Values{"movie_id": {"5", "6"}, "number": {"", ""}})
+		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
+		assert.Equal(t, "#admin-series-movie-error", resp.Header.Get("HX-Retarget"))
+		assert.Equal(t, "Give the movies to add a number in the series", body)
+		at.series.AssertNotCalled(t, "AddMoviesToSeries", mock.Anything, mock.Anything)
 	})
 
 	t.Run("rejects a movie already in the series", func(t *testing.T) {
 		at := setupAdminSeriesApp(t)
-		at.series.On("AddMovieToSeries", 1, 1, 4.0).Return(db.ErrAlreadyInSeries)
+		at.series.On("AddMoviesToSeries", 1, []db.MovieNumber{{MovieID: 1, Number: 4}}).Return(db.ErrAlreadyInSeries)
 
 		resp, body := at.request(t, http.MethodPost, "/admin/series/1/movies", url.Values{"movie_id": {"1"}, "number": {"4"}})
 		assert.Equal(t, http.StatusConflict, resp.StatusCode)
 		assert.Equal(t, "#admin-series-movie-error", resp.Header.Get("HX-Retarget"))
-		assert.Equal(t, "The movie is already in the series. Change its number instead.", body)
+		assert.Equal(t, "A movie is already in the series. Change its number instead.", body)
 	})
 
 	t.Run("rejects a number that isn't one", func(t *testing.T) {
 		at := setupAdminSeriesApp(t)
 
-		resp, body := at.request(t, http.MethodPost, "/admin/series/1/movies", url.Values{"movie_id": {"1"}, "number": {"two"}})
+		resp, body := at.request(t, http.MethodPost, "/admin/series/1/movies", url.Values{"movie_id": {"1", "2"}, "number": {"1", "two"}})
 		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
-		assert.Equal(t, "Give the movie a number in the series", body)
-		at.series.AssertNotCalled(t, "AddMovieToSeries", mock.Anything, mock.Anything, mock.Anything)
+		assert.Equal(t, "Give the movies to add a number in the series", body)
+		at.series.AssertNotCalled(t, "AddMoviesToSeries", mock.Anything, mock.Anything)
+	})
+
+	t.Run("rejects movies and numbers that don't pair up", func(t *testing.T) {
+		at := setupAdminSeriesApp(t)
+
+		resp, body := at.request(t, http.MethodPost, "/admin/series/1/movies", url.Values{"movie_id": {"1", "x"}, "number": {"1", "2"}})
+		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
+		assert.Equal(t, "Pick a movie to add", body)
+
+		resp, body = at.request(t, http.MethodPost, "/admin/series/1/movies", url.Values{"movie_id": {"1"}, "number": {"1", "2"}})
+		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
+		assert.Equal(t, "Pick a movie to add", body)
+		at.series.AssertNotCalled(t, "AddMoviesToSeries", mock.Anything, mock.Anything)
 	})
 
 	t.Run("changes a movie's number", func(t *testing.T) {
