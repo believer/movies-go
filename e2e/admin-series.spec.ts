@@ -71,10 +71,10 @@ test("an admin creates a series under a new parent, fills it and deletes it", as
 		`A name no series has creates that series too. ${name} renamed is this series or one of its child series`
 	)
 
-	await page.getByLabel("Add a movie").fill(movie.title)
-	await page.getByRole("button", { name: "Find movie" }).click()
+	await page.getByLabel("Find movies to add").fill(movie.title)
+	await page.getByRole("button", { name: "Find movies" }).click()
 	await page.getByLabel(`Number of ${movie.title}`).fill("1.5")
-	await page.getByRole("button", { name: "Add", exact: true }).click()
+	await page.getByRole("button", { name: "Add movies" }).click()
 
 	// The search results show the movie too, until the series' movies
 	// replace them
@@ -126,4 +126,40 @@ test("an admin creates a series under a new parent, fills it and deletes it", as
 	await page.getByLabel("Find a series").fill(name)
 	await page.getByRole("button", { name: "Find series" }).click()
 	await expect(page.getByText("No series found")).toBeVisible()
+})
+
+test("an admin adds the movies a search finds in one go, and the search leaves them out after", async ({
+	page,
+}) => {
+	const name = `E2E series ${randomUUID()}`
+	const franchise = `E2E franchise ${randomUUID()}`
+	const first = await createMovie(`${franchise}: First`)
+	const second = await createMovie(`${franchise}: Second`)
+	const third = await createMovie(`${franchise}: Third`)
+
+	await page.goto("/admin")
+	await page.getByLabel("New series").fill(name)
+	await page.getByRole("button", { name: "Create series" }).click()
+	await expect(page.getByRole("heading", { level: 1 })).toHaveText(name)
+
+	const results = page.locator("#admin-series-movie-results")
+
+	await page.getByLabel("Find movies to add").fill(franchise)
+	await page.getByRole("button", { name: "Find movies" }).click()
+	await expect(results.getByRole("link")).toHaveCount(3)
+
+	// The third is left blank, so it isn't added
+	await page.getByLabel(`Number of ${first.title}`).fill("1")
+	await page.getByLabel(`Number of ${second.title}`).fill("2")
+	await page.getByRole("button", { name: "Add movies" }).click()
+
+	await expect(results).toBeEmpty()
+	await expect(
+		page.locator("#admin-series ol").last().getByRole("link")
+	).toHaveText([first.title, second.title])
+
+	// The same search now finds only the movie not in the series
+	await page.getByLabel("Find movies to add").fill(franchise)
+	await page.getByRole("button", { name: "Find movies" }).click()
+	await expect(results.getByRole("link")).toHaveText([third.title])
 })

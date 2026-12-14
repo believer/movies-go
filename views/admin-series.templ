@@ -187,13 +187,12 @@ templ AdminSeriesManage(s types.AdminSeries) {
 			@form.Error("admin-series-movies-error")
 			@form.Form(form.Props{
 				Attrs:     templ.Attributes{"hx-get": adminSeriesLink(s.ID) + "/movies"},
-				Submit:    "Find movie",
+				Submit:    "Find movies",
 				Search:    true,
 				ResultsID: "admin-series-movie-results",
 			}) {
-				@input.Text(input.TextProps{Name: "search", Label: "Add a movie", Required: true, Search: true})
+				@input.Text(input.TextProps{Name: "search", Label: "Find movies to add", HelpText: "Give each movie to add its number in the series. Movies already in it aren't listed.", Required: true, Search: true})
 			}
-			@form.Error("admin-series-movie-error")
 		}
 		if s.IsEmpty() {
 			<div class="admin-series__delete">
@@ -255,30 +254,35 @@ templ numberInSeries(movie types.Movie, value string) {
 	})
 }
 
-// AdminSeriesMovieResults lists movies found by title, each with a number
-// to add it to the series under.
+// AdminSeriesMovieResults lists movies found by title that aren't in the
+// series yet, in one form that adds each movie given a number.
 templ AdminSeriesMovieResults(seriesID int, movies types.Movies) {
 	if len(movies) == 0 {
 		@emptystate.EmptyState() {
 			No movies found
 		}
 	} else {
-		@list.Ol() {
-			for _, movie := range movies {
-				@list.Li() {
-					@link.Link(link.Props{Href: movie.LinkTo()}) {
-						{ movie.Title }
-					}
-					@separator.Separator()
-					@list.Trailing() {
-						{ movie.ISOReleaseDate() }
-						@form.Form(form.Props{
-							Attrs:  adminSeriesChange("post", adminSeriesLink(seriesID)+"/movies", ""),
-							Submit: "Add",
-							Inline: true,
-						}) {
+		@form.Form(form.Props{
+			Attrs:   adminSeriesChange("post", adminSeriesLink(seriesID)+"/movies", ""),
+			Submit:  "Add movies",
+			ErrorID: "admin-series-movie-error",
+		}) {
+			@list.Ol() {
+				for _, movie := range movies {
+					@list.Li() {
+						@link.Link(link.Props{Href: movie.LinkTo()}) {
+							{ movie.Title }
+						}
+						@separator.Separator()
+						@list.Trailing() {
+							{ movie.ISOReleaseDate() }
 							<input type="hidden" name="movie_id" value={ strconv.Itoa(movie.ID) }/>
-							@numberInSeries(movie, "")
+							@input.InlineNumber(input.InlineNumberProps{
+								Name:  "number",
+								Label: fmt.Sprintf("Number of %s", movie.Title),
+								Step:  "any",
+								Min:   "0",
+							})
 						}
 					}
 				}

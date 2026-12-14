@@ -37,7 +37,8 @@ type SeriesQuerier interface {
 	DeleteSeries(id int) error
 	AddSeriesParent(id int, parentName string) error
 	RemoveSeriesParent(id, parentID int) error
-	AddMovieToSeries(id, movieID int, number float64) error
+	SearchMoviesToAdd(id int, query string) (types.Movies, error)
+	AddMoviesToSeries(id int, movies []MovieNumber) error
 	SetMovieNumber(id, movieID int, number float64) error
 	RemoveMovieFromSeries(id, movieID int) error
 }
@@ -190,8 +191,55 @@ func (r *SeriesRepository) RemoveSeriesParent(id, parentID int) error {
 	return err
 }
 
-func (r *SeriesRepository) AddMovieToSeries(id, movieID int, number float64) error {
-	result, err := r.db.Exec(`
+// SearchMoviesToAdd finds movies by title or original title, latest release
+// first, leaving out the series' own movies.
+func (r *SeriesRepository) SearchMoviesToAdd(id int, query string) (types.Movies, error) {
+	var movies types.Movies
+	err := r.db.Select(&movies, `
+SELECT
+    m.id,
+    m.title,
+    m.release_date
+FROM
+    movie m
+WHERE (m.title ILIKE '%' || $2 || '%'
+    OR m.original_title ILIKE '%' || $2 || '%')
+AND NOT EXISTS (
+    SELECT
+        1
+    FROM
+        movie_series ms
+    WHERE
+        ms.series_id = $1
+        AND ms.movie_id = m.id)
+ORDER BY
+    m.release_date DESC NULLS LAST,
+    m.id
+LIMIT 20`, id, query)
+	return movies, err
+}
+
+// MovieNumber is a movie and its number in a series.
+type MovieNumber struct {
+	MovieID int
+	Number  float64
+}
+
+// AddMoviesToSeries adds the movies under their numbers, all of them or none.
+func (r *SeriesRepository) AddMoviesToSeries(id int, movies []MovieNumber) error {
+	return r.inTx(func(tx *sqlx.Tx) error {
+		for _, m := range movies {
+			if err := addMovieToSeries(tx, id, m.MovieID, m.Number); err != nil {
+				return err
+			}
+		}
+
+		return nil
+	})
+}
+
+func addMovieToSeries(tx *sqlx.Tx, id, movieID int, number float64) error {
+	result, err := tx.Exec(`
 INSERT INTO movie_series (series_id, movie_id, number_in_series)
 SELECT
     $1,

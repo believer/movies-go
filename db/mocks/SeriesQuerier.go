@@ -5,6 +5,7 @@
 package mocks
 
 import (
+	"believer/movies/db"
 	"believer/movies/types"
 
 	mock "github.com/stretchr/testify/mock"
@@ -46,65 +47,59 @@ func (_m *MockSeriesQuerier) EXPECT() *MockSeriesQuerier_Expecter {
 	return &MockSeriesQuerier_Expecter{mock: &_m.Mock}
 }
 
-// AddMovieToSeries provides a mock function for the type MockSeriesQuerier
-func (_mock *MockSeriesQuerier) AddMovieToSeries(id int, movieID int, number float64) error {
-	ret := _mock.Called(id, movieID, number)
+// AddMoviesToSeries provides a mock function for the type MockSeriesQuerier
+func (_mock *MockSeriesQuerier) AddMoviesToSeries(id int, movies []db.MovieNumber) error {
+	ret := _mock.Called(id, movies)
 
 	if len(ret) == 0 {
-		panic("no return value specified for AddMovieToSeries")
+		panic("no return value specified for AddMoviesToSeries")
 	}
 
 	var r0 error
-	if returnFunc, ok := ret.Get(0).(func(int, int, float64) error); ok {
-		r0 = returnFunc(id, movieID, number)
+	if returnFunc, ok := ret.Get(0).(func(int, []db.MovieNumber) error); ok {
+		r0 = returnFunc(id, movies)
 	} else {
 		r0 = ret.Error(0)
 	}
 	return r0
 }
 
-// MockSeriesQuerier_AddMovieToSeries_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'AddMovieToSeries'
-type MockSeriesQuerier_AddMovieToSeries_Call struct {
+// MockSeriesQuerier_AddMoviesToSeries_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'AddMoviesToSeries'
+type MockSeriesQuerier_AddMoviesToSeries_Call struct {
 	*mock.Call
 }
 
-// AddMovieToSeries is a helper method to define mock.On call
+// AddMoviesToSeries is a helper method to define mock.On call
 //   - id int
-//   - movieID int
-//   - number float64
-func (_e *MockSeriesQuerier_Expecter) AddMovieToSeries(id any, movieID any, number any) *MockSeriesQuerier_AddMovieToSeries_Call {
-	return &MockSeriesQuerier_AddMovieToSeries_Call{Call: _e.mock.On("AddMovieToSeries", id, movieID, number)}
+//   - movies []db.MovieNumber
+func (_e *MockSeriesQuerier_Expecter) AddMoviesToSeries(id any, movies any) *MockSeriesQuerier_AddMoviesToSeries_Call {
+	return &MockSeriesQuerier_AddMoviesToSeries_Call{Call: _e.mock.On("AddMoviesToSeries", id, movies)}
 }
 
-func (_c *MockSeriesQuerier_AddMovieToSeries_Call) Run(run func(id int, movieID int, number float64)) *MockSeriesQuerier_AddMovieToSeries_Call {
+func (_c *MockSeriesQuerier_AddMoviesToSeries_Call) Run(run func(id int, movies []db.MovieNumber)) *MockSeriesQuerier_AddMoviesToSeries_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 int
 		if args[0] != nil {
 			arg0 = args[0].(int)
 		}
-		var arg1 int
+		var arg1 []db.MovieNumber
 		if args[1] != nil {
-			arg1 = args[1].(int)
-		}
-		var arg2 float64
-		if args[2] != nil {
-			arg2 = args[2].(float64)
+			arg1 = args[1].([]db.MovieNumber)
 		}
 		run(
 			arg0,
 			arg1,
-			arg2,
 		)
 	})
 	return _c
 }
 
-func (_c *MockSeriesQuerier_AddMovieToSeries_Call) Return(err error) *MockSeriesQuerier_AddMovieToSeries_Call {
+func (_c *MockSeriesQuerier_AddMoviesToSeries_Call) Return(err error) *MockSeriesQuerier_AddMoviesToSeries_Call {
 	_c.Call.Return(err)
 	return _c
 }
 
-func (_c *MockSeriesQuerier_AddMovieToSeries_Call) RunAndReturn(run func(id int, movieID int, number float64) error) *MockSeriesQuerier_AddMovieToSeries_Call {
+func (_c *MockSeriesQuerier_AddMoviesToSeries_Call) RunAndReturn(run func(id int, movies []db.MovieNumber) error) *MockSeriesQuerier_AddMoviesToSeries_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -693,6 +688,74 @@ func (_c *MockSeriesQuerier_RenameSeries_Call) Return(err error) *MockSeriesQuer
 }
 
 func (_c *MockSeriesQuerier_RenameSeries_Call) RunAndReturn(run func(id int, name string) error) *MockSeriesQuerier_RenameSeries_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// SearchMoviesToAdd provides a mock function for the type MockSeriesQuerier
+func (_mock *MockSeriesQuerier) SearchMoviesToAdd(id int, query string) (types.Movies, error) {
+	ret := _mock.Called(id, query)
+
+	if len(ret) == 0 {
+		panic("no return value specified for SearchMoviesToAdd")
+	}
+
+	var r0 types.Movies
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(int, string) (types.Movies, error)); ok {
+		return returnFunc(id, query)
+	}
+	if returnFunc, ok := ret.Get(0).(func(int, string) types.Movies); ok {
+		r0 = returnFunc(id, query)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(types.Movies)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(int, string) error); ok {
+		r1 = returnFunc(id, query)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockSeriesQuerier_SearchMoviesToAdd_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SearchMoviesToAdd'
+type MockSeriesQuerier_SearchMoviesToAdd_Call struct {
+	*mock.Call
+}
+
+// SearchMoviesToAdd is a helper method to define mock.On call
+//   - id int
+//   - query string
+func (_e *MockSeriesQuerier_Expecter) SearchMoviesToAdd(id any, query any) *MockSeriesQuerier_SearchMoviesToAdd_Call {
+	return &MockSeriesQuerier_SearchMoviesToAdd_Call{Call: _e.mock.On("SearchMoviesToAdd", id, query)}
+}
+
+func (_c *MockSeriesQuerier_SearchMoviesToAdd_Call) Run(run func(id int, query string)) *MockSeriesQuerier_SearchMoviesToAdd_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 int
+		if args[0] != nil {
+			arg0 = args[0].(int)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockSeriesQuerier_SearchMoviesToAdd_Call) Return(movies types.Movies, err error) *MockSeriesQuerier_SearchMoviesToAdd_Call {
+	_c.Call.Return(movies, err)
+	return _c
+}
+
+func (_c *MockSeriesQuerier_SearchMoviesToAdd_Call) RunAndReturn(run func(id int, query string) (types.Movies, error)) *MockSeriesQuerier_SearchMoviesToAdd_Call {
 	_c.Call.Return(run)
 	return _c
 }
