@@ -122,22 +122,22 @@ func (_c *MockProductionCountryQuerier_GetProductionCountryMovies_Call) RunAndRe
 }
 
 // GetProductionCountryName provides a mock function for the type MockProductionCountryQuerier
-func (_mock *MockProductionCountryQuerier) GetProductionCountryName(id string) (db.TableName, error) {
+func (_mock *MockProductionCountryQuerier) GetProductionCountryName(id string) (string, error) {
 	ret := _mock.Called(id)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetProductionCountryName")
 	}
 
-	var r0 db.TableName
+	var r0 string
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(string) (db.TableName, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(string) (string, error)); ok {
 		return returnFunc(id)
 	}
-	if returnFunc, ok := ret.Get(0).(func(string) db.TableName); ok {
+	if returnFunc, ok := ret.Get(0).(func(string) string); ok {
 		r0 = returnFunc(id)
 	} else {
-		r0 = ret.Get(0).(db.TableName)
+		r0 = ret.Get(0).(string)
 	}
 	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
 		r1 = returnFunc(id)
@@ -171,12 +171,12 @@ func (_c *MockProductionCountryQuerier_GetProductionCountryName_Call) Run(run fu
 	return _c
 }
 
-func (_c *MockProductionCountryQuerier_GetProductionCountryName_Call) Return(tableName db.TableName, err error) *MockProductionCountryQuerier_GetProductionCountryName_Call {
-	_c.Call.Return(tableName, err)
+func (_c *MockProductionCountryQuerier_GetProductionCountryName_Call) Return(s string, err error) *MockProductionCountryQuerier_GetProductionCountryName_Call {
+	_c.Call.Return(s, err)
 	return _c
 }
 
-func (_c *MockProductionCountryQuerier_GetProductionCountryName_Call) RunAndReturn(run func(id string) (db.TableName, error)) *MockProductionCountryQuerier_GetProductionCountryName_Call {
+func (_c *MockProductionCountryQuerier_GetProductionCountryName_Call) RunAndReturn(run func(id string) (string, error)) *MockProductionCountryQuerier_GetProductionCountryName_Call {
 	_c.Call.Return(run)
 	return _c
 }

@@ -2,8 +2,6 @@ package types
 
 import (
 	"believer/movies/null"
-	"believer/movies/slug"
-	"fmt"
 )
 
 type PersonMovie struct {
@@ -16,7 +14,7 @@ type PersonMovie struct {
 
 // Link to the movie
 func (m PersonMovie) LinkTo() string {
-	return fmt.Sprintf("/movie/%s-%d", slug.Make(m.Title), m.ID)
+	return movieLink(m.Title, m.ID)
 }
 
 // Release year
@@ -30,11 +28,7 @@ func (m PersonMovie) ReleaseYear() string {
 
 // The movie's release date formatted as ISO 8601 - YYYY-MM-DD
 func (m PersonMovie) ISOReleaseDate() string {
-	if !m.ReleaseDate.Valid {
-		return ""
-	}
-
-	return m.ReleaseDate.Time.Format("2006-01-02")
+	return m.ReleaseDate.Format()
 }
 
 // Link to the movie's release year
@@ -43,7 +37,7 @@ func (m PersonMovie) LinkToYear() string {
 		return ""
 	}
 
-	return fmt.Sprintf("/year/%s", m.ReleaseDate.Time.Format("2006"))
+	return yearLink(m.ReleaseDate.Time)
 }
 
 type PersonMovies []PersonMovie
@@ -67,7 +61,7 @@ type Person struct {
 
 // Link to the person
 func (p Person) LinkTo() string {
-	return fmt.Sprintf("/person/%s-%d", slug.Make(p.Name), p.ID)
+	return personLink(p.Name, p.ID)
 }
 
 type Persons []Person

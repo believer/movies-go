@@ -2,18 +2,8 @@ package types
 
 import (
 	"believer/movies/null"
-	"believer/movies/slug"
 	"fmt"
 )
-
-// Award sub structs
-// ======================================================
-
-type Nominees []Person
-
-func (u *Nominees) Scan(v any) error {
-	return scanJSON(v, u)
-}
 
 // Award
 // ======================================================
@@ -21,14 +11,11 @@ func (u *Nominees) Scan(v any) error {
 type Award struct {
 	Category string      `db:"category" json:"category"`
 	Detail   null.String `db:"detail" json:"detail"`
-	ID       string      `db:"id" json:"id"`
-	ImdbID   string      `db:"imdb_id" json:"imdbId"`
 	MovieID  null.Int64  `db:"movie_id" json:"movieId"`
-	Nominees Nominees    `db:"nominees" json:"nominees"`
+	Nominees Persons     `db:"nominees" json:"nominees"`
 	Person   null.String `db:"person" json:"person"`
-	PersonId null.Int64  `db:"person_id" json:"personId"`
+	PersonID null.Int64  `db:"person_id" json:"personId"`
 	Title    null.String `db:"title" json:"title"`
-	Type     string      `db:"type" json:"type"`
 	Winner   bool        `db:"winner" json:"winner"`
 	Year     string      `db:"year" json:"year"`
 }
@@ -39,23 +26,23 @@ func (u *Awards) Scan(v any) error {
 	return scanJSON(v, u)
 }
 
-func (a *Award) LinkToMovie() string {
+func (a Award) LinkToMovie() string {
 	if a.Title.Valid && a.MovieID.Valid {
-		return fmt.Sprintf("/movie/%s-%d", slug.Make(a.Title.String), a.MovieID.Int64)
+		return movieLink(a.Title.String, int(a.MovieID.Int64))
 	}
 
 	return "#"
 }
 
-func (a *Award) LinkToPerson() string {
-	if a.Person.Valid && a.PersonId.Valid {
-		return fmt.Sprintf("/person/%s-%d", slug.Make(a.Person.String), a.PersonId.Int64)
+func (a Award) LinkToPerson() string {
+	if a.Person.Valid && a.PersonID.Valid {
+		return personLink(a.Person.String, int(a.PersonID.Int64))
 	}
 
 	return "#"
 }
 
-func (a *Award) LinkToYear(awardType string) string {
+func (a Award) LinkToYear(awardType string) string {
 	return fmt.Sprintf("/awards/year/%s?type=%s", a.Year, awardType)
 }
 
@@ -69,7 +56,7 @@ type AwardPersonStat struct {
 }
 
 func (a AwardPersonStat) LinkTo() string {
-	return fmt.Sprintf("/person/%s-%d", slug.Make(a.Name), a.ID)
+	return personLink(a.Name, a.ID)
 }
 
 // Awards for movie
@@ -82,7 +69,7 @@ type AwardMovieStat struct {
 }
 
 func (a AwardMovieStat) LinkTo() string {
-	return fmt.Sprintf("/movie/%s-%d", slug.Make(a.Title), a.ID)
+	return movieLink(a.Title, a.ID)
 }
 
 // Awards
@@ -94,8 +81,8 @@ type AwardsByYear struct {
 	Awards  Awards `db:"awards" json:"awards"`
 }
 
-func (g *AwardsByYear) LinkToMovie() string {
-	return fmt.Sprintf("/movie/%s-%d", slug.Make(g.Title), g.MovieID)
+func (g AwardsByYear) LinkToMovie() string {
+	return movieLink(g.Title, g.MovieID)
 }
 
 // Awards by category

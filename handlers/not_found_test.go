@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"believer/movies/db"
 	"believer/movies/db/mocks"
 	"believer/movies/types"
 	"database/sql"
@@ -33,7 +32,7 @@ func TestMissingPagesAnswerNotFound(t *testing.T) {
 			path:  "/genre/drama-999",
 			handler: func(t *testing.T) fiber.Handler {
 				repo := mocks.NewMockGenreQuerier(t)
-				repo.On("GetGenreName", "999").Return(db.TableName{}, sql.ErrNoRows)
+				repo.On("GetGenreName", "999").Return("", sql.ErrNoRows)
 				return NewGenreHandler(repo).GetGenre
 			},
 		},
@@ -43,7 +42,7 @@ func TestMissingPagesAnswerNotFound(t *testing.T) {
 			path:  "/language/french-999",
 			handler: func(t *testing.T) fiber.Handler {
 				repo := mocks.NewMockLanguageQuerier(t)
-				repo.On("GetLanguageName", "999").Return(db.TableName{}, sql.ErrNoRows)
+				repo.On("GetLanguageName", "999").Return("", sql.ErrNoRows)
 				return NewLanguageHandler(repo).GetLanguage
 			},
 		},
@@ -53,7 +52,7 @@ func TestMissingPagesAnswerNotFound(t *testing.T) {
 			path:  "/production-country/france-999",
 			handler: func(t *testing.T) fiber.Handler {
 				repo := mocks.NewMockProductionCountryQuerier(t)
-				repo.On("GetProductionCountryName", "999").Return(db.TableName{}, sql.ErrNoRows)
+				repo.On("GetProductionCountryName", "999").Return("", sql.ErrNoRows)
 				return NewProductionCountryHandler(repo).GetProductionCountry
 			},
 		},
@@ -63,7 +62,7 @@ func TestMissingPagesAnswerNotFound(t *testing.T) {
 			path:  "/production-company/syncopy-999",
 			handler: func(t *testing.T) fiber.Handler {
 				repo := mocks.NewMockProductionCompanyQuerier(t)
-				repo.On("GetProductionCompanyName", "999").Return(db.TableName{}, sql.ErrNoRows)
+				repo.On("GetProductionCompanyName", "999").Return("", sql.ErrNoRows)
 				return NewProductionCompanyHandler(repo).GetProductionCompany
 			},
 		},

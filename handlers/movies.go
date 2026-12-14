@@ -760,12 +760,12 @@ func (h *MovieHandler) WatchProviders(c *fiber.Ctx) error {
 		return err
 	}
 
-	t := tmdb.New(movieObj.ImdbId)
+	t := tmdb.New(movieObj.ImdbID)
 	watchProviders, err := t.WatchProviders()
 
 	// Treat a failed lookup like a movie with no providers
 	if err != nil {
-		slog.Error("failed to get TMDB watch providers", "imdbId", movieObj.ImdbId, "error", err)
+		slog.Error("failed to get TMDB watch providers", "imdbId", movieObj.ImdbID, "error", err)
 		watchProviders = tmdb.MovieWatchProvidersResponse{}
 	}
 

@@ -62,8 +62,8 @@ func runPersonHandlerTests(t *testing.T, tests []personHandlerTest) {
 
 func TestGetPersonByID(t *testing.T) {
 	person := types.Person{Name: "Brad Pitt"}
-	academy := db.GroupedAwards{"Test": {{ID: "1234"}}}
-	baftas := db.GroupedAwards{"Test": {{ID: "4321"}}}
+	academy := db.GroupedAwards{"Test": {{Category: "Best Actor"}}}
+	baftas := db.GroupedAwards{"Test": {{Category: "Best Supporting Actor"}}}
 	order := []string{"Test"}
 
 	runPersonHandlerTests(t, []personHandlerTest{
@@ -74,7 +74,7 @@ func TestGetPersonByID(t *testing.T) {
 				m.On("GetPersonByID", "1", "user-123").Return(person, nil)
 				m.On("GetGroupedAwards", "1", db.AcademyAward).Return(academy, 4, order, nil)
 				m.On("GetGroupedAwards", "1", db.Bafta).Return(baftas, 0, order, nil)
-				m.On("GetOwnCompanies", "1", "user-123").Return([]types.OwnCompany{{ID: 1, Name: "Plan B Entertainment", Founded: true}}, nil)
+				m.On("GetOwnCompanies", "1", "user-123").Return([]types.OwnCompany{{ID: 1, Name: "Plan B Entertainment", Ownership: types.Ownership{Founded: true}}}, nil)
 			},
 			expectedCode: http.StatusOK,
 		},

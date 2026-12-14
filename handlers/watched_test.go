@@ -5,7 +5,6 @@ import (
 	"believer/movies/db/dbtest"
 	"believer/movies/db/mocks"
 	"believer/movies/types"
-	"believer/movies/views"
 	"database/sql"
 	"io"
 	"net/http"
@@ -23,7 +22,7 @@ import (
 // Deleting a Watch, or an in-progress watch, swaps in the Watched section a
 // reload of the movie page would show
 func TestWatchedAfterDelete(t *testing.T) {
-	inception := types.Movie{ID: 456, Title: "Inception", ImdbId: "tt1375666", Runtime: 148}
+	inception := types.Movie{ID: 456, Title: "Inception", ImdbID: "tt1375666", Runtime: 148}
 	playing := inception
 	playing.NowPlaying = true
 	playing.Position = 30
@@ -68,7 +67,7 @@ func TestWatchedAfterDelete(t *testing.T) {
 		repo.On("IsWatchlisted", "456", "user-123").Return(inWatchlist, nil)
 		repo.On("RatingsByOthers", "456").Return(types.OthersStats{}, nil)
 		repo.On("SeenByUser", "456", "user-123").Return(watchedAt, nil)
-		repo.On("Cast", "456").Return([]views.CastDTO{}, false, nil)
+		repo.On("Cast", "456").Return([]types.JobCredits{}, false, nil)
 
 		return send(t, repo, http.MethodGet, "/movie/inception-456")
 	}

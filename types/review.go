@@ -10,10 +10,10 @@ type Review struct {
 	Private bool   `db:"private" json:"isPrivate"`
 }
 
-func (r *Review) Edit(id int) string {
+func (r Review) Edit(id int) string {
 	return fmt.Sprintf("/review/%d/edit?movieId=%d", r.ID, id)
 }
 
-func (r *Review) Delete(id int) string {
+func (r Review) Delete(id int) string {
 	return fmt.Sprintf("/review/%d?movieId=%d", r.ID, id)
 }

@@ -5,26 +5,10 @@ import (
 	"believer/movies/components/list"
 	"believer/movies/components/section"
 	"believer/movies/components/separator"
-	"believer/movies/slug"
-	"fmt"
+	"believer/movies/types"
 )
 
-type CastAndCrewDTO struct {
-	Name      string `json:"name"`
-	ID        int32  `json:"id"`
-	Character string `json:"character"`
-}
-
-func (p CastAndCrewDTO) LinkTo() string {
-	return fmt.Sprintf("/person/%s-%d", slug.Make(p.Name), p.ID)
-}
-
-type CastDTO struct {
-	Job    string           `json:"job"`
-	People []CastAndCrewDTO `json:"people"`
-}
-
-templ CastList(castOrCrew []CastDTO, hasCharacters bool) {
+templ CastList(castOrCrew []types.JobCredits, hasCharacters bool) {
 	for _, job := range castOrCrew {
 		@section.Section(section.Props{Title: job.Job}) {
 			@list.Ol() {

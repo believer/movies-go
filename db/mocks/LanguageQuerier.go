@@ -122,22 +122,22 @@ func (_c *MockLanguageQuerier_GetLanguageMovies_Call) RunAndReturn(run func(id s
 }
 
 // GetLanguageName provides a mock function for the type MockLanguageQuerier
-func (_mock *MockLanguageQuerier) GetLanguageName(id string) (db.TableName, error) {
+func (_mock *MockLanguageQuerier) GetLanguageName(id string) (string, error) {
 	ret := _mock.Called(id)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetLanguageName")
 	}
 
-	var r0 db.TableName
+	var r0 string
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(string) (db.TableName, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(string) (string, error)); ok {
 		return returnFunc(id)
 	}
-	if returnFunc, ok := ret.Get(0).(func(string) db.TableName); ok {
+	if returnFunc, ok := ret.Get(0).(func(string) string); ok {
 		r0 = returnFunc(id)
 	} else {
-		r0 = ret.Get(0).(db.TableName)
+		r0 = ret.Get(0).(string)
 	}
 	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
 		r1 = returnFunc(id)
@@ -171,12 +171,12 @@ func (_c *MockLanguageQuerier_GetLanguageName_Call) Run(run func(id string)) *Mo
 	return _c
 }
 
-func (_c *MockLanguageQuerier_GetLanguageName_Call) Return(tableName db.TableName, err error) *MockLanguageQuerier_GetLanguageName_Call {
-	_c.Call.Return(tableName, err)
+func (_c *MockLanguageQuerier_GetLanguageName_Call) Return(s string, err error) *MockLanguageQuerier_GetLanguageName_Call {
+	_c.Call.Return(s, err)
 	return _c
 }
 
-func (_c *MockLanguageQuerier_GetLanguageName_Call) RunAndReturn(run func(id string) (db.TableName, error)) *MockLanguageQuerier_GetLanguageName_Call {
+func (_c *MockLanguageQuerier_GetLanguageName_Call) RunAndReturn(run func(id string) (string, error)) *MockLanguageQuerier_GetLanguageName_Call {
 	_c.Call.Return(run)
 	return _c
 }

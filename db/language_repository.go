@@ -35,7 +35,7 @@ func (l Language) Href() string {
 
 type LanguageQuerier interface {
 	ListLanguages() ([]Language, error)
-	GetLanguageName(id string) (TableName, error)
+	GetLanguageName(id string) (string, error)
 	GetLanguageMovies(id, userID string, offset int) (types.Movies, error)
 	GetLanguageStats(userID, year string) ([]types.ListItem, error)
 }
@@ -54,10 +54,10 @@ func (r *LanguageRepository) ListLanguages() ([]Language, error) {
 	return items, err
 }
 
-func (r *LanguageRepository) GetLanguageName(id string) (TableName, error) {
-	var item TableName
-	err := r.db.Get(&item, languageNameQuery, id)
-	return item, err
+func (r *LanguageRepository) GetLanguageName(id string) (string, error) {
+	var name string
+	err := r.db.Get(&name, languageNameQuery, id)
+	return name, err
 }
 
 func (r *LanguageRepository) GetLanguageMovies(id, userID string, offset int) (types.Movies, error) {

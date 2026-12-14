@@ -40,7 +40,7 @@ func NewWatchedProps(m types.Movie, watchedAt []WatchedAt, inWatchlist bool) Wat
 		WatchedAt:   watchedAt,
 		IsUnseen:    len(watchedAt) == 0,
 		InWatchlist: inWatchlist,
-		ImdbId:      m.ImdbId,
+		ImdbId:      m.ImdbID,
 		ID:          m.ID,
 	}
 

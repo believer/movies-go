@@ -4,7 +4,6 @@ import (
 	"believer/movies/components/list"
 	"believer/movies/components/movie"
 	"believer/movies/types"
-	"believer/movies/views"
 	"database/sql"
 	"time"
 
@@ -19,11 +18,11 @@ type MovieQuerier interface {
 	RatingsByOthers(id string) (types.OthersStats, error)
 	SeenByUser(id string, userID string) ([]movie.WatchedAt, error)
 	IsWatchlisted(id string, userID string) (bool, error)
-	Cast(id string) ([]views.CastDTO, bool, error)
+	Cast(id string) ([]types.JobCredits, bool, error)
 
 	// Seen/Watched Queries
 	GetFriends(userID string) ([]list.DataListItem, error)
-	GetSeenMovie(seenID string, userID string) (views.WatchData, error)
+	GetSeenMovie(seenID string, userID string) (types.WatchForm, error)
 	DeleteSeenMovie(tx *sqlx.Tx, seenID string, userID string) error
 	UpdateSeenMovie(seenID string, userID string, watchedAt time.Time, friends []string, newFriends []string) error
 	GetWatchSuggestion(id int, userID string) (types.WatchSuggestion, error)
@@ -236,7 +235,7 @@ func (r *MovieRepository) IsWatchlisted(id string, userID string) (bool, error) 
 	return isInWatchlist, err
 }
 
-func (r *MovieRepository) Cast(id string) ([]views.CastDTO, bool, error) {
+func (r *MovieRepository) Cast(id string) ([]types.JobCredits, bool, error) {
 	var castOrCrew []CastDB
 
 	err := r.db.Select(&castOrCrew, `
@@ -298,7 +297,7 @@ ORDER BY
 		return nil, false, err
 	}
 
-	updatedCastOrCrew := make([]views.CastDTO, len(castOrCrew))
+	updatedCastOrCrew := make([]types.JobCredits, len(castOrCrew))
 	hasCharacters := false
 
 	for i, cast := range castOrCrew {
@@ -317,7 +316,7 @@ ORDER BY
 			characters = make([]string, len(cast.Names))
 		}
 
-		updatedCastOrCrew[i] = views.CastDTO{
+		updatedCastOrCrew[i] = types.JobCredits{
 			Job:    cast.Job,
 			People: zipCast(cast.Names, cast.Ids, characters),
 		}
@@ -326,13 +325,13 @@ ORDER BY
 	return updatedCastOrCrew, hasCharacters, nil
 }
 
-func zipCast(names []string, ids []int32, characters []string) []views.CastAndCrewDTO {
-	zipped := make([]views.CastAndCrewDTO, len(names))
+func zipCast(names []string, ids []int32, characters []string) []types.Credit {
+	zipped := make([]types.Credit, len(names))
 
 	for i := range names {
-		zipped[i] = views.CastAndCrewDTO{
+		zipped[i] = types.Credit{
 			Name:      names[i],
-			ID:        ids[i],
+			ID:        int(ids[i]),
 			Character: characters[i],
 		}
 	}
@@ -363,12 +362,12 @@ func (r *MovieRepository) GetFriends(userID string) ([]list.DataListItem, error)
 
 // GetSeenMovie returns the user's Watch, or sql.ErrNoRows when the user has
 // no Watch with the ID.
-func (r *MovieRepository) GetSeenMovie(seenID string, userID string) (views.WatchData, error) {
-	var watch views.WatchData
+func (r *MovieRepository) GetSeenMovie(seenID string, userID string) (types.WatchForm, error) {
+	var watch types.WatchForm
 	err := r.db.Get(&watch, `
 SELECT
     date,
-    COALESCE(ARRAY_AGG(sw.friend_id) FILTER (WHERE sw.friend_id IS NOT NULL), '{}') AS seen_with
+    COALESCE(ARRAY_AGG(sw.friend_id) FILTER (WHERE sw.friend_id IS NOT NULL), '{}') AS friend_ids
 FROM
     seen s
     LEFT JOIN seen_with sw ON sw.seen_id = s.id

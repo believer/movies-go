@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-var inception = types.Movie{ID: 456, ImdbId: "tt1375666", Runtime: 148}
+var inception = types.Movie{ID: 456, ImdbID: "tt1375666", Runtime: 148}
 
 func playing(position float64) types.Movie {
 	m := inception

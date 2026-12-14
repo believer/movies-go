@@ -14,12 +14,11 @@ import (
 type SeriesProps struct {
 	TotalMovies   int
 	LongestNumber int
-	Seen          int
 	Series        types.Series
 	Movies        []types.SeriesMovies
 }
 
-templ seriesList(movies types.MoviesInSeries, longestNumber int) {
+templ seriesList(movies types.Movies, longestNumber int) {
 	@list.Ol() {
 		for _, movie := range movies {
 			@list.Li(list.LiProps{
@@ -39,7 +38,7 @@ templ seriesList(movies types.MoviesInSeries, longestNumber int) {
 					@seen.Seen(seen.Props{
 						Title:  "genre",
 						Seen:   movie.Seen,
-						ImdbId: movie.ImdbId,
+						ImdbId: movie.ImdbID,
 						ID:     movie.ID,
 					})
 				}

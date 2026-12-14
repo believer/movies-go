@@ -64,7 +64,7 @@ func (h *ProductionCountryHandler) GetProductionCountry(c *fiber.Ctx) error {
 
 	return renderPage(c, len(movies), views.ListView(views.ListViewProps{
 		EmptyState: "No movies for this production country",
-		Name:       country.Name,
+		Name:       country,
 		NextPage:   nextPage(req, "/production-country/"+id, len(movies)),
 		Movies:     movies,
 	}))

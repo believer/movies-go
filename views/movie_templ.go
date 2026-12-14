@@ -33,7 +33,7 @@ type MovieProps struct {
 	Back          bool
 	IsInWatchlist bool
 	Movie         types.Movie
-	Cast          []CastDTO
+	Cast          []types.JobCredits
 	HasCharacters bool
 	Others        types.OthersStats
 	WatchedAt     []movie.WatchedAt
@@ -351,7 +351,7 @@ func Movie(props MovieProps) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					if props.Movie.ImdbId != "tt0000000" && props.Movie.ImdbId != "" {
+					if props.Movie.ImdbID != "tt0000000" && props.Movie.ImdbID != "" {
 						templ_7745c5c3_Var19 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 							templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 							templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
@@ -381,7 +381,7 @@ func Movie(props MovieProps) templ.Component {
 									return templ_7745c5c3_Err
 								}
 								var templ_7745c5c3_Var21 string
-								templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(props.Movie.ImdbId)
+								templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(props.Movie.ImdbID)
 								if templ_7745c5c3_Err != nil {
 									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/movie.templ`, Line: 87, Col: 28}
 								}
@@ -400,7 +400,7 @@ func Movie(props MovieProps) templ.Component {
 								return nil
 							})
 							templ_7745c5c3_Err = link.Link(link.Props{
-								Href: fmt.Sprintf("https://www.imdb.com/title/%s", props.Movie.ImdbId),
+								Href: fmt.Sprintf("https://www.imdb.com/title/%s", props.Movie.ImdbID),
 							}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var20), templ_7745c5c3_Buffer)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
@@ -453,7 +453,7 @@ func Movie(props MovieProps) templ.Component {
 									}
 									return nil
 								})
-								templ_7745c5c3_Err = link.Link(link.Props{Href: genre.LinkTo("genre")}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var23), templ_7745c5c3_Buffer)
+								templ_7745c5c3_Err = link.Link(link.Props{Href: genre.LinkTo()}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var23), templ_7745c5c3_Buffer)
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -506,7 +506,7 @@ func Movie(props MovieProps) templ.Component {
 									}
 									return nil
 								})
-								templ_7745c5c3_Err = link.Link(link.Props{Href: language.LinkTo("language")}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var26), templ_7745c5c3_Buffer)
+								templ_7745c5c3_Err = link.Link(link.Props{Href: language.LinkTo()}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var26), templ_7745c5c3_Buffer)
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -832,8 +832,8 @@ func Movie(props MovieProps) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			if props.Movie.ImdbId != "" {
-				templ_7745c5c3_Err = section.Lazy(fmt.Sprintf("/movie/%s/awards?type=academy-award", props.Movie.ImdbId)).Render(ctx, templ_7745c5c3_Buffer)
+			if props.Movie.ImdbID != "" {
+				templ_7745c5c3_Err = section.Lazy(fmt.Sprintf("/movie/%s/awards?type=academy-award", props.Movie.ImdbID)).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -842,8 +842,8 @@ func Movie(props MovieProps) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			if props.Movie.ImdbId != "" {
-				templ_7745c5c3_Err = section.Lazy(fmt.Sprintf("/movie/%s/awards?type=bafta", props.Movie.ImdbId)).Render(ctx, templ_7745c5c3_Buffer)
+			if props.Movie.ImdbID != "" {
+				templ_7745c5c3_Err = section.Lazy(fmt.Sprintf("/movie/%s/awards?type=bafta", props.Movie.ImdbID)).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

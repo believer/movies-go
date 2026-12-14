@@ -2,10 +2,11 @@ package handlers
 
 import (
 	"believer/movies/db"
-	"believer/movies/slug"
+	"believer/movies/types"
 	"believer/movies/views"
 	"database/sql"
 	"errors"
+	"slices"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -51,23 +52,17 @@ func (h *ListHandler) GetListById(c *fiber.Ctx) error {
 		return err
 	}
 
-	seen := 0
-	ranked := false
-	for _, m := range movies {
-		if m.Seen {
-			seen += 1
-		}
+	seen := movies.Seen()
 
-		// An unranked list's movies have no rank
-		ranked = ranked || m.Rank != 0
-	}
+	// An unranked list's movies have no rank
+	ranked := slices.ContainsFunc(movies, func(m types.Movie) bool { return m.Rank != 0 })
 
 	return Render(c, views.ListPage(views.ListPageProps{
 		Description: l.Description,
 		Title:       l.Name,
 		Subtitle:    l.Source,
 		Movies:      movies,
-		Slug:        slug.URL("list", l.Slug, l.ID),
+		Slug:        l.Href(),
 		Sort:        views.ToListSort(sort, ranked),
 		Ranked:      ranked,
 		Seen:        seen,

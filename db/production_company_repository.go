@@ -33,7 +33,7 @@ func (p ProductionCompany) Href() string {
 
 type ProductionCompanyQuerier interface {
 	ListProductionCompanies(page int) ([]ProductionCompany, error)
-	GetProductionCompanyName(id string) (TableName, error)
+	GetProductionCompanyName(id string) (string, error)
 	GetProductionCompanyMovies(id, userID string, offset int) (types.Movies, error)
 	GetProductionCompanyStats(userID, year string) ([]types.ListItem, error)
 	GetCompanyOwners(id string) ([]types.CompanyOwner, error)
@@ -53,10 +53,10 @@ func (r *ProductionCompanyRepository) ListProductionCompanies(page int) ([]Produ
 	return items, err
 }
 
-func (r *ProductionCompanyRepository) GetProductionCompanyName(id string) (TableName, error) {
-	var item TableName
-	err := r.db.Get(&item, productionCompanyNameQuery, id)
-	return item, err
+func (r *ProductionCompanyRepository) GetProductionCompanyName(id string) (string, error) {
+	var name string
+	err := r.db.Get(&name, productionCompanyNameQuery, id)
+	return name, err
 }
 
 func (r *ProductionCompanyRepository) GetProductionCompanyMovies(id, userID string, offset int) (types.Movies, error) {

@@ -15,20 +15,20 @@ type Entity struct {
 	Name string `db:"name" json:"name"`
 }
 
-func (e Entity) LinkTo(prefix string) string {
-	return fmt.Sprintf("/%s/%s-%s", prefix, slug.Make(e.Name), e.ID)
+func (e Entity) link(root string) string {
+	return slug.URL(root, e.Name, e.ID)
 }
 
 // Movie sub structs
 // ======================================================
 
-type CastAndCrew struct {
-	Name string `db:"name" json:"name"`
-	Job  string `db:"job" json:"job"`
-}
-
 // Genre
 type MovieGenre struct{ Entity }
+
+func (g MovieGenre) LinkTo() string {
+	return g.link("genre")
+}
+
 type MovieGenres []MovieGenre
 
 func (u *MovieGenres) Scan(v any) error {
@@ -37,6 +37,11 @@ func (u *MovieGenres) Scan(v any) error {
 
 // Language
 type MovieLanguage struct{ Entity }
+
+func (l MovieLanguage) LinkTo() string {
+	return l.link("language")
+}
+
 type MovieLanguages []MovieLanguage
 
 func (u *MovieLanguages) Scan(v any) error {
@@ -53,11 +58,11 @@ type MovieProductionCompany struct {
 type MovieCompanyOwner struct{ Entity }
 
 func (o MovieCompanyOwner) LinkTo() string {
-	return o.Entity.LinkTo("person")
+	return o.link("person")
 }
 
-func (mpc *MovieProductionCompany) LinkTo() string {
-	return mpc.Entity.LinkTo("production-company")
+func (c MovieProductionCompany) LinkTo() string {
+	return c.link("production-company")
 }
 
 type MovieProductionCompanies []MovieProductionCompany
@@ -69,8 +74,8 @@ func (u *MovieProductionCompanies) Scan(v any) error {
 // Production Countries
 type MovieProductionCountry struct{ Entity }
 
-func (mpc *MovieProductionCountry) LinkTo() string {
-	return mpc.Entity.LinkTo("production-country")
+func (c MovieProductionCountry) LinkTo() string {
+	return c.link("production-country")
 }
 
 type MovieProductionCountries []MovieProductionCountry
@@ -86,7 +91,7 @@ type MovieSeries struct {
 }
 
 func (s MovieSeries) LinkTo() string {
-	return fmt.Sprintf("/series/%s-%s", slug.Make(s.Name), s.ID)
+	return slug.URL("series", s.Name, s.ID)
 }
 
 type MovieSeriesList []MovieSeries
@@ -100,18 +105,15 @@ func (s *MovieSeriesList) Scan(v any) error {
 
 type Movie struct {
 	AllSeries           MovieSeriesList          `db:"all_series" json:"allSeries"`
-	Cast                []CastAndCrew            `db:"cast" json:"cast"`
 	CreatedAt           time.Time                `db:"created_at" json:"createdAt"`
 	Genres              MovieGenres              `db:"genres" json:"genres"`
 	ID                  int                      `db:"id" json:"id"`
-	ImdbId              string                   `db:"imdb_id" json:"imdbId"`
-	ImdbRating          sql.NullFloat64          `db:"imdb_rating" json:"imdbRating"`
+	ImdbID              string                   `db:"imdb_id" json:"imdbId"`
 	Languages           MovieLanguages           `db:"languages" json:"languages"`
 	OriginalTitle       sql.NullString           `db:"original_title" json:"originaTitle"`
 	Overview            string                   `db:"overview" json:"overview"`
 	Percent             string                   `db:"percent" json:"percent"`
 	Position            float64                  `db:"position" json:"position"`
-	Poster              string                   `db:"poster" json:"poster"`
 	ProductionCompanies MovieProductionCompanies `db:"production_companies" json:"productionCompanies"`
 	ProductionCountries MovieProductionCountries `db:"production_countries" json:"productionCountries"`
 	Rank                int                      `db:"rank" json:"rank"`
@@ -124,7 +126,6 @@ type Movie struct {
 	Title               string                   `db:"title" json:"title"`
 	UpdatedAt           time.Time                `db:"updated_at" json:"updatedAt"`
 	WatchedAt           null.Time                `db:"watched_at" json:"watchedAt"`
-	WilhelmScream       sql.NullBool             `db:"wilhelm" json:"wilhelm"`
 	NowPlaying          bool                     `db:"now_playing" json:"nowPlaying"`
 
 	// Used on series page for numbering
@@ -174,26 +175,17 @@ func (m Movie) ISOCreatedDate() string {
 	return m.CreatedAt.Format("2006-01-02")
 }
 
-// Release year
-func (m Movie) ReleaseYear() string {
-	if !m.ReleaseDate.Valid {
-		return ""
-	}
-
-	return m.ReleaseDate.Time.Format("2006")
-}
-
 // Link to the movie
 func (m Movie) LinkTo() string {
-	return fmt.Sprintf("/movie/%s-%d", slug.Make(m.Title), m.ID)
+	return movieLink(m.Title, m.ID)
 }
 
 func (m Movie) LinkToCreatedYear() string {
-	return fmt.Sprintf("/year/%s", m.CreatedAt.Format("2006"))
+	return yearLink(m.CreatedAt)
 }
 
 func (m Movie) LinkToWatchedYear() string {
-	return fmt.Sprintf("/year/%s", m.WatchedAt.Time.Format("2006"))
+	return yearLink(m.WatchedAt.Time)
 }
 
 func (m Movie) LinkToLists() string {
@@ -214,12 +206,12 @@ func (m Movie) LinkToYear() string {
 		year = m.CreatedAt
 	}
 
-	return fmt.Sprintf("/year/%s", year.Format("2006"))
+	return yearLink(year)
 }
 
 // Link to the movie's watchlist add
 func (m Movie) LinkToWatchlistAdd() string {
-	return fmt.Sprintf("/movie/new?imdbId=%s&id=%d", m.ImdbId, m.ID)
+	return fmt.Sprintf("/movie/new?imdbId=%s&id=%d", m.ImdbID, m.ID)
 }
 
 // Movies
@@ -229,4 +221,17 @@ type Movies []Movie
 
 func (u *Movies) Scan(v any) error {
 	return scanJSON(v, u)
+}
+
+// Seen counts the movies the user has seen.
+func (u Movies) Seen() int {
+	seen := 0
+
+	for _, m := range u {
+		if m.Seen {
+			seen++
+		}
+	}
+
+	return seen
 }

@@ -122,22 +122,22 @@ func (_c *MockGenreQuerier_GetGenreMovies_Call) RunAndReturn(run func(id string,
 }
 
 // GetGenreName provides a mock function for the type MockGenreQuerier
-func (_mock *MockGenreQuerier) GetGenreName(id string) (db.TableName, error) {
+func (_mock *MockGenreQuerier) GetGenreName(id string) (string, error) {
 	ret := _mock.Called(id)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetGenreName")
 	}
 
-	var r0 db.TableName
+	var r0 string
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(string) (db.TableName, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(string) (string, error)); ok {
 		return returnFunc(id)
 	}
-	if returnFunc, ok := ret.Get(0).(func(string) db.TableName); ok {
+	if returnFunc, ok := ret.Get(0).(func(string) string); ok {
 		r0 = returnFunc(id)
 	} else {
-		r0 = ret.Get(0).(db.TableName)
+		r0 = ret.Get(0).(string)
 	}
 	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
 		r1 = returnFunc(id)
@@ -171,12 +171,12 @@ func (_c *MockGenreQuerier_GetGenreName_Call) Run(run func(id string)) *MockGenr
 	return _c
 }
 
-func (_c *MockGenreQuerier_GetGenreName_Call) Return(tableName db.TableName, err error) *MockGenreQuerier_GetGenreName_Call {
-	_c.Call.Return(tableName, err)
+func (_c *MockGenreQuerier_GetGenreName_Call) Return(s string, err error) *MockGenreQuerier_GetGenreName_Call {
+	_c.Call.Return(s, err)
 	return _c
 }
 
-func (_c *MockGenreQuerier_GetGenreName_Call) RunAndReturn(run func(id string) (db.TableName, error)) *MockGenreQuerier_GetGenreName_Call {
+func (_c *MockGenreQuerier_GetGenreName_Call) RunAndReturn(run func(id string) (string, error)) *MockGenreQuerier_GetGenreName_Call {
 	_c.Call.Return(run)
 	return _c
 }
