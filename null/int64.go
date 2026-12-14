@@ -23,10 +23,3 @@ func (ni *Int64) UnmarshalJSON(b []byte) error {
 	}
 	return nil
 }
-
-func (ni Int64) MarshalJSON() ([]byte, error) {
-	if !ni.Valid {
-		return []byte("null"), nil
-	}
-	return json.Marshal(ni.Int64)
-}

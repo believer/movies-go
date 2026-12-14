@@ -25,10 +25,6 @@ func (h *ProductionCompanyHandler) ListProductionCompanies(c *fiber.Ctx) error {
 		return err
 	}
 
-	if req.IsJSON() {
-		return c.JSON(companies)
-	}
-
 	return renderPage(c, len(companies), views.RootView(views.RootViewProps{
 		EmptyState: "No production companies",
 		NextPage:   nextPage(req, "/production-company", len(companies)),
@@ -60,14 +56,6 @@ func (h *ProductionCompanyHandler) GetProductionCompany(c *fiber.Ctx) error {
 
 	if err != nil {
 		return err
-	}
-
-	if req.IsJSON() {
-		return c.JSON(map[string]any{
-			"company": company,
-			"movies":  movies,
-			"owners":  owners,
-		})
 	}
 
 	return renderPage(c, len(movies), views.ProductionCompany(views.ListViewProps{

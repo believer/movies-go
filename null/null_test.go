@@ -23,10 +23,6 @@ func TestStringJSON(t *testing.T) {
 			var got String
 			require.NoError(t, json.Unmarshal([]byte(tc.json), &got))
 			assert.Equal(t, tc.want, got)
-
-			b, err := json.Marshal(got)
-			require.NoError(t, err)
-			assert.JSONEq(t, tc.json, string(b))
 		})
 	}
 }
@@ -45,10 +41,6 @@ func TestInt64JSON(t *testing.T) {
 			var got Int64
 			require.NoError(t, json.Unmarshal([]byte(tc.json), &got))
 			assert.Equal(t, tc.want, got)
-
-			b, err := json.Marshal(got)
-			require.NoError(t, err)
-			assert.JSONEq(t, tc.json, string(b))
 		})
 	}
 }

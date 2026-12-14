@@ -27,10 +27,6 @@ func (h *NowPlayingHandler) GetNowPlaying(c *fiber.Ctx) error {
 		return err
 	}
 
-	if req.IsJSON() {
-		return c.JSON(nowPlaying)
-	}
-
 	return Render(c, views.NowPlaying(views.NowPlayingProps{
 		Movies: nowPlaying,
 	}))

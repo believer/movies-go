@@ -49,13 +49,13 @@ func (u *PersonMovies) Scan(v any) error {
 type Person struct {
 	ID              int          `json:"id" db:"id"`
 	Name            string       `json:"name" db:"name"`
-	Cast            PersonMovies `json:"cast" db:"cast"`
-	Cinematographer PersonMovies `json:"cinematographer" db:"cinematographer"`
-	Director        PersonMovies `json:"director" db:"director"`
-	Editor          PersonMovies `json:"editor" db:"editor"`
-	Writer          PersonMovies `json:"writer" db:"writer"`
-	Composer        PersonMovies `json:"composer" db:"composer"`
-	Producer        PersonMovies `json:"producer" db:"producer"`
+	Cast            PersonMovies `db:"cast"`
+	Cinematographer PersonMovies `db:"cinematographer"`
+	Director        PersonMovies `db:"director"`
+	Editor          PersonMovies `db:"editor"`
+	Writer          PersonMovies `db:"writer"`
+	Composer        PersonMovies `db:"composer"`
+	Producer        PersonMovies `db:"producer"`
 	NumberOfMovies  int          `db:"count"`
 }
 

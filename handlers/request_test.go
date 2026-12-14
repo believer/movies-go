@@ -100,33 +100,15 @@ func TestRequestPageBelowOne(t *testing.T) {
 }
 
 func TestRequestAccepts(t *testing.T) {
-	app := fiber.New()
-
-	app.Get("/test-accepts", func(c *fiber.Ctx) error {
-		req := NewRequest(c)
-
-		assert.True(t, req.Accepts("text/plain"))
-		assert.False(t, req.Accepts("application/json"))
-
-		return c.SendStatus(http.StatusOK)
-	})
-
-	req := httptest.NewRequest(http.MethodGet, "/test-accepts", nil)
-	req.Header.Set("Accept", "text/plain; charset=utf-8")
-	resp, err := app.Test(req)
-	assert.NoError(t, err)
-	assert.Equal(t, http.StatusOK, resp.StatusCode)
-}
-
-func TestRequestIsJSON(t *testing.T) {
 	tests := []struct {
 		accept string
 		want   bool
 	}{
-		{"application/json", true},
-		{"application/json; charset=utf-8", true},
-		{"text/html, application/json;q=0.9", true},
-		{"Application/JSON", true},
+		{"text/plain", true},
+		{"text/plain; charset=utf-8", true},
+		{"text/html, text/plain;q=0.9", true},
+		{"Text/Plain", true},
+		{"application/json", false},
 		{"", false},
 		{"*/*", false},
 		{"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", false},
@@ -136,12 +118,12 @@ func TestRequestIsJSON(t *testing.T) {
 		t.Run(tc.accept, func(t *testing.T) {
 			app := fiber.New()
 
-			app.Get("/test-json", func(c *fiber.Ctx) error {
-				assert.Equal(t, tc.want, NewRequest(c).IsJSON())
+			app.Get("/test-accepts", func(c *fiber.Ctx) error {
+				assert.Equal(t, tc.want, NewRequest(c).Accepts("text/plain"))
 				return c.SendStatus(http.StatusOK)
 			})
 
-			req := httptest.NewRequest(http.MethodGet, "/test-json", nil)
+			req := httptest.NewRequest(http.MethodGet, "/test-accepts", nil)
 			req.Header.Set("Accept", tc.accept)
 			resp, err := app.Test(req)
 			assert.NoError(t, err)

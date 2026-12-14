@@ -96,7 +96,6 @@ func TestSeenByUser(t *testing.T) {
 
 		require.NoError(t, err)
 		require.Len(t, watches, 1)
-		assert.Equal(t, []string{"Alex"}, []string(watches[0].SeenWith))
 		assert.Equal(t, types.WatchFriends{{Name: "Alex"}}, watches[0].Friends)
 	})
 
@@ -215,7 +214,7 @@ func TestUpdateSeenMovie(t *testing.T) {
 		watches, err := tw.repo.SeenByUser(tw.movieID, "2")
 		require.NoError(t, err)
 		require.Len(t, watches, 1)
-		assert.ElementsMatch(t, []string{"Kim", "Sam"}, []string(watches[0].SeenWith))
+		assert.Equal(t, types.WatchFriends{{Name: "Kim"}, {Name: "Sam"}}, watches[0].Friends)
 	})
 }
 

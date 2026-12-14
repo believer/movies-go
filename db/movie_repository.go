@@ -193,7 +193,6 @@ func (r *MovieRepository) SeenByUser(id string, userID string) ([]movie.WatchedA
 SELECT
     s.id,
     date,
-    COALESCE(ARRAY_AGG(f.name) FILTER (WHERE f.name IS NOT NULL), '{}') AS seen_with,
     COALESCE(JSON_AGG(JSON_BUILD_OBJECT('id', lf.id, 'name', f.name) ORDER BY lower(f.name), f.id) FILTER (WHERE f.id IS NOT NULL), '[]') AS friends
 FROM
     seen s
