@@ -22,7 +22,7 @@ linters:
         - pattern: ^panic$
           msg: return an error instead; only main panics
         - pattern: ^fiber\.Ctx\.Get$
-          msg: read request headers through handlers.Request, e.g. req.Accepts or req.IsJSON
+          msg: read request headers through handlers.Request, e.g. req.Accepts
         - pattern: ^views\.NotFound$
           msg: answer a missing page with handlers.NotFound(c), which also sets the 404
   exclusions:

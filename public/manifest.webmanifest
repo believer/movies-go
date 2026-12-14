@@ -28,19 +28,5 @@
 			"sizes": "512x512",
 			"type": "image/png"
 		}
-	],
-	"screenshots": [
-		{
-			"src": "/public/icon-512x512.png",
-			"sizes": "512x512",
-			"type": "image/png",
-			"form_factor": "narrow"
-		},
-		{
-			"src": "/public/icon-512x512.png",
-			"sizes": "512x512",
-			"type": "image/png",
-			"form_factor": "wide"
-		}
 	]
 }

@@ -42,7 +42,6 @@ templ ListView(props ...ListViewProps) {
 								{ movie.ISOReleaseDate() }
 							}
 							@seen.Seen(seen.Props{
-								Title:  "id",
 								Seen:   movie.Seen,
 								ImdbId: movie.ImdbID,
 								ID:     movie.ID,

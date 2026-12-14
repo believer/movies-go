@@ -12,7 +12,7 @@ import "believer/movies/components/layout"
 import "believer/movies/types"
 import "believer/movies/components/list"
 import "believer/movies/components/section"
-import "fmt"
+import "strconv"
 import "believer/movies/components/separator"
 import "believer/movies/components/link"
 
@@ -197,7 +197,7 @@ func Ratings(p RatingsProps) templ.Component {
 						return nil
 					})
 					templ_7745c5c3_Err = section.Section(section.Props{
-						Title: fmt.Sprintf("%d", len(p.Movies)-i),
+						Title: strconv.Itoa(len(p.Movies) - i),
 					}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var3), templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err

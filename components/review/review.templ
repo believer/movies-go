@@ -10,11 +10,11 @@ import "believer/movies/components/form"
 import "believer/movies/components/textarea"
 
 templ Review(props types.Review, id int) {
-	if (props.Private == false && props.Content != "") {
+	if !props.Private && props.Content != "" {
 		@section.Section(section.Props{Title: "Review"}) {
 			@ReviewContent(props, id)
 		}
-	} else if (props.Private == true && props.Content != "") {
+	} else if props.Private && props.Content != "" {
 		if auth.Authenticated(ctx) {
 			@section.Section(section.Props{Title: "Review"}) {
 				@ReviewContent(props, id)

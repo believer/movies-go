@@ -147,7 +147,6 @@ func (h *FeedHandler) GetFeed(c *fiber.Ctx) error {
 	sort.Sort(sort.Reverse(sort.StringSlice(keys)))
 
 	feed := views.Feed(views.FeedProps{
-		IsAdmin:       req.IsAuthenticated(),
 		LastHeader:    lastHeader,
 		GroupedMovies: groupedMovies,
 		SortedKeys:    keys,
