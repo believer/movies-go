@@ -1,9 +1,7 @@
 package types
 
 import (
-	"believer/movies/slug"
 	"database/sql"
-	"strconv"
 	"time"
 )
 
@@ -48,7 +46,7 @@ type Profile struct {
 
 // LinkTo is the Friend's Profile, for a linked Friend.
 func (f Friend) LinkTo() string {
-	return slug.URL("friend", f.Name, strconv.Itoa(f.ID))
+	return friendLink(f.Name, f.ID)
 }
 
 // WatchFriend is a Friend on a Watch. ID is set for a Friend linked both
@@ -59,7 +57,7 @@ type WatchFriend struct {
 }
 
 func (f WatchFriend) LinkTo() string {
-	return slug.URL("friend", f.Name, strconv.Itoa(f.ID))
+	return friendLink(f.Name, f.ID)
 }
 
 type WatchFriends []WatchFriend

@@ -7,7 +7,6 @@ import (
 	"believer/movies/db/mocks"
 	"believer/movies/timezone"
 	"believer/movies/types"
-	"believer/movies/views"
 	"database/sql"
 	"net/http"
 	"net/http/httptest"
@@ -58,7 +57,7 @@ func TestGetMovieByID(t *testing.T) {
 		mockReview := types.Review{ID: 1, Content: "Good"}
 		mockOthers := types.OthersStats{Seen: 2, AverageRating: 8.5}
 		mockSeen := []movie.WatchedAt{{ID: 1}}
-		mockCast := []views.CastDTO{{Job: "Director"}}
+		mockCast := []types.JobCredits{{Job: "Director"}}
 
 		repo.On("GetByID", "456", "user-123").Return(mockMovie, nil)
 		repo.On("GetReviewByMovieID", "456", "user-123").Return(mockReview, nil)
@@ -113,7 +112,7 @@ func TestGetByImdbId(t *testing.T) {
 func TestDeleteNowPlaying(t *testing.T) {
 	t.Run("authorized", func(t *testing.T) {
 		repo := mocks.NewMockMovieQuerier(t)
-		mockMovie := types.Movie{ID: 456, Title: "Inception", ImdbId: "tt1375666"}
+		mockMovie := types.Movie{ID: 456, Title: "Inception", ImdbID: "tt1375666"}
 		repo.On("DeleteNowPlayingDirect", "user-123", 456).Return(nil)
 		repo.On("GetByID", "456", "user-123").Return(mockMovie, nil)
 		repo.On("SeenByUser", "456", "user-123").Return([]movie.WatchedAt{}, nil)
@@ -146,7 +145,7 @@ func TestSeenMovieNotTheUsers(t *testing.T) {
 
 	t.Run("edit form returns 404", func(t *testing.T) {
 		repo := mocks.NewMockMovieQuerier(t)
-		repo.On("GetSeenMovie", "99", "user-123").Return(views.WatchData{}, sql.ErrNoRows)
+		repo.On("GetSeenMovie", "99", "user-123").Return(types.WatchForm{}, sql.ErrNoRows)
 
 		app := setupMovieApp(NewMovieHandler(repo, nil))
 
@@ -198,7 +197,7 @@ func TestSeenMovieEditKeepsTime(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			repo := mocks.NewMockMovieQuerier(t)
-			repo.On("GetSeenMovie", "7", "user-123").Return(views.WatchData{Date: tc.watchedAt, SeenWith: []string{"4"}}, nil)
+			repo.On("GetSeenMovie", "7", "user-123").Return(types.WatchForm{Date: tc.watchedAt, FriendIDs: []string{"4"}}, nil)
 			repo.On("GetFriends", "user-123").Return([]list.DataListItem{{Label: "Alex", Value: "4"}}, nil)
 			repo.On("UpdateSeenMovie", "7", "user-123", mock.MatchedBy(tc.watchedAt.Equal), []string{"4"}, []string(nil)).Return(nil)
 

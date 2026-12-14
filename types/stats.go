@@ -2,7 +2,6 @@ package types
 
 import (
 	"believer/movies/format"
-	"believer/movies/slug"
 	"database/sql"
 	"fmt"
 	"math"
@@ -16,11 +15,11 @@ type Stats struct {
 	TotalRuntime      int `db:"total_runtime"`
 }
 
-func (s *Stats) FormattedNumberOfMoviesSeen() string {
+func (s Stats) FormattedNumberOfMoviesSeen() string {
 	return format.Number(s.UniqueMovies)
 }
 
-func (s *Stats) FormattedNumberOfMoviesSeenWithRewatches() string {
+func (s Stats) FormattedNumberOfMoviesSeenWithRewatches() string {
 	return format.Number(s.SeenWithRewatches)
 }
 
@@ -33,7 +32,7 @@ type HighestRated struct {
 }
 
 func (h HighestRated) LinkTo() string {
-	return fmt.Sprintf("/person/%s-%d", slug.Make(h.Name), h.ID)
+	return personLink(h.Name, h.ID)
 }
 
 func (h HighestRated) Rank() string {
@@ -51,7 +50,7 @@ type HotTake struct {
 }
 
 func (h HotTake) LinkTo() string {
-	return fmt.Sprintf("/movie/%s-%d", slug.Make(h.Title), h.ID)
+	return movieLink(h.Title, h.ID)
 }
 
 // FormattedDifference is the difference with its sign, like +3.1 or −6.3.
@@ -111,11 +110,11 @@ type PersonPair struct {
 }
 
 func (p PersonPair) ActorLink() string {
-	return fmt.Sprintf("/person/%s-%d", slug.Make(p.ActorName), p.ActorID)
+	return personLink(p.ActorName, p.ActorID)
 }
 
 func (p PersonPair) DirectorLink() string {
-	return fmt.Sprintf("/person/%s-%d", slug.Make(p.DirectorName), p.DirectorID)
+	return personLink(p.DirectorName, p.DirectorID)
 }
 
 type OthersStats struct {

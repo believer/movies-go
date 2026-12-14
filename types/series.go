@@ -1,13 +1,12 @@
 package types
 
 import (
-	"believer/movies/slug"
 	"fmt"
 )
 
 type ParentSeries struct {
 	Name string `db:"name"`
-	ID   int    `db:"int"`
+	ID   int    `db:"id"`
 }
 
 type ParentSeriesMult []ParentSeries
@@ -16,11 +15,7 @@ func (u *ParentSeriesMult) Scan(v any) error {
 	return scanJSON(v, u)
 }
 
-func seriesLink(name string, id int) string {
-	return fmt.Sprintf("/series/%s-%d", slug.Make(name), id)
-}
-
-func (p *ParentSeries) LinkTo() string {
+func (p ParentSeries) LinkTo() string {
 	return seriesLink(p.Name, p.ID)
 }
 
@@ -37,7 +32,7 @@ type AdminSeries struct {
 	Name     string           `db:"name"`
 	Parents  ParentSeriesMult `db:"parents"`
 	Children ParentSeriesMult `db:"children"`
-	Movies   MoviesInSeries   `db:"movies"`
+	Movies   Movies           `db:"movies"`
 }
 
 // LinkTo links to the series' public page.
@@ -52,16 +47,9 @@ func (s AdminSeries) IsEmpty() bool {
 }
 
 type SeriesMovies struct {
-	ID     int            `db:"id"`
-	Name   string         `db:"name"`
-	Movies MoviesInSeries `db:"movies"`
-	Seen   int
-}
-
-type MoviesInSeries Movies
-
-func (u *MoviesInSeries) Scan(v any) error {
-	return scanJSON(v, u)
+	ID     int    `db:"id"`
+	Name   string `db:"name"`
+	Movies Movies `db:"movies"`
 }
 
 // Link to series
@@ -92,7 +80,7 @@ func (s SeriesMovies) Runtime() string {
 }
 
 func (s SeriesMovies) SeenInSeries() string {
-	return fmt.Sprintf("Seen %d of %d movies", s.Seen, len(s.Movies))
+	return fmt.Sprintf("Seen %d of %d movies", s.Movies.Seen(), len(s.Movies))
 }
 
 func (s SeriesMovies) AverageRating() string {

@@ -52,7 +52,7 @@ func (h *GenreHandler) GetGenre(c *fiber.Ctx) error {
 
 	return renderPage(c, len(movies), views.ListView(views.ListViewProps{
 		EmptyState: "No movies for this genre",
-		Name:       genre.Name,
+		Name:       genre,
 		NextPage:   nextPage(req, "/genre/"+id, len(movies)),
 		Movies:     movies,
 	}))

@@ -34,7 +34,7 @@ func (g Genre) Href() string {
 
 type GenreQuerier interface {
 	ListGenres() ([]Genre, error)
-	GetGenreName(id string) (TableName, error)
+	GetGenreName(id string) (string, error)
 	GetGenreMovies(id, userID string, offset int) (types.Movies, error)
 	GetGenreStats(userID, year string) ([]types.ListItem, error)
 }
@@ -53,10 +53,10 @@ func (r *GenreRepository) ListGenres() ([]Genre, error) {
 	return items, err
 }
 
-func (r *GenreRepository) GetGenreName(id string) (TableName, error) {
-	var item TableName
-	err := r.db.Get(&item, genreNameQuery, id)
-	return item, err
+func (r *GenreRepository) GetGenreName(id string) (string, error) {
+	var name string
+	err := r.db.Get(&name, genreNameQuery, id)
+	return name, err
 }
 
 func (r *GenreRepository) GetGenreMovies(id, userID string, offset int) (types.Movies, error) {

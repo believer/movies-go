@@ -78,7 +78,7 @@ var adminTrilogy = types.AdminSeries{
 	ID:      1,
 	Name:    "The Dark Knight Trilogy",
 	Parents: types.ParentSeriesMult{{ID: 3, Name: "Batman"}},
-	Movies: types.MoviesInSeries{
+	Movies: types.Movies{
 		{ID: 1, Title: "Batman Begins", NumberInSeries: 1},
 		{ID: 2, Title: "The Dark Knight", NumberInSeries: 2.5},
 	},

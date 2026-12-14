@@ -33,7 +33,7 @@ func (p ProductionCountry) Href() string {
 
 type ProductionCountryQuerier interface {
 	ListProductionCountries() ([]ProductionCountry, error)
-	GetProductionCountryName(id string) (TableName, error)
+	GetProductionCountryName(id string) (string, error)
 	GetProductionCountryMovies(id, userID string, offset int) (types.Movies, error)
 	GetProductionCountryStats(userID, year string) ([]types.ListItem, error)
 }
@@ -52,10 +52,10 @@ func (r *ProductionCountryRepository) ListProductionCountries() ([]ProductionCou
 	return items, err
 }
 
-func (r *ProductionCountryRepository) GetProductionCountryName(id string) (TableName, error) {
-	var item TableName
-	err := r.db.Get(&item, productionCountryNameQuery, id)
-	return item, err
+func (r *ProductionCountryRepository) GetProductionCountryName(id string) (string, error) {
+	var name string
+	err := r.db.Get(&name, productionCountryNameQuery, id)
+	return name, err
 }
 
 func (r *ProductionCountryRepository) GetProductionCountryMovies(id, userID string, offset int) (types.Movies, error) {

@@ -7,21 +7,15 @@ import (
 	"believer/movies/components/link"
 	"believer/movies/components/list"
 	"believer/movies/components/multi-select"
+	"believer/movies/types"
 	"fmt"
-	"github.com/lib/pq"
-	"time"
 )
-
-type WatchData struct {
-	Date     time.Time      `db:"date"`
-	SeenWith pq.StringArray `db:"seen_with"`
-}
 
 type UpdateWatchedProps struct {
 	Friends []list.DataListItem
 	MovieId int
 	SeenId  string
-	Watch   WatchData
+	Watch   types.WatchForm
 }
 
 templ UpdateWatched(props UpdateWatchedProps) {
@@ -47,7 +41,7 @@ templ UpdateWatched(props UpdateWatchedProps) {
 				Label:    "Friend",
 				Name:     "friend",
 				Options:  props.Friends,
-				Selected: props.Watch.SeenWith,
+				Selected: props.Watch.FriendIDs,
 			})
 			@newFriends()
 		}

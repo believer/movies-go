@@ -3,7 +3,6 @@ package db
 import (
 	"believer/movies/components/list"
 	"believer/movies/types"
-	"believer/movies/views"
 	"database/sql"
 	"strconv"
 	"testing"
@@ -62,7 +61,7 @@ func (tw testWatch) assertUntouched(t *testing.T) {
 	watch, err := tw.repo.GetSeenMovie(tw.user2Watch, "2")
 	require.NoError(t, err)
 	assertUTC(t, "2026-01-02 20:00", watch.Date)
-	assert.Equal(t, []string{tw.alex}, []string(watch.SeenWith))
+	assert.Equal(t, []string{tw.alex}, []string(watch.FriendIDs))
 }
 
 // assertUTC checks that got is the time want, in UTC. Pages show it in the
@@ -178,7 +177,7 @@ func TestUpdateSeenMovie(t *testing.T) {
 		watch, err := tw.repo.GetSeenMovie(tw.user2Watch, "2")
 		require.NoError(t, err)
 		assertUTC(t, "2026-05-06 18:00", watch.Date)
-		assert.Equal(t, []string{tw.sam}, []string(watch.SeenWith))
+		assert.Equal(t, []string{tw.sam}, []string(watch.FriendIDs))
 	})
 
 	// Postgres drops the offset of a time it casts to a timestamp without
@@ -204,7 +203,7 @@ func TestUpdateSeenMovie(t *testing.T) {
 
 		watch, err := tw.repo.GetSeenMovie(tw.user2Watch, "2")
 		require.NoError(t, err)
-		assert.Equal(t, []string{tw.sam}, []string(watch.SeenWith))
+		assert.Equal(t, []string{tw.sam}, []string(watch.FriendIDs))
 	})
 
 	t.Run("adds new Friends by name", func(t *testing.T) {
@@ -220,7 +219,7 @@ func TestUpdateSeenMovie(t *testing.T) {
 	})
 }
 
-func castNames(people []views.CastAndCrewDTO) []string {
+func castNames(people []types.Credit) []string {
 	names := make([]string, len(people))
 
 	for i, p := range people {
@@ -274,7 +273,7 @@ func TestCast(t *testing.T) {
 
 		require.NoError(t, err)
 		require.Len(t, cast, 1)
-		assert.Equal(t, []int32{int32(first), int32(second)}, []int32{cast[0].People[0].ID, cast[0].People[1].ID})
+		assert.Equal(t, []int{first, second}, []int{cast[0].People[0].ID, cast[0].People[1].ID})
 	})
 }
 

@@ -61,25 +61,25 @@ func TestPagedLists(t *testing.T) {
 	}{
 		{"genre", "/genre/:id", "/genre/drama-1", "/genre/1", func(t *testing.T, offset int, rows int) fiber.Handler {
 			repo := mocks.NewMockGenreQuerier(t)
-			repo.On("GetGenreName", "1").Return(db.TableName{Name: "Drama"}, nil)
+			repo.On("GetGenreName", "1").Return("Drama", nil)
 			repo.On("GetGenreMovies", "1", "user-123", offset).Return(movies(rows), nil)
 			return NewGenreHandler(repo).GetGenre
 		}},
 		{"language", "/language/:id", "/language/french-1", "/language/1", func(t *testing.T, offset int, rows int) fiber.Handler {
 			repo := mocks.NewMockLanguageQuerier(t)
-			repo.On("GetLanguageName", "1").Return(db.TableName{Name: "Français"}, nil)
+			repo.On("GetLanguageName", "1").Return("Français", nil)
 			repo.On("GetLanguageMovies", "1", "user-123", offset).Return(movies(rows), nil)
 			return NewLanguageHandler(repo).GetLanguage
 		}},
 		{"production country", "/production-country/:id", "/production-country/france-1", "/production-country/1", func(t *testing.T, offset int, rows int) fiber.Handler {
 			repo := mocks.NewMockProductionCountryQuerier(t)
-			repo.On("GetProductionCountryName", "1").Return(db.TableName{Name: "France"}, nil)
+			repo.On("GetProductionCountryName", "1").Return("France", nil)
 			repo.On("GetProductionCountryMovies", "1", "user-123", offset).Return(movies(rows), nil)
 			return NewProductionCountryHandler(repo).GetProductionCountry
 		}},
 		{"production company", "/production-company/:id", "/production-company/syncopy-1", "/production-company/1", func(t *testing.T, offset int, rows int) fiber.Handler {
 			repo := mocks.NewMockProductionCompanyQuerier(t)
-			repo.On("GetProductionCompanyName", "1").Return(db.TableName{Name: "Syncopy"}, nil)
+			repo.On("GetProductionCompanyName", "1").Return("Syncopy", nil)
 			repo.On("GetProductionCompanyMovies", "1", "user-123", offset).Return(movies(rows), nil)
 			repo.On("GetCompanyOwners", "1").Return([]types.CompanyOwner{}, nil)
 			return NewProductionCompanyHandler(repo).GetProductionCompany

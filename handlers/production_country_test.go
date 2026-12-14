@@ -85,7 +85,7 @@ func TestListProductionCountries(t *testing.T) {
 }
 
 func TestGetProductionCountry(t *testing.T) {
-	company := db.TableName{Name: "Test"}
+	company := "Test"
 	movies := types.Movies{{Title: "Test"}}
 
 	runProductionCountryHandlerTests(t, []productionCountyHandlerTest{

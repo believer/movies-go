@@ -63,7 +63,7 @@ func TestGetSeries(t *testing.T) {
 	movies := []types.SeriesMovies{
 		{
 			Name:   "Alien Anthology",
-			Movies: types.MoviesInSeries{{Title: "Aliens"}},
+			Movies: types.Movies{{Title: "Aliens"}},
 		},
 	}
 
@@ -98,40 +98,4 @@ func TestGetSeries(t *testing.T) {
 			expectedCode: http.StatusInternalServerError,
 		},
 	})
-}
-
-func TestCalculateSeriesStats(t *testing.T) {
-	tests := []struct {
-		name          string
-		movies        []types.SeriesMovies
-		expectedTotal int
-		expectedSeen  []int // seen count per series group
-	}{
-		{
-			name: "counts total movies across series",
-			movies: []types.SeriesMovies{
-				{Movies: types.MoviesInSeries{{Title: "Alien", Seen: true}, {Title: "Aliens", Seen: false}}},
-				{Movies: types.MoviesInSeries{{Title: "Alien 3", Seen: true}}},
-			},
-			expectedTotal: 3,
-			expectedSeen:  []int{1, 1},
-		},
-		{
-			name:          "empty series",
-			movies:        []types.SeriesMovies{},
-			expectedTotal: 0,
-			expectedSeen:  []int{},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			total, result := calculateSeriesStats(tt.movies)
-			assert.Equal(t, tt.expectedTotal, total)
-
-			for i, s := range result {
-				assert.Equal(t, tt.expectedSeen[i], s.Seen)
-			}
-		})
-	}
 }

@@ -52,7 +52,7 @@ func (h *LanguageHandler) GetLanguage(c *fiber.Ctx) error {
 
 	return renderPage(c, len(movies), views.ListView(views.ListViewProps{
 		EmptyState: "No movies for this language",
-		Name:       language.Name,
+		Name:       language,
 		NextPage:   nextPage(req, "/language/"+id, len(movies)),
 		Movies:     movies,
 	}))

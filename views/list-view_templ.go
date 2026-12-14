@@ -182,7 +182,7 @@ func ListView(props ...ListViewProps) templ.Component {
 								templ_7745c5c3_Err = seen.Seen(seen.Props{
 									Title:  "id",
 									Seen:   movie.Seen,
-									ImdbId: movie.ImdbId,
+									ImdbId: movie.ImdbID,
 									ID:     movie.ID,
 								}).Render(ctx, templ_7745c5c3_Buffer)
 								if templ_7745c5c3_Err != nil {

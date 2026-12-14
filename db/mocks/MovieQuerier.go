@@ -8,7 +8,6 @@ import (
 	"believer/movies/components/list"
 	"believer/movies/components/movie"
 	"believer/movies/types"
-	"believer/movies/views"
 	"time"
 
 	"github.com/jmoiron/sqlx"
@@ -176,24 +175,24 @@ func (_c *MockMovieQuerier_Begin_Call) RunAndReturn(run func() (*sqlx.Tx, error)
 }
 
 // Cast provides a mock function for the type MockMovieQuerier
-func (_mock *MockMovieQuerier) Cast(id string) ([]views.CastDTO, bool, error) {
+func (_mock *MockMovieQuerier) Cast(id string) ([]types.JobCredits, bool, error) {
 	ret := _mock.Called(id)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Cast")
 	}
 
-	var r0 []views.CastDTO
+	var r0 []types.JobCredits
 	var r1 bool
 	var r2 error
-	if returnFunc, ok := ret.Get(0).(func(string) ([]views.CastDTO, bool, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(string) ([]types.JobCredits, bool, error)); ok {
 		return returnFunc(id)
 	}
-	if returnFunc, ok := ret.Get(0).(func(string) []views.CastDTO); ok {
+	if returnFunc, ok := ret.Get(0).(func(string) []types.JobCredits); ok {
 		r0 = returnFunc(id)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]views.CastDTO)
+			r0 = ret.Get(0).([]types.JobCredits)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(string) bool); ok {
@@ -233,12 +232,12 @@ func (_c *MockMovieQuerier_Cast_Call) Run(run func(id string)) *MockMovieQuerier
 	return _c
 }
 
-func (_c *MockMovieQuerier_Cast_Call) Return(castDTOs []views.CastDTO, b bool, err error) *MockMovieQuerier_Cast_Call {
-	_c.Call.Return(castDTOs, b, err)
+func (_c *MockMovieQuerier_Cast_Call) Return(jobCreditss []types.JobCredits, b bool, err error) *MockMovieQuerier_Cast_Call {
+	_c.Call.Return(jobCreditss, b, err)
 	return _c
 }
 
-func (_c *MockMovieQuerier_Cast_Call) RunAndReturn(run func(id string) ([]views.CastDTO, bool, error)) *MockMovieQuerier_Cast_Call {
+func (_c *MockMovieQuerier_Cast_Call) RunAndReturn(run func(id string) ([]types.JobCredits, bool, error)) *MockMovieQuerier_Cast_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -924,22 +923,22 @@ func (_c *MockMovieQuerier_GetReviewByMovieID_Call) RunAndReturn(run func(movieI
 }
 
 // GetSeenMovie provides a mock function for the type MockMovieQuerier
-func (_mock *MockMovieQuerier) GetSeenMovie(seenID string, userID string) (views.WatchData, error) {
+func (_mock *MockMovieQuerier) GetSeenMovie(seenID string, userID string) (types.WatchForm, error) {
 	ret := _mock.Called(seenID, userID)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetSeenMovie")
 	}
 
-	var r0 views.WatchData
+	var r0 types.WatchForm
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(string, string) (views.WatchData, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(string, string) (types.WatchForm, error)); ok {
 		return returnFunc(seenID, userID)
 	}
-	if returnFunc, ok := ret.Get(0).(func(string, string) views.WatchData); ok {
+	if returnFunc, ok := ret.Get(0).(func(string, string) types.WatchForm); ok {
 		r0 = returnFunc(seenID, userID)
 	} else {
-		r0 = ret.Get(0).(views.WatchData)
+		r0 = ret.Get(0).(types.WatchForm)
 	}
 	if returnFunc, ok := ret.Get(1).(func(string, string) error); ok {
 		r1 = returnFunc(seenID, userID)
@@ -979,12 +978,12 @@ func (_c *MockMovieQuerier_GetSeenMovie_Call) Run(run func(seenID string, userID
 	return _c
 }
 
-func (_c *MockMovieQuerier_GetSeenMovie_Call) Return(watchData views.WatchData, err error) *MockMovieQuerier_GetSeenMovie_Call {
-	_c.Call.Return(watchData, err)
+func (_c *MockMovieQuerier_GetSeenMovie_Call) Return(watchForm types.WatchForm, err error) *MockMovieQuerier_GetSeenMovie_Call {
+	_c.Call.Return(watchForm, err)
 	return _c
 }
 
-func (_c *MockMovieQuerier_GetSeenMovie_Call) RunAndReturn(run func(seenID string, userID string) (views.WatchData, error)) *MockMovieQuerier_GetSeenMovie_Call {
+func (_c *MockMovieQuerier_GetSeenMovie_Call) RunAndReturn(run func(seenID string, userID string) (types.WatchForm, error)) *MockMovieQuerier_GetSeenMovie_Call {
 	_c.Call.Return(run)
 	return _c
 }

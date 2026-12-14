@@ -85,7 +85,7 @@ func TestListProductionCompanies(t *testing.T) {
 }
 
 func TestGetProductionCompany(t *testing.T) {
-	company := db.TableName{Name: "Test"}
+	company := "Test"
 	movies := types.Movies{{Title: "Test"}}
 
 	runProductionCompanyHandlerTests(t, []productionCompanyHandlerTest{
@@ -95,7 +95,7 @@ func TestGetProductionCompany(t *testing.T) {
 			mockSetup: func(m *mocks.MockProductionCompanyQuerier) {
 				m.On("GetProductionCompanyName", "1").Return(company, nil)
 				m.On("GetProductionCompanyMovies", "1", "user-123", 0).Return(movies, nil)
-				m.On("GetCompanyOwners", "1").Return([]types.CompanyOwner{{ID: 1, Name: "Brad Pitt", Founded: true}}, nil)
+				m.On("GetCompanyOwners", "1").Return([]types.CompanyOwner{{ID: 1, Name: "Brad Pitt", Ownership: types.Ownership{Founded: true}}}, nil)
 			},
 			expectedCode: http.StatusOK,
 		},

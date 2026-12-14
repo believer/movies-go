@@ -299,7 +299,7 @@ func listPageRow(m types.Movie, items int, ranked bool) templ.Component {
 				templ_7745c5c3_Err = seen.Seen(seen.Props{
 					Title:  "id",
 					Seen:   m.Seen,
-					ImdbId: m.ImdbId,
+					ImdbId: m.ImdbID,
 					ID:     m.ID,
 				}).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {

@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"believer/movies/db"
-	"believer/movies/types"
 	"believer/movies/views"
 	"database/sql"
 	"errors"
@@ -39,15 +38,16 @@ func (h *SeriesHandler) GetSeries(c *fiber.Ctx) error {
 		return err
 	}
 
-	totalMovies, movies := calculateSeriesStats(movies)
-
 	// Find the longest number in the series to set the correct
 	// number of columns for the digits. Most times, a series doesn't
 	// have more than one digit in the series, i.e., more than 9 movies.
 	// But, there are cases, like MCU with more than 10 or Jackass with 2.5.
+	totalMovies := 0
 	longestNumber := 1
 
 	for _, sm := range movies {
+		totalMovies += len(sm.Movies)
+
 		for _, m := range sm.Movies {
 			// -1 only includes the decimal if it's larger than zero
 			seriesNumber := len(strconv.FormatFloat(m.NumberInSeries, 'f', -1, 64))
@@ -61,21 +61,4 @@ func (h *SeriesHandler) GetSeries(c *fiber.Ctx) error {
 		Movies:        movies,
 		Series:        series,
 	}))
-}
-
-func calculateSeriesStats(movies []types.SeriesMovies) (total int, withSeenCounts []types.SeriesMovies) {
-	for i, s := range movies {
-		seen := 0
-		total += len(s.Movies)
-
-		for _, m := range s.Movies {
-			if m.Seen {
-				seen++
-			}
-		}
-
-		movies[i].Seen = seen
-	}
-
-	return total, movies
 }

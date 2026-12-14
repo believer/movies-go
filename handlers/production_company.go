@@ -72,7 +72,7 @@ func (h *ProductionCompanyHandler) GetProductionCompany(c *fiber.Ctx) error {
 
 	return renderPage(c, len(movies), views.ProductionCompany(views.ListViewProps{
 		EmptyState: "No movies for this production company",
-		Name:       company.Name,
+		Name:       company,
 		NextPage:   nextPage(req, "/production-company/"+id, len(movies)),
 		Movies:     movies,
 	}, owners))
