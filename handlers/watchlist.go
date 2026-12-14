@@ -35,14 +35,6 @@ func (h *WatchlistHandler) GetWatchlist(c *fiber.Ctx) error {
 		return err
 	}
 
-	if req.IsJSON() {
-		return c.JSON(map[string]any{
-			"movies":        movies,
-			"unreleased":    unreleasedMovies,
-			"noReleaseDate": moviesWithoutReleaseDate,
-		})
-	}
-
 	return Render(c, views.Watchlist(views.WatchlistProps{
 		Movies:                   movies,
 		UnreleasedMovies:         unreleasedMovies,

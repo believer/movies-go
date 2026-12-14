@@ -104,29 +104,27 @@ func (s *MovieSeriesList) Scan(v any) error {
 // ======================================================
 
 type Movie struct {
-	AllSeries           MovieSeriesList          `db:"all_series" json:"allSeries"`
-	CreatedAt           time.Time                `db:"created_at" json:"createdAt"`
-	Genres              MovieGenres              `db:"genres" json:"genres"`
+	AllSeries           MovieSeriesList          `db:"all_series"`
+	CreatedAt           time.Time                `db:"created_at"`
+	Genres              MovieGenres              `db:"genres"`
 	ID                  int                      `db:"id" json:"id"`
-	ImdbID              string                   `db:"imdb_id" json:"imdbId"`
-	Languages           MovieLanguages           `db:"languages" json:"languages"`
-	OriginalTitle       sql.NullString           `db:"original_title" json:"originaTitle"`
-	Overview            string                   `db:"overview" json:"overview"`
-	Percent             string                   `db:"percent" json:"percent"`
-	Position            float64                  `db:"position" json:"position"`
-	ProductionCompanies MovieProductionCompanies `db:"production_companies" json:"productionCompanies"`
-	ProductionCountries MovieProductionCountries `db:"production_countries" json:"productionCountries"`
-	Rank                int                      `db:"rank" json:"rank"`
-	RatedAt             sql.NullTime             `db:"rated_at" json:"ratedAt"`
+	ImdbID              string                   `db:"imdb_id"`
+	Languages           MovieLanguages           `db:"languages"`
+	OriginalTitle       sql.NullString           `db:"original_title"`
+	Overview            string                   `db:"overview"`
+	Position            float64                  `db:"position"`
+	ProductionCompanies MovieProductionCompanies `db:"production_companies"`
+	ProductionCountries MovieProductionCountries `db:"production_countries"`
+	Rank                int                      `db:"rank"`
+	RatedAt             sql.NullTime             `db:"rated_at"`
 	Rating              null.Int64               `db:"rating" json:"rating"`
 	ReleaseDate         null.Time                `db:"release_date" json:"releaseDate"`
 	Runtime             int                      `db:"runtime" json:"runtime"`
 	Seen                bool                     `db:"seen" json:"seen"`
-	Tagline             string                   `db:"tagline" json:"tagline"`
+	Tagline             string                   `db:"tagline"`
 	Title               string                   `db:"title" json:"title"`
-	UpdatedAt           time.Time                `db:"updated_at" json:"updatedAt"`
-	WatchedAt           null.Time                `db:"watched_at" json:"watchedAt"`
-	NowPlaying          bool                     `db:"now_playing" json:"nowPlaying"`
+	WatchedAt           null.Time                `db:"watched_at"`
+	NowPlaying          bool                     `db:"now_playing"`
 
 	// Used on series page for numbering
 	NumberInSeries float64 `json:"numberInSeries"`

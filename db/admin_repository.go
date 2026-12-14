@@ -42,8 +42,7 @@ func (r *AdminRepository) SearchMovies(query string) (types.Movies, error) {
 SELECT
     id,
     title,
-    release_date,
-    updated_at
+    release_date
 FROM
     movie
 WHERE
@@ -64,8 +63,7 @@ func (r *AdminRepository) GetStaleWatchlistMovies() (types.Movies, error) {
 SELECT
     m.id,
     m.title,
-    m.release_date,
-    m.updated_at
+    m.release_date
 FROM
     movie m
 WHERE

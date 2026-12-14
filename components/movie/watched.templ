@@ -11,17 +11,14 @@ import (
 	"believer/movies/timezone"
 	"believer/movies/types"
 	"fmt"
-	"github.com/lib/pq"
 	"time"
 )
 
 type WatchedAt struct {
-	ID       int            `db:"id" json:"id"`
-	Date     time.Time      `db:"date" json:"date"`
-	SeenWith pq.StringArray `db:"seen_with" json:"seenWith"`
-	// Friends are SeenWith for the page, with links to linked Friends'
-	// Profiles
-	Friends types.WatchFriends `db:"friends" json:"-"`
+	ID   int       `db:"id"`
+	Date time.Time `db:"date"`
+	// Friends link to linked Friends' Profiles
+	Friends types.WatchFriends `db:"friends"`
 }
 
 type WatchedProps struct {

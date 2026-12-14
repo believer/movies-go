@@ -63,17 +63,6 @@ func (h *PersonHandler) GetPersonByID(c *fiber.Ctx) error {
 		totalCredits += field
 	}
 
-	if req.IsJSON() {
-		return c.JSON(map[string]any{
-			"awards": map[string]any{
-				"academyAwards": academyAwards,
-				"baftas":        baftas,
-			},
-			"ownCompanies": ownCompanies,
-			"person":       person,
-		})
-	}
-
 	return Render(c, views.Person(views.PersonProps{
 		AcademyAwards:      academyAwards,
 		AcademyAwardsOrder: academyOrder,

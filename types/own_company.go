@@ -8,8 +8,8 @@ import (
 // Ownership is whether a person founded a production company, owns it, or
 // both.
 type Ownership struct {
-	Founded bool `json:"founded" db:"founded"`
-	Owned   bool `json:"owned" db:"owned"`
+	Founded bool `db:"founded"`
+	Owned   bool `db:"owned"`
 }
 
 func (o Ownership) Relation() string {
@@ -26,11 +26,11 @@ func (o Ownership) Relation() string {
 // OwnCompany is a production company a person founded or owns, with how
 // many of its movies there are and the user has watched.
 type OwnCompany struct {
-	ID   int    `json:"id" db:"id"`
-	Name string `json:"name" db:"name"`
+	ID   int    `db:"id"`
+	Name string `db:"name"`
 	Ownership
-	Movies int `json:"movies" db:"movies"`
-	Seen   int `json:"seen" db:"seen"`
+	Movies int `db:"movies"`
+	Seen   int `db:"seen"`
 }
 
 func (o OwnCompany) LinkTo() string {
@@ -39,8 +39,8 @@ func (o OwnCompany) LinkTo() string {
 
 // CompanyOwner is a person who founded or owns a production company.
 type CompanyOwner struct {
-	ID   int    `json:"id" db:"id"`
-	Name string `json:"name" db:"name"`
+	ID   int    `db:"id"`
+	Name string `db:"name"`
 	Ownership
 }
 

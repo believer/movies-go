@@ -17,7 +17,7 @@ type Award struct {
 	PersonID null.Int64  `db:"person_id" json:"personId"`
 	Title    null.String `db:"title" json:"title"`
 	Winner   bool        `db:"winner" json:"winner"`
-	Year     string      `db:"year" json:"year"`
+	Year     string      `db:"year"`
 }
 
 type Awards []Award
@@ -50,9 +50,9 @@ func (a Award) LinkToYear(awardType string) string {
 // ======================================================
 
 type AwardPersonStat struct {
-	Count int    `db:"count" json:"count"`
-	ID    int    `db:"person_id" json:"id"`
-	Name  string `db:"person" json:"name"`
+	Count int    `db:"count"`
+	ID    int    `db:"person_id"`
+	Name  string `db:"person"`
 }
 
 func (a AwardPersonStat) LinkTo() string {
@@ -63,9 +63,9 @@ func (a AwardPersonStat) LinkTo() string {
 // ======================================================
 
 type AwardMovieStat struct {
-	Count int    `db:"award_count" json:"count"`
-	ID    int    `db:"id" json:"id"`
-	Title string `db:"title" json:"title"`
+	Count int    `db:"award_count"`
+	ID    int    `db:"id"`
+	Title string `db:"title"`
 }
 
 func (a AwardMovieStat) LinkTo() string {
@@ -76,9 +76,9 @@ func (a AwardMovieStat) LinkTo() string {
 // ======================================================
 
 type AwardsByYear struct {
-	MovieID int    `db:"movie_id" json:"movieId"`
-	Title   string `db:"title" json:"title"`
-	Awards  Awards `db:"awards" json:"awards"`
+	MovieID int    `db:"movie_id"`
+	Title   string `db:"title"`
+	Awards  Awards `db:"awards"`
 }
 
 func (g AwardsByYear) LinkToMovie() string {
@@ -89,8 +89,8 @@ func (g AwardsByYear) LinkToMovie() string {
 // ======================================================
 
 type AwardsByCategory struct {
-	Category string `db:"category" json:"category"`
-	Nominees Awards `db:"nominees" json:"nominees"`
+	Category string `db:"category"`
+	Nominees Awards `db:"nominees"`
 }
 
 // Award texts

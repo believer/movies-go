@@ -36,18 +36,16 @@ SELECT
     m.id,
     m.title,
     m.runtime,
-    COALESCE(m.overview, '') AS overview,
-    (
-        CASE WHEN m.runtime != 0 THEN
-            np."position" / m.runtime
-        ELSE
-            0
-        END) AS percent
+    COALESCE(m.overview, '') AS overview
 FROM
     now_playing np
     RIGHT JOIN movie m ON m.id = np.movie_id
 WHERE
     user_id = $1
 ORDER BY
-    percent DESC
+    CASE WHEN m.runtime != 0 THEN
+        np."position" / m.runtime
+    ELSE
+        0
+    END DESC
 `

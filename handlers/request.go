@@ -113,8 +113,3 @@ func (r Request) Accepts(mediaType string) bool {
 
 	return false
 }
-
-// IsJSON reports whether the request accepts application/json
-func (r Request) IsJSON() bool {
-	return r.Accepts("application/json")
-}

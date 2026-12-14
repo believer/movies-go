@@ -81,17 +81,6 @@ func (h *MovieHandler) GetMovieByID(c *fiber.Ctx) error {
 		return err
 	}
 
-	if req.IsJSON() {
-		return c.JSON(map[string]any{
-			"movie":         movieData,
-			"cast":          cast,
-			"review":        reviewData,
-			"othersRating":  others,
-			"isWatchlisted": isInWatchlist,
-			"watchedAt":     watchedAt,
-		})
-	}
-
 	return Render(c, views.Movie(
 		views.MovieProps{
 			Cast:          cast,
@@ -166,14 +155,6 @@ func (h *MovieHandler) GetMovieNew(c *fiber.Ctx) error {
 	}
 
 	if id == 0 {
-		if req.IsJSON() {
-			return c.JSON(map[string]any{
-				"friends":       friends,
-				"isWatchlisted": false,
-				"movie":         movieData,
-			})
-		}
-
 		return Render(c, views.NewMovie(views.NewMovieProps{
 			Friends:     friends,
 			ImdbID:      imdbId,
@@ -192,14 +173,6 @@ func (h *MovieHandler) GetMovieNew(c *fiber.Ctx) error {
 
 	if err != nil {
 		return err
-	}
-
-	if req.IsJSON() {
-		return c.JSON(map[string]any{
-			"friends":       friends,
-			"isWatchlisted": isInWatchlist,
-			"movie":         movieData,
-		})
 	}
 
 	return Render(c, views.NewMovie(views.NewMovieProps{
@@ -522,10 +495,6 @@ func (h *MovieHandler) HandleSearch(c *fiber.Ctx) error {
 	if err != nil {
 		slog.Error("failed to search TMDB", "query", query, "error", err)
 		movies = tmdb.SearchMovieResponse{}
-	}
-
-	if req.IsJSON() {
-		return c.JSON(movies)
 	}
 
 	if len(movies.Results) == 0 {

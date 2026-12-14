@@ -114,10 +114,6 @@ func (h *FeedHandler) GetFeed(c *fiber.Ctx) error {
 		return c.SendStatus(fiber.StatusOK)
 	}
 
-	if req.IsJSON() {
-		return c.JSON(movies)
-	}
-
 	// Group movies for display by year and month
 	groupedMovies := make(map[string]types.Movies)
 

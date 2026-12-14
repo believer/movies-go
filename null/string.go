@@ -23,10 +23,3 @@ func (ns *String) UnmarshalJSON(b []byte) error {
 	}
 	return nil
 }
-
-func (ns String) MarshalJSON() ([]byte, error) {
-	if !ns.Valid {
-		return []byte("null"), nil
-	}
-	return json.Marshal(ns.String)
-}

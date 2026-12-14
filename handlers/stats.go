@@ -38,10 +38,6 @@ func (h *StatsHandler) GetStats(c *fiber.Ctx) error {
 	statsCacheMutex.RUnlock()
 
 	if found && time.Since(cached.createdAt) < cacheTTL {
-		if req.IsJSON() {
-			return c.JSON(cached.props)
-		}
-
 		return Render(c, views.Stats(cached.props))
 	}
 
@@ -131,10 +127,6 @@ func (h *StatsHandler) GetStats(c *fiber.Ctx) error {
 		Years:                   AvailableYears(now),
 		ShortestAndLongestMovie: shortestAndLongest,
 		WilhelmScreams:          wilhelms[0],
-	}
-
-	if req.IsJSON() {
-		return c.JSON(props)
 	}
 
 	// Cache the result

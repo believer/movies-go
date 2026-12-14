@@ -18,15 +18,10 @@ func NewProductionCountryHandler(repo db.ProductionCountryQuerier) *ProductionCo
 }
 
 func (h *ProductionCountryHandler) ListProductionCountries(c *fiber.Ctx) error {
-	req := NewRequest(c)
 	countries, err := h.repo.ListProductionCountries()
 
 	if err != nil {
 		return err
-	}
-
-	if req.IsJSON() {
-		return c.JSON(countries)
 	}
 
 	return Render(c, views.RootView(views.RootViewProps{
@@ -53,13 +48,6 @@ func (h *ProductionCountryHandler) GetProductionCountry(c *fiber.Ctx) error {
 
 	if err != nil {
 		return err
-	}
-
-	if req.IsJSON() {
-		return c.JSON(map[string]any{
-			"country": country,
-			"movies":  movies,
-		})
 	}
 
 	return renderPage(c, len(movies), views.ListView(views.ListViewProps{

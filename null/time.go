@@ -33,13 +33,6 @@ func (nt *Time) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-func (nt Time) MarshalJSON() ([]byte, error) {
-	if !nt.Valid {
-		return []byte("null"), nil
-	}
-	return json.Marshal(nt.Time.Format(time.RFC3339))
-}
-
 func (nt Time) Format() string {
 	if !nt.Valid {
 		return ""
