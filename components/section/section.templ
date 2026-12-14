@@ -2,6 +2,7 @@ package section
 
 import "believer/movies/components/separator"
 import "believer/movies/components/link"
+import "believer/movies/format"
 
 type Props struct {
 	Action        templ.Component
@@ -28,7 +29,7 @@ templ title(p Props) {
 		}
 		if p.NumberOfItems > 0 {
 			<span class="section__subtitle">
-				({ p.NumberOfItems })
+				({ format.Number(p.NumberOfItems) })
 			</span>
 		}
 	</h2>

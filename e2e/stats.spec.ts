@@ -94,13 +94,13 @@ test("streaks show the records of the days with Watches", async ({ page }) => {
 	const streaks = section(page, "Streaks", true)
 
 	await expect(streaks.getByLabel("Longest streak")).toContainText(
-		/1 day\s*March 2 2019/
+		/1 day\s*March 2, 2019/
 	)
 	await expect(streaks.getByLabel("Longest break")).toContainText(
-		/279 days\s*Between January 16 2021 and October 23 2021/
+		/279 days\s*Between January 16, 2021 and October 23, 2021/
 	)
 	await expect(streaks.getByLabel("Most in one day")).toContainText(
-		/1 movie\s*March 2 2019/
+		/1 movie\s*March 2, 2019/
 	)
 	await expect(streaks.getByLabel("Binge days")).toContainText(
 		/0 days\s*With more than one movie/

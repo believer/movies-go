@@ -23,7 +23,7 @@ test("a user logs a Watch of a movie in the diary", async ({
 	await expect(page.getByRole("heading", { name: /^Watched/ })).toHaveText(
 		"Watched (1)"
 	)
-	await expect(page.getByText("June 01, 2018")).toBeVisible()
+	await expect(page.getByText("June 1, 2018")).toBeVisible()
 	await expect(page.getByLabel("My rating").getByRole("link")).toHaveText("7")
 
 	// The Watch leads the user's own feed
@@ -117,11 +117,11 @@ test("a user adds and deletes a rewatch", async ({ page, user: _ }) => {
 	// The rewatch is logged now, so delete the 2017 Watch and check it's gone
 	const first = page
 		.getByRole("listitem")
-		.filter({ hasText: "February 03, 2017" })
+		.filter({ hasText: "February 3, 2017" })
 	await first.getByRole("button", { name: "Delete" }).click()
 
 	await expect(watched).toHaveText("Watched (1)")
-	await expect(page.getByText("February 03, 2017")).toHaveCount(0)
+	await expect(page.getByText("February 3, 2017")).toHaveCount(0)
 })
 
 test("the Series field names the series picked until it's cleared", async ({

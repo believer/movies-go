@@ -132,9 +132,9 @@ func Profile(p ProfileProps) templ.Component {
 							}
 							ctx = templ.InitializeContext(ctx)
 							var templ_7745c5c3_Var8 string
-							templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(timezone.In(ctx, p.Profile.LastTogether.Time).Format("January 02, 2006"))
+							templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(format.Date(timezone.In(ctx, p.Profile.LastTogether.Time)))
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/profile.templ`, Line: 34, Col: 80}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/profile.templ`, Line: 34, Col: 66}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 							if templ_7745c5c3_Err != nil {
@@ -455,9 +455,9 @@ func Profile(p ProfileProps) templ.Component {
 										return templ_7745c5c3_Err
 									}
 									var templ_7745c5c3_Var26 string
-									templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(timezone.In(ctx, m.WatchedAt.Time).Format("2006-01-02"))
+									templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(format.ISODate(timezone.In(ctx, m.WatchedAt.Time)))
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/profile.templ`, Line: 76, Col: 128}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/profile.templ`, Line: 76, Col: 123}
 									}
 									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 									if templ_7745c5c3_Err != nil {

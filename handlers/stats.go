@@ -235,8 +235,10 @@ func constructGraphFromData(data []graph.GraphData) []graph.Bar {
 		)
 
 		// Position centered on the bar. Subtract 3.4 which is half the width of the text.
-		charWidth := 8.67 // Uses tabular nums so all characters are the same width
-		numberOfCharsInCount := len(strconv.Itoa(row.Value))
+		// Uses tabular nums so all digits are the same width. A thousands
+		// separator counts as one too.
+		charWidth := 8.67
+		numberOfCharsInCount := len(format.Number(row.Value))
 		numberOfCharsInLabel := len(row.Label)
 
 		halfWidthOfCount := charWidth * float64(numberOfCharsInCount) / 2

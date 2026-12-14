@@ -18,7 +18,7 @@ import (
 )
 
 func streakDate(d sql.NullTime) string {
-	return d.Time.Format("January 2 2006")
+	return format.Date(d.Time)
 }
 
 func Streaks(s types.Streaks) templ.Component {

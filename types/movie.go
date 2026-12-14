@@ -170,7 +170,7 @@ func (m Movie) ISOReleaseDate() string { return m.ReleaseDate.Format() }
 func (m Movie) ISOWatchedAt() string   { return m.WatchedAt.Format() }
 
 func (m Movie) ISOCreatedDate() string {
-	return m.CreatedAt.Format("2006-01-02")
+	return format.ISODate(m.CreatedAt)
 }
 
 // Link to the movie

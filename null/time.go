@@ -1,6 +1,7 @@
 package null
 
 import (
+	"believer/movies/format"
 	"database/sql"
 	"encoding/json"
 	"time"
@@ -38,5 +39,5 @@ func (nt Time) Format() string {
 		return ""
 	}
 
-	return nt.Time.Format("2006-01-02")
+	return format.ISODate(nt.Time)
 }

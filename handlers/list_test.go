@@ -124,6 +124,41 @@ func TestGetListById(t *testing.T) {
 
 		assert.Equal(t, []string{" Heat", " Vertigo", " Alien"}, rows(doc))
 	})
+
+	t.Run("shows how much of a large list is seen with thousands separators", func(t *testing.T) {
+		movies := make(types.Movies, 1234)
+
+		for i := range movies {
+			movies[i] = types.Movie{ID: i + 1, Title: "Heat", Seen: i < 1000}
+		}
+
+		doc := getListPage(t, "/list/ranked-1", ranked, movies)
+
+		assert.Equal(t, "81% (1,000 / 1,234)", strings.TrimSpace(doc.Find(".position > div").Last().Text()))
+	})
+}
+
+func TestGetLists(t *testing.T) {
+	repo := mocks.NewMockListQuerier(t)
+	repo.On("GetLists", "user-123").Return([]types.List{
+		{ID: "1", Name: "The 1,000 Greatest Films", Slug: "tspdt", SeenMovies: 1000, TotalMovies: 1234},
+	}, nil)
+
+	app := fiber.New()
+	app.Use(func(c *fiber.Ctx) error {
+		c.Locals("UserId", "user-123")
+		return c.Next()
+	})
+	app.Get("/list", NewListHandler(repo).GetLists)
+
+	resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/list", nil))
+	require.NoError(t, err)
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+
+	doc, err := goquery.NewDocumentFromReader(resp.Body)
+	require.NoError(t, err)
+
+	assert.Equal(t, "1,000/1,234", strings.TrimSpace(doc.Find(".official-lists__count").Text()))
 }
 
 func TestGetListsByMovieId(t *testing.T) {

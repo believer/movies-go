@@ -27,7 +27,7 @@ test("a Watch lists the user's own Friends", async ({ page }) => {
 	await page.goto("/movie/the-dark-knight-2")
 
 	await expect(
-		page.getByRole("listitem").filter({ hasText: "March 09, 2019" })
+		page.getByRole("listitem").filter({ hasText: "March 9, 2019" })
 	).toContainText("Robin")
 	await expect(page.getByText("Sasha")).toHaveCount(0)
 })

@@ -6,6 +6,7 @@ import (
 	"believer/movies/components/link"
 	"believer/movies/components/list"
 	"believer/movies/components/separator"
+	"believer/movies/format"
 	t "believer/movies/types"
 	"fmt"
 )
@@ -29,7 +30,7 @@ templ officialListsRow(l t.List) {
 		</div>
 		<div class="detail official-lists__detail">
 			<span>{ l.Source }</span>
-			<span class="official-lists__count">{ fmt.Sprintf("%d/%d", l.SeenMovies, l.TotalMovies) }</span>
+			<span class="official-lists__count">{ format.Number(l.SeenMovies) }/{ format.Number(l.TotalMovies) }</span>
 		</div>
 	}
 }

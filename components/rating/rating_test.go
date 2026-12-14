@@ -27,7 +27,7 @@ func TestRating(t *testing.T) {
 		at := a.Find("time")
 		assert.Equal(t, "8", strings.TrimSpace(at.Text()))
 		assert.Equal(t, "2024-05-01T20:30:00Z", at.AttrOr("datetime", ""))
-		assert.Equal(t, "2024-05-01 16:30", at.AttrOr("title", ""))
+		assert.Equal(t, "2024-05-01 16:30 (Wednesday)", at.AttrOr("title", ""))
 	})
 
 	t.Run("a logged-out user can't change it", func(t *testing.T) {

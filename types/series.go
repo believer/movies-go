@@ -1,6 +1,7 @@
 package types
 
 import (
+	"believer/movies/format"
 	"fmt"
 )
 
@@ -73,10 +74,10 @@ func (s SeriesMovies) Runtime() string {
 	}
 
 	if runtime == totalRuntime {
-		return fmt.Sprintf(" – %d min", totalRuntime)
+		return fmt.Sprintf(" – %s min", format.Number(totalRuntime))
 	}
 
-	return fmt.Sprintf(" – %d / %d min", runtime, totalRuntime)
+	return fmt.Sprintf(" – %s / %s min", format.Number(runtime), format.Number(totalRuntime))
 }
 
 func (s SeriesMovies) SeenInSeries() string {
