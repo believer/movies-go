@@ -1,0 +1,25 @@
+name: Dependabot auto-merge
+
+# A Dependabot PR squash-merges by itself once the checks the Main ruleset
+# requires pass, majors included: the full suite has to pass either way.
+on: pull_request
+
+# Dependabot's runs get a read-only token unless they ask for more. Turning
+# on auto-merge takes these.
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    name: Auto-merge
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      # GitHub starts no workflow from a merge by this token, so the merge
+      # doesn't run Release. The next merge deploys it, after Release's
+      # checks run on main with it.
+      - run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
