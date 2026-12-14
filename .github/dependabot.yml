@@ -17,3 +17,10 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  # The Dockerfile's Alpine. Its Go image follows go.mod, through a build
+  # argument Dependabot leaves alone.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
