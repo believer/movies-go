@@ -52,7 +52,7 @@ func setupStatsApp(h *StatsHandler) *fiber.App {
 func mockStatsQueries(t *testing.T, ratingsErr error) *mocks.MockStatsQuerier {
 	repo := mocks.NewMockStatsQuerier(t)
 
-	repo.On("GetReviewsCount", "user-123").Return(5, nil)
+	repo.On("GetReviewsCount", "user-123").Return(1234, nil)
 	repo.On("GetStatsData", "user-123").Return(types.Stats{
 		UniqueMovies:      10,
 		SeenWithRewatches: 12,
@@ -67,7 +67,7 @@ func mockStatsQueries(t *testing.T, ratingsErr error) *mocks.MockStatsQuerier {
 	repo.On("GetTotalWatchedByJobAndYear", "user-123", "cast", "All").Return([]types.ListItem{}, nil)
 	repo.On("GetWatchedByYear", "user-123").Return([]graph.GraphData{}, nil)
 	repo.On("GetWatchedByWeekday", "user-123", "All").Return([]graph.GraphData{}, nil)
-	repo.On("GetWilhelmScreamCount", "user-123").Return([]int{2}, nil)
+	repo.On("GetWilhelmScreamCount", "user-123").Return([]int{1002}, nil)
 	repo.On("GetRatingsThisYear", "user-123", mock.AnythingOfType("string")).Return([]graph.GraphData{}, nil)
 	repo.On("GetMostAwardNominations", "user-123").Return(types.AwardPersonStat{}, nil)
 	repo.On("GetMostAwardWins", "user-123").Return(types.AwardPersonStat{}, nil)
@@ -84,6 +84,23 @@ func TestGetStats(t *testing.T) {
 		resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/stats", nil))
 		require.NoError(t, err)
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
+	})
+
+	t.Run("shows large totals with thousands separators", func(t *testing.T) {
+		InvalidateStatsCache("user-123")
+		app := setupStatsApp(NewStatsHandler(mockStatsQueries(t, nil)))
+
+		doc, err := goquery.NewDocumentFromReader(strings.NewReader(getBody(t, app, "/stats")))
+		require.NoError(t, err)
+
+		total := func(detail string) string {
+			return strings.TrimSpace(doc.Find("dt").FilterFunction(func(_ int, dt *goquery.Selection) bool {
+				return strings.TrimSpace(dt.Text()) == detail
+			}).Next().Text())
+		}
+
+		assert.Equal(t, "1,234", total("Reviews"))
+		assert.Equal(t, "1,002", total("Wilhelm screams"))
 	})
 
 	t.Run("fails when a query fails", func(t *testing.T) {
@@ -233,12 +250,12 @@ func TestGetStreaks(t *testing.T) {
 		body := getBody(t, setupStatsApp(NewStatsHandler(repo)), "/stats/streaks")
 
 		assert.Contains(t, body, "10 days")
-		assert.Contains(t, body, "December 25 2025 – January 3 2026")
+		assert.Contains(t, body, "December 25, 2025 – January 3, 2026")
 		assert.Contains(t, body, "Longest break")
 		assert.Contains(t, body, "155 days")
-		assert.Contains(t, body, "Between April 29 2026 and October 2 2026")
+		assert.Contains(t, body, "Between April 29, 2026 and October 2, 2026")
 		assert.Contains(t, body, "8 movies")
-		assert.Contains(t, body, "July 20 2012")
+		assert.Contains(t, body, "July 20, 2012")
 		assert.Contains(t, body, "Binge days")
 		assert.Contains(t, body, "366 days")
 	})
@@ -390,4 +407,15 @@ func TestStatsYearPickers(t *testing.T) {
 			assert.Equal(t, tt.years, yearOptions(t, app, tt.path))
 		})
 	}
+}
+
+func TestConstructGraphFromData(t *testing.T) {
+	t.Run("centres a value on its bar, thousands separator included", func(t *testing.T) {
+		bars := constructGraphFromData([]graph.GraphData{{Label: "2011", Value: 1902}})
+
+		// A lone bar is 100 wide from x 1, so its middle is at 51. "1,902" is
+		// five characters of 8.67 each.
+		require.Len(t, bars, 1)
+		assert.InDelta(t, 29.325, bars[0].ValueX, 0.001)
+	})
 }

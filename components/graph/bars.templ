@@ -1,5 +1,6 @@
 package graph
 
+import "believer/movies/format"
 import "fmt"
 
 type BarsProps struct {
@@ -62,7 +63,7 @@ templ group(bar Bar, href string) {
 			{ bar.Label }
 		</text>
 		<text class="value" x={ bar.ValueX } y={ bar.ValueY }>
-			{ bar.Value }
+			{ format.Number(bar.Value) }
 		</text>
 	</g>
 }

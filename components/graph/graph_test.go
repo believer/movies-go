@@ -38,6 +38,12 @@ func TestGraph(t *testing.T) {
 		assert.Zero(t, doc.Find(".empty-state").Length())
 	})
 
+	t.Run("large values with thousands separators", func(t *testing.T) {
+		doc := componenttest.Render(t, Graph(Props{Title: "Watched by year", Bars: []Bar{{Label: "2011", Value: 1902}}}))
+
+		assert.Equal(t, []string{"2011", "1,902"}, labels(doc))
+	})
+
 	t.Run("labels linking to their page", func(t *testing.T) {
 		doc := componenttest.Render(t, Graph(Props{Title: "Movies per year", Bars: bars, Href: "/year"}))
 

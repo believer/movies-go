@@ -6,6 +6,7 @@ import (
 	"believer/movies/components/link"
 	"believer/movies/components/list"
 	"believer/movies/components/separator"
+	"believer/movies/format"
 	"believer/movies/types"
 	"fmt"
 	"time"
@@ -113,10 +114,10 @@ templ Feed(props FeedProps) {
 											<div class="subtitle">
 												if movie.WatchedAt.Valid {
 													<time
-														title={ movie.WatchedAt.Time.Format("2006-01-02 15:04") }
+														title={ format.DateTime(movie.WatchedAt.Time) }
 														datetime={ movie.WatchedAt.Time.UTC().Format(time.RFC3339) }
 													>
-														{ movie.WatchedAt.Time.Format("January 2 2006") }
+														{ format.Date(movie.WatchedAt.Time) }
 													</time>
 												}
 												if len(movie.AllSeries) == 1 {

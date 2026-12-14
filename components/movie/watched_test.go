@@ -81,7 +81,7 @@ func TestWatched(t *testing.T) {
 		first := items.First().Find("time")
 		assert.Equal(t, "2024-05-01T20:30:00Z", first.AttrOr("datetime", ""))
 		assert.Equal(t, "2024-05-02 05:30 (Thursday)", first.AttrOr("title", ""))
-		assert.Equal(t, "May 02, 2024", text(first))
+		assert.Equal(t, "May 2, 2024", first.Text())
 		assert.Zero(t, items.First().Find(".watched__secondary").Length())
 		// The raw text, so stray whitespace shows
 		assert.Equal(t, "Alice, Bob", items.Last().Find(".watched__secondary").Text())

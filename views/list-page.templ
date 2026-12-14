@@ -9,6 +9,7 @@ import (
 	"believer/movies/components/section"
 	"believer/movies/components/seen"
 	"believer/movies/components/separator"
+	"believer/movies/format"
 	"believer/movies/types"
 	"fmt"
 )
@@ -65,7 +66,7 @@ func (l *ListPageProps) Progress() string {
 }
 
 func (l *ListPageProps) Completion() string {
-	return fmt.Sprintf("%.0f%% (%d / %d)", l.Percentage(), l.Seen, len(l.Movies))
+	return fmt.Sprintf("%.0f%% (%s / %s)", l.Percentage(), format.Number(l.Seen), format.Number(len(l.Movies)))
 }
 
 templ listPageHeader(p ListPageProps) {

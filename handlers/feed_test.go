@@ -148,8 +148,8 @@ func TestGetFeed(t *testing.T) {
 			date  string
 			title string
 		}{
-			{"Europe/Stockholm", "May", "May 1 2022", "2022-05-01 01:30"},
-			{"America/New_York", "April", "April 30 2022", "2022-04-30 19:30"},
+			{"Europe/Stockholm", "May", "May 1, 2022", "2022-05-01 01:30 (Sunday)"},
+			{"America/New_York", "April", "April 30, 2022", "2022-04-30 19:30 (Saturday)"},
 		}
 
 		for _, tc := range tests {

@@ -54,6 +54,12 @@ func TestSection(t *testing.T) {
 		assert.Equal(t, []string{"(thisyear)", "(3)"}, subtitles(section))
 	})
 
+	t.Run("a large number of items with thousands separators", func(t *testing.T) {
+		section := render(t, Props{Title: "Unseen", NumberOfItems: 1234})
+
+		assert.Equal(t, []string{"(1,234)"}, subtitles(section))
+	})
+
 	t.Run("an action after the separator", func(t *testing.T) {
 		action := templ.Raw(`<a class="action" href="/add">Add</a>`)
 		title := render(t, Props{Title: "Watched", Action: action}).Find(".section__title")

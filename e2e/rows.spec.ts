@@ -122,7 +122,7 @@ test("a Watch: a date and its buttons", async ({ page, user }) => {
 	await page.goto(inception.path)
 
 	await expectRestsOnSeparator(section(page, "Watched").getByRole("listitem"), [
-		{ text: "March 01, 2024", link: false },
+		{ text: "March 1, 2024", link: false },
 		{ text: "Edit", link: false },
 		{ text: "Delete", link: false },
 	])

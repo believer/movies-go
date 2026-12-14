@@ -11,3 +11,17 @@ func TestSeriesMoviesSeenInSeries(t *testing.T) {
 
 	assert.Equal(t, "Seen 2 of 3 movies", series.SeenInSeries())
 }
+
+func TestSeriesMoviesRuntime(t *testing.T) {
+	t.Run("all seen", func(t *testing.T) {
+		series := SeriesMovies{Movies: Movies{{Runtime: 1500, Seen: true}, {Runtime: 1574, Seen: true}}}
+
+		assert.Equal(t, " – 3,074 min", series.Runtime())
+	})
+
+	t.Run("some seen", func(t *testing.T) {
+		series := SeriesMovies{Movies: Movies{{Runtime: 1500, Seen: true}, {Runtime: 1574}}}
+
+		assert.Equal(t, " – 1,500 / 3,074 min", series.Runtime())
+	})
+}

@@ -10,7 +10,7 @@ test("the feed lists the latest Watch first", async ({ page }) => {
 		"Kingsman: The Secret Service"
 	)
 	// biome-ignore lint/plugin/no-markup-locator: the <time> title attribute is what the test checks
-	await expect(firstCard.locator("time")).toHaveText("April 9 2022")
+	await expect(firstCard.locator("time")).toHaveText("April 9, 2022")
 })
 
 test.describe("in Tokyo", () => {
@@ -31,7 +31,7 @@ test.describe("in Tokyo", () => {
 			"Kingsman: The Secret Service"
 		)
 		// biome-ignore lint/plugin/no-markup-locator: a <time> has no role to find it by
-		await expect(firstCard.locator("time")).toHaveText("April 10 2022")
+		await expect(firstCard.locator("time")).toHaveText("April 10, 2022")
 	})
 })
 

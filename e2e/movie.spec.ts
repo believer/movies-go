@@ -87,7 +87,7 @@ test("a re-rated movie shows the latest Rating", async ({ page }) => {
 	// biome-ignore lint/plugin/no-markup-locator: the <time> title attribute is what the test checks
 	await expect(rating.locator("time")).toHaveAttribute(
 		"title",
-		"2021-12-30 23:40"
+		"2021-12-30 23:40 (Thursday)"
 	)
 })
 

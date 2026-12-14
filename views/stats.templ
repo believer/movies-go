@@ -66,7 +66,7 @@ templ Stats(props StatsProps) {
 									IsTabular: true,
 								}) {
 									@link.Link(link.Props{Href: "/stats/wilhelm-scream"}) {
-										{ props.WilhelmScreams }
+										{ format.Number(props.WilhelmScreams) }
 									}
 								}
 							}
@@ -74,7 +74,7 @@ templ Stats(props StatsProps) {
 								Detail:    "Reviews",
 								IsTabular: true,
 							}) {
-								{ props.Reviews }
+								{ format.Number(props.Reviews) }
 							}
 							if len(props.ShortestAndLongestMovie) == 2 {
 								@list.DlItem(list.DlProps{
