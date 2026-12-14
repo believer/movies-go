@@ -1,6 +1,13 @@
 package db
 
-import "github.com/jmoiron/sqlx"
+import (
+	"errors"
+
+	"github.com/jmoiron/sqlx"
+)
+
+// ErrUsernameTaken is CreateUser's error for a username another user has.
+var ErrUsernameTaken = errors.New("username is taken")
 
 type UserAuth struct {
 	PasswordHash string `db:"password_hash"`
@@ -9,7 +16,7 @@ type UserAuth struct {
 
 type AuthQuerier interface {
 	GetUserForLogin(username string) (UserAuth, error)
-	CreateUser(username string, passwordHash string) error
+	CreateUser(name string, username string, passwordHash string) (string, error)
 }
 
 type AuthRepository struct {
@@ -26,8 +33,18 @@ func (r *AuthRepository) GetUserForLogin(username string) (UserAuth, error) {
 	return user, err
 }
 
-func (r *AuthRepository) CreateUser(username string, passwordHash string) error {
-	_, err := r.db.Exec(`INSERT INTO "user" (username, password_hash)
-    VALUES ($1, $2)`, username, passwordHash)
-	return err
+// CreateUser adds a user and returns their ID, or ErrUsernameTaken when
+// another user has the username.
+func (r *AuthRepository) CreateUser(name string, username string, passwordHash string) (string, error) {
+	var id string
+	err := r.db.Get(&id, `INSERT INTO "user" (name, username, password_hash)
+    VALUES ($1, $2, $3)
+RETURNING
+    id`, name, username, passwordHash)
+
+	if isPQError(err, uniqueViolation) {
+		return "", ErrUsernameTaken
+	}
+
+	return id, err
 }

@@ -4,13 +4,18 @@ import (
 	"believer/movies/db"
 	"believer/movies/db/mocks"
 	"bytes"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"testing"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -24,6 +29,8 @@ func setupAuthApp(h *AuthHandler) *fiber.App {
 	app.Get("/login", h.GetLogin)
 	app.Post("/login", h.Login)
 	app.Post("/logout", h.Logout)
+	app.Get("/signup", h.GetSignup)
+	app.Post("/signup", h.Signup)
 	return app
 }
 
@@ -80,6 +87,127 @@ func TestLogin(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, http.StatusSeeOther, resp.StatusCode)
 		assert.Equal(t, "/", resp.Header.Get("Location"))
+	})
+}
+
+func TestGetSignup(t *testing.T) {
+	app := setupAuthApp(NewAuthHandler(mocks.NewMockAuthQuerier(t)))
+
+	resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/signup", nil))
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+
+	body, err := io.ReadAll(resp.Body)
+	require.NoError(t, err)
+	assert.Contains(t, string(body), `hx-post="/signup"`)
+	assert.Contains(t, string(body), `href="/login"`)
+}
+
+// tokenUserID is the user the response's token cookie logs in.
+func tokenUserID(t *testing.T, resp *http.Response, secret string) string {
+	t.Helper()
+
+	for _, cookie := range resp.Cookies() {
+		if cookie.Name != "token" {
+			continue
+		}
+
+		token, err := jwt.Parse(cookie.Value, func(*jwt.Token) (any, error) {
+			return []byte(secret), nil
+		})
+		require.NoError(t, err)
+
+		return token.Claims.(jwt.MapClaims)["id"].(string)
+	}
+
+	t.Fatal("no token cookie")
+
+	return ""
+}
+
+func TestSignup(t *testing.T) {
+	t.Run("adds the user and logs them in", func(t *testing.T) {
+		t.Setenv("ADMIN_SECRET", "super-secret-key")
+
+		repo := mocks.NewMockAuthQuerier(t)
+		// The password keeps its spaces, while the name and username lose
+		// theirs
+		repo.On("CreateUser", "Ada Lovelace", "ada", mock.MatchedBy(func(hash string) bool {
+			return bcrypt.CompareHashAndPassword([]byte(hash), []byte(" correct horse ")) == nil
+		})).Return("7", nil)
+
+		app := setupAuthApp(NewAuthHandler(repo))
+		resp := postForm(t, app, "/signup", url.Values{
+			"name":     {" Ada Lovelace "},
+			"username": {" ada "},
+			"password": {" correct horse "},
+		})
+
+		assert.Equal(t, http.StatusSeeOther, resp.StatusCode)
+		assert.Equal(t, "/", resp.Header.Get("Location"))
+		assert.Equal(t, "7", tokenUserID(t, resp, "super-secret-key"))
+	})
+
+	tests := []struct {
+		name    string
+		form    url.Values
+		status  int
+		message string
+	}{
+		{
+			"a missing name",
+			url.Values{"name": {"  "}, "username": {"ada"}, "password": {"pass"}},
+			http.StatusUnprocessableEntity,
+			"Enter your name",
+		},
+		{
+			"a missing username",
+			url.Values{"name": {"Ada"}, "username": {"  "}, "password": {"pass"}},
+			http.StatusUnprocessableEntity,
+			"Pick a username",
+		},
+		{
+			"a missing password",
+			url.Values{"name": {"Ada"}, "username": {"ada"}, "password": {""}},
+			http.StatusUnprocessableEntity,
+			"Pick a password",
+		},
+		{
+			"a password bcrypt can't hash",
+			url.Values{"name": {"Ada"}, "username": {"ada"}, "password": {strings.Repeat("a", 73)}},
+			http.StatusUnprocessableEntity,
+			"Pick a shorter password",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// The mock fails the test if the handler adds a user
+			app := setupAuthApp(NewAuthHandler(mocks.NewMockAuthQuerier(t)))
+			resp := postForm(t, app, "/signup", tt.form)
+
+			assert.Equal(t, tt.status, resp.StatusCode)
+			assert.Equal(t, "#error", resp.Header.Get("HX-Retarget"))
+
+			body, err := io.ReadAll(resp.Body)
+			require.NoError(t, err)
+			assert.Equal(t, tt.message, string(body))
+		})
+	}
+
+	t.Run("a username that's taken", func(t *testing.T) {
+		repo := mocks.NewMockAuthQuerier(t)
+		repo.On("CreateUser", "Ada", "ada", mock.Anything).Return("", db.ErrUsernameTaken)
+
+		app := setupAuthApp(NewAuthHandler(repo))
+		resp := postForm(t, app, "/signup", url.Values{"name": {"Ada"}, "username": {"ada"}, "password": {"pass"}})
+
+		assert.Equal(t, http.StatusConflict, resp.StatusCode)
+		assert.Empty(t, resp.Cookies())
+
+		body, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+		assert.Equal(t, "That username is taken", string(body))
 	})
 }
 

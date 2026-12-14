@@ -3,7 +3,9 @@ package handlers
 import (
 	"believer/movies/db"
 	"believer/movies/views"
+	"errors"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -55,14 +57,23 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 		return setHXError(c, "Invalid username or password")
 	}
 
+	if err := logIn(c, user.ID); err != nil {
+		return setHXError(c, "Something went wrong")
+	}
+
+	return c.Redirect("/", 303)
+}
+
+// logIn gives the browser a token that logs in the user for 30 days.
+func logIn(c *fiber.Ctx, userID string) error {
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"id":  user.ID,
+		"id":  userID,
 		"exp": time.Now().Add(30 * 24 * time.Hour).Unix(),
 	})
 	tokenString, err := token.SignedString([]byte(os.Getenv("ADMIN_SECRET")))
 
 	if err != nil {
-		return setHXError(c, "Something went wrong")
+		return err
 	}
 
 	c.Cookie(&fiber.Cookie{
@@ -73,7 +84,7 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 		Secure:   c.Locals("AppEnv") != "development",
 	})
 
-	return c.Redirect("/", 303)
+	return nil
 }
 
 // RequireAuth lets logged-in users through and answers 401 to everyone else.
@@ -101,36 +112,62 @@ func (h *AuthHandler) Logout(c *fiber.Ctx) error {
 	return c.SendStatus(200)
 }
 
-// Route to create a new account.
-func (h *AuthHandler) Signup(c *fiber.Ctx) error {
-	data := new(authFormData)
+type signupFormData struct {
+	Name     string `form:"name"`
+	Username string `form:"username"`
+	Password string `form:"password"`
+}
 
-	// Parse the form data
-	if err := c.BodyParser(data); err != nil {
+// GetSignup shows the form that creates an account.
+func (h *AuthHandler) GetSignup(c *fiber.Ctx) error {
+	return Render(c, views.Signup())
+}
+
+// Signup creates an account and logs its user in.
+func (h *AuthHandler) Signup(c *fiber.Ctx) error {
+	var data signupFormData
+
+	if err := c.BodyParser(&data); err != nil {
 		return err
 	}
 
-	if data.Username == "" {
-		return c.SendString("Missing username")
-	}
+	name := strings.TrimSpace(data.Name)
+	username := strings.TrimSpace(data.Username)
 
-	if data.Password == "" {
-		return c.SendString("Missing password")
+	switch {
+	case name == "":
+		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Enter your name")
+	case username == "":
+		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Pick a username")
+	case data.Password == "":
+		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Pick a password")
 	}
 
 	hash, err := bcrypt.GenerateFromPassword([]byte(data.Password), bcrypt.DefaultCost)
 
+	if errors.Is(err, bcrypt.ErrPasswordTooLong) {
+		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Pick a shorter password")
+	}
+
 	if err != nil {
 		return err
 	}
 
-	err = h.repo.CreateUser(data.Username, string(hash))
+	userID, err := h.repo.CreateUser(name, username, string(hash))
+
+	if errors.Is(err, db.ErrUsernameTaken) {
+		return formError(c, fiber.StatusConflict, "#error", "That username is taken")
+	}
 
 	if err != nil {
 		return err
 	}
 
-	return c.SendStatus(fiber.StatusOK)
+	if err := logIn(c, userID); err != nil {
+		return err
+	}
+
+	return c.Redirect("/", fiber.StatusSeeOther)
 }
 
 func setHXError(c *fiber.Ctx, message string) error {

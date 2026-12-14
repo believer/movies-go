@@ -1,0 +1,26 @@
+package views
+
+import "believer/movies/components/form"
+import "believer/movies/components/input"
+import "believer/movies/components/layout"
+
+templ Signup() {
+	@layout.Html(layout.Props{Title: "Sign up"}) {
+		@form.Form(form.Props{
+			Attrs: templ.Attributes{
+				"hx-post":        "/signup",
+				"hx-swap":        "innerHTML",
+				"hx-target":      "closest body",
+				"hx-replace-url": "/",
+			},
+			Submit:  "Sign up",
+			Actions: authLink("/login", "Log in"),
+			ErrorID: "error",
+			Page:    true,
+		}) {
+			@input.Text(input.TextProps{Name: "name", Label: "Name", HelpText: "Linked friends see it", ErrorID: "error"})
+			@input.Text(input.TextProps{Name: "username", Label: "Username", ErrorID: "error"})
+			@input.Password(input.PasswordProps{Name: "password", Label: "Password"})
+		}
+	}
+}

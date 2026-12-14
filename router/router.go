@@ -35,6 +35,8 @@ func SetupRoutes(app *fiber.App) {
 	app.Get("/login", authHandler.GetLogin)
 	app.Post("/login", authHandler.Login)
 	app.Post("/logout", authHandler.Logout)
+	app.Get("/signup", authHandler.GetSignup)
+	app.Post("/signup", authHandler.Signup)
 
 	// Watchlist
 	// --------------------------

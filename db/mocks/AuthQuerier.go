@@ -47,20 +47,29 @@ func (_m *MockAuthQuerier) EXPECT() *MockAuthQuerier_Expecter {
 }
 
 // CreateUser provides a mock function for the type MockAuthQuerier
-func (_mock *MockAuthQuerier) CreateUser(username string, passwordHash string) error {
-	ret := _mock.Called(username, passwordHash)
+func (_mock *MockAuthQuerier) CreateUser(name string, username string, passwordHash string) (string, error) {
+	ret := _mock.Called(name, username, passwordHash)
 
 	if len(ret) == 0 {
 		panic("no return value specified for CreateUser")
 	}
 
-	var r0 error
-	if returnFunc, ok := ret.Get(0).(func(string, string) error); ok {
-		r0 = returnFunc(username, passwordHash)
-	} else {
-		r0 = ret.Error(0)
+	var r0 string
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string, string, string) (string, error)); ok {
+		return returnFunc(name, username, passwordHash)
 	}
-	return r0
+	if returnFunc, ok := ret.Get(0).(func(string, string, string) string); ok {
+		r0 = returnFunc(name, username, passwordHash)
+	} else {
+		r0 = ret.Get(0).(string)
+	}
+	if returnFunc, ok := ret.Get(1).(func(string, string, string) error); ok {
+		r1 = returnFunc(name, username, passwordHash)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
 }
 
 // MockAuthQuerier_CreateUser_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateUser'
@@ -69,13 +78,14 @@ type MockAuthQuerier_CreateUser_Call struct {
 }
 
 // CreateUser is a helper method to define mock.On call
+//   - name string
 //   - username string
 //   - passwordHash string
-func (_e *MockAuthQuerier_Expecter) CreateUser(username any, passwordHash any) *MockAuthQuerier_CreateUser_Call {
-	return &MockAuthQuerier_CreateUser_Call{Call: _e.mock.On("CreateUser", username, passwordHash)}
+func (_e *MockAuthQuerier_Expecter) CreateUser(name any, username any, passwordHash any) *MockAuthQuerier_CreateUser_Call {
+	return &MockAuthQuerier_CreateUser_Call{Call: _e.mock.On("CreateUser", name, username, passwordHash)}
 }
 
-func (_c *MockAuthQuerier_CreateUser_Call) Run(run func(username string, passwordHash string)) *MockAuthQuerier_CreateUser_Call {
+func (_c *MockAuthQuerier_CreateUser_Call) Run(run func(name string, username string, passwordHash string)) *MockAuthQuerier_CreateUser_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 string
 		if args[0] != nil {
@@ -85,20 +95,25 @@ func (_c *MockAuthQuerier_CreateUser_Call) Run(run func(username string, passwor
 		if args[1] != nil {
 			arg1 = args[1].(string)
 		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
 		run(
 			arg0,
 			arg1,
+			arg2,
 		)
 	})
 	return _c
 }
 
-func (_c *MockAuthQuerier_CreateUser_Call) Return(err error) *MockAuthQuerier_CreateUser_Call {
-	_c.Call.Return(err)
+func (_c *MockAuthQuerier_CreateUser_Call) Return(s string, err error) *MockAuthQuerier_CreateUser_Call {
+	_c.Call.Return(s, err)
 	return _c
 }
 
-func (_c *MockAuthQuerier_CreateUser_Call) RunAndReturn(run func(username string, passwordHash string) error) *MockAuthQuerier_CreateUser_Call {
+func (_c *MockAuthQuerier_CreateUser_Call) RunAndReturn(run func(name string, username string, passwordHash string) (string, error)) *MockAuthQuerier_CreateUser_Call {
 	_c.Call.Return(run)
 	return _c
 }
