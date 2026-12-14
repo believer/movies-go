@@ -71,11 +71,9 @@ func (l *ListPageProps) Completion() string {
 templ listPageHeader(p ListPageProps) {
 	<section class="section" style="--gap: var(--spacing-2);">
 		if p.Description != "" {
-			if p.Description != "" {
-				<p>
-					{ p.Description }
-				</p>
-			}
+			<p>
+				{ p.Description }
+			</p>
 		}
 		<div class="position">
 			<div>Completed</div>
@@ -115,7 +113,6 @@ templ listPageRow(m types.Movie, items int, ranked bool) {
 				{ m.ISOReleaseDate() }
 			}
 			@seen.Seen(seen.Props{
-				Title:  "id",
 				Seen:   m.Seen,
 				ImdbId: m.ImdbID,
 				ID:     m.ID,

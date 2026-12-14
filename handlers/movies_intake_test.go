@@ -174,6 +174,7 @@ func TestCreateSeenMovie(t *testing.T) {
 		resp := postForm(t, app, "/movie/1/seen", url.Values{})
 
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Equal(t, "/movie/1", resp.Header.Get("HX-Redirect"))
 		assert.Equal(t, 1, movies.count(t, `SELECT count(*) FROM seen WHERE movie_id = $1`, id))
 		assert.Equal(t, 0, movies.count(t, `SELECT count(*) FROM watchlist`))
 	})

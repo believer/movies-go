@@ -34,7 +34,6 @@ func NewMovieHandler(repo db.MovieQuerier, intake *intake.Intake) *MovieHandler 
 
 func (h *MovieHandler) GetMovieByID(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	backParam := req.QueryBool("back", false)
 	id := req.MovieID()
 	userID := req.UserID()
 
@@ -90,7 +89,6 @@ func (h *MovieHandler) GetMovieByID(c *fiber.Ctx) error {
 			Movie:         movieData,
 			Others:        others,
 			Review:        reviewData,
-			Back:          backParam,
 		}))
 }
 
@@ -475,7 +473,7 @@ func (h *MovieHandler) CreateSeenMovie(c *fiber.Ctx) error {
 
 	InvalidateStatsCache(userID)
 
-	c.Set("HX-Redirect", fmt.Sprintf("/movie/%s?back=true", movieId))
+	c.Set("HX-Redirect", "/movie/"+movieId)
 
 	return c.SendStatus(fiber.StatusOK)
 }

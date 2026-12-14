@@ -36,7 +36,6 @@ templ seriesList(movies types.Movies, longestNumber int) {
 						{ movie.ISOReleaseDate() }
 					}
 					@seen.Seen(seen.Props{
-						Title:  "genre",
 						Seen:   movie.Seen,
 						ImdbId: movie.ImdbID,
 						ID:     movie.ID,

@@ -12,7 +12,6 @@ type ButtonType string
 type Rank string
 
 const (
-	Primary   Rank = "primary"
 	Secondary Rank = "secondary"
 
 	TypeSubmit ButtonType = "submit"

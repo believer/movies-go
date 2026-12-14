@@ -17,12 +17,7 @@ import (
 	"strconv"
 )
 
-// TODO: View transition of elements doesn't work because we can't have a
-// parameterized "style" attribute in the template. At least yet...
-// https://github.com/a-h/templ/issues/88
-
 type MovieProps struct {
-	Back          bool
 	IsInWatchlist bool
 	Movie         types.Movie
 	Cast          []types.JobCredits
@@ -173,8 +168,6 @@ templ Movie(props MovieProps) {
 		@section.Lazy(props.Movie.LinkToLists())
 		if props.Movie.ImdbID != "" {
 			@section.Lazy(fmt.Sprintf("/movie/%s/awards?type=academy-award", props.Movie.ImdbID))
-		}
-		if props.Movie.ImdbID != "" {
 			@section.Lazy(fmt.Sprintf("/movie/%s/awards?type=bafta", props.Movie.ImdbID))
 		}
 		@auth.IsAuthenticated() {

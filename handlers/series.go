@@ -56,7 +56,7 @@ func (h *SeriesHandler) GetSeries(c *fiber.Ctx) error {
 	}
 
 	return Render(c, views.Series(views.SeriesProps{
-		LongestNumber: int(longestNumber),
+		LongestNumber: longestNumber,
 		TotalMovies:   totalMovies,
 		Movies:        movies,
 		Series:        series,

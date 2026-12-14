@@ -2,7 +2,7 @@ package db
 
 import (
 	"believer/movies/types"
-	"fmt"
+	"strconv"
 
 	"github.com/jmoiron/sqlx"
 )
@@ -52,7 +52,7 @@ RETURNING
 		return types.Review{}, err
 	}
 
-	return r.GetReviewByID(fmt.Sprintf("%d", id), userID)
+	return r.GetReviewByID(strconv.Itoa(id), userID)
 }
 
 // UpdateReview updates the user's Review, or returns sql.ErrNoRows when the

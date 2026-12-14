@@ -39,13 +39,11 @@ type MovieAwardsProps struct {
 }
 
 func (p MovieAwardsProps) Subtitle() string {
-	wins := p.Wins()
-
 	if p.Wins() == 0 {
-		return fmt.Sprintf("%s", format.Plural(format.Nominations, p.NumberOfAwards()))
+		return p.NominationMsg()
 	}
 
-	return fmt.Sprintf("%s / %s", format.Plural(format.Nominations, p.NumberOfAwards()), format.Plural(format.Wins, wins))
+	return fmt.Sprintf("%s / %s", p.NominationMsg(), p.WinMsg())
 }
 
 func (p MovieAwardsProps) NumberOfAwards() int {
