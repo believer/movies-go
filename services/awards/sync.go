@@ -53,7 +53,7 @@ func Plan(db *sqlx.DB, progress Progress, only ...string) ([]Report, error) {
 	return run(db, progress, false, only)
 }
 
-// Sync adds the awards in oscars.csv and baftas.csv to every movie in the
+// Sync adds the awards in the ceremonies' CSVs to every movie in the
 // database, in one transaction, touching only the awards that change.
 // progress may be nil. only names the ceremonies to sync, by Keys; none
 // syncs them all, and the others are reported as skipped.
@@ -62,7 +62,7 @@ func Sync(db *sqlx.DB, progress Progress, only ...string) ([]Report, error) {
 }
 
 // ceremonies are in the order movie intake adds them
-var ceremonies = []ceremony{oscars, baftas}
+var ceremonies = []ceremony{oscars, baftas, guldbagge}
 
 // Keys are the names of the ceremonies to pick from, such as "oscars"
 func Keys() []string {

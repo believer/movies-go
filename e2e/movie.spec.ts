@@ -237,3 +237,22 @@ test("a movie's awards show in one section, a group per ceremony", async ({
 		section(page, "BAFTA 2022").getByRole("link", { name: "1 win" })
 	).toHaveAttribute("href", "/awards/1?type=bafta")
 })
+
+test("a movie's Guldbagge Awards link to the ceremony's year", async ({
+	page,
+}) => {
+	await page.goto("/movie/amelie-9")
+
+	const guldbagge = section(page, "Guldbagge Awards 2002")
+
+	await expect(guldbagge.getByRole("listitem")).toHaveText([
+		/^Best Foreign Film\s*Won\s*$/,
+	])
+
+	await guldbagge.getByRole("link", { name: "Guldbagge Awards 2002" }).click()
+
+	await expect(page).toHaveURL("/awards/year/2002?type=guldbagge")
+	await expect(section(page, "Amélie").getByRole("listitem")).toHaveText([
+		/^Best Foreign Film\s*Won\s*$/,
+	])
+})

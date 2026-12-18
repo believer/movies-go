@@ -34,6 +34,16 @@ func TestGroupByCeremony(t *testing.T) {
 		assert.Equal(t, []string{"Original Score"}, categories(groups[1].Awards))
 	})
 
+	t.Run("puts the Guldbagge Awards after the BAFTAs", func(t *testing.T) {
+		groups := GroupByCeremony(Awards{
+			{Category: "Best Film", Type: "guldbagge"},
+			{Category: "Original Score", Type: "bafta"},
+		})
+
+		require.Len(t, groups, 2)
+		assert.Equal(t, []string{"bafta", "guldbagge"}, []string{groups[0].Ceremony.Type, groups[1].Ceremony.Type})
+	})
+
 	t.Run("leaves out ceremonies without awards", func(t *testing.T) {
 		groups := GroupByCeremony(Awards{{Category: "Original Score", Type: "bafta"}})
 
@@ -73,6 +83,11 @@ func TestGetCeremony(t *testing.T) {
 	assert.True(t, ok)
 	assert.Equal(t, "BAFTA", c.Name)
 	assert.Equal(t, "%d BAFTA wins", c.WinName)
+
+	c, ok = GetCeremony("guldbagge")
+
+	assert.True(t, ok)
+	assert.Equal(t, "Guldbagge Awards", c.Name)
 
 	_, ok = GetCeremony("cannes")
 
