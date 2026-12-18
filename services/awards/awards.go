@@ -18,8 +18,23 @@ import (
 // files holds the ceremonies' CSVs, so the binary needs no files beside it to
 // add awards.
 //
-//go:embed oscars.csv baftas.csv guldbagge.csv cannes.csv
+//go:embed oscars.csv baftas.csv guldbagge.csv cannes.csv venice.csv berlin.csv
 var files embed.FS
+
+// Add adds every ceremony's awards for the movie with the IMDb ID id.
+func Add(tx *sqlx.Tx, id string) error {
+	if id == "" {
+		return nil
+	}
+
+	for _, c := range ceremonies {
+		if _, err := c.add(tx, map[string]string{id: ""}, nil); err != nil {
+			return fmt.Errorf("add %s: %w", c.name, err)
+		}
+	}
+
+	return nil
+}
 
 // A ceremony's nominations are in a CSV file with a row per movie and
 // category, and its awards are stored with its award type.

@@ -62,7 +62,7 @@ func Sync(db *sqlx.DB, progress Progress, only ...string) ([]Report, error) {
 }
 
 // ceremonies are in the order movie intake adds them
-var ceremonies = []ceremony{oscars, baftas, guldbagge, cannes}
+var ceremonies = []ceremony{oscars, baftas, guldbagge, cannes, venice, berlin}
 
 // Keys are the names of the ceremonies to pick from, such as "oscars"
 func Keys() []string {

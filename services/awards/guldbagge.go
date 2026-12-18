@@ -1,7 +1,5 @@
 package awards
 
-import "github.com/jmoiron/sqlx"
-
 // Guldbagge Awards in these categories go to the nominees among the movie's
 // people. The rest, such as Best Film, go to the movie.
 var guldbaggePersonCategories = map[string]bool{
@@ -24,16 +22,4 @@ var guldbagge = ceremony{
 	namesPeople: func(category string) bool {
 		return guldbaggePersonCategories[category]
 	},
-}
-
-// AddGuldbagge adds the Guldbagge Awards in guldbagge.csv for the movie with
-// the IMDb ID id.
-func AddGuldbagge(tx *sqlx.Tx, id string) error {
-	if id == "" {
-		return nil
-	}
-
-	_, err := guldbagge.add(tx, map[string]string{id: ""}, nil)
-
-	return err
 }

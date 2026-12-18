@@ -23,7 +23,9 @@ CREATE TYPE public.award_type AS ENUM (
     'academy-award',
     'bafta',
     'guldbagge',
-    'cannes'
+    'cannes',
+    'venice',
+    'berlin'
 );
 
 
@@ -1931,5 +1933,6 @@ INSERT INTO public.goose_db_version (version_id, is_applied) VALUES
     (9, true),
     (10, true),
     (11, true),
-    (12, true);
+    (12, true),
+    (13, true);
 

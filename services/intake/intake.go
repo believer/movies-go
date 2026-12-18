@@ -456,23 +456,7 @@ func writeMetadata(tx *sqlx.Tx, id int, details tmdb.MovieDetailsResponse, credi
 		return err
 	}
 
-	if err := awards.AddOscars(tx, details.ImdbId); err != nil {
-		return fmt.Errorf("add Academy Awards: %w", err)
-	}
-
-	if err := awards.AddBaftas(tx, details.ImdbId); err != nil {
-		return fmt.Errorf("add BAFTAs: %w", err)
-	}
-
-	if err := awards.AddGuldbagge(tx, details.ImdbId); err != nil {
-		return fmt.Errorf("add Guldbagge Awards: %w", err)
-	}
-
-	if err := awards.AddCannes(tx, details.ImdbId); err != nil {
-		return fmt.Errorf("add Cannes awards: %w", err)
-	}
-
-	return nil
+	return awards.Add(tx, details.ImdbId)
 }
 
 func addToSeries(tx *sqlx.Tx, movieID int, entry SeriesEntry) error {

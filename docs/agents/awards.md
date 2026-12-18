@@ -1,6 +1,6 @@
 # Awards
 
-The Academy Awards, BAFTAs, Guldbagge Awards and the Cannes Film Festival's top prize live in CSV files in `services/awards/`, embedded in the binary: `oscars.csv`, `baftas.csv`, `guldbagge.csv` and `cannes.csv`. Movie intake adds a movie's awards from them. `cmd/sync-awards` adds them to the movies already in the diary, after a ceremony's nominations or wins go into a file.
+The Academy Awards, BAFTAs, Guldbagge Awards and the top prizes of the Cannes, Venice and Berlin film festivals live in CSV files in `services/awards/`, embedded in the binary: `oscars.csv`, `baftas.csv`, `guldbagge.csv`, `cannes.csv`, `venice.csv` and `berlin.csv`. Movie intake adds a movie's awards from them. `cmd/sync-awards` adds them to the movies already in the diary, after a ceremony's nominations or wins go into a file.
 
 ## The files
 
@@ -9,7 +9,7 @@ Year,CanonicalCategory,Category,Film,FilmId,Nominees,Winner,Detail
 2023,MUSIC (Original Song),Music (Original Song),Barbie,tt1517268,"Billie Eilish, Finneas O'Connell",TRUE,What Was I Made For?
 ```
 
-- A row per movie and category. `baftas.csv`, `guldbagge.csv` and `cannes.csv` have `Year,Category,Film,FilmId,Nominees,Winner`.
+- A row per movie and category. The other files have `Year,Category,Film,FilmId,Nominees,Winner`.
 - `FilmId` is the movie's IMDb ID. A row without one is never added. Pre-2022 BAFTA rows got theirs from Wikidata's IMDb IDs and the diary; the rows still without one are films that Wikidata doesn't match and the diary doesn't have, so they can't show up until one is filled in.
 - `Year` is the movies' year for the Academy Awards (2025 for the ceremony in March 2026) and the ceremony's year for the BAFTAs (2026 for the ceremony in February 2026) and the Guldbagge Awards (2026 for the ceremony in January 2026, Guldbaggegalan 2026).
 - `Category` is the award's name. Copy it from the ceremony's earlier rows, since the Academy Award categories that name people are matched by name.
@@ -17,7 +17,10 @@ Year,CanonicalCategory,Category,Film,FilmId,Nominees,Winner,Detail
 - `Winner` is `TRUE` for a win.
 - Academy Awards for acting, directing, cinematography, film editing, original score and writing name people. The rest go to the movie, and Original Song keeps the song from `Detail`. Every BAFTA names people, so Best Film goes to the producers among the movie's people.
 - Guldbagge Awards for acting, directing, cinematography, editing, original score and screenplay name people, and Best Film, Best Foreign Film, Best Documentary Feature and the Audience Award go to the movie. The file keeps only these categories: the others, such as costume or sound, go to people the diary doesn't credit. Its rows come from Swedish Wikipedia's Guldbaggegalan pages, with the Swedish categories in English and the films' IMDb IDs from Wikidata. 1971 and 1984 had no ceremony.
-- Cannes rows are the films in the main competition, with the top prize's winners. The prize is the Palme d'Or, and the Grand Prix du Festival in 1946–1954 and 1964–1974, so `Category` names it as it was. It goes to the movie, and pages show a nomination as "In competition". `Year` is the festival's year. The rows come from English Wikipedia's yearly festival pages, with IMDb IDs from Wikidata. 1948 and 1950 had no festival, 1947 no top prize, 1968 was called off before its awards, and 2020 had no competition.
+- A festival's rows are the films in its main competition, with its top prize's winners. `Category` names the prize as it was called that year. It goes to the movie, and pages show a nomination as "In competition". `Year` is the festival's year. The rows come from English Wikipedia's yearly festival pages, with IMDb IDs from Wikidata.
+  - Cannes: the Palme d'Or, and the Grand Prix du Festival in 1946–1954 and 1964–1974. 1948 and 1950 had no festival, 1947 no top prize, 1968 was called off before its awards, and 2020 had no competition.
+  - Venice: the Golden Lion, and the International Grand Prize in 1947–1948. The file starts in 1947, leaving out the prewar Mussolini Cup. No Golden Lion was given in 1953 and 1956, and 1969–1979 had no competition.
+  - Berlin: the Golden Bear, from 1951. 1951 gave one per genre, and only the feature films' are kept. 1970 was called off before its awards.
 
 ## Updating a file
 
@@ -30,7 +33,7 @@ Year,CanonicalCategory,Category,Film,FilmId,Nominees,Winner,Detail
 
    It adds the awards in a transaction it rolls back, so it writes nothing. It prints the database it runs against, then per ceremony how many of the file's rows have their movie in the database, and how many awards would be added and updated: `would change 0 added, 18 updated`, or `unchanged`. Under a change it lists the awards per movie, and for an update what changed (the winner, or the person the award now names). A last line says the transaction rolled back, or committed without `-dry-run`. In a terminal, a progress bar shows the rows checked so far. Paste the output into the PR.
 3. To see a real sync, run it again on the copy without `-dry-run`. A second run prints `unchanged` for every ceremony.
-4. When only one file changed, add `-only oscars`, `-only baftas`, `-only guldbagge` or `-only cannes` (comma separated for several) to sync just that ceremony. The others print `skipped` and aren't read. An unknown name is an error, and nothing is written.
+4. When only one file changed, add `-only oscars`, `-only baftas`, `-only guldbagge`, `-only cannes`, `-only venice` or `-only berlin` (comma separated for several) to sync just that ceremony. The others print `skipped` and aren't read. An unknown name is an error, and nothing is written.
 
 Once the PR merges and deploys, the maintainer runs the sync on production with `make prod-sync SYNC='sync-awards'`, on a temporary Machine beside the database (see the `Makefile`). Agents never run it, and never point `DATABASE_URL` at production.
 
