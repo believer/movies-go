@@ -272,3 +272,20 @@ test("a movie's Cannes awards come after the other ceremonies", async ({
 		section(page, "Cannes Film Festival 2019").getByRole("listitem")
 	).toHaveText([/^Palme d'Or\s*Won\s*$/])
 })
+
+test("a movie's Golden Bear links to the festival's year", async ({ page }) => {
+	await page.goto("/movie/spirited-away-10")
+
+	const berlin = section(page, "Berlin Film Festival 2002")
+
+	await expect(berlin.getByRole("listitem")).toHaveText([
+		/^Golden Bear\s*Won\s*$/,
+	])
+
+	await berlin.getByRole("link", { name: "Berlin Film Festival 2002" }).click()
+
+	await expect(page).toHaveURL("/awards/year/2002?type=berlin")
+	await expect(section(page, "Spirited Away").getByRole("listitem")).toHaveText(
+		[/^Golden Bear\s*Won\s*$/]
+	)
+})

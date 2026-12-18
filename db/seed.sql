@@ -200,7 +200,8 @@ INSERT INTO award (id, imdb_id, name, year, person, person_id, detail, winner, t
     (7, 'tt1160419', 'Best Picture', '2021', NULL, NULL, NULL, false, 'academy-award'),
     (8, 'tt1160419', 'Original Score', '2022', 'Hans Zimmer', 5, NULL, true, 'bafta'),
     (9, 'tt0211915', 'Best Foreign Film', '2002', NULL, NULL, NULL, true, 'guldbagge'),
-    (10, 'tt6751668', 'Palme d''Or', '2019', NULL, NULL, NULL, true, 'cannes');
+    (10, 'tt6751668', 'Palme d''Or', '2019', NULL, NULL, NULL, true, 'cannes'),
+    (11, 'tt0245429', 'Golden Bear', '2002', NULL, NULL, NULL, true, 'berlin');
 
 -- Official lists
 -- =====================================================

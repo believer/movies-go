@@ -147,6 +147,22 @@ var Ceremonies = []Ceremony{
 		NominationName: "%d Cannes competition entries",
 		EmptyState:     "No movies with this amount of Cannes competition entries",
 	},
+	{
+		Type:           "venice",
+		Name:           "Venice Film Festival",
+		Nominated:      "In competition",
+		WinName:        "%d Venice wins",
+		NominationName: "%d Venice competition entries",
+		EmptyState:     "No movies with this amount of Venice competition entries",
+	},
+	{
+		Type:           "berlin",
+		Name:           "Berlin Film Festival",
+		Nominated:      "In competition",
+		WinName:        "%d Berlin wins",
+		NominationName: "%d Berlin competition entries",
+		EmptyState:     "No movies with this amount of Berlin competition entries",
+	},
 }
 
 func GetCeremony(awardType string) (Ceremony, bool) {

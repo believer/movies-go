@@ -93,14 +93,16 @@ func exec(t *testing.T, db *sqlx.DB, query string) {
 	require.NoError(t, err)
 }
 
-func add(t *testing.T, db *sqlx.DB, addAwards func(*sqlx.Tx, string) error, id string) {
+// add adds every ceremony's awards for the movie with the IMDb ID id, as
+// movie intake does
+func add(t *testing.T, db *sqlx.DB, id string) {
 	t.Helper()
 
 	tx, err := db.Beginx()
 	require.NoError(t, err)
 	defer tx.Rollback()
 
-	require.NoError(t, addAwards(tx, id))
+	require.NoError(t, Add(tx, id))
 	require.NoError(t, tx.Commit())
 }
 
@@ -145,7 +147,7 @@ func TestAddOscars(t *testing.T) {
 		db := setup(t)
 		exec(t, db, staleOscar)
 
-		add(t, db, AddOscars, barbie)
+		add(t, db, barbie)
 
 		assert.Equal(t, barbieOscars, awardsOf(t, db, barbie, "academy-award"))
 		assert.Empty(t, awardsOf(t, db, marriageStory, "academy-award"), "only the movie's awards are added")
@@ -154,8 +156,8 @@ func TestAddOscars(t *testing.T) {
 	t.Run("adds the same awards again without duplicating them", func(t *testing.T) {
 		db := setup(t)
 
-		add(t, db, AddOscars, barbie)
-		add(t, db, AddOscars, barbie)
+		add(t, db, barbie)
+		add(t, db, barbie)
 
 		assert.Equal(t, barbieOscars, awardsOf(t, db, barbie, "academy-award"))
 	})
@@ -166,7 +168,7 @@ func TestAddBaftas(t *testing.T) {
 		db := setup(t)
 		exec(t, db, staleBaftas)
 
-		add(t, db, AddBaftas, barbie)
+		add(t, db, barbie)
 
 		assert.Equal(t, barbieBaftas, awardsOf(t, db, barbie, "bafta"))
 	})
@@ -174,8 +176,8 @@ func TestAddBaftas(t *testing.T) {
 	t.Run("adds the same awards again without duplicating them", func(t *testing.T) {
 		db := setup(t)
 
-		add(t, db, AddBaftas, barbie)
-		add(t, db, AddBaftas, barbie)
+		add(t, db, barbie)
+		add(t, db, barbie)
 
 		assert.Equal(t, barbieBaftas, awardsOf(t, db, barbie, "bafta"))
 	})
@@ -212,7 +214,7 @@ func TestAddGuldbagge(t *testing.T) {
 	t.Run("adds a movie's Guldbagge Awards, naming people in the acting, directing and crafts categories", func(t *testing.T) {
 		db := setupTriangle(t)
 
-		add(t, db, AddGuldbagge, triangleOfSadness)
+		add(t, db, triangleOfSadness)
 
 		assert.Equal(t, triangleOfSadnessGuldbagge, awardsOf(t, db, triangleOfSadness, "guldbagge"))
 	})
@@ -220,8 +222,8 @@ func TestAddGuldbagge(t *testing.T) {
 	t.Run("adds the same awards again without duplicating them", func(t *testing.T) {
 		db := setupTriangle(t)
 
-		add(t, db, AddGuldbagge, triangleOfSadness)
-		add(t, db, AddGuldbagge, triangleOfSadness)
+		add(t, db, triangleOfSadness)
+		add(t, db, triangleOfSadness)
 
 		assert.Equal(t, triangleOfSadnessGuldbagge, awardsOf(t, db, triangleOfSadness, "guldbagge"))
 	})
@@ -244,8 +246,8 @@ INSERT INTO movie_person (movie_id, person_id, job) VALUES (4, 6, 'cast');
 	t.Run("adds the Palme d'Or to the movie, a win or a place in the competition", func(t *testing.T) {
 		db := setupCannes(t)
 
-		add(t, db, AddCannes, triangleOfSadness)
-		add(t, db, AddCannes, decisionToLeave)
+		add(t, db, triangleOfSadness)
+		add(t, db, decisionToLeave)
 
 		// It names no one, though Ruben Östlund is among both movies' people
 		assert.Equal(t, []award{{Type: "cannes", Year: "2022", Name: "Palme d'Or", Winner: true}}, awardsOf(t, db, triangleOfSadness, "cannes"))
@@ -256,9 +258,39 @@ INSERT INTO movie_person (movie_id, person_id, job) VALUES (4, 6, 'cast');
 		db := setup(t)
 		exec(t, db, `INSERT INTO movie (id, title, imdb_id, release_date) VALUES (3, 'M*A*S*H', 'tt0066026', '1970-01-25')`)
 
-		add(t, db, AddCannes, "tt0066026")
+		add(t, db, "tt0066026")
 
 		assert.Equal(t, []award{{Type: "cannes", Year: "1970", Name: "Grand Prix du Festival", Winner: true}}, awardsOf(t, db, "tt0066026", "cannes"))
+	})
+}
+
+func TestAddFestivals(t *testing.T) {
+	const (
+		joker        = "tt7286456"
+		spiritedAway = "tt0245429"
+		bloodySunday = "tt0280491"
+	)
+
+	t.Run("adds the Golden Lion to the movie, a win or a place in the competition", func(t *testing.T) {
+		db := setup(t)
+		exec(t, db, `INSERT INTO movie (id, title, imdb_id, release_date) VALUES (3, 'Joker', 'tt7286456', '2019-10-02')`)
+
+		add(t, db, joker)
+		add(t, db, marriageStory)
+
+		assert.Equal(t, []award{{Type: "venice", Year: "2019", Name: "Golden Lion", Winner: true}}, awardsOf(t, db, joker, "venice"))
+		assert.Equal(t, []award{{Type: "venice", Year: "2019", Name: "Golden Lion"}}, awardsOf(t, db, marriageStory, "venice"))
+	})
+
+	t.Run("adds a shared Golden Bear to each of its winners", func(t *testing.T) {
+		db := setup(t)
+		exec(t, db, `INSERT INTO movie (id, title, imdb_id, release_date) VALUES (3, 'Spirited Away', 'tt0245429', '2001-07-20'), (4, 'Bloody Sunday', 'tt0280491', '2002-01-25')`)
+
+		add(t, db, spiritedAway)
+		add(t, db, bloodySunday)
+
+		assert.Equal(t, []award{{Type: "berlin", Year: "2002", Name: "Golden Bear", Winner: true}}, awardsOf(t, db, spiritedAway, "berlin"))
+		assert.Equal(t, []award{{Type: "berlin", Year: "2002", Name: "Golden Bear", Winner: true}}, awardsOf(t, db, bloodySunday, "berlin"))
 	})
 }
 
@@ -273,10 +305,7 @@ INSERT INTO movie (id, title, imdb_id, release_date) VALUES (3, 'Hungry Minds', 
 INSERT INTO movie_person (movie_id, person_id, job) VALUES (3, 5, 'cast');
 `)
 
-		add(t, db, AddOscars, "")
-		add(t, db, AddBaftas, "")
-		add(t, db, AddGuldbagge, "")
-		add(t, db, AddCannes, "")
+		add(t, db, "")
 
 		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM award`))
 	})

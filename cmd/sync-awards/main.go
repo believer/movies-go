@@ -1,7 +1,6 @@
-// Command sync-awards adds the awards in services/awards/oscars.csv,
-// baftas.csv, guldbagge.csv and cannes.csv to the movies in the database in DATABASE_URL. It doesn't read
-// .env, so it only touches the database it is given. See
-// docs/agents/awards.md.
+// Command sync-awards adds the awards in the CSVs in services/awards/ to the
+// movies in the database in DATABASE_URL. It doesn't read .env, so it only
+// touches the database it is given. See docs/agents/awards.md.
 package main
 
 import (
