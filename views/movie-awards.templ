@@ -64,11 +64,7 @@ templ MovieAwards(groups []types.CeremonyAwards) {
 								</div>
 								@separator.Separator()
 								<span>
-									if award.Winner {
-										Won
-									} else {
-										Nominated
-									}
+									{ g.Ceremony.Result(award.Winner) }
 								</span>
 							</div>
 							if len(award.Nominees) > 0 {
@@ -147,11 +143,7 @@ templ PersonAwards(groups []types.CeremonyAwards) {
 									@separator.Separator()
 									<span class="trailing">
 										<span>
-											if award.Winner {
-												Won
-											} else {
-												Nominated
-											}
+											{ g.Ceremony.Result(award.Winner) }
 										</span>
 										@link.Link(link.Props{Href: award.LinkToYear()}) {
 											{ award.Year }

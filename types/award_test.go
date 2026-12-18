@@ -34,14 +34,15 @@ func TestGroupByCeremony(t *testing.T) {
 		assert.Equal(t, []string{"Original Score"}, categories(groups[1].Awards))
 	})
 
-	t.Run("puts the Guldbagge Awards after the BAFTAs", func(t *testing.T) {
+	t.Run("puts the Guldbagge Awards after the BAFTAs, and Cannes last", func(t *testing.T) {
 		groups := GroupByCeremony(Awards{
+			{Category: "Palme d'Or", Type: "cannes"},
 			{Category: "Best Film", Type: "guldbagge"},
 			{Category: "Original Score", Type: "bafta"},
 		})
 
-		require.Len(t, groups, 2)
-		assert.Equal(t, []string{"bafta", "guldbagge"}, []string{groups[0].Ceremony.Type, groups[1].Ceremony.Type})
+		require.Len(t, groups, 3)
+		assert.Equal(t, []string{"bafta", "guldbagge", "cannes"}, []string{groups[0].Ceremony.Type, groups[1].Ceremony.Type, groups[2].Ceremony.Type})
 	})
 
 	t.Run("leaves out ceremonies without awards", func(t *testing.T) {
@@ -89,7 +90,12 @@ func TestGetCeremony(t *testing.T) {
 	assert.True(t, ok)
 	assert.Equal(t, "Guldbagge Awards", c.Name)
 
-	_, ok = GetCeremony("cannes")
+	c, ok = GetCeremony("cannes")
+
+	assert.True(t, ok)
+	assert.Equal(t, "Cannes Film Festival", c.Name)
+
+	_, ok = GetCeremony("grammys")
 
 	assert.False(t, ok)
 }
@@ -102,4 +108,14 @@ func categories(awards Awards) []string {
 	}
 
 	return names
+}
+
+func TestCeremonyResult(t *testing.T) {
+	oscars, _ := GetCeremony("academy-award")
+	cannes, _ := GetCeremony("cannes")
+
+	assert.Equal(t, "Won", oscars.Result(true))
+	assert.Equal(t, "Nominated", oscars.Result(false))
+	assert.Equal(t, "Won", cannes.Result(true))
+	assert.Equal(t, "In competition", cannes.Result(false))
 }

@@ -468,6 +468,10 @@ func writeMetadata(tx *sqlx.Tx, id int, details tmdb.MovieDetailsResponse, credi
 		return fmt.Errorf("add Guldbagge Awards: %w", err)
 	}
 
+	if err := awards.AddCannes(tx, details.ImdbId); err != nil {
+		return fmt.Errorf("add Cannes awards: %w", err)
+	}
+
 	return nil
 }
 

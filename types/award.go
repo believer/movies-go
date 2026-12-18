@@ -106,8 +106,10 @@ type AwardsByCategory struct {
 // A Ceremony hands out the awards of one award type.
 type Ceremony struct {
 	// Type is the award's type in the database
-	Type           string
-	Name           string
+	Type string
+	Name string
+	// Nominated is what a nomination reads as, "Nominated" when empty
+	Nominated      string
 	WinName        string
 	NominationName string
 	EmptyState     string
@@ -136,6 +138,15 @@ var Ceremonies = []Ceremony{
 		NominationName: "%d Guldbagge nominations",
 		EmptyState:     "No movies with this amount of Guldbagge Awards",
 	},
+	{
+		Type: "cannes",
+		Name: "Cannes Film Festival",
+		// The films in competition are the top prize's nominees
+		Nominated:      "In competition",
+		WinName:        "%d Cannes wins",
+		NominationName: "%d Cannes competition entries",
+		EmptyState:     "No movies with this amount of Cannes competition entries",
+	},
 }
 
 func GetCeremony(awardType string) (Ceremony, bool) {
@@ -146,6 +157,18 @@ func GetCeremony(awardType string) (Ceremony, bool) {
 	}
 
 	return Ceremony{}, false
+}
+
+// Result reads "Won" for a win, and the ceremony's word for a nomination.
+func (c Ceremony) Result(winner bool) string {
+	switch {
+	case winner:
+		return "Won"
+	case c.Nominated != "":
+		return c.Nominated
+	default:
+		return "Nominated"
+	}
 }
 
 // CeremonyAwards are a ceremony's awards, in the order they were given.

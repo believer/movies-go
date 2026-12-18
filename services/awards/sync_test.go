@@ -63,6 +63,7 @@ func TestSync(t *testing.T) {
 			{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1, Changes: oscarChanges},
 			{Ceremony: "BAFTAs", Checked: 10, Added: 3, Updated: 2, Changes: baftaChanges},
 			{Ceremony: "Guldbagge Awards", Checked: 1, Added: 1, Changes: guldbaggeChanges},
+			{Ceremony: "Cannes Film Festival"},
 		}, reports)
 
 		assert.Equal(t, barbieOscars, awardsOf(t, db, barbie, "academy-award"))
@@ -85,6 +86,7 @@ func TestSync(t *testing.T) {
 			{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1, Changes: oscarChanges},
 			{Ceremony: "BAFTAs", Skipped: true},
 			{Ceremony: "Guldbagge Awards", Skipped: true},
+			{Ceremony: "Cannes Film Festival", Skipped: true},
 		}, reports)
 
 		assert.Equal(t, barbieOscars, awardsOf(t, db, barbie, "academy-award"))
@@ -114,6 +116,7 @@ func TestSync(t *testing.T) {
 			{Ceremony: "Academy Awards", Checked: 14},
 			{Ceremony: "BAFTAs", Checked: 10},
 			{Ceremony: "Guldbagge Awards", Checked: 1},
+			{Ceremony: "Cannes Film Festival"},
 		}, reports)
 
 		var after []string
@@ -138,7 +141,7 @@ func TestProgress(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	require.Len(t, calls, 14+1+10+1+1+1, "a call before each ceremony's first row and after each row")
+	require.Len(t, calls, 14+1+10+1+1+1+1, "a call before each ceremony's first row and after each row")
 
 	assert.Equal(t, call{Report{Ceremony: "Academy Awards"}, 14}, calls[0])
 	assert.Equal(t, 1, calls[1].Checked)
@@ -147,6 +150,7 @@ func TestProgress(t *testing.T) {
 	assert.Equal(t, 5, calls[25].Added)
 	assert.Len(t, calls[25].Changes, 5)
 	assert.Equal(t, call{Report{Ceremony: "Guldbagge Awards"}, 1}, calls[26])
+	assert.Equal(t, call{Report{Ceremony: "Cannes Film Festival"}, 0}, calls[28])
 }
 
 // The BAFTAs when none are stored
@@ -170,6 +174,7 @@ func TestPlan(t *testing.T) {
 			{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1, Changes: oscarChanges},
 			{Ceremony: "BAFTAs", Checked: 10, Added: 5, Changes: plannedBaftas},
 			{Ceremony: "Guldbagge Awards", Checked: 1, Added: 1, Changes: guldbaggeChanges},
+			{Ceremony: "Cannes Film Festival"},
 		}, reports)
 
 		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM award`))
