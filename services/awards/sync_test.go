@@ -123,6 +123,29 @@ func TestSync(t *testing.T) {
 		assert.NotEqual(t, barbieBaftas, awardsOf(t, db, barbie, "bafta"))
 	})
 
+	t.Run("keeps a ceremony's award apart from another's of the same name, year and person", func(t *testing.T) {
+		db := setup(t)
+		exec(t, db, `
+INSERT INTO movie (id, title, imdb_id, release_date) VALUES (3, 'Sinners', 'tt31193180', '2025-04-16');
+INSERT INTO person (id, name, original_id) VALUES (6, 'Ryan Coogler', 6);
+INSERT INTO movie_person (movie_id, person_id, job) VALUES (3, 6, 'director');
+
+-- A stored Golden Globe win, which the BAFTA nomination of the same name
+-- would overwrite
+INSERT INTO award (name, imdb_id, winner, year, person, person_id, type)
+    VALUES ('Best Director', 'tt31193180', true, '2026', 'Ryan Coogler', 6, 'golden-globe');
+`)
+
+		_, err := Sync(db, nil, "baftas")
+		require.NoError(t, err)
+
+		assert.Equal(t, []award{
+			{Type: "golden-globe", Year: "2026", Name: "Best Director", Winner: true, Person: text("Ryan Coogler"), Matched: text("Ryan Coogler")},
+		}, awardsOf(t, db, "tt31193180", "golden-globe"))
+		assert.Contains(t, awardsOf(t, db, "tt31193180", "bafta"),
+			award{Type: "bafta", Year: "2026", Name: "Best Director", Person: text("Ryan Coogler"), Matched: text("Ryan Coogler")})
+	})
+
 	t.Run("rejects an unknown ceremony", func(t *testing.T) {
 		_, err := Sync(setup(t), nil, "grammys")
 

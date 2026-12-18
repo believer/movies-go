@@ -1411,7 +1411,7 @@ ALTER TABLE ONLY public.watchlist
 -- Name: award_unique; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX award_unique ON public.award USING btree (imdb_id, name, year, person, detail) NULLS NOT DISTINCT;
+CREATE UNIQUE INDEX award_unique ON public.award USING btree (type, imdb_id, name, year, person, detail) NULLS NOT DISTINCT;
 
 
 --
@@ -1936,5 +1936,6 @@ INSERT INTO public.goose_db_version (version_id, is_applied) VALUES
     (11, true),
     (12, true),
     (13, true),
-    (14, true);
+    (14, true),
+    (15, true);
 
