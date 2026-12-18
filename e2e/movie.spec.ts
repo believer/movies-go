@@ -207,3 +207,33 @@ test.describe("a long character", () => {
 		}
 	})
 })
+
+test("a movie's awards show in one section, a group per ceremony", async ({
+	page,
+}) => {
+	await page.goto("/movie/dune-5")
+
+	await expect(
+		page.getByRole("heading", { name: /^Awards/, level: 2 })
+	).toHaveText("Awards (3 nominations / 2 wins)")
+
+	const awards = section(page, /^Awards/)
+
+	await expect(awards.getByRole("heading", { level: 3 })).toHaveText([
+		/^Academy Awards 2021\s*\(2 nominations \/ 1 win\)$/,
+		/^BAFTA 2022\s*\(1 nomination \/ 1 win\)$/,
+	])
+
+	const academyAwards = section(page, "Academy Awards 2021")
+
+	await expect(academyAwards.getByRole("listitem")).toHaveText([
+		/^Music \(Original Score\)\s*Won\s*Hans Zimmer/,
+		/^Best Picture\s*Nominated/,
+	])
+	await expect(
+		academyAwards.getByRole("link", { name: "Academy Awards 2021" })
+	).toHaveAttribute("href", "/awards/year/2021?type=academy-award")
+	await expect(
+		section(page, "BAFTA 2022").getByRole("link", { name: "1 win" })
+	).toHaveAttribute("href", "/awards/1?type=bafta")
+})

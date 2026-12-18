@@ -652,35 +652,17 @@ func (h *MovieHandler) UpdateRating(c *fiber.Ctx) error {
 	}))
 }
 
+// GetMovieAwards renders the movie's awards section, with a group per
+// ceremony.
 func (h *MovieHandler) GetMovieAwards(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	var year string
-
-	imdbId := req.Params("imdbId")
-	awardType := req.Query("type")
-
-	awardsList, err := h.repo.GetMovieAwards(imdbId, awardType)
+	awards, err := h.repo.GetMovieAwards(req.Params("imdbId"))
 
 	if err != nil {
 		return err
 	}
 
-	won := 0
-
-	for _, award := range awardsList {
-		year = award.Year
-
-		if award.Winner {
-			won++
-		}
-	}
-
-	return Render(c, views.MovieAwards(views.MovieAwardsProps{
-		Awards: awardsList,
-		Type:   awardType,
-		Year:   year,
-		Won:    won,
-	}))
+	return Render(c, views.MovieAwards(types.GroupByCeremony(awards)))
 }
 
 // UpdateMovieByID refreshes the movie from TMDB. The router puts it behind

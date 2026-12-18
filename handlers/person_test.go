@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"believer/movies/db"
 	"believer/movies/db/mocks"
 	"believer/movies/types"
 	"database/sql"
@@ -62,9 +61,10 @@ func runPersonHandlerTests(t *testing.T, tests []personHandlerTest) {
 
 func TestGetPersonByID(t *testing.T) {
 	person := types.Person{Name: "Brad Pitt"}
-	academy := db.GroupedAwards{"Test": {{Category: "Best Actor"}}}
-	baftas := db.GroupedAwards{"Test": {{Category: "Best Supporting Actor"}}}
-	order := []string{"Test"}
+	awards := types.Awards{
+		{Category: "Best Actor", Type: "academy-award"},
+		{Category: "Best Supporting Actor", Type: "bafta"},
+	}
 
 	runPersonHandlerTests(t, []personHandlerTest{
 		{
@@ -72,8 +72,7 @@ func TestGetPersonByID(t *testing.T) {
 			url:  "/person/brad-pitt-1",
 			mockSetup: func(m *mocks.MockPersonQuerier) {
 				m.On("GetPersonByID", "1", "user-123").Return(person, nil)
-				m.On("GetGroupedAwards", "1", db.AcademyAward).Return(academy, 4, order, nil)
-				m.On("GetGroupedAwards", "1", db.Bafta).Return(baftas, 0, order, nil)
+				m.On("GetAwards", "1").Return(awards, nil)
 				m.On("GetOwnCompanies", "1", "user-123").Return([]types.OwnCompany{{ID: 1, Name: "Plan B Entertainment", Ownership: types.Ownership{Founded: true}}}, nil)
 			},
 			expectedCode: http.StatusOK,
@@ -85,30 +84,19 @@ func TestGetPersonByID(t *testing.T) {
 				m.On("GetPersonByID", "1", "user-123").Return(person, sql.ErrNoRows)
 			},
 			mockAssert: func(m *mocks.MockPersonQuerier) {
-				m.AssertNotCalled(t, "GetGroupedAwards", "1", db.AcademyAward)
-				m.AssertNotCalled(t, "GetGroupedAwards", "1", db.Bafta)
+				m.AssertNotCalled(t, "GetAwards", "1")
 			},
 			expectedCode: http.StatusNotFound,
 		},
 		{
-			name: "handles academy award error",
+			name: "handles awards error",
 			url:  "/person/brad-pitt-1",
 			mockSetup: func(m *mocks.MockPersonQuerier) {
 				m.On("GetPersonByID", "1", "user-123").Return(person, nil)
-				m.On("GetGroupedAwards", "1", db.AcademyAward).Return(academy, 4, order, fmt.Errorf("Test"))
+				m.On("GetAwards", "1").Return(nil, fmt.Errorf("Test"))
 			},
 			mockAssert: func(m *mocks.MockPersonQuerier) {
-				m.AssertNotCalled(t, "GetGroupedAwards", "1", db.Bafta)
-			},
-			expectedCode: http.StatusInternalServerError,
-		},
-		{
-			name: "handles bafta error",
-			url:  "/person/brad-pitt-1",
-			mockSetup: func(m *mocks.MockPersonQuerier) {
-				m.On("GetPersonByID", "1", "user-123").Return(person, nil)
-				m.On("GetGroupedAwards", "1", db.AcademyAward).Return(academy, 4, order, nil)
-				m.On("GetGroupedAwards", "1", db.Bafta).Return(baftas, 0, order, fmt.Errorf("Test"))
+				m.AssertNotCalled(t, "GetOwnCompanies", "1", "user-123")
 			},
 			expectedCode: http.StatusInternalServerError,
 		},
@@ -117,8 +105,7 @@ func TestGetPersonByID(t *testing.T) {
 			url:  "/person/brad-pitt-1",
 			mockSetup: func(m *mocks.MockPersonQuerier) {
 				m.On("GetPersonByID", "1", "user-123").Return(person, nil)
-				m.On("GetGroupedAwards", "1", db.AcademyAward).Return(academy, 4, order, nil)
-				m.On("GetGroupedAwards", "1", db.Bafta).Return(baftas, 0, order, nil)
+				m.On("GetAwards", "1").Return(awards, nil)
 				m.On("GetOwnCompanies", "1", "user-123").Return(nil, fmt.Errorf("Test"))
 			},
 			expectedCode: http.StatusInternalServerError,

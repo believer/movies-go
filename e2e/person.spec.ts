@@ -9,11 +9,18 @@ test("a person page lists credits and awards", async ({ page }) => {
 	).toBeVisible()
 	await expect(page.getByText("6 credits")).toBeVisible()
 
+	await expect(
+		page.getByRole("heading", { name: /^Awards/, level: 2 })
+	).toHaveText("Awards (4 nominations / 2 wins)")
+
 	const academyAwards = section(page, "Academy Awards")
 
-	await expect(
-		page.getByRole("heading", { name: "Academy Awards", level: 2 })
-	).toHaveText("Academy Awards (3 nominations / 1 win)")
+	await expect(academyAwards.getByRole("heading", { level: 3 })).toHaveText(
+		"Academy Awards (3 nominations / 1 win)"
+	)
+	await expect(academyAwards.getByRole("heading", { level: 4 })).toHaveText([
+		"Music (Original Score)",
+	])
 	await expect(
 		academyAwards.getByRole("listitem").filter({ hasText: "Dune" })
 	).toHaveText(/Won\s*2021/)

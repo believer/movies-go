@@ -28,7 +28,7 @@ func (h *AwardsHandler) GetMoviesByNumberOfAwards(c *fiber.Ctx) error {
 	includeNominations := req.QueryBool("nominations")
 	awardType := req.Query("type")
 
-	cfg, err := awardConfigFromQuery(c)
+	cfg, err := ceremonyFromQuery(c)
 
 	if err != nil {
 		return err
@@ -62,7 +62,7 @@ func (h *AwardsHandler) GetAwardsByYear(c *fiber.Ctx) error {
 	sort := req.QueryDefault("sort", "Movie")
 	awardType := req.Query("type")
 
-	_, err := awardConfigFromQuery(c)
+	_, err := ceremonyFromQuery(c)
 
 	if err != nil {
 		return err
@@ -100,17 +100,17 @@ func (h *AwardsHandler) GetAwardsByYear(c *fiber.Ctx) error {
 	}
 }
 
-func awardConfigFromQuery(c *fiber.Ctx) (types.AwardConfig, error) {
+func ceremonyFromQuery(c *fiber.Ctx) (types.Ceremony, error) {
 	req := NewRequest(c)
 	awardType := req.Query("type")
 
 	if awardType == "" {
-		return types.AwardConfig{}, fiber.NewError(fiber.StatusBadRequest, "Missing awardType")
+		return types.Ceremony{}, fiber.NewError(fiber.StatusBadRequest, "Missing awardType")
 	}
 
-	cfg, ok := types.GetAwardConfig(awardType)
+	cfg, ok := types.GetCeremony(awardType)
 	if !ok {
-		return types.AwardConfig{}, fiber.NewError(fiber.StatusBadRequest, "Incompatible awardType")
+		return types.Ceremony{}, fiber.NewError(fiber.StatusBadRequest, "Incompatible awardType")
 	}
 
 	return cfg, nil

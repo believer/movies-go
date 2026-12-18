@@ -68,15 +68,10 @@ templ ownCompanies(companies []types.OwnCompany) {
 }
 
 type PersonProps struct {
-	AcademyAwards      map[string][]types.Award
-	AcademyAwardsOrder []string
-	AcademyAwardsWon   int
-	Baftas             map[string][]types.Award
-	BaftaOrder         []string
-	BaftasWon          int
-	OwnCompanies       []types.OwnCompany
-	Person             types.Person
-	TotalCredits       int
+	Awards       []types.CeremonyAwards
+	OwnCompanies []types.OwnCompany
+	Person       types.Person
+	TotalCredits int
 }
 
 templ Person(props PersonProps) {
@@ -92,17 +87,6 @@ templ Person(props PersonProps) {
 		@credit("Director of Photography", props.Person.Cinematographer)
 		@credit("Editor", props.Person.Editor)
 		@ownCompanies(props.OwnCompanies)
-		@PersonAwards(PersonAwardsProps{
-			Awards:      props.AcademyAwards,
-			AwardsOrder: props.AcademyAwardsOrder,
-			Type:        "academy-award",
-			Won:         props.AcademyAwardsWon,
-		})
-		@PersonAwards(PersonAwardsProps{
-			Awards:      props.Baftas,
-			AwardsOrder: props.BaftaOrder,
-			Type:        "bafta",
-			Won:         props.BaftasWon,
-		})
+		@PersonAwards(props.Awards)
 	}
 }

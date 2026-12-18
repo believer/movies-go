@@ -349,15 +349,10 @@ func ownCompanies(companies []types.OwnCompany) templ.Component {
 }
 
 type PersonProps struct {
-	AcademyAwards      map[string][]types.Award
-	AcademyAwardsOrder []string
-	AcademyAwardsWon   int
-	Baftas             map[string][]types.Award
-	BaftaOrder         []string
-	BaftasWon          int
-	OwnCompanies       []types.OwnCompany
-	Person             types.Person
-	TotalCredits       int
+	Awards       []types.CeremonyAwards
+	OwnCompanies []types.OwnCompany
+	Person       types.Person
+	TotalCredits int
 }
 
 func Person(props PersonProps) templ.Component {
@@ -400,7 +395,7 @@ func Person(props PersonProps) templ.Component {
 			var templ_7745c5c3_Var20 string
 			templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(props.TotalCredits)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/person.templ`, Line: 85, Col: 23}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/person.templ`, Line: 80, Col: 23}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 			if templ_7745c5c3_Err != nil {
@@ -474,25 +469,7 @@ func Person(props PersonProps) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = PersonAwards(PersonAwardsProps{
-				Awards:      props.AcademyAwards,
-				AwardsOrder: props.AcademyAwardsOrder,
-				Type:        "academy-award",
-				Won:         props.AcademyAwardsWon,
-			}).Render(ctx, templ_7745c5c3_Buffer)
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, " ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = PersonAwards(PersonAwardsProps{
-				Awards:      props.Baftas,
-				AwardsOrder: props.BaftaOrder,
-				Type:        "bafta",
-				Won:         props.BaftasWon,
-			}).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = PersonAwards(props.Awards).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

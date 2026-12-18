@@ -2,7 +2,6 @@ package db
 
 import (
 	"believer/movies/types"
-	"sort"
 
 	"github.com/jmoiron/sqlx"
 )
@@ -10,17 +9,9 @@ import (
 // Repo
 // =====================================================
 
-type Award string
-type GroupedAwards map[string][]types.Award
-
-const (
-	AcademyAward Award = "academy-award"
-	Bafta        Award = "bafta"
-)
-
 type PersonQuerier interface {
 	GetPersonByID(id, userID string) (types.Person, error)
-	GetGroupedAwards(id string, award Award) (GroupedAwards, int, []string, error)
+	GetAwards(id string) (types.Awards, error)
 	GetOwnCompanies(id, userID string) ([]types.OwnCompany, error)
 }
 
@@ -38,31 +29,11 @@ func (r *PersonRepository) GetPersonByID(id, userID string) (types.Person, error
 	return person, err
 }
 
-func (r *PersonRepository) GetGroupedAwards(id string, award Award) (GroupedAwards, int, []string, error) {
+// GetAwards returns the person's awards of every ceremony, latest first.
+func (r *PersonRepository) GetAwards(id string) (types.Awards, error) {
 	var awards types.Awards
-
-	err := r.db.Select(&awards, awardsQuery, id, award)
-
-	groupedAwards := make(GroupedAwards)
-
-	wins := 0
-	for _, award := range awards {
-		if award.Winner {
-			wins++
-		}
-
-		groupedAwards[award.Category] = append(groupedAwards[award.Category], award)
-	}
-
-	// Awards map is unsorted, create a sort order
-	order := make([]string, 0, len(groupedAwards))
-	for k := range groupedAwards {
-		order = append(order, k)
-	}
-
-	sort.Strings(order)
-
-	return groupedAwards, wins, order, err
+	err := r.db.Select(&awards, awardsQuery, id)
+	return awards, err
 }
 
 func (r *PersonRepository) GetOwnCompanies(id, userID string) ([]types.OwnCompany, error) {
@@ -99,6 +70,7 @@ SELECT
     a.detail,
     a.winner,
     a.year,
+    a.type,
     m.title,
     m.id AS "movie_id"
 FROM
@@ -106,9 +78,9 @@ FROM
     INNER JOIN movie m ON m.imdb_id = a.imdb_id
 WHERE
     person_id = $1
-    AND type = $2
 ORDER BY
-    a.year DESC
+    a.year DESC,
+    a.id
 `
 
 const ownCompaniesQuery = `
