@@ -2,9 +2,11 @@ package db
 
 import (
 	"believer/movies/db/dbtest"
+	"believer/movies/types"
 	"database/sql"
 	"fmt"
 	"slices"
+	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -378,6 +380,65 @@ func TestSeriesMovies(t *testing.T) {
 		require.NoError(t, ts.repo.RemoveMovieFromSeries(trilogy, begins))
 		assert.Equal(t, map[int]float64{darkKnight: 2}, numbers(t, ts, trilogy))
 		assert.Equal(t, map[int]float64{begins: 5}, numbers(t, ts, batman))
+	})
+}
+
+// sectionNames returns the series page's section names, in order.
+func sectionNames(sections []types.SeriesMovies) []string {
+	names := []string{}
+
+	for _, s := range sections {
+		names = append(names, s.Name)
+	}
+
+	return names
+}
+
+func TestGetSeriesMoviesSections(t *testing.T) {
+	t.Run("lists a series under two parents once", func(t *testing.T) {
+		ts := setupSeries(t)
+		dbtest.Truncate(t, ts.db, "user")
+		ts.seedUser(t, 1)
+
+		// Middle-earth holds both trilogies, and the films they share sit
+		// under each of them
+		middleEarth := ts.series(t, "Middle-earth")
+		rings := ts.series(t, "The Lord of the Rings")
+		hobbit := ts.series(t, "The Hobbit")
+		shared := ts.series(t, "Peter Jackson's Middle-earth")
+		ts.parent(t, rings, middleEarth)
+		ts.parent(t, hobbit, middleEarth)
+		ts.parent(t, shared, rings)
+		ts.parent(t, shared, hobbit)
+		fellowship := ts.movie(t, "The Fellowship of the Ring")
+		ts.inSeries(t, shared, fellowship, 1)
+
+		sections, err := ts.repo.GetSeriesMovies(strconv.Itoa(middleEarth), "1")
+		require.NoError(t, err)
+
+		// The page's series first, then each level by name
+		assert.Equal(t, []string{"Middle-earth", "The Hobbit", "The Lord of the Rings", "Peter Jackson's Middle-earth"}, sectionNames(sections))
+		assert.Equal(t, []int{fellowship}, movieIDs(sections[3].Movies))
+	})
+
+	t.Run("lists a series at its shallowest depth", func(t *testing.T) {
+		ts := setupSeries(t)
+		dbtest.Truncate(t, ts.db, "user")
+		ts.seedUser(t, 1)
+
+		// Directly under Middle-earth, and under The Lord of the Rings too
+		middleEarth := ts.series(t, "Middle-earth")
+		rings := ts.series(t, "The Lord of the Rings")
+		shared := ts.series(t, "Peter Jackson's Middle-earth")
+		ts.parent(t, rings, middleEarth)
+		ts.parent(t, shared, middleEarth)
+		ts.parent(t, shared, rings)
+
+		sections, err := ts.repo.GetSeriesMovies(strconv.Itoa(middleEarth), "1")
+		require.NoError(t, err)
+
+		// At its deepest, it would come after The Lord of the Rings
+		assert.Equal(t, []string{"Middle-earth", "Peter Jackson's Middle-earth", "The Lord of the Rings"}, sectionNames(sections))
 	})
 }
 
