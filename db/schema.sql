@@ -22,7 +22,8 @@ SET row_security = off;
 CREATE TYPE public.award_type AS ENUM (
     'academy-award',
     'bafta',
-    'guldbagge'
+    'guldbagge',
+    'cannes'
 );
 
 
@@ -1929,5 +1930,6 @@ INSERT INTO public.goose_db_version (version_id, is_applied) VALUES
     (8, true),
     (9, true),
     (10, true),
-    (11, true);
+    (11, true),
+    (12, true);
 

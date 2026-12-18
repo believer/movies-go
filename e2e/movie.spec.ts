@@ -256,3 +256,19 @@ test("a movie's Guldbagge Awards link to the ceremony's year", async ({
 		/^Best Foreign Film\s*Won\s*$/,
 	])
 })
+
+test("a movie's Cannes awards come after the other ceremonies", async ({
+	page,
+}) => {
+	await page.goto("/movie/parasite-11")
+
+	await expect(
+		section(page, /^Awards/).getByRole("heading", { level: 3 })
+	).toHaveText([
+		/^Academy Awards 2019\s*\(2 nominations \/ 2 wins\)$/,
+		/^Cannes Film Festival 2019\s*\(1 nomination \/ 1 win\)$/,
+	])
+	await expect(
+		section(page, "Cannes Film Festival 2019").getByRole("listitem")
+	).toHaveText([/^Palme d'Or\s*Won\s*$/])
+})

@@ -18,7 +18,7 @@ import (
 // files holds the ceremonies' CSVs, so the binary needs no files beside it to
 // add awards.
 //
-//go:embed oscars.csv baftas.csv guldbagge.csv
+//go:embed oscars.csv baftas.csv guldbagge.csv cannes.csv
 var files embed.FS
 
 // A ceremony's nominations are in a CSV file with a row per movie and

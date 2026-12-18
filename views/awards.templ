@@ -37,6 +37,7 @@ templ awardSort(sort, year, awardType string) {
 
 templ AwardsPage(props AwardsPageProps) {
 	@layout.Layout(layout.Props{Title: props.Year}) {
+		{{ c, _ := types.GetCeremony(props.Type) }}
 		@awardSort(props.Sort, props.Year, props.Type)
 		for _, group := range props.GroupedAwards {
 			@section.Section(section.Props{
@@ -52,11 +53,7 @@ templ AwardsPage(props AwardsPageProps) {
 								</div>
 								@separator.Separator()
 								<span>
-									if award.Winner {
-										Won
-									} else {
-										Nominated
-									}
+									{ c.Result(award.Winner) }
 								</span>
 							</div>
 							if len(award.Nominees) > 0 {
