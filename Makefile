@@ -136,6 +136,11 @@ GOLANGCI_LINT := go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v
 # generated files: the *_templ.go files and db/mocks/.
 DEADCODE := go run golang.org/x/tools/cmd/deadcode@v0.54.0
 
+# Pinned like mockery. Fails on a known vulnerability that the code calls, in
+# a module or in the standard library of go.mod's Go, and passes those it
+# doesn't reach. It reads the Go vulnerability database, so it needs network.
+GOVULNCHECK := go run golang.org/x/vuln/cmd/govulncheck@v1.11.0
+
 # Biome from node_modules. CI runs a standalone binary, with BIOME=biome.
 BIOME ?= pnpm exec biome
 
@@ -146,7 +151,8 @@ mocks:
 
 # Fast checks that need no database: generated templ files and mocks are fresh,
 # go.mod is tidy, Go files are gofmt'd, golangci-lint and biome pass, deadcode
-# finds no unreachable functions, and tests pass with database tests skipped
+# finds no unreachable functions, govulncheck no vulnerability the code calls,
+# and tests pass with database tests skipped
 check:
 	@before=$$($(TEMPL_SUMS)); \
 		$(TEMPL) generate > /dev/null 2>&1; \
@@ -175,6 +181,7 @@ check:
 			echo "$$dead"; \
 			exit 1; \
 		fi
+	@out=$$($(GOVULNCHECK) ./... 2>&1) || { echo "$$out"; exit 1; }
 	@out=$$(go test -short ./... 2>&1) || { echo "$$out"; exit 1; }
 	@$(BIOME) check .
 	@echo "\033[0;32m(✓)\033[0;37m Checks passed"

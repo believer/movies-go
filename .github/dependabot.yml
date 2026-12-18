@@ -11,6 +11,16 @@ updates:
       npm:
         patterns: ["*"]
 
+  # Go modules. It leaves the go directive alone: govulncheck in make check
+  # fails once go.mod's Go has a vulnerability the code calls.
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      gomod:
+        patterns: ["*"]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
