@@ -125,6 +125,13 @@ var Ceremonies = []Ceremony{
 		EmptyState:     "No movies with this amount of Academy Awards",
 	},
 	{
+		Type:           "golden-globe",
+		Name:           "Golden Globes",
+		WinName:        "%d Golden Globe wins",
+		NominationName: "%d Golden Globe nominations",
+		EmptyState:     "No movies with this amount of Golden Globes",
+	},
+	{
 		Type:           "bafta",
 		Name:           "BAFTA",
 		WinName:        "%d BAFTA wins",

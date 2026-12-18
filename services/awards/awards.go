@@ -18,7 +18,7 @@ import (
 // files holds the ceremonies' CSVs, so the binary needs no files beside it to
 // add awards.
 //
-//go:embed oscars.csv baftas.csv guldbagge.csv cannes.csv venice.csv berlin.csv
+//go:embed oscars.csv golden-globes.csv baftas.csv guldbagge.csv cannes.csv venice.csv berlin.csv
 var files embed.FS
 
 // Add adds every ceremony's awards for the movie with the IMDb ID id.
@@ -47,6 +47,9 @@ type ceremony struct {
 	// namesPeople reports whether a category's award goes to the nominees
 	// among the movie's people, rather than to the movie
 	namesPeople func(category string) bool
+	// songCategory names the category whose award goes to the movie with the
+	// song in the CSV's Detail
+	songCategory string
 	// matchTitle also finds the movie by its title, released the year
 	// before the award's year
 	matchTitle bool
@@ -179,7 +182,7 @@ func (c ceremony) addRow(tx *sqlx.Tx, report *Report, titles map[string]string, 
 
 			slog.Debug("Added award", "type", c.awardType, "category", category, "person", n)
 		}
-	case category == "Music (Original Song)":
+	case c.songCategory != "" && category == c.songCategory:
 		detail := row("Detail")
 
 		err := upsert(tx, report, c.change(titles[imdbID], year, category, detail, winner), 0, `

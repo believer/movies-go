@@ -289,3 +289,20 @@ test("a movie's Golden Bear links to the festival's year", async ({ page }) => {
 		[/^Golden Bear\s*Won\s*$/]
 	)
 })
+
+test("a movie's Golden Globe for a song shows the song", async ({ page }) => {
+	await page.goto("/movie/the-lion-king-12")
+
+	const globes = section(page, "Golden Globes 1995")
+
+	await expect(globes.getByRole("listitem")).toHaveText([
+		/^Best Original Song\s*Won\s*\(Can You Feel the Love Tonight\)\s*$/,
+	])
+
+	await globes.getByRole("link", { name: "Golden Globes 1995" }).click()
+
+	await expect(page).toHaveURL("/awards/year/1995?type=golden-globe")
+	await expect(section(page, "The Lion King").getByRole("listitem")).toHaveText(
+		[/^Best Original Song\s*Won\s*Can You Feel the Love Tonight\s*$/]
+	)
+})

@@ -25,7 +25,8 @@ CREATE TYPE public.award_type AS ENUM (
     'guldbagge',
     'cannes',
     'venice',
-    'berlin'
+    'berlin',
+    'golden-globe'
 );
 
 
@@ -1934,5 +1935,6 @@ INSERT INTO public.goose_db_version (version_id, is_applied) VALUES
     (10, true),
     (11, true),
     (12, true),
-    (13, true);
+    (13, true),
+    (14, true);
 

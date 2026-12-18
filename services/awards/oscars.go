@@ -23,4 +23,5 @@ var oscars = ceremony{
 	namesPeople: func(category string) bool {
 		return oscarPersonCategories[category]
 	},
+	songCategory: "Music (Original Song)",
 }
