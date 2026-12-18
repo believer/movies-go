@@ -55,6 +55,14 @@
     border-radius: 0;
   }
 
+  /* iOS Safari zooms in on a field with text under 16px, and stays zoomed
+   * after leaving it */
+  @media (pointer: coarse) {
+    :where(input, select, textarea) {
+      font-size: max(1em, 1rem);
+    }
+  }
+
   ol,
   ul,
   menu {
