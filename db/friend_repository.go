@@ -157,6 +157,7 @@ UPDATE
     friend
 SET
     link_username = NULL,
+    asked_user_id = NULL,
     linked_user_id = NULL
 WHERE
     user_id = (

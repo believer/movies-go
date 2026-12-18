@@ -264,9 +264,9 @@ INSERT INTO seen (id, movie_id, user_id, date) VALUES
 -- theirs
 -- Robin and Sasha are users 2 and 1, linked both ways, so each sees the
 -- other's Profile
-INSERT INTO friend (id, user_id, name, link_username, linked_user_id) VALUES
-    (1, 1, 'Robin', 'friend', 2),
-    (2, 2, 'Sasha', 'admin', 1);
+INSERT INTO friend (id, user_id, name, link_username, asked_user_id, linked_user_id) VALUES
+    (1, 1, 'Robin', 'friend', 2, 2),
+    (2, 2, 'Sasha', 'admin', 1, 1);
 
 -- User 2 watched The Lion King with Sasha, so it waits in user 1's Inbox:
 -- user 1 has never watched it

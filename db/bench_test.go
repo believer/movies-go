@@ -591,7 +591,7 @@ LIMIT 1`, a.UserID)
 	}
 
 	askUser := func(b *testing.B) {
-		if err := db.Get(&benchID, `INSERT INTO friend (user_id, name, link_username) VALUES ($1, 'Benchmark', $2) RETURNING id`, askerID, username); err != nil {
+		if err := db.Get(&benchID, `INSERT INTO friend (user_id, name, link_username, asked_user_id) VALUES ($1, 'Benchmark', $2, $3) RETURNING id`, askerID, username, a.UserID); err != nil {
 			b.Fatal(err)
 		}
 	}

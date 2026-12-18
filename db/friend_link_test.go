@@ -51,6 +51,14 @@ func TestRequestLink(t *testing.T) {
 		assert.ErrorIs(t, tf.repo.RequestLink(tf.robin, "1", "user2"), ErrUsernameAsked)
 	})
 
+	t.Run("returns ErrUsernameAsked for the username in another case", func(t *testing.T) {
+		tf := setupFriends(t)
+		alex := tf.friend(t, 1, "Alex")
+		require.NoError(t, tf.repo.RequestLink(alex, "1", "nobody"))
+
+		assert.ErrorIs(t, tf.repo.RequestLink(tf.robin, "1", "NOBODY"), ErrUsernameAsked)
+	})
+
 	t.Run("doesn't ask for another user's Friend", func(t *testing.T) {
 		tf := setupFriends(t)
 
@@ -79,6 +87,29 @@ func TestGetLinkRequests(t *testing.T) {
 		require.NoError(t, err)
 		assert.Empty(t, requests, userID)
 	}
+
+	t.Run("reaches the account in another case", func(t *testing.T) {
+		tf := setupFriends(t)
+		require.NoError(t, tf.repo.RequestLink(tf.robin, "1", "USER2"))
+
+		requests, err := tf.repo.GetLinkRequests("2")
+		require.NoError(t, err)
+		assert.Equal(t, []types.LinkRequest{{FriendID: tf.robin, Name: "user1", Username: "user1"}}, requests)
+	})
+
+	t.Run("doesn't reach an account created after the request", func(t *testing.T) {
+		tf := setupFriends(t)
+		require.NoError(t, tf.repo.RequestLink(tf.robin, "1", "user3"))
+		tf.seedUser(t, 3)
+
+		requests, err := tf.repo.GetLinkRequests("3")
+		require.NoError(t, err)
+		assert.Empty(t, requests)
+
+		count, err := tf.repo.CountLinkRequests("3")
+		require.NoError(t, err)
+		assert.Zero(t, count)
+	})
 }
 
 func TestAcceptLink(t *testing.T) {
@@ -105,6 +136,19 @@ func TestAcceptLink(t *testing.T) {
 		require.NoError(t, tf.repo.RequestLink(tf.sam, "2", "user1"))
 
 		tf.accept(t)
+
+		assert.True(t, tf.friendNamed(t, "2", "Sam").Linked)
+		assert.Len(t, tf.friendsOf(t, "2"), 1)
+	})
+
+	t.Run("links the Friend that asked the requester's username, in any case, before their account existed", func(t *testing.T) {
+		tf := setupFriends(t)
+		require.NoError(t, tf.repo.RequestLink(tf.sam, "2", "USER3"))
+		tf.seedUser(t, 3)
+		kim := tf.friend(t, 3, "Kim")
+		require.NoError(t, tf.repo.RequestLink(kim, "3", "user2"))
+
+		require.NoError(t, tf.repo.AcceptLink(kim, "2"))
 
 		assert.True(t, tf.friendNamed(t, "2", "Sam").Linked)
 		assert.Len(t, tf.friendsOf(t, "2"), 1)
@@ -138,6 +182,16 @@ func TestAcceptLink(t *testing.T) {
 
 		assert.ErrorIs(t, tf.repo.AcceptLink(tf.robin, "3"), sql.ErrNoRows)
 		assert.False(t, tf.friendNamed(t, "1", "Robin").Linked)
+	})
+
+	t.Run("doesn't accept a request made before the account existed", func(t *testing.T) {
+		tf := setupFriends(t)
+		require.NoError(t, tf.repo.RequestLink(tf.robin, "1", "user3"))
+		tf.seedUser(t, 3)
+
+		assert.ErrorIs(t, tf.repo.AcceptLink(tf.robin, "3"), sql.ErrNoRows)
+		assert.False(t, tf.friendNamed(t, "1", "Robin").Linked)
+		assert.ErrorIs(t, tf.repo.DeclineLink(tf.robin, "3"), sql.ErrNoRows)
 	})
 }
 
