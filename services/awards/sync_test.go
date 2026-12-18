@@ -7,12 +7,16 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// Marriage Story's Academy Awards, BAFTAs, Guldbagge Awards and Venice
-// Golden Lion, once added. Only Noah Baumbach is among its people.
+// Marriage Story's Academy Awards, Golden Globes, BAFTAs, Guldbagge Awards and
+// Venice Golden Lion, once added. Only Noah Baumbach is among its people.
 var (
 	marriageStoryOscars = []award{
 		{Type: "academy-award", Year: "2019", Name: "Best Picture"},
 		{Type: "academy-award", Year: "2019", Name: "Writing (Original Screenplay)", Person: text("Noah Baumbach"), Matched: text("Noah Baumbach")},
+	}
+	marriageStoryGoldenGlobes = []award{
+		{Type: "golden-globe", Year: "2020", Name: "Best Motion Picture – Drama"},
+		{Type: "golden-globe", Year: "2020", Name: "Best Screenplay", Person: text("Noah Baumbach"), Matched: text("Noah Baumbach")},
 	}
 	marriageStoryBaftas = []award{
 		{Type: "bafta", Year: "2020", Name: "Original Screenplay", Person: text("Noah Baumbach"), Matched: text("Noah Baumbach")},
@@ -37,6 +41,18 @@ var (
 		{Added: true, Movie: "Barbie", Award: "2023 Best Picture"},
 		{Added: true, Movie: "Barbie", Award: "2023 Art Direction"},
 		{Added: true, Movie: "Barbie", Award: "2023 Writing (Adapted Screenplay): Greta Gerwig"},
+	}
+	goldenGlobeChanges = []Change{
+		{Added: true, Movie: "Marriage Story", Award: "2020 Best Motion Picture – Drama"},
+		{Added: true, Movie: "Marriage Story", Award: "2020 Best Screenplay: Noah Baumbach"},
+		{Added: true, Movie: "Barbie", Award: "2024 Best Motion Picture – Musical or Comedy"},
+		{Added: true, Movie: "Barbie", Award: "2024 Best Actress – Musical or Comedy: Margot Robbie"},
+		{Added: true, Movie: "Barbie", Award: "2024 Best Supporting Actor: Ryan Gosling"},
+		{Added: true, Movie: "Barbie", Award: "2024 Best Director: Greta Gerwig"},
+		{Added: true, Movie: "Barbie", Award: "2024 Best Screenplay: Greta Gerwig"},
+		{Added: true, Movie: "Barbie", Award: "2024 Best Original Song: What Was I Made For?", Winner: true},
+		{Added: true, Movie: "Barbie", Award: "2024 Best Original Song: Dance the Night"},
+		{Added: true, Movie: "Barbie", Award: "2024 Best Original Song: I'm Just Ken"},
 	}
 	baftaChanges = []Change{
 		{Added: true, Movie: "Marriage Story", Award: "2020 Original Screenplay: Noah Baumbach"},
@@ -67,6 +83,7 @@ func TestSync(t *testing.T) {
 
 		assert.Equal(t, []Report{
 			{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1, Changes: oscarChanges},
+			{Ceremony: "Golden Globes", Checked: 14, Added: 10, Changes: goldenGlobeChanges},
 			{Ceremony: "BAFTAs", Checked: 10, Added: 3, Updated: 2, Changes: baftaChanges},
 			{Ceremony: "Guldbagge Awards", Checked: 1, Added: 1, Changes: guldbaggeChanges},
 			{Ceremony: "Cannes Film Festival"},
@@ -77,6 +94,7 @@ func TestSync(t *testing.T) {
 		assert.Equal(t, barbieOscars, awardsOf(t, db, barbie, "academy-award"))
 		assert.Equal(t, barbieBaftas, awardsOf(t, db, barbie, "bafta"))
 		assert.Equal(t, marriageStoryOscars, awardsOf(t, db, marriageStory, "academy-award"))
+		assert.Equal(t, marriageStoryGoldenGlobes, awardsOf(t, db, marriageStory, "golden-globe"))
 		assert.Equal(t, marriageStoryBaftas, awardsOf(t, db, marriageStory, "bafta"))
 		assert.Equal(t, marriageStoryGuldbagge, awardsOf(t, db, marriageStory, "guldbagge"))
 		assert.Equal(t, marriageStoryVenice, awardsOf(t, db, marriageStory, "venice"))
@@ -93,6 +111,7 @@ func TestSync(t *testing.T) {
 
 		assert.Equal(t, []Report{
 			{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1, Changes: oscarChanges},
+			{Ceremony: "Golden Globes", Skipped: true},
 			{Ceremony: "BAFTAs", Skipped: true},
 			{Ceremony: "Guldbagge Awards", Skipped: true},
 			{Ceremony: "Cannes Film Festival", Skipped: true},
@@ -125,6 +144,7 @@ func TestSync(t *testing.T) {
 
 		assert.Equal(t, []Report{
 			{Ceremony: "Academy Awards", Checked: 14},
+			{Ceremony: "Golden Globes", Checked: 14},
 			{Ceremony: "BAFTAs", Checked: 10},
 			{Ceremony: "Guldbagge Awards", Checked: 1},
 			{Ceremony: "Cannes Film Festival"},
@@ -154,18 +174,20 @@ func TestProgress(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	require.Len(t, calls, 14+1+10+1+1+1+1+1+1+1, "a call before each ceremony's first row and after each row")
+	require.Len(t, calls, 14+1+14+1+10+1+1+1+1+1+1+1, "a call before each ceremony's first row and after each row")
 
 	assert.Equal(t, call{Report{Ceremony: "Academy Awards"}, 14}, calls[0])
 	assert.Equal(t, 1, calls[1].Checked)
 	assert.Equal(t, call{Report{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1, Changes: oscarChanges}, 14}, calls[14])
-	assert.Equal(t, call{Report{Ceremony: "BAFTAs"}, 10}, calls[15])
-	assert.Equal(t, 5, calls[25].Added)
-	assert.Len(t, calls[25].Changes, 5)
-	assert.Equal(t, call{Report{Ceremony: "Guldbagge Awards"}, 1}, calls[26])
-	assert.Equal(t, call{Report{Ceremony: "Cannes Film Festival"}, 0}, calls[28])
-	assert.Equal(t, call{Report{Ceremony: "Venice Film Festival"}, 1}, calls[29])
-	assert.Equal(t, call{Report{Ceremony: "Berlin Film Festival"}, 0}, calls[31])
+	assert.Equal(t, call{Report{Ceremony: "Golden Globes"}, 14}, calls[15])
+	assert.Equal(t, call{Report{Ceremony: "Golden Globes", Checked: 14, Added: 10, Changes: goldenGlobeChanges}, 14}, calls[29])
+	assert.Equal(t, call{Report{Ceremony: "BAFTAs"}, 10}, calls[30])
+	assert.Equal(t, 5, calls[40].Added)
+	assert.Len(t, calls[40].Changes, 5)
+	assert.Equal(t, call{Report{Ceremony: "Guldbagge Awards"}, 1}, calls[41])
+	assert.Equal(t, call{Report{Ceremony: "Cannes Film Festival"}, 0}, calls[43])
+	assert.Equal(t, call{Report{Ceremony: "Venice Film Festival"}, 1}, calls[44])
+	assert.Equal(t, call{Report{Ceremony: "Berlin Film Festival"}, 0}, calls[46])
 }
 
 // The BAFTAs when none are stored
@@ -187,6 +209,7 @@ func TestPlan(t *testing.T) {
 
 		assert.Equal(t, []Report{
 			{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1, Changes: oscarChanges},
+			{Ceremony: "Golden Globes", Checked: 14, Added: 10, Changes: goldenGlobeChanges},
 			{Ceremony: "BAFTAs", Checked: 10, Added: 5, Changes: plannedBaftas},
 			{Ceremony: "Guldbagge Awards", Checked: 1, Added: 1, Changes: guldbaggeChanges},
 			{Ceremony: "Cannes Film Festival"},

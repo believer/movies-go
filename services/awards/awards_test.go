@@ -294,6 +294,25 @@ func TestAddFestivals(t *testing.T) {
 	})
 }
 
+func TestAddGoldenGlobes(t *testing.T) {
+	t.Run("adds acting, directing and writing to the people, and Best Picture and the songs to the movie", func(t *testing.T) {
+		db := setup(t)
+
+		add(t, db, barbie)
+
+		assert.Equal(t, []award{
+			{Type: "golden-globe", Year: "2024", Name: "Best Actress – Musical or Comedy", Person: text("Margot Robbie"), Matched: text("Margot Robbie")},
+			{Type: "golden-globe", Year: "2024", Name: "Best Director", Person: text("Greta Gerwig"), Matched: text("Greta Gerwig")},
+			{Type: "golden-globe", Year: "2024", Name: "Best Motion Picture – Musical or Comedy"},
+			{Type: "golden-globe", Year: "2024", Name: "Best Original Song", Detail: text("Dance the Night")},
+			{Type: "golden-globe", Year: "2024", Name: "Best Original Song", Detail: text("I'm Just Ken")},
+			{Type: "golden-globe", Year: "2024", Name: "Best Original Song", Winner: true, Detail: text("What Was I Made For?")},
+			{Type: "golden-globe", Year: "2024", Name: "Best Screenplay", Person: text("Greta Gerwig"), Matched: text("Greta Gerwig")},
+			{Type: "golden-globe", Year: "2024", Name: "Best Supporting Actor", Person: text("Ryan Gosling"), Matched: text("Ryan Gosling")},
+		}, awardsOf(t, db, barbie, "golden-globe"))
+	})
+}
+
 func TestAddAwardsWithoutID(t *testing.T) {
 	t.Run("adds nothing for a movie without an IMDb ID", func(t *testing.T) {
 		db := setup(t)

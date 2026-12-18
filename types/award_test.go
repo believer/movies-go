@@ -34,13 +34,15 @@ func TestGroupByCeremony(t *testing.T) {
 		assert.Equal(t, []string{"Original Score"}, categories(groups[1].Awards))
 	})
 
-	t.Run("puts the Guldbagge Awards after the BAFTAs, then Cannes, Venice and Berlin", func(t *testing.T) {
+	t.Run("puts the Golden Globes after the Academy Awards, and the Guldbagge Awards after the BAFTAs, then Cannes, Venice and Berlin", func(t *testing.T) {
 		groups := GroupByCeremony(Awards{
+			{Category: "Best Director", Type: "golden-globe"},
 			{Category: "Golden Bear", Type: "berlin"},
 			{Category: "Golden Lion", Type: "venice"},
 			{Category: "Palme d'Or", Type: "cannes"},
 			{Category: "Best Film", Type: "guldbagge"},
 			{Category: "Original Score", Type: "bafta"},
+			{Category: "Best Picture", Type: "academy-award"},
 		})
 
 		var types []string
@@ -48,7 +50,7 @@ func TestGroupByCeremony(t *testing.T) {
 			types = append(types, g.Ceremony.Type)
 		}
 
-		assert.Equal(t, []string{"bafta", "guldbagge", "cannes", "venice", "berlin"}, types)
+		assert.Equal(t, []string{"academy-award", "golden-globe", "bafta", "guldbagge", "cannes", "venice", "berlin"}, types)
 	})
 
 	t.Run("leaves out ceremonies without awards", func(t *testing.T) {
