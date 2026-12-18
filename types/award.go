@@ -129,6 +129,13 @@ var Ceremonies = []Ceremony{
 		NominationName: "%d BAFTA nominations",
 		EmptyState:     "No movies with this amount of BAFTAs",
 	},
+	{
+		Type:           "guldbagge",
+		Name:           "Guldbagge Awards",
+		WinName:        "%d Guldbagge wins",
+		NominationName: "%d Guldbagge nominations",
+		EmptyState:     "No movies with this amount of Guldbagge Awards",
+	},
 }
 
 func GetCeremony(awardType string) (Ceremony, bool) {

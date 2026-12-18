@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// Marriage Story's Academy Awards and BAFTAs, once added. Only Noah Baumbach
-// is among its people.
+// Marriage Story's Academy Awards, BAFTAs and Guldbagge Awards, once added.
+// Only Noah Baumbach is among its people.
 var (
 	marriageStoryOscars = []award{
 		{Type: "academy-award", Year: "2019", Name: "Best Picture"},
@@ -16,6 +16,9 @@ var (
 	}
 	marriageStoryBaftas = []award{
 		{Type: "bafta", Year: "2020", Name: "Original Screenplay", Person: text("Noah Baumbach"), Matched: text("Noah Baumbach")},
+	}
+	marriageStoryGuldbagge = []award{
+		{Type: "guldbagge", Year: "2020", Name: "Best Foreign Film"},
 	}
 )
 
@@ -39,6 +42,9 @@ var (
 		{Added: true, Movie: "Barbie", Award: "2023 Original Screenplay: Greta Gerwig"},
 		{Added: true, Movie: "Barbie", Award: "2023 Costume Design: Jacqueline Durran"},
 	}
+	guldbaggeChanges = []Change{
+		{Added: true, Movie: "Marriage Story", Award: "2020 Best Foreign Film"},
+	}
 )
 
 func TestSync(t *testing.T) {
@@ -56,12 +62,14 @@ func TestSync(t *testing.T) {
 		assert.Equal(t, []Report{
 			{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1, Changes: oscarChanges},
 			{Ceremony: "BAFTAs", Checked: 10, Added: 3, Updated: 2, Changes: baftaChanges},
+			{Ceremony: "Guldbagge Awards", Checked: 1, Added: 1, Changes: guldbaggeChanges},
 		}, reports)
 
 		assert.Equal(t, barbieOscars, awardsOf(t, db, barbie, "academy-award"))
 		assert.Equal(t, barbieBaftas, awardsOf(t, db, barbie, "bafta"))
 		assert.Equal(t, marriageStoryOscars, awardsOf(t, db, marriageStory, "academy-award"))
 		assert.Equal(t, marriageStoryBaftas, awardsOf(t, db, marriageStory, "bafta"))
+		assert.Equal(t, marriageStoryGuldbagge, awardsOf(t, db, marriageStory, "guldbagge"))
 		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM award WHERE imdb_id = ''`))
 	})
 
@@ -76,6 +84,7 @@ func TestSync(t *testing.T) {
 		assert.Equal(t, []Report{
 			{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1, Changes: oscarChanges},
 			{Ceremony: "BAFTAs", Skipped: true},
+			{Ceremony: "Guldbagge Awards", Skipped: true},
 		}, reports)
 
 		assert.Equal(t, barbieOscars, awardsOf(t, db, barbie, "academy-award"))
@@ -104,6 +113,7 @@ func TestSync(t *testing.T) {
 		assert.Equal(t, []Report{
 			{Ceremony: "Academy Awards", Checked: 14},
 			{Ceremony: "BAFTAs", Checked: 10},
+			{Ceremony: "Guldbagge Awards", Checked: 1},
 		}, reports)
 
 		var after []string
@@ -128,7 +138,7 @@ func TestProgress(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	require.Len(t, calls, 14+1+10+1, "a call before each ceremony's first row and after each row")
+	require.Len(t, calls, 14+1+10+1+1+1, "a call before each ceremony's first row and after each row")
 
 	assert.Equal(t, call{Report{Ceremony: "Academy Awards"}, 14}, calls[0])
 	assert.Equal(t, 1, calls[1].Checked)
@@ -136,6 +146,7 @@ func TestProgress(t *testing.T) {
 	assert.Equal(t, call{Report{Ceremony: "BAFTAs"}, 10}, calls[15])
 	assert.Equal(t, 5, calls[25].Added)
 	assert.Len(t, calls[25].Changes, 5)
+	assert.Equal(t, call{Report{Ceremony: "Guldbagge Awards"}, 1}, calls[26])
 }
 
 // The BAFTAs when none are stored
@@ -158,6 +169,7 @@ func TestPlan(t *testing.T) {
 		assert.Equal(t, []Report{
 			{Ceremony: "Academy Awards", Checked: 14, Added: 8, Updated: 1, Changes: oscarChanges},
 			{Ceremony: "BAFTAs", Checked: 10, Added: 5, Changes: plannedBaftas},
+			{Ceremony: "Guldbagge Awards", Checked: 1, Added: 1, Changes: guldbaggeChanges},
 		}, reports)
 
 		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM award`))

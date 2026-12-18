@@ -181,6 +181,47 @@ func TestAddBaftas(t *testing.T) {
 	})
 }
 
+func TestAddGuldbagge(t *testing.T) {
+	// Triangle of Sadness with its director and one of its supporting
+	// actors. Zlatko Burić isn't among its people, so his award is left out.
+	// Best Film goes to the movie.
+	const triangleOfSadness = "tt7322224"
+	triangleOfSadnessGuldbagge := []award{
+		{Type: "guldbagge", Year: "2023", Name: "Best Actress in a Supporting Role", Winner: true, Person: text("Dolly de Leon"), Matched: text("Dolly de Leon")},
+		{Type: "guldbagge", Year: "2023", Name: "Best Director", Winner: true, Person: text("Ruben Östlund"), Matched: text("Ruben Östlund")},
+		{Type: "guldbagge", Year: "2023", Name: "Best Film", Winner: true},
+		{Type: "guldbagge", Year: "2023", Name: "Best Screenplay", Person: text("Ruben Östlund"), Matched: text("Ruben Östlund")},
+	}
+
+	setupTriangle := func(t *testing.T) *sqlx.DB {
+		db := setup(t)
+		exec(t, db, `
+INSERT INTO movie (id, title, imdb_id, release_date) VALUES (3, 'Triangle of Sadness', 'tt7322224', '2022-09-28');
+INSERT INTO person (id, name, original_id) VALUES (6, 'Ruben Östlund', 6), (7, 'Dolly de Leon', 7);
+INSERT INTO movie_person (movie_id, person_id, job) VALUES (3, 6, 'director'), (3, 6, 'writer'), (3, 7, 'cast');
+`)
+
+		return db
+	}
+
+	t.Run("adds a movie's Guldbagge Awards, naming people in the acting, directing and crafts categories", func(t *testing.T) {
+		db := setupTriangle(t)
+
+		add(t, db, AddGuldbagge, triangleOfSadness)
+
+		assert.Equal(t, triangleOfSadnessGuldbagge, awardsOf(t, db, triangleOfSadness, "guldbagge"))
+	})
+
+	t.Run("adds the same awards again without duplicating them", func(t *testing.T) {
+		db := setupTriangle(t)
+
+		add(t, db, AddGuldbagge, triangleOfSadness)
+		add(t, db, AddGuldbagge, triangleOfSadness)
+
+		assert.Equal(t, triangleOfSadnessGuldbagge, awardsOf(t, db, triangleOfSadness, "guldbagge"))
+	})
+}
+
 func TestAddAwardsWithoutID(t *testing.T) {
 	t.Run("adds nothing for a movie without an IMDb ID", func(t *testing.T) {
 		db := setup(t)
@@ -194,6 +235,7 @@ INSERT INTO movie_person (movie_id, person_id, job) VALUES (3, 5, 'cast');
 
 		add(t, db, AddOscars, "")
 		add(t, db, AddBaftas, "")
+		add(t, db, AddGuldbagge, "")
 
 		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM award`))
 	})

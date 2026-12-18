@@ -198,7 +198,8 @@ INSERT INTO award (id, imdb_id, name, year, person, person_id, detail, winner, t
     (5, 'tt6751668', 'Best Picture', '2019', NULL, NULL, NULL, true, 'academy-award'),
     (6, 'tt6751668', 'Directing', '2019', 'Bong Joon-ho', 18, NULL, true, 'academy-award'),
     (7, 'tt1160419', 'Best Picture', '2021', NULL, NULL, NULL, false, 'academy-award'),
-    (8, 'tt1160419', 'Original Score', '2022', 'Hans Zimmer', 5, NULL, true, 'bafta');
+    (8, 'tt1160419', 'Original Score', '2022', 'Hans Zimmer', 5, NULL, true, 'bafta'),
+    (9, 'tt0211915', 'Best Foreign Film', '2002', NULL, NULL, NULL, true, 'guldbagge');
 
 -- Official lists
 -- =====================================================
