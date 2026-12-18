@@ -251,6 +251,9 @@ func GetRating(props Props) templ.Component {
 	})
 }
 
+// ErrorID is where a rating form puts a rejected Rating's message
+const ErrorID = "rating-error"
+
 type EditRatingProps struct {
 	CurrentRating int
 	MovieId       int
@@ -296,9 +299,10 @@ func EditRating(props EditRatingProps) templ.Component {
 			return nil
 		})
 		templ_7745c5c3_Err = form.Form(form.Props{
-			Attrs:  ratingAttrs("hx-put", props.MovieId),
-			Submit: "Update rating",
-			Inline: true,
+			Attrs:   ratingAttrs("hx-put", props.MovieId),
+			Submit:  "Update rating",
+			ErrorID: ErrorID,
+			Inline:  true,
 		}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var12), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
@@ -453,9 +457,10 @@ func AddRatingForm(props AddRatingProps) templ.Component {
 				return nil
 			})
 			templ_7745c5c3_Err = form.Form(form.Props{
-				Attrs:  ratingAttrs("hx-post", props.MovieId),
-				Submit: "Save rating",
-				Inline: true,
+				Attrs:   ratingAttrs("hx-post", props.MovieId),
+				Submit:  "Save rating",
+				ErrorID: ErrorID,
+				Inline:  true,
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var19), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -480,7 +485,7 @@ func ratingAttrs(method string, movieID int) templ.Attributes {
 	}
 }
 
-// ratingInput is a rating from 0 to 10. A rating of 0 leaves it blank.
+// ratingInput is a Rating from 1 to 10. A rating of 0 leaves it blank.
 func ratingInput(rating int) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -509,7 +514,7 @@ func ratingInput(rating int) templ.Component {
 		templ_7745c5c3_Err = input.InlineNumber(input.InlineNumberProps{
 			Name:     "rating",
 			Label:    "Rating",
-			Min:      "0",
+			Min:      "1",
 			Max:      "10",
 			Value:    value,
 			Required: true,

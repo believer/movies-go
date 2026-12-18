@@ -312,6 +312,55 @@ func TestDeleteSeenMovie(t *testing.T) {
 	})
 }
 
+func TestUpdateRating(t *testing.T) {
+	ratings := func(t *testing.T, ts testStats, userID int, movieID int) []int {
+		t.Helper()
+
+		var rs []int
+		require.NoError(t, ts.db.Select(&rs, `SELECT rating FROM rating WHERE user_id = $1 AND movie_id = $2 ORDER BY created_at`, userID, movieID))
+
+		return rs
+	}
+
+	t.Run("changes only the latest Rating", func(t *testing.T) {
+		ts := setupStats(t)
+		movieID := ts.movie(t, "Heat")
+		ts.rate(t, 1, movieID, 9, "2024-01-01")
+		ts.rate(t, 1, movieID, 6, "2025-01-01")
+		ts.rate(t, 2, movieID, 4, "2025-01-01")
+
+		require.NoError(t, NewMovieRepository(ts.db).UpdateRating("1", movieID, 7))
+
+		assert.Equal(t, []int{9, 7}, ratings(t, ts, 1, movieID))
+		assert.Equal(t, []int{4}, ratings(t, ts, 2, movieID))
+	})
+
+	t.Run("answers no rows when the user hasn't rated the movie", func(t *testing.T) {
+		ts := setupStats(t)
+		movieID := ts.movie(t, "Heat")
+		ts.rate(t, 2, movieID, 4, "2025-01-01")
+
+		err := NewMovieRepository(ts.db).UpdateRating("1", movieID, 7)
+
+		assert.ErrorIs(t, err, sql.ErrNoRows)
+		assert.Equal(t, []int{4}, ratings(t, ts, 2, movieID))
+	})
+}
+
+func TestRatingRange(t *testing.T) {
+	ts := setupStats(t)
+	movieID := ts.movie(t, "Heat")
+
+	for _, rating := range []int{0, 11} {
+		_, err := ts.db.Exec(`INSERT INTO rating (user_id, movie_id, rating) VALUES (1, $1, $2)`, movieID, rating)
+		assert.Error(t, err, "rating %d", rating)
+	}
+
+	for _, rating := range []int{1, 10} {
+		ts.rate(t, 1, movieID, rating, "2025-01-01")
+	}
+}
+
 func TestGetMovieAwards(t *testing.T) {
 	t.Run("returns the movie's awards of every ceremony, wins first", func(t *testing.T) {
 		ts := setupStats(t)

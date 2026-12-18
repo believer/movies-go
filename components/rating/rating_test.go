@@ -78,8 +78,11 @@ func TestRatingForms(t *testing.T) {
 		input := f.Find(`input[name="rating"]`)
 		assert.False(t, input.Is("[value]"))
 		assert.True(t, input.Is("[required]"))
-		assert.Equal(t, "0", input.AttrOr("min", ""))
+		assert.Equal(t, "1", input.AttrOr("min", ""))
 		assert.Equal(t, "10", input.AttrOr("max", ""))
+
+		// A rejected Rating's message
+		assert.Equal(t, 1, f.Find("#rating-error[role='alert']").Length())
 	})
 
 	t.Run("editing starts from the current Rating", func(t *testing.T) {
@@ -90,6 +93,7 @@ func TestRatingForms(t *testing.T) {
 		assert.False(t, f.Is("[hx-post]"))
 		assert.Contains(t, f.AttrOr("hx-on::before:cleanup", ""), "update-rating")
 		assert.Equal(t, "4", f.Find(`input[name="rating"]`).AttrOr("value", ""))
+		assert.Equal(t, 1, f.Find("#rating-error[role='alert']").Length())
 	})
 
 	t.Run("a current Rating of 0 starts blank", func(t *testing.T) {

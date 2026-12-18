@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"errors"
 	"fmt"
 	"net/url"
 	"path"
@@ -39,6 +40,21 @@ func ParseID(s string) (string, error) {
 	}
 
 	return "", fmt.Errorf("invalid ID format: %s", id)
+}
+
+// errRatingRange is ParseRating's error for anything but a whole number from
+// 1 to 10
+var errRatingRange = errors.New("rating isn't 1 to 10")
+
+// ParseRating parses a Rating from a form: a whole number from 1 to 10.
+func ParseRating(s string) (int, error) {
+	rating, err := strconv.Atoi(s)
+
+	if err != nil || rating < 1 || rating > 10 {
+		return 0, errRatingRange
+	}
+
+	return rating, nil
 }
 
 func AvailableYears(now time.Time) []string {

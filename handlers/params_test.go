@@ -36,6 +36,19 @@ func TestParseID(t *testing.T) {
 	}
 }
 
+func TestParseRating(t *testing.T) {
+	for _, s := range []string{"1", "7", "10"} {
+		got, err := ParseRating(s)
+		assert.NoError(t, err, s)
+		assert.Equal(t, s, fmt.Sprint(got))
+	}
+
+	for _, s := range []string{"", "0", "11", "-3", "abc", "7.5", "40000", "99999999999999999999"} {
+		_, err := ParseRating(s)
+		assert.ErrorIs(t, err, errRatingRange, s)
+	}
+}
+
 func TestAvailableYears(t *testing.T) {
 	fixedTime := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
 	got := AvailableYears(fixedTime)

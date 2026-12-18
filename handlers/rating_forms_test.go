@@ -2,8 +2,12 @@ package handlers
 
 import (
 	"believer/movies/db/mocks"
+	"database/sql"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
+	"strings"
 	"testing"
 
 	"github.com/PuerkitoBio/goquery"
@@ -42,5 +46,56 @@ func TestRatingForms(t *testing.T) {
 		f := form(t, "/movie/456/rating/new")
 
 		assert.Equal(t, "/movie/456/rating", f.AttrOr("hx-post", ""))
+	})
+}
+
+func TestSaveRating(t *testing.T) {
+	send := func(t *testing.T, h *MovieHandler, method string, rating string) *http.Response {
+		t.Helper()
+
+		app := fiber.New()
+		app.Use(func(c *fiber.Ctx) error {
+			c.Locals("UserId", "user-123")
+			return c.Next()
+		})
+		app.Post("/movie/:id/rating", h.PostRating)
+		app.Put("/movie/:id/rating", h.UpdateRating)
+
+		req := httptest.NewRequest(method, "/movie/456/rating", strings.NewReader(url.Values{"rating": {rating}}.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		resp, err := app.Test(req)
+		require.NoError(t, err)
+
+		return resp
+	}
+
+	// The mock fails the test if the handler writes anything
+	for _, method := range []string{http.MethodPost, http.MethodPut} {
+		for _, rating := range []string{"0", "11", "abc", "40000", ""} {
+			t.Run(fmt.Sprintf("%s rejects %q", method, rating), func(t *testing.T) {
+				resp := send(t, NewMovieHandler(mocks.NewMockMovieQuerier(t), nil), method, rating)
+
+				assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
+				assert.Equal(t, "#rating-error", resp.Header.Get("HX-Retarget"))
+			})
+		}
+	}
+
+	t.Run("updates the Rating", func(t *testing.T) {
+		repo := mocks.NewMockMovieQuerier(t)
+		repo.On("UpdateRating", "user-123", 456, 7).Return(nil)
+
+		resp := send(t, NewMovieHandler(repo, nil), http.MethodPut, "7")
+
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+	})
+
+	t.Run("updating a movie without a Rating answers 404", func(t *testing.T) {
+		repo := mocks.NewMockMovieQuerier(t)
+		repo.On("UpdateRating", "user-123", 456, 7).Return(sql.ErrNoRows)
+
+		resp := send(t, NewMovieHandler(repo, nil), http.MethodPut, "7")
+
+		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
 	})
 }

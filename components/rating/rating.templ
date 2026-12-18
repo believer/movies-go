@@ -63,6 +63,9 @@ templ GetRating(props Props) {
 	</div>
 }
 
+// ErrorID is where a rating form puts a rejected Rating's message
+const ErrorID = "rating-error"
+
 type EditRatingProps struct {
 	CurrentRating int
 	MovieId       int
@@ -71,8 +74,9 @@ type EditRatingProps struct {
 templ EditRating(props EditRatingProps) {
 	@form.Form(form.Props{
 		Attrs:  ratingAttrs("hx-put", props.MovieId),
-		Submit: "Update rating",
-		Inline: true,
+		Submit:  "Update rating",
+		ErrorID: ErrorID,
+		Inline:  true,
 	}) {
 		@ratingInput(props.CurrentRating)
 	}
@@ -103,8 +107,9 @@ templ AddRatingForm(props AddRatingProps) {
 	@list.DlItem(list.DlProps{Detail: "My rating", ID: "rating"}) {
 		@form.Form(form.Props{
 			Attrs:  ratingAttrs("hx-post", props.MovieId),
-			Submit: "Save rating",
-			Inline: true,
+			Submit:  "Save rating",
+			ErrorID: ErrorID,
+			Inline:  true,
 		}) {
 			@ratingInput(0)
 		}
@@ -121,7 +126,7 @@ func ratingAttrs(method string, movieID int) templ.Attributes {
 	}
 }
 
-// ratingInput is a rating from 0 to 10. A rating of 0 leaves it blank.
+// ratingInput is a Rating from 1 to 10. A rating of 0 leaves it blank.
 templ ratingInput(rating int) {
 	{{ value := "" }}
 	if rating > 0 {
@@ -130,7 +135,7 @@ templ ratingInput(rating int) {
 	@input.InlineNumber(input.InlineNumberProps{
 		Name:     "rating",
 		Label:    "Rating",
-		Min:      "0",
+		Min:      "1",
 		Max:      "10",
 		Value:    value,
 		Required: true,

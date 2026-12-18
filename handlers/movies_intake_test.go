@@ -126,6 +126,36 @@ func TestPostMovieNew(t *testing.T) {
 		assert.Equal(t, 1, movies.count(t, `SELECT count(*) FROM watch_suggestion WHERE answered_at IS NOT NULL`))
 	})
 
+	t.Run("logs a watch without a Rating when the rating is empty", func(t *testing.T) {
+		movies := setupIntake(t)
+		movies.seedUser(t, 1)
+		movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
+
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), movies.intake))
+
+		resp := postForm(t, app, "/movie/new", url.Values{"imdb_id": {"tt0111161"}, "rating": {""}})
+
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Equal(t, 1, movies.count(t, `SELECT count(*) FROM seen`))
+		assert.Equal(t, 0, movies.count(t, `SELECT count(*) FROM rating`))
+	})
+
+	for _, rating := range []string{"0", "11", "abc"} {
+		t.Run("rejects a rating of "+rating+" without logging the watch", func(t *testing.T) {
+			movies := setupIntake(t)
+			movies.seedUser(t, 1)
+			movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
+
+			app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), movies.intake))
+
+			resp := postForm(t, app, "/movie/new", url.Values{"imdb_id": {"tt0111161"}, "rating": {rating}})
+
+			assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
+			assert.Equal(t, "#error", resp.Header.Get("HX-Retarget"))
+			assert.Equal(t, 0, movies.count(t, `SELECT count(*) FROM seen`))
+		})
+	}
+
 	t.Run("adds to watchlist without a watch or rating", func(t *testing.T) {
 		movies := setupIntake(t)
 		movies.seedUser(t, 1)

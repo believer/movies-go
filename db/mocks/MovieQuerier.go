@@ -1366,7 +1366,7 @@ func (_c *MockMovieQuerier_UpdateNowPlaying_Call) RunAndReturn(run func(movieID 
 }
 
 // UpdateRating provides a mock function for the type MockMovieQuerier
-func (_mock *MockMovieQuerier) UpdateRating(userID string, movieID int, rating string) error {
+func (_mock *MockMovieQuerier) UpdateRating(userID string, movieID int, rating int) error {
 	ret := _mock.Called(userID, movieID, rating)
 
 	if len(ret) == 0 {
@@ -1374,7 +1374,7 @@ func (_mock *MockMovieQuerier) UpdateRating(userID string, movieID int, rating s
 	}
 
 	var r0 error
-	if returnFunc, ok := ret.Get(0).(func(string, int, string) error); ok {
+	if returnFunc, ok := ret.Get(0).(func(string, int, int) error); ok {
 		r0 = returnFunc(userID, movieID, rating)
 	} else {
 		r0 = ret.Error(0)
@@ -1390,12 +1390,12 @@ type MockMovieQuerier_UpdateRating_Call struct {
 // UpdateRating is a helper method to define mock.On call
 //   - userID string
 //   - movieID int
-//   - rating string
+//   - rating int
 func (_e *MockMovieQuerier_Expecter) UpdateRating(userID any, movieID any, rating any) *MockMovieQuerier_UpdateRating_Call {
 	return &MockMovieQuerier_UpdateRating_Call{Call: _e.mock.On("UpdateRating", userID, movieID, rating)}
 }
 
-func (_c *MockMovieQuerier_UpdateRating_Call) Run(run func(userID string, movieID int, rating string)) *MockMovieQuerier_UpdateRating_Call {
+func (_c *MockMovieQuerier_UpdateRating_Call) Run(run func(userID string, movieID int, rating int)) *MockMovieQuerier_UpdateRating_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 string
 		if args[0] != nil {
@@ -1405,9 +1405,9 @@ func (_c *MockMovieQuerier_UpdateRating_Call) Run(run func(userID string, movieI
 		if args[1] != nil {
 			arg1 = args[1].(int)
 		}
-		var arg2 string
+		var arg2 int
 		if args[2] != nil {
-			arg2 = args[2].(string)
+			arg2 = args[2].(int)
 		}
 		run(
 			arg0,
@@ -1423,7 +1423,7 @@ func (_c *MockMovieQuerier_UpdateRating_Call) Return(err error) *MockMovieQuerie
 	return _c
 }
 
-func (_c *MockMovieQuerier_UpdateRating_Call) RunAndReturn(run func(userID string, movieID int, rating string) error) *MockMovieQuerier_UpdateRating_Call {
+func (_c *MockMovieQuerier_UpdateRating_Call) RunAndReturn(run func(userID string, movieID int, rating int) error) *MockMovieQuerier_UpdateRating_Call {
 	_c.Call.Return(run)
 	return _c
 }

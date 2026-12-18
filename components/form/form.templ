@@ -54,6 +54,9 @@ templ form(p Props) {
 			@button.Button(button.Props{Rank: button.Secondary, Type: button.TypeSubmit}) {
 				{ p.Submit }
 			}
+			if p.ErrorID != "" {
+				@Error(p.ErrorID)
+			}
 		</form>
 	} else {
 		<form
