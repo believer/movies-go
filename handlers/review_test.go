@@ -1,10 +1,12 @@
 package handlers
 
 import (
+	"believer/movies/db"
 	"believer/movies/db/mocks"
 	"believer/movies/types"
 	"bytes"
 	"database/sql"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -173,5 +175,60 @@ func TestReviewOfAnotherUser(t *testing.T) {
 		app := setupReviewApp(NewReviewHandler(repo))
 
 		assert.Equal(t, http.StatusNotFound, send(t, app, http.MethodDelete, "/review/99?movieId=456", ""))
+	})
+}
+
+func TestReviewContent(t *testing.T) {
+	send := func(t *testing.T, app *fiber.App, method string, path string, review string) *http.Response {
+		t.Helper()
+
+		req := httptest.NewRequest(method, path, bytes.NewBufferString(url.Values{"review": {review}}.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
+		resp, err := app.Test(req)
+		assert.NoError(t, err)
+
+		return resp
+	}
+
+	// The mock fails the test if the handler writes anything
+	for _, review := range []string{"", " \n\t"} {
+		t.Run(fmt.Sprintf("adding %q answers 422", review), func(t *testing.T) {
+			app := setupReviewApp(NewReviewHandler(mocks.NewMockReviewQuerier(t)))
+
+			resp := send(t, app, http.MethodPost, "/review/new?movieId=456", review)
+
+			assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
+			assert.Equal(t, "#review-error", resp.Header.Get("HX-Retarget"))
+		})
+	}
+
+	t.Run("adding a second Review answers 409", func(t *testing.T) {
+		repo := mocks.NewMockReviewQuerier(t)
+		repo.On("InsertReview", "Again", false, "user-123", 456).Return(types.Review{}, db.ErrReviewExists)
+
+		resp := send(t, setupReviewApp(NewReviewHandler(repo)), http.MethodPost, "/review/new?movieId=456", "Again")
+
+		assert.Equal(t, http.StatusConflict, resp.StatusCode)
+		assert.Equal(t, "#review-error", resp.Header.Get("HX-Retarget"))
+	})
+
+	t.Run("editing down to blank deletes the Review", func(t *testing.T) {
+		repo := mocks.NewMockReviewQuerier(t)
+		repo.On("DeleteReview", "1", "user-123").Return(nil)
+
+		resp := send(t, setupReviewApp(NewReviewHandler(repo)), http.MethodPut, "/review/1?movieId=456", "  ")
+
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Equal(t, "closest section", resp.Header.Get("HX-Retarget"))
+	})
+
+	t.Run("editing another user's Review down to blank answers 404", func(t *testing.T) {
+		repo := mocks.NewMockReviewQuerier(t)
+		repo.On("DeleteReview", "99", "user-123").Return(sql.ErrNoRows)
+
+		resp := send(t, setupReviewApp(NewReviewHandler(repo)), http.MethodPut, "/review/99?movieId=456", "")
+
+		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
 	})
 }

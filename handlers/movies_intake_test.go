@@ -140,6 +140,20 @@ func TestPostMovieNew(t *testing.T) {
 		assert.Equal(t, 0, movies.count(t, `SELECT count(*) FROM rating`))
 	})
 
+	t.Run("logs a watch without a Review when the review is blank", func(t *testing.T) {
+		movies := setupIntake(t)
+		movies.seedUser(t, 1)
+		movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
+
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), movies.intake))
+
+		resp := postForm(t, app, "/movie/new", url.Values{"imdb_id": {"tt0111161"}, "review": {" \n "}})
+
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Equal(t, 1, movies.count(t, `SELECT count(*) FROM seen`))
+		assert.Equal(t, 0, movies.count(t, `SELECT count(*) FROM review`))
+	})
+
 	for _, rating := range []string{"0", "11", "abc"} {
 		t.Run("rejects a rating of "+rating+" without logging the watch", func(t *testing.T) {
 			movies := setupIntake(t)

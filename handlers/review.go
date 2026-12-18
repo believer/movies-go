@@ -6,6 +6,7 @@ import (
 	"believer/movies/types"
 	"database/sql"
 	"errors"
+	"strings"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -39,7 +40,15 @@ func (h *ReviewHandler) InsertMovieReview(c *fiber.Ctx) error {
 		return err
 	}
 
+	if strings.TrimSpace(data.Review) == "" {
+		return formError(c, fiber.StatusUnprocessableEntity, "#"+review.ErrorID, "The review is empty")
+	}
+
 	reviewData, err := h.repo.InsertReview(data.Review, data.IsPrivate, userID, movieID)
+	if errors.Is(err, db.ErrReviewExists) {
+		return formError(c, fiber.StatusConflict, "#"+review.ErrorID, "You've already reviewed this movie")
+	}
+
 	if err != nil {
 		return err
 	}
@@ -78,6 +87,14 @@ func (h *ReviewHandler) UpdateMovieReview(c *fiber.Ctx) error {
 
 	if err := c.BodyParser(data); err != nil {
 		return err
+	}
+
+	// Editing a Review down to nothing deletes it
+	if strings.TrimSpace(data.Review) == "" {
+		c.Set("HX-Retarget", "closest section")
+		c.Set("HX-Reswap", "outerHTML")
+
+		return h.DeleteMovieReview(c)
 	}
 
 	reviewData, err := h.repo.UpdateReview(id, req.UserID(), data.Review, data.IsPrivateReview)

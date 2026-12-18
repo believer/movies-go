@@ -26,7 +26,8 @@ type Watch struct {
 	NewFriends []string
 	// Rating is skipped when zero.
 	Rating int
-	// Review is skipped when nil. A user keeps their first review of a movie.
+	// Review is skipped when nil. It replaces the user's Review of the
+	// movie, as the newer opinion.
 	Review *Review
 	// SuggestionID is the Suggested Watch the user logs this from, which
 	// it answers. Zero, or another user's, answers none.
@@ -109,8 +110,10 @@ WHERE
 		_, err = tx.Exec(`
 INSERT INTO review (content, private, user_id, movie_id)
     VALUES ($1, $2, $3, $4)
-ON CONFLICT
-    DO NOTHING`, w.Review.Content, w.Review.Private, userID, movieID)
+ON CONFLICT (movie_id, user_id)
+    DO UPDATE SET
+        content = EXCLUDED.content,
+        private = EXCLUDED.private`, w.Review.Content, w.Review.Private, userID, movieID)
 
 		if err != nil {
 			return 0, fmt.Errorf("insert review: %w", err)

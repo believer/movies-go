@@ -12,6 +12,8 @@ import (
 type testReview struct {
 	testStats
 	repo *ReviewRepository
+	// movieID is the movie both users reviewed
+	movieID int
 	// user2Review is user 2's private Review
 	user2Review string
 }
@@ -33,7 +35,7 @@ func setupReview(t *testing.T) testReview {
 
 	ts.exec(t, `INSERT INTO review (user_id, movie_id, content, private) VALUES (1, $1, 'Mine', false)`, movieID)
 
-	return testReview{ts, NewReviewRepository(ts.db), strconv.Itoa(reviewID)}
+	return testReview{ts, NewReviewRepository(ts.db), movieID, strconv.Itoa(reviewID)}
 }
 
 // assertUntouched checks that user 2's Review keeps its content and privacy.
@@ -60,6 +62,28 @@ func TestGetReviewByID(t *testing.T) {
 		_, err := tr.repo.GetReviewByID(tr.user2Review, "1")
 
 		assert.ErrorIs(t, err, sql.ErrNoRows)
+	})
+}
+
+func TestInsertReview(t *testing.T) {
+	t.Run("adds the user's Review", func(t *testing.T) {
+		tr := setupReview(t)
+		movieID := tr.movie(t, "Ronin")
+
+		review, err := tr.repo.InsertReview("Car chases", true, "1", movieID)
+
+		require.NoError(t, err)
+		assert.Equal(t, "Car chases", review.Content)
+		assert.True(t, review.Private)
+	})
+
+	t.Run("returns ErrReviewExists when the user has reviewed the movie", func(t *testing.T) {
+		tr := setupReview(t)
+
+		_, err := tr.repo.InsertReview("Again", false, "2", tr.movieID)
+
+		assert.ErrorIs(t, err, ErrReviewExists)
+		tr.assertUntouched(t)
 	})
 }
 

@@ -161,6 +161,33 @@ func TestLogWatch(t *testing.T) {
 		assert.Equal(t, 2, count(t, db, `SELECT count(*) FROM seen WHERE movie_id = $1`, id))
 	})
 
+	// A Review is one per user and movie, and the Watch's is the newer
+	// opinion
+	t.Run("replaces the user's Review of the movie", func(t *testing.T) {
+		in, _, db := setup(t)
+		seedUsers(t, db)
+
+		id, err := in.LogWatch("1", ByExternalID("tt1375666"), MovieOptions{}, Watch{
+			WatchedAt: watchedAt,
+			Review:    &Review{Content: "Confusing", Private: true},
+		})
+		require.NoError(t, err)
+
+		_, err = db.Exec(`INSERT INTO review (content, private, user_id, movie_id) VALUES ('Theirs', true, 2, $1)`, id)
+		require.NoError(t, err)
+
+		_, err = in.LogWatch("1", ByID(id), MovieOptions{}, Watch{
+			WatchedAt: watchedAt.AddDate(1, 0, 0),
+			Review:    &Review{Content: "Dreams within dreams"},
+		})
+		require.NoError(t, err)
+
+		var content []string
+		require.NoError(t, db.Select(&content, `SELECT content FROM review WHERE movie_id = $1 AND user_id = 1 AND NOT private`, id))
+		assert.Equal(t, []string{"Dreams within dreams"}, content)
+		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM review WHERE movie_id = $1 AND user_id = 2 AND content = 'Theirs'`, id))
+	})
+
 	t.Run("refreshes a movie that's already in the database", func(t *testing.T) {
 		in, fake, db := setup(t)
 		seedUsers(t, db)
