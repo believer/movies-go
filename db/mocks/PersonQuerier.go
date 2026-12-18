@@ -5,7 +5,6 @@
 package mocks
 
 import (
-	"believer/movies/db"
 	"believer/movies/types"
 
 	mock "github.com/stretchr/testify/mock"
@@ -47,84 +46,64 @@ func (_m *MockPersonQuerier) EXPECT() *MockPersonQuerier_Expecter {
 	return &MockPersonQuerier_Expecter{mock: &_m.Mock}
 }
 
-// GetGroupedAwards provides a mock function for the type MockPersonQuerier
-func (_mock *MockPersonQuerier) GetGroupedAwards(id string, award db.Award) (db.GroupedAwards, int, []string, error) {
-	ret := _mock.Called(id, award)
+// GetAwards provides a mock function for the type MockPersonQuerier
+func (_mock *MockPersonQuerier) GetAwards(id string) (types.Awards, error) {
+	ret := _mock.Called(id)
 
 	if len(ret) == 0 {
-		panic("no return value specified for GetGroupedAwards")
+		panic("no return value specified for GetAwards")
 	}
 
-	var r0 db.GroupedAwards
-	var r1 int
-	var r2 []string
-	var r3 error
-	if returnFunc, ok := ret.Get(0).(func(string, db.Award) (db.GroupedAwards, int, []string, error)); ok {
-		return returnFunc(id, award)
+	var r0 types.Awards
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) (types.Awards, error)); ok {
+		return returnFunc(id)
 	}
-	if returnFunc, ok := ret.Get(0).(func(string, db.Award) db.GroupedAwards); ok {
-		r0 = returnFunc(id, award)
+	if returnFunc, ok := ret.Get(0).(func(string) types.Awards); ok {
+		r0 = returnFunc(id)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(db.GroupedAwards)
+			r0 = ret.Get(0).(types.Awards)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(string, db.Award) int); ok {
-		r1 = returnFunc(id, award)
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(id)
 	} else {
-		r1 = ret.Get(1).(int)
+		r1 = ret.Error(1)
 	}
-	if returnFunc, ok := ret.Get(2).(func(string, db.Award) []string); ok {
-		r2 = returnFunc(id, award)
-	} else {
-		if ret.Get(2) != nil {
-			r2 = ret.Get(2).([]string)
-		}
-	}
-	if returnFunc, ok := ret.Get(3).(func(string, db.Award) error); ok {
-		r3 = returnFunc(id, award)
-	} else {
-		r3 = ret.Error(3)
-	}
-	return r0, r1, r2, r3
+	return r0, r1
 }
 
-// MockPersonQuerier_GetGroupedAwards_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetGroupedAwards'
-type MockPersonQuerier_GetGroupedAwards_Call struct {
+// MockPersonQuerier_GetAwards_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetAwards'
+type MockPersonQuerier_GetAwards_Call struct {
 	*mock.Call
 }
 
-// GetGroupedAwards is a helper method to define mock.On call
+// GetAwards is a helper method to define mock.On call
 //   - id string
-//   - award db.Award
-func (_e *MockPersonQuerier_Expecter) GetGroupedAwards(id any, award any) *MockPersonQuerier_GetGroupedAwards_Call {
-	return &MockPersonQuerier_GetGroupedAwards_Call{Call: _e.mock.On("GetGroupedAwards", id, award)}
+func (_e *MockPersonQuerier_Expecter) GetAwards(id any) *MockPersonQuerier_GetAwards_Call {
+	return &MockPersonQuerier_GetAwards_Call{Call: _e.mock.On("GetAwards", id)}
 }
 
-func (_c *MockPersonQuerier_GetGroupedAwards_Call) Run(run func(id string, award db.Award)) *MockPersonQuerier_GetGroupedAwards_Call {
+func (_c *MockPersonQuerier_GetAwards_Call) Run(run func(id string)) *MockPersonQuerier_GetAwards_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 string
 		if args[0] != nil {
 			arg0 = args[0].(string)
 		}
-		var arg1 db.Award
-		if args[1] != nil {
-			arg1 = args[1].(db.Award)
-		}
 		run(
 			arg0,
-			arg1,
 		)
 	})
 	return _c
 }
 
-func (_c *MockPersonQuerier_GetGroupedAwards_Call) Return(groupedAwards db.GroupedAwards, n int, strings []string, err error) *MockPersonQuerier_GetGroupedAwards_Call {
-	_c.Call.Return(groupedAwards, n, strings, err)
+func (_c *MockPersonQuerier_GetAwards_Call) Return(awards types.Awards, err error) *MockPersonQuerier_GetAwards_Call {
+	_c.Call.Return(awards, err)
 	return _c
 }
 
-func (_c *MockPersonQuerier_GetGroupedAwards_Call) RunAndReturn(run func(id string, award db.Award) (db.GroupedAwards, int, []string, error)) *MockPersonQuerier_GetGroupedAwards_Call {
+func (_c *MockPersonQuerier_GetAwards_Call) RunAndReturn(run func(id string) (types.Awards, error)) *MockPersonQuerier_GetAwards_Call {
 	_c.Call.Return(run)
 	return _c
 }

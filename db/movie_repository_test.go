@@ -311,3 +311,24 @@ func TestDeleteSeenMovie(t *testing.T) {
 		assert.Zero(t, seenWith)
 	})
 }
+
+func TestGetMovieAwards(t *testing.T) {
+	t.Run("returns the movie's awards of every ceremony, wins first", func(t *testing.T) {
+		ts := setupStats(t)
+		ts.movie(t, "Dune")
+		ts.movie(t, "Heat")
+		ts.exec(t, `
+INSERT INTO award (imdb_id, name, year, winner, type) VALUES
+    ('Dune', 'Best Picture', '2021', FALSE, 'academy-award'),
+    ('Dune', 'Original Score', '2022', TRUE, 'bafta'),
+    ('Dune', 'Cinematography', '2021', TRUE, 'academy-award'),
+    ('Heat', 'Best Picture', '1996', TRUE, 'academy-award')`)
+
+		awards, err := NewMovieRepository(ts.db).GetMovieAwards("Dune")
+
+		require.NoError(t, err)
+		require.Len(t, awards, 3)
+		assert.Equal(t, []string{"Cinematography", "Original Score", "Best Picture"}, []string{awards[0].Category, awards[1].Category, awards[2].Category})
+		assert.Equal(t, []string{"academy-award", "bafta", "academy-award"}, []string{awards[0].Type, awards[1].Type, awards[2].Type})
+	})
+}

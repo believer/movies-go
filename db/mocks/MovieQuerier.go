@@ -609,27 +609,27 @@ func (_c *MockMovieQuerier_GetFriends_Call) RunAndReturn(run func(userID string)
 }
 
 // GetMovieAwards provides a mock function for the type MockMovieQuerier
-func (_mock *MockMovieQuerier) GetMovieAwards(imdbID string, awardType string) ([]types.Award, error) {
-	ret := _mock.Called(imdbID, awardType)
+func (_mock *MockMovieQuerier) GetMovieAwards(imdbID string) (types.Awards, error) {
+	ret := _mock.Called(imdbID)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetMovieAwards")
 	}
 
-	var r0 []types.Award
+	var r0 types.Awards
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(string, string) ([]types.Award, error)); ok {
-		return returnFunc(imdbID, awardType)
+	if returnFunc, ok := ret.Get(0).(func(string) (types.Awards, error)); ok {
+		return returnFunc(imdbID)
 	}
-	if returnFunc, ok := ret.Get(0).(func(string, string) []types.Award); ok {
-		r0 = returnFunc(imdbID, awardType)
+	if returnFunc, ok := ret.Get(0).(func(string) types.Awards); ok {
+		r0 = returnFunc(imdbID)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]types.Award)
+			r0 = ret.Get(0).(types.Awards)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(string, string) error); ok {
-		r1 = returnFunc(imdbID, awardType)
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(imdbID)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -643,35 +643,29 @@ type MockMovieQuerier_GetMovieAwards_Call struct {
 
 // GetMovieAwards is a helper method to define mock.On call
 //   - imdbID string
-//   - awardType string
-func (_e *MockMovieQuerier_Expecter) GetMovieAwards(imdbID any, awardType any) *MockMovieQuerier_GetMovieAwards_Call {
-	return &MockMovieQuerier_GetMovieAwards_Call{Call: _e.mock.On("GetMovieAwards", imdbID, awardType)}
+func (_e *MockMovieQuerier_Expecter) GetMovieAwards(imdbID any) *MockMovieQuerier_GetMovieAwards_Call {
+	return &MockMovieQuerier_GetMovieAwards_Call{Call: _e.mock.On("GetMovieAwards", imdbID)}
 }
 
-func (_c *MockMovieQuerier_GetMovieAwards_Call) Run(run func(imdbID string, awardType string)) *MockMovieQuerier_GetMovieAwards_Call {
+func (_c *MockMovieQuerier_GetMovieAwards_Call) Run(run func(imdbID string)) *MockMovieQuerier_GetMovieAwards_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 string
 		if args[0] != nil {
 			arg0 = args[0].(string)
 		}
-		var arg1 string
-		if args[1] != nil {
-			arg1 = args[1].(string)
-		}
 		run(
 			arg0,
-			arg1,
 		)
 	})
 	return _c
 }
 
-func (_c *MockMovieQuerier_GetMovieAwards_Call) Return(awards []types.Award, err error) *MockMovieQuerier_GetMovieAwards_Call {
+func (_c *MockMovieQuerier_GetMovieAwards_Call) Return(awards types.Awards, err error) *MockMovieQuerier_GetMovieAwards_Call {
 	_c.Call.Return(awards, err)
 	return _c
 }
 
-func (_c *MockMovieQuerier_GetMovieAwards_Call) RunAndReturn(run func(imdbID string, awardType string) ([]types.Award, error)) *MockMovieQuerier_GetMovieAwards_Call {
+func (_c *MockMovieQuerier_GetMovieAwards_Call) RunAndReturn(run func(imdbID string) (types.Awards, error)) *MockMovieQuerier_GetMovieAwards_Call {
 	_c.Call.Return(run)
 	return _c
 }

@@ -1,8 +1,10 @@
 package types
 
 import (
+	"believer/movies/format"
 	"believer/movies/null"
 	"fmt"
+	"sort"
 )
 
 // Award
@@ -16,6 +18,7 @@ type Award struct {
 	Person   null.String `db:"person" json:"person"`
 	PersonID null.Int64  `db:"person_id" json:"personId"`
 	Title    null.String `db:"title" json:"title"`
+	Type     string      `db:"type" json:"type"`
 	Winner   bool        `db:"winner" json:"winner"`
 	Year     string      `db:"year"`
 }
@@ -42,8 +45,12 @@ func (a Award) LinkToPerson() string {
 	return "#"
 }
 
-func (a Award) LinkToYear(awardType string) string {
-	return fmt.Sprintf("/awards/year/%s?type=%s", a.Year, awardType)
+func (a Award) LinkToYear() string {
+	return awardsYearLink(a.Year, a.Type)
+}
+
+func awardsYearLink(year, awardType string) string {
+	return fmt.Sprintf("/awards/year/%s?type=%s", year, awardType)
 }
 
 // Awards for person
@@ -93,29 +100,136 @@ type AwardsByCategory struct {
 	Nominees Awards `db:"nominees"`
 }
 
-// Award texts
+// Ceremonies
 // ======================================================
 
-type AwardConfig struct {
+// A Ceremony hands out the awards of one award type.
+type Ceremony struct {
+	// Type is the award's type in the database
+	Type           string
+	Name           string
 	WinName        string
 	NominationName string
 	EmptyState     string
 }
 
-var awardConfigs = map[string]AwardConfig{
-	"academy-award": {
+// Ceremonies in the order their awards show.
+var Ceremonies = []Ceremony{
+	{
+		Type:           "academy-award",
+		Name:           "Academy Awards",
 		WinName:        "%d Academy Award wins",
 		NominationName: "%d Academy Award nominations",
 		EmptyState:     "No movies with this amount of Academy Awards",
 	},
-	"bafta": {
+	{
+		Type:           "bafta",
+		Name:           "BAFTA",
 		WinName:        "%d BAFTA wins",
 		NominationName: "%d BAFTA nominations",
 		EmptyState:     "No movies with this amount of BAFTAs",
 	},
 }
 
-func GetAwardConfig(awardType string) (cfg AwardConfig, ok bool) {
-	cfg, ok = awardConfigs[awardType]
-	return
+func GetCeremony(awardType string) (Ceremony, bool) {
+	for _, c := range Ceremonies {
+		if c.Type == awardType {
+			return c, true
+		}
+	}
+
+	return Ceremony{}, false
+}
+
+// CeremonyAwards are a ceremony's awards, in the order they were given.
+type CeremonyAwards struct {
+	Ceremony Ceremony
+	Awards   Awards
+}
+
+// GroupByCeremony groups awards by their ceremony, in the order of
+// Ceremonies, and leaves out ceremonies without any.
+func GroupByCeremony(awards Awards) []CeremonyAwards {
+	var groups []CeremonyAwards
+
+	for _, c := range Ceremonies {
+		g := CeremonyAwards{Ceremony: c}
+
+		for _, a := range awards {
+			if a.Type == c.Type {
+				g.Awards = append(g.Awards, a)
+			}
+		}
+
+		if len(g.Awards) > 0 {
+			groups = append(groups, g)
+		}
+	}
+
+	return groups
+}
+
+func (g CeremonyAwards) Wins() int {
+	wins := 0
+
+	for _, a := range g.Awards {
+		if a.Winner {
+			wins++
+		}
+	}
+
+	return wins
+}
+
+// Year is the year of the first award, which a movie's awards share.
+func (g CeremonyAwards) Year() string {
+	if len(g.Awards) == 0 {
+		return ""
+	}
+
+	return g.Awards[0].Year
+}
+
+// LinkToYear links to the ceremony's awards of Year.
+func (g CeremonyAwards) LinkToYear() string {
+	return awardsYearLink(g.Year(), g.Ceremony.Type)
+}
+
+// Counts reads like "3 nominations / 1 win", leaving out wins when there are
+// none.
+func (g CeremonyAwards) Counts() string {
+	return AwardCounts(len(g.Awards), g.Wins())
+}
+
+// AwardCounts reads like "3 nominations / 1 win", leaving out wins when there
+// are none.
+func AwardCounts(nominations, wins int) string {
+	if wins == 0 {
+		return format.Plural(format.Nominations, nominations)
+	}
+
+	return fmt.Sprintf("%s / %s", format.Plural(format.Nominations, nominations), format.Plural(format.Wins, wins))
+}
+
+// ByCategory groups the awards by category, in name order, keeping their
+// order within a category.
+func (g CeremonyAwards) ByCategory() []AwardsByCategory {
+	var groups []AwardsByCategory
+	index := map[string]int{}
+
+	for _, a := range g.Awards {
+		i, ok := index[a.Category]
+
+		if !ok {
+			i = len(groups)
+			index[a.Category] = i
+			groups = append(groups, AwardsByCategory{Category: a.Category})
+		}
+
+		groups[i].Nominees = append(groups[i].Nominees, a)
+	}
+
+	sort.SliceStable(groups, func(i, j int) bool { return groups[i].Category < groups[j].Category })
+
+	return groups
 }

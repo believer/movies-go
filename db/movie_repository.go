@@ -38,7 +38,7 @@ type MovieQuerier interface {
 	GetMovieTitleAndImdbID(movieID string) (types.Movie, error)
 	GetUserWatchProviders(userID string) (string, error)
 	GetAllSeries() ([]list.DataListItem, error)
-	GetMovieAwards(imdbID string, awardType string) ([]types.Award, error)
+	GetMovieAwards(imdbID string) (types.Awards, error)
 
 	// Now Playing Queries
 	DeleteNowPlayingDirect(userID string, movieID int) error
@@ -548,8 +548,9 @@ ORDER BY
 	return options, err
 }
 
-func (r *MovieRepository) GetMovieAwards(imdbID string, awardType string) ([]types.Award, error) {
-	var awards []types.Award
+// GetMovieAwards returns the movie's awards of every ceremony, wins first.
+func (r *MovieRepository) GetMovieAwards(imdbID string) (types.Awards, error) {
+	var awards types.Awards
 	err := r.db.Select(&awards, `
 SELECT
     name AS category,
@@ -565,21 +566,24 @@ SELECT
             END) FILTER (WHERE person IS NOT NULL
             OR person_id IS NOT NULL), '[]'::jsonb) AS nominees,
     winner,
-    detail
+    detail,
+    type
 FROM
     award
 WHERE
     imdb_id = $1
-    AND type = $2
 GROUP BY
     name,
     year,
     winner,
-    detail
+    detail,
+    type
 ORDER BY
     winner DESC,
-    category ASC
-		`, imdbID, awardType)
+    category ASC,
+    detail,
+    type
+		`, imdbID)
 	return awards, err
 }
 

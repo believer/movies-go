@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"believer/movies/db"
+	"believer/movies/types"
 	"believer/movies/views"
 	"database/sql"
 	"errors"
@@ -30,13 +31,7 @@ func (h *PersonHandler) GetPersonByID(c *fiber.Ctx) error {
 		return err
 	}
 
-	academyAwards, academyWins, academyOrder, err := h.repo.GetGroupedAwards(id, db.AcademyAward)
-
-	if err != nil {
-		return err
-	}
-
-	baftas, baftaWins, baftaOrder, err := h.repo.GetGroupedAwards(id, db.Bafta)
+	awards, err := h.repo.GetAwards(id)
 
 	if err != nil {
 		return err
@@ -64,14 +59,9 @@ func (h *PersonHandler) GetPersonByID(c *fiber.Ctx) error {
 	}
 
 	return Render(c, views.Person(views.PersonProps{
-		AcademyAwards:      academyAwards,
-		AcademyAwardsOrder: academyOrder,
-		AcademyAwardsWon:   academyWins,
-		Baftas:             baftas,
-		BaftaOrder:         baftaOrder,
-		BaftasWon:          baftaWins,
-		OwnCompanies:       ownCompanies,
-		Person:             person,
-		TotalCredits:       totalCredits,
+		Awards:       types.GroupByCeremony(awards),
+		OwnCompanies: ownCompanies,
+		Person:       person,
+		TotalCredits: totalCredits,
 	}))
 }

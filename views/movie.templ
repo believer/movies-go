@@ -167,8 +167,7 @@ templ Movie(props MovieProps) {
 		}
 		@section.Lazy(props.Movie.LinkToLists())
 		if props.Movie.ImdbID != "" {
-			@section.Lazy(fmt.Sprintf("/movie/%s/awards?type=academy-award", props.Movie.ImdbID))
-			@section.Lazy(fmt.Sprintf("/movie/%s/awards?type=bafta", props.Movie.ImdbID))
+			@section.Lazy(fmt.Sprintf("/movie/%s/awards", props.Movie.ImdbID))
 		}
 		@auth.IsAuthenticated() {
 			@section.Lazy(fmt.Sprintf("/movie/%d/watch-providers", props.Movie.ID))
