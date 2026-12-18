@@ -151,6 +151,11 @@ func (c ceremony) addRow(tx *sqlx.Tx, report *Report, titles map[string]string, 
 	switch {
 	case c.namesPeople(category):
 		for _, n := range strings.Split(row("Nominees"), ", ") {
+			// An empty nominee would match every one of the movie's people
+			if n == "" {
+				continue
+			}
+
 			personID, err := findPerson(tx, imdbID, n)
 
 			if err != nil {
@@ -326,17 +331,18 @@ WHERE
 	return imdbID, err
 }
 
-// findPerson returns the ID of a person among the movie's people whose name
-// contains name, or 0 if there is none.
-func findPerson(tx *sqlx.Tx, imdbID string, name string) (int, error) {
-	var person struct {
-		ID   int    `db:"id"`
-		Name string `db:"name"`
-	}
+// likeEscaper escapes the characters a LIKE pattern treats as wildcards or
+// its escape
+var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
 
-	err := tx.Get(&person, `
+// findPerson returns the ID of a person among the movie's people whose name
+// is name, ignoring case, or else contains it, or 0 if there is none. Ties go
+// to the lowest ID, so every sync picks the same person.
+func findPerson(tx *sqlx.Tx, imdbID string, name string) (int, error) {
+	var id int
+
+	err := tx.Get(&id, `
 		SELECT
-		    p."name",
 		    p.id
 		FROM
 		    movie m
@@ -345,19 +351,15 @@ func findPerson(tx *sqlx.Tx, imdbID string, name string) (int, error) {
 		WHERE
 		    m.imdb_id = $1
 		    AND p."name" ILIKE '%' || $2 || '%'
-		`, imdbID, name)
+		ORDER BY
+		    p."name" ILIKE $2 DESC,
+		    p.id
+		LIMIT 1
+		`, imdbID, likeEscaper.Replace(name))
 
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, nil
 	}
 
-	if err != nil {
-		return 0, err
-	}
-
-	if person.Name == "" {
-		return 0, nil
-	}
-
-	return person.ID, nil
+	return id, err
 }
