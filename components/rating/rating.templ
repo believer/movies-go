@@ -54,7 +54,7 @@ templ GetRating(props Props) {
 					"hx-target":          "#rating",
 					"hx-delete":          fmt.Sprintf("/movie/%d/rating", props.MovieId),
 					"hx-confirm":         "Delete rating?",
-					"hx-on::after:request": "document.body.dispatchEvent(new Event('update-rating'))",
+					"hx-on::after:request": templ.JSUnsafeFuncCall("document.body.dispatchEvent(new Event('update-rating'))"),
 				},
 			}) {
 				Delete
@@ -122,7 +122,7 @@ func ratingAttrs(method string, movieID int) templ.Attributes {
 	return templ.Attributes{
 		method:                  fmt.Sprintf("/movie/%d/rating", movieID),
 		"hx-swap":               "outerHTML",
-		"hx-on::before:cleanup": "document.body.dispatchEvent(new Event('update-rating'))",
+		"hx-on::before:cleanup": templ.JSUnsafeFuncCall("document.body.dispatchEvent(new Event('update-rating'))"),
 	}
 }
 

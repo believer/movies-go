@@ -116,7 +116,7 @@ templ deleteNowPlaying(m types.Movie) {
 		Attrs: templ.Attributes{
 			"hx-target":            "closest li",
 			"hx-swap":              "outerHTML",
-			"hx-on::after:request": "document.body.dispatchEvent(new Event('update-now-playing'))",
+			"hx-on::after:request": templ.JSUnsafeFuncCall("document.body.dispatchEvent(new Event('update-now-playing'))"),
 			"hx-delete":            fmt.Sprintf("/now-playing/%d", m.ID),
 			"hx-confirm":           fmt.Sprintf("Delete %s from now playing?", m.Title),
 			"_":                    fmt.Sprintf("on click call #edit-dialog-%d.close()", m.ID),
