@@ -37,7 +37,7 @@ Then drop "Stacked on #n" from its body.
 
 ## Generated templ files
 
-Two branches that edit the same `.templ` file conflict in its `*_templ.go`, even when the `.templ` files merge cleanly. Resolve the `.templ` files, take either side of the `*_templ.go`, and run `templ generate`. `make check` confirms the result is current.
+Two branches that edit the same `.templ` file conflict in its `*_templ.go`, even when the `.templ` files merge cleanly. Resolve the `.templ` files, take either side of the `*_templ.go`, and run `make build`, which regenerates it with the templ version `go.mod` pins. `make check` confirms the result is current.
 
 ## gh output
 

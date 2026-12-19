@@ -2,8 +2,10 @@
 name: movies
 
 services:
+  # Postgres 15, as production, CI and db/schema.sh run, so make bench and the
+  # sync dry-runs plan on the same version
   postgres:
-    image: postgres:16
+    image: postgres:15
     container_name: postgres_local
     restart: unless-stopped
     environment:

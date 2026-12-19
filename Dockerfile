@@ -25,9 +25,15 @@ RUN CGO_ENABLED=0 GOOS=linux go build -buildvcs=false -o bin/ ./cmd/...
 # the version.
 FROM alpine:3.25 AS deploy
 
+# The app only reads /app, so it runs as a user without a password, home or
+# write access to it
+RUN adduser -D -H -s /sbin/nologin movies
+
 WORKDIR /app
 COPY --from=build /app/public /app/public
 COPY --from=build /app/movies /app
 COPY --from=build /app/bin /app/bin
+
+USER movies
 
 CMD ["/app/movies"]
