@@ -3,6 +3,11 @@
 app = "movies-go"
 primary_region = "arn"
 
+# On a deploy or stop, Fly sends SIGINT and waits this many seconds before
+# stopping the Machine. The app finishes the requests in flight within
+# shutdownTimeout (app/setup.go), which stays under it. 5 is Fly's default.
+kill_timeout = 5
+
 [[vm]]
   size = "shared-cpu-2x"
   memory = "512mb"

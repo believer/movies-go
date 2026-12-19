@@ -10,13 +10,16 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"log"
 	"log/slog"
+	"net"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/compress"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/fiber/v2/middleware/recover"
 
@@ -27,13 +30,26 @@ type Headers struct {
 	Authorization string `reqHeader:"Authorization"`
 }
 
+// shutdownTimeout is how long the requests in flight get to finish once the
+// app is told to stop. It stays under fly.toml's kill_timeout, after which
+// Fly stops the Machine anyway.
+const shutdownTimeout = 4 * time.Second
+
 // newApp builds the Fiber app. It is separate from SetupAndRunApp so the error
-// handler can be tested without a database or a listener.
+// handler and compression can be tested without a database or a listener.
 func newApp() *fiber.App {
-	return fiber.New(fiber.Config{
+	app := fiber.New(fiber.Config{
 		DisableStartupMessage: true,
 		ErrorHandler:          handleError,
 	})
+
+	// Compress responses for clients that accept it: pages, htmx partials,
+	// the stylesheet and the files in public/. Fiber's static Compress isn't
+	// used: it saves the compressed files beside the originals, and the app
+	// only reads /app.
+	app.Use(compress.New())
+
+	return app
 }
 
 // handleError logs unexpected errors and sends a generic body. Fiber's default
@@ -145,9 +161,41 @@ func SetupAndRunApp(cssSources fs.FS) error {
 		port = "8080"
 	}
 
-	log.Fatal(app.Listen(":" + port))
+	ln, err := net.Listen("tcp", ":"+port)
 
-	return nil
+	if err != nil {
+		return err
+	}
+
+	// Fly sends SIGINT on a deploy or stop, and docker stop SIGTERM
+	stop, cancel := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
+	defer cancel()
+
+	return serve(stop, app, ln, shutdownTimeout)
+}
+
+// serve serves app on ln until stop is done. It then closes the listener and
+// waits up to timeout for the requests in flight to finish, so a deploy
+// doesn't drop a Watch being saved. Past the timeout it returns an error, and
+// the requests left end with the process.
+func serve(stop context.Context, app *fiber.App, ln net.Listener, timeout time.Duration) error {
+	served := make(chan error, 1)
+
+	go func() { served <- app.Listener(ln) }()
+
+	select {
+	case err := <-served:
+		return err
+	case <-stop.Done():
+	}
+
+	slog.Info("Shutting down")
+
+	if err := app.ShutdownWithTimeout(timeout); err != nil {
+		return fmt.Errorf("shutdown: %w", err)
+	}
+
+	return <-served
 }
 
 // authenticate sets IsAuthenticated and UserId from the token cookie or the
