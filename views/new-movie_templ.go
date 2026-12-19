@@ -145,8 +145,8 @@ func NewMovie(props NewMovieProps) templ.Component {
 				templ_7745c5c3_Err = input.Number(input.NumberProps{
 					Name:     "rating",
 					Label:    "Rating",
-					HelpText: "A value between 0 and 10",
-					Min:      0,
+					HelpText: "A value between 1 and 10",
+					Min:      1,
 					Max:      10,
 					Required: true,
 				}).Render(ctx, templ_7745c5c3_Buffer)

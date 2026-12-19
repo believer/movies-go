@@ -202,7 +202,7 @@ func (h *MovieHandler) PostMovieNew(c *fiber.Ctx) error {
 		IsPrivateReview  bool     `form:"review_private"`
 		IsWatchlist      bool     `form:"watchlist"`
 		NumberInSeries   int      `form:"number_in_series"`
-		Rating           int      `form:"rating"`
+		Rating           string   `form:"rating"`
 		Review           string   `form:"review"`
 		Series           string   `form:"series"`
 		Friend           []string `form:"friend"`
@@ -251,8 +251,14 @@ func (h *MovieHandler) PostMovieNew(c *fiber.Ctx) error {
 			WatchedAt:    ParseWatchedAt(data.WatchedAt, req.FormTimeZone(), time.Now()),
 			Friends:      data.Friend,
 			NewFriends:   ParseFriendNames(data.NewFriends),
-			Rating:       data.Rating,
 			SuggestionID: data.Suggestion,
+		}
+
+		// An empty rating is none
+		if data.Rating != "" {
+			if watch.Rating, err = ParseRating(data.Rating); err != nil {
+				return ratingError(c, "error")
+			}
 		}
 
 		if data.Review != "" {
@@ -585,9 +591,9 @@ func (h *MovieHandler) PostRating(c *fiber.Ctx) error {
 		return err
 	}
 
-	ratingVal, err := strconv.Atoi(data.Rating)
+	ratingVal, err := ParseRating(data.Rating)
 	if err != nil {
-		return err
+		return ratingError(c, rating.ErrorID)
 	}
 
 	tx, err := h.repo.Begin()
@@ -635,7 +641,16 @@ func (h *MovieHandler) UpdateRating(c *fiber.Ctx) error {
 		return err
 	}
 
-	err = h.repo.UpdateRating(userId, movieId, data.Rating)
+	ratingVal, err := ParseRating(data.Rating)
+	if err != nil {
+		return ratingError(c, rating.ErrorID)
+	}
+
+	err = h.repo.UpdateRating(userId, movieId, ratingVal)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return c.SendStatus(fiber.StatusNotFound)
+	}
 
 	if err != nil {
 		return err
@@ -643,13 +658,17 @@ func (h *MovieHandler) UpdateRating(c *fiber.Ctx) error {
 
 	InvalidateStatsCache(userId)
 
-	movieRating, _ := strconv.ParseInt(data.Rating, 10, 0)
-
 	return Render(c, rating.GetRating(rating.Props{
 		MovieId: movieId,
-		Rating:  movieRating,
+		Rating:  int64(ratingVal),
 		RatedAt: time.Now(),
 	}))
+}
+
+// ratingError answers a form whose Rating ParseRating rejected, with the
+// message in the element with ID errorID
+func ratingError(c *fiber.Ctx, errorID string) error {
+	return formError(c, fiber.StatusUnprocessableEntity, "#"+errorID, "Rate it from 1 to 10")
 }
 
 // GetMovieAwards renders the movie's awards section, with a group per

@@ -33,6 +33,28 @@ test("a user rates a watched movie and changes the Rating", async ({
 	await expect(page.getByRole("link", { name: "Inception" })).toBeVisible()
 })
 
+test("a Rating outside 1 to 10 shows the form's error", async ({
+	page,
+	user,
+}) => {
+	await logWatch(user, inception, "2018-05-04 20:00")
+
+	await page.goto(inception.path)
+	await page.getByRole("button", { name: "Add rating" }).click()
+
+	// The field's min and max stop the browser sending it, so skip them
+	await page.getByRole("spinbutton").evaluate((input: HTMLInputElement) => {
+		if (input.form) {
+			input.form.noValidate = true
+		}
+	})
+	await page.getByRole("spinbutton").fill("11")
+	await page.getByRole("button", { name: "Save rating" }).click()
+
+	await expect(page.getByRole("alert")).toHaveText("Rate it from 1 to 10")
+	await expect(page.getByRole("spinbutton")).toBeVisible()
+})
+
 test("a movie without a Watch can't be rated", async ({ page, user: _ }) => {
 	await page.goto(inception.path)
 

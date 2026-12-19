@@ -237,7 +237,8 @@ CREATE TABLE public.rating (
     rating smallint NOT NULL,
     created_at timestamp without time zone DEFAULT now() NOT NULL,
     updated_at timestamp without time zone DEFAULT now() NOT NULL,
-    user_id integer NOT NULL
+    user_id integer NOT NULL,
+    CONSTRAINT rating_range CHECK (((rating >= 1) AND (rating <= 10)))
 );
 
 
@@ -1954,5 +1955,6 @@ INSERT INTO public.goose_db_version (version_id, is_applied) VALUES
     (13, true),
     (14, true),
     (15, true),
-    (16, true);
+    (16, true),
+    (17, true);
 

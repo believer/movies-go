@@ -30,7 +30,7 @@ type MovieQuerier interface {
 	// Ratings Queries
 	DeleteRating(tx *sqlx.Tx, movieID int, userID string) error
 	AddRating(tx *sqlx.Tx, userID string, movieID int, rating int) error
-	UpdateRating(userID string, movieID int, rating string) error
+	UpdateRating(userID string, movieID int, rating int) error
 
 	// General Movie Queries
 	GetMovieByIDSimple(movieID int) (types.Movie, error)
@@ -474,17 +474,30 @@ func (r *MovieRepository) AddRating(tx *sqlx.Tx, userID string, movieID int, rat
 	return err
 }
 
-func (r *MovieRepository) UpdateRating(userID string, movieID int, rating string) error {
-	_, err := r.db.Exec(`
+// UpdateRating changes the user's latest Rating of the movie, leaving earlier
+// ones as they were. It returns sql.ErrNoRows when the user hasn't rated it.
+func (r *MovieRepository) UpdateRating(userID string, movieID int, rating int) error {
+	result, err := r.db.Exec(`
 UPDATE
     rating
 SET
     rating = $1,
     updated_at = NOW()
 WHERE
-    movie_id = $2
-    AND user_id = $3`, rating, movieID, userID)
-	return err
+    id = (
+        SELECT
+            id
+        FROM
+            latest_rating
+        WHERE
+            movie_id = $2
+            AND user_id = $3)`, rating, movieID, userID)
+
+	if err != nil {
+		return err
+	}
+
+	return requireRow(result)
 }
 
 // General Movie Queries

@@ -377,7 +377,7 @@ GROUP BY
 		}},
 		// Leaves the Rating as it was, apart from updated_at
 		{name: "UpdateRating", run: func() error {
-			return r.UpdateRating(a.UserID, a.RatedMovieID, strconv.Itoa(rating))
+			return r.UpdateRating(a.UserID, a.RatedMovieID, rating)
 		}},
 		{name: "GetUserWatchProviders", run: func() error { _, err := r.GetUserWatchProviders(a.UserID); return err }},
 		{name: "DeleteNowPlayingDirect",
