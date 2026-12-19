@@ -5,7 +5,7 @@ import "believer/movies/components/input"
 import "believer/movies/components/layout"
 
 templ Signup() {
-	@layout.Html(layout.Props{Title: "Sign up"}) {
+	@layout.Html(layout.Props{Title: "Sign up", HiddenHeading: "Sign up"}) {
 		@form.Form(form.Props{
 			Attrs: templ.Attributes{
 				"hx-post":        "/signup",

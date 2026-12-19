@@ -8,12 +8,10 @@ type BodyProps struct {
 }
 
 templ Body(p BodyProps) {
-	<main>
-		<section class="layout">
-			@typography.H1(typography.H1Props{Subtitle: p.Subtitle}) {
-				{ p.Title }
-			}
-			{ children... }
-		</section>
-	</main>
+	<section class="layout">
+		@typography.H1(typography.H1Props{Subtitle: p.Subtitle}) {
+			{ p.Title }
+		}
+		{ children... }
+	</section>
 }

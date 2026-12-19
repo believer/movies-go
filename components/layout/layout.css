@@ -1,3 +1,16 @@
+/* Fixed while it shows, so the page doesn't move when it gets focus */
+.skip-link {
+  position: fixed;
+  top: var(--spacing-2);
+  left: var(--spacing-2);
+  z-index: 40;
+  padding-block: var(--spacing-2);
+  padding-inline: var(--spacing-4);
+  font-size: var(--text-sm);
+  background-color: var(--color-background-secondary);
+  border-radius: var(--rounded-sm);
+}
+
 nav {
   display: flex;
   align-items: center;

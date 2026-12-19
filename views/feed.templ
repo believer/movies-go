@@ -24,7 +24,7 @@ type FeedProps struct {
 }
 
 templ Feed(props FeedProps) {
-	@layout.Html(layout.Props{DisplayAdd: true}) {
+	@layout.Html(layout.Props{DisplayAdd: true, HiddenHeading: "Movies"}) {
 		<div class="feed-search">
 			<search>
 				<div class="input">
@@ -71,9 +71,13 @@ templ Feed(props FeedProps) {
 				case "movie":
 					if len(props.GroupedMovies) > 0 {
 						<ol class="feed-list" id="feed">
-							@NowPlaying(NowPlayingProps{
-								Movies: props.NowPlaying,
-							})
+							if len(props.NowPlaying) > 0 {
+								<li class="feed-list__now-playing">
+									@NowPlaying(NowPlayingProps{
+										Movies: props.NowPlaying,
+									})
+								</li>
+							}
 							{{ currentHeader := props.LastHeader }}
 							{{ currentYear := currentHeader[:4] }}
 							for _, k := range props.SortedKeys {
@@ -144,15 +148,19 @@ templ Feed(props FeedProps) {
 									hx-get={ fmt.Sprintf("/?page=%d&last-header=%s", props.NextPage, currentHeader) }
 									hx-trigger="intersect rootMargin:'0px 0px 1000px 0px'"
 									hx-swap="outerHTML"
-									hx-select="li:not(.now-playing__movie)"
+									hx-select="li:not(.now-playing__movie, .feed-list__now-playing)"
 								></li>
 							}
 						</ol>
 					} else if props.Query == "" && len(props.NowPlaying) > 0 {
 						<ol class="feed-list" id="feed">
-							@NowPlaying(NowPlayingProps{
-								Movies: props.NowPlaying,
-							})
+							if len(props.NowPlaying) > 0 {
+								<li class="feed-list__now-playing">
+									@NowPlaying(NowPlayingProps{
+										Movies: props.NowPlaying,
+									})
+								</li>
+							}
 							<li class="empty-state">No movies seen</li>
 						</ol>
 					} else {

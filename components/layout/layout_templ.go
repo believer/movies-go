@@ -13,6 +13,9 @@ type Props struct {
 	Subtitle    string
 	Title       string
 	Description string
+	// HiddenHeading is the page's h1, visually hidden, for a page whose
+	// design has none
+	HiddenHeading string
 }
 
 func Layout(p Props) templ.Component {

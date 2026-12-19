@@ -36,7 +36,7 @@ type StatsProps struct {
 }
 
 templ Stats(props StatsProps) {
-	@layout.Html(layout.Props{Title: "Stats"}) {
+	@layout.Html(layout.Props{Title: "Stats", HiddenHeading: "Stats"}) {
 		<div class="stats">
 			<div class="stats__content">
 				<div class="stats__column">
