@@ -1,8 +1,12 @@
 package router
 
 import (
+	"believer/movies/db"
+	"believer/movies/db/dbtest"
+	h "believer/movies/handlers"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"regexp"
 	"strings"
 	"testing"
@@ -10,6 +14,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/recover"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // publicRoutes are the routes anonymous users may reach. Every other route
@@ -215,4 +220,73 @@ func TestBadIDsAreNotFound(t *testing.T) {
 	} {
 		assert.True(t, tested[key], "%s isn't tested", key)
 	}
+}
+
+// requireAdmin identifies RequireAdmin among a route's handlers: a method
+// value's code is the same whichever handler it's bound to.
+var requireAdmin = reflect.ValueOf((&h.AdminHandler{}).RequireAdmin).Pointer()
+
+// isAdminRoute reports whether the route is behind RequireAdmin: every route
+// under /admin, whose group adds it, and the routes that list it themselves.
+func isAdminRoute(route fiber.Route) bool {
+	if route.Path == "/admin" || strings.HasPrefix(route.Path, "/admin/") {
+		return true
+	}
+
+	for _, handler := range route.Handlers {
+		if reflect.ValueOf(handler).Pointer() == requireAdmin {
+			return true
+		}
+	}
+
+	return false
+}
+
+// TestAdminRoutesForbidOtherUsers sends every admin route a request from a
+// logged-in user who isn't an admin and expects a 403: they're logged in, so
+// a 401's "log in" would be wrong. RequireAdmin reads the role from the test
+// database, and turns the user away before any other handler runs.
+func TestAdminRoutesForbidOtherUsers(t *testing.T) {
+	conn := dbtest.Open(t)
+	dbtest.Truncate(t, conn, "user")
+
+	var userID string
+	require.NoError(t, conn.Get(&userID, `INSERT INTO "user" (username, password_hash, name) VALUES ('ada', '', 'Ada') RETURNING id`))
+
+	previous := db.Client
+	db.Client = conn
+	t.Cleanup(func() { db.Client = previous })
+
+	app := fiber.New()
+	app.Use(recover.New())
+	app.Use(func(c *fiber.Ctx) error {
+		c.Locals("IsAuthenticated", true)
+		c.Locals("UserId", userID)
+		return c.Next()
+	})
+
+	SetupRoutes(app)
+
+	tested := map[string]bool{}
+
+	for _, route := range app.GetRoutes(true) {
+		if route.Method == http.MethodHead || !isAdminRoute(route) {
+			continue
+		}
+
+		key := route.Method + " " + route.Path
+		tested[key] = true
+
+		t.Run(key, func(t *testing.T) {
+			path := pathParam.ReplaceAllString(route.Path, "1")
+			resp, err := app.Test(httptest.NewRequest(route.Method, path, nil))
+
+			require.NoError(t, err)
+			assert.Equal(t, fiber.StatusForbidden, resp.StatusCode)
+		})
+	}
+
+	// Both ways a route gets RequireAdmin are found
+	assert.True(t, tested["GET /admin/"], "GET /admin/ isn't tested")
+	assert.True(t, tested["PATCH /movie/:id"], "PATCH /movie/:id isn't tested")
 }

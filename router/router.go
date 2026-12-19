@@ -32,11 +32,14 @@ func SetupRoutes(app *fiber.App) {
 	authRepo := db.NewAuthRepository(db.Client)
 	authHandler := h.NewAuthHandler(authRepo)
 
+	// One limit for both, so neither adds tries to the other's
+	limitAuth := h.LimitAuth()
+
 	app.Get("/login", authHandler.GetLogin)
-	app.Post("/login", authHandler.Login)
+	app.Post("/login", limitAuth, authHandler.Login)
 	app.Post("/logout", authHandler.Logout)
 	app.Get("/signup", authHandler.GetSignup)
-	app.Post("/signup", authHandler.Signup)
+	app.Post("/signup", limitAuth, authHandler.Signup)
 
 	// Watchlist
 	// --------------------------

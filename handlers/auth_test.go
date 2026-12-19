@@ -88,6 +88,99 @@ func TestLogin(t *testing.T) {
 		assert.Equal(t, http.StatusSeeOther, resp.StatusCode)
 		assert.Equal(t, "/", resp.Header.Get("Location"))
 	})
+
+	t.Run("trims the username, as sign up does", func(t *testing.T) {
+		repo := mocks.NewMockAuthQuerier(t)
+		repo.On("GetUserForLogin", "ada").Return(db.UserAuth{}, assert.AnError)
+
+		app := setupAuthApp(NewAuthHandler(repo))
+		resp := postForm(t, app, "/login", url.Values{"username": {" ada "}, "password": {"pass"}})
+
+		assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
+	})
+}
+
+func TestLimitAuth(t *testing.T) {
+	setup := func(t *testing.T) *fiber.App {
+		repo := mocks.NewMockAuthQuerier(t)
+		repo.On("GetUserForLogin", mock.Anything).Return(db.UserAuth{}, assert.AnError).Maybe()
+
+		app := fiber.New()
+		app.Post("/login", limitAuth(2), NewAuthHandler(repo).Login)
+
+		return app
+	}
+
+	login := func(t *testing.T, app *fiber.App, clientIP string) *http.Response {
+		t.Helper()
+
+		req := httptest.NewRequest(http.MethodPost, "/login", strings.NewReader("username=ada&password=pass"))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
+		if clientIP != "" {
+			req.Header.Set("Fly-Client-IP", clientIP)
+		}
+
+		resp, err := app.Test(req)
+		require.NoError(t, err)
+
+		return resp
+	}
+
+	t.Run("turns away a client over the limit, failed tries included", func(t *testing.T) {
+		app := setup(t)
+
+		for range 2 {
+			assert.Equal(t, http.StatusUnauthorized, login(t, app, "203.0.113.1").StatusCode)
+		}
+
+		resp := login(t, app, "203.0.113.1")
+		assert.Equal(t, http.StatusTooManyRequests, resp.StatusCode)
+		assert.Equal(t, "#error", resp.Header.Get("HX-Retarget"))
+
+		body, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+		assert.Equal(t, "Too many tries. Wait a minute and try again", string(body))
+	})
+
+	t.Run("counts each client IP Fly's proxy names on its own", func(t *testing.T) {
+		app := setup(t)
+
+		for range 2 {
+			login(t, app, "203.0.113.1")
+		}
+
+		assert.Equal(t, http.StatusUnauthorized, login(t, app, "203.0.113.2").StatusCode)
+	})
+
+	t.Run("counts by the connection's IP without Fly's proxy", func(t *testing.T) {
+		app := setup(t)
+
+		for range 2 {
+			login(t, app, "")
+		}
+
+		assert.Equal(t, http.StatusTooManyRequests, login(t, app, "").StatusCode)
+	})
+}
+
+func TestAuthRateLimit(t *testing.T) {
+	tests := []struct {
+		env  string
+		want int
+	}{
+		{"", 10},
+		{"1000", 1000},
+		{"many", 10},
+		{"0", 10},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.env, func(t *testing.T) {
+			t.Setenv("AUTH_RATE_LIMIT", tt.env)
+			assert.Equal(t, tt.want, authRateLimit())
+		})
+	}
 }
 
 func TestGetSignup(t *testing.T) {
@@ -148,6 +241,21 @@ func TestSignup(t *testing.T) {
 		assert.Equal(t, "7", tokenUserID(t, resp, "super-secret-key"))
 	})
 
+	t.Run("counts a name's length in letters, not bytes", func(t *testing.T) {
+		t.Setenv("ADMIN_SECRET", "super-secret-key")
+
+		name := strings.Repeat("å", 64)
+		repo := mocks.NewMockAuthQuerier(t)
+		repo.On("CreateUser", name, "a.b_c-1", mock.Anything).Return("7", nil)
+
+		app := setupAuthApp(NewAuthHandler(repo))
+		resp := postForm(t, app, "/signup", url.Values{"name": {name}, "username": {"a.b_c-1"}, "password": {"åäöåäöåä"}})
+
+		assert.Equal(t, http.StatusSeeOther, resp.StatusCode)
+	})
+
+	const usernameRule = "Pick a username of 2 to 32 letters, digits, ., _ or -"
+
 	tests := []struct {
 		name    string
 		form    url.Values
@@ -156,21 +264,63 @@ func TestSignup(t *testing.T) {
 	}{
 		{
 			"a missing name",
-			url.Values{"name": {"  "}, "username": {"ada"}, "password": {"pass"}},
+			url.Values{"name": {"  "}, "username": {"ada"}, "password": {"correct horse"}},
 			http.StatusUnprocessableEntity,
 			"Enter your name",
 		},
 		{
-			"a missing username",
-			url.Values{"name": {"Ada"}, "username": {"  "}, "password": {"pass"}},
+			"a name over 64 letters",
+			url.Values{"name": {strings.Repeat("å", 65)}, "username": {"ada"}, "password": {"correct horse"}},
 			http.StatusUnprocessableEntity,
-			"Pick a username",
+			"Pick a name of at most 64 characters",
+		},
+		{
+			"a name with a control character",
+			url.Values{"name": {"Ada\nLovelace"}, "username": {"ada"}, "password": {"correct horse"}},
+			http.StatusUnprocessableEntity,
+			"Pick a name without control characters",
+		},
+		{
+			"a missing username",
+			url.Values{"name": {"Ada"}, "username": {"  "}, "password": {"correct horse"}},
+			http.StatusUnprocessableEntity,
+			usernameRule,
+		},
+		{
+			"a one-character username",
+			url.Values{"name": {"Ada"}, "username": {"a"}, "password": {"correct horse"}},
+			http.StatusUnprocessableEntity,
+			usernameRule,
+		},
+		{
+			"a username over 32 characters",
+			url.Values{"name": {"Ada"}, "username": {strings.Repeat("a", 33)}, "password": {"correct horse"}},
+			http.StatusUnprocessableEntity,
+			usernameRule,
+		},
+		{
+			"a username with a space",
+			url.Values{"name": {"Ada"}, "username": {"ada lovelace"}, "password": {"correct horse"}},
+			http.StatusUnprocessableEntity,
+			usernameRule,
+		},
+		{
+			"a username with a letter outside a to z",
+			url.Values{"name": {"Åsa"}, "username": {"åsa"}, "password": {"correct horse"}},
+			http.StatusUnprocessableEntity,
+			usernameRule,
 		},
 		{
 			"a missing password",
 			url.Values{"name": {"Ada"}, "username": {"ada"}, "password": {""}},
 			http.StatusUnprocessableEntity,
-			"Pick a password",
+			"Pick a password of at least 8 characters",
+		},
+		{
+			"a password under 8 characters",
+			url.Values{"name": {"Ada"}, "username": {"ada"}, "password": {"åäöåäöå"}},
+			http.StatusUnprocessableEntity,
+			"Pick a password of at least 8 characters",
 		},
 		{
 			"a password bcrypt can't hash",
@@ -200,7 +350,7 @@ func TestSignup(t *testing.T) {
 		repo.On("CreateUser", "Ada", "ada", mock.Anything).Return("", db.ErrUsernameTaken)
 
 		app := setupAuthApp(NewAuthHandler(repo))
-		resp := postForm(t, app, "/signup", url.Values{"name": {"Ada"}, "username": {"ada"}, "password": {"pass"}})
+		resp := postForm(t, app, "/signup", url.Values{"name": {"Ada"}, "username": {"ada"}, "password": {"correct horse"}})
 
 		assert.Equal(t, http.StatusConflict, resp.StatusCode)
 		assert.Empty(t, resp.Cookies())

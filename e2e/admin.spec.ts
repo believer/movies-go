@@ -50,7 +50,7 @@ test.describe("as an admin", () => {
 
 test("a user who isn't an admin is turned away", async ({ page, user: _ }) => {
 	const response = await page.goto("/admin")
-	expect(response?.status()).toBe(401)
+	expect(response?.status()).toBe(403)
 
 	await page.goto("/settings")
 	await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible()

@@ -8,6 +8,9 @@ const serverEnv = {
 	APP_ENV: "development",
 	TMDB_BASE_URL: tmdbBaseURL,
 	TMDB_API_KEY: "e2e",
+	/* Every login and sign up comes from 127.0.0.1, so the 10 a minute
+	 * production allows each IP could turn a test away */
+	AUTH_RATE_LIMIT: "1000",
 }
 
 /* E2E_IMAGE runs the server from that Docker image instead of a go build:

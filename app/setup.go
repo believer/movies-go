@@ -8,7 +8,6 @@ import (
 	"believer/movies/timezone"
 	"context"
 	"errors"
-	"fmt"
 	"io/fs"
 	"log"
 	"log/slog"
@@ -65,6 +64,10 @@ func handleError(c *fiber.Ctx, err error) error {
 func SetupAndRunApp(cssSources fs.FS) error {
 	loadEnv()
 	appEnv := os.Getenv("APP_ENV")
+
+	if err := checkEnv(); err != nil {
+		return err
+	}
 
 	// Build the stylesheet and version its URL by its contents to bust caches
 	css, err := layout.BuildStylesheet(cssSources)
@@ -150,6 +153,17 @@ func SetupAndRunApp(cssSources fs.FS) error {
 	return nil
 }
 
+// checkEnv fails when a variable the app can't run safely without is unset.
+// Tokens are signed with ADMIN_SECRET, so without it anyone could sign one
+// for any user.
+func checkEnv() error {
+	if os.Getenv("ADMIN_SECRET") == "" {
+		return errors.New("ADMIN_SECRET is not set")
+	}
+
+	return nil
+}
+
 // authenticate sets IsAuthenticated and UserId from the token cookie or the
 // Authorization header. A token that doesn't validate counts as logged out,
 // and an invalid cookie is cleared so the browser stops sending it.
@@ -200,14 +214,10 @@ func authenticate(c *fiber.Ctx) error {
 // fails for a token that is malformed, expired, signed with another secret or
 // without a string id.
 func userIdFromToken(tokenString string, secret string) (string, error) {
+	// The login form signs with HS256, so no other method is accepted
 	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (any, error) {
-		// Validate the signing method
-		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
-			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
-		}
-
 		return []byte(secret), nil
-	})
+	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
 
 	if err != nil {
 		return "", err
