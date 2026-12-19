@@ -25,16 +25,17 @@ Year,CanonicalCategory,Category,Film,FilmId,Nominees,Winner,Detail
 
 ## Updating a file
 
-1. Add the ceremony's rows when the nominations are announced, and set `Winner` to `TRUE` on the winning rows after the ceremony.
-2. Dry-run the sync against a copy of the production backup, migrated by your checkout: `make bench-db` builds one and prints its name (`make db-up` loads the backup). The backup itself lacks any table production hasn't migrated to yet.
+1. Add the ceremony's rows when the nominations are announced, and set `Winner` to `TRUE` on the winning rows after the ceremony. Check each new `FilmId` against its film, on Wikidata or IMDb.
+2. `go test ./services/awards -run TestFiles -short` checks every file without a database: its header, `FilmId` and `Winner`, nominees split on something other than `, ` or cut at a name's `, Jr.`, a `FilmId` that names two films, and repeated rows.
+3. Dry-run the sync against a copy of the production backup, migrated by your checkout: `make bench-db` builds one and prints its name (`make db-up` loads the backup). The backup itself lacks any table production hasn't migrated to yet.
 
    ```sh
    DATABASE_URL='postgres://admin:password@localhost:5432/<bench db>?sslmode=disable' go run ./cmd/sync-awards -dry-run
    ```
 
    It adds the awards in a transaction it rolls back, so it writes nothing. It prints the database it runs against, then per ceremony how many of the file's rows have their movie in the database, and how many awards would be added and updated: `would change 0 added, 18 updated`, or `unchanged`. Under a change it lists the awards per movie, and for an update what changed (the winner, or the person the award now names). A last line says the transaction rolled back, or committed without `-dry-run`. In a terminal, a progress bar shows the rows checked so far. Paste the output into the PR.
-3. To see a real sync, run it again on the copy without `-dry-run`. A second run prints `unchanged` for every ceremony.
-4. When only one file changed, add `-only oscars`, `-only golden-globes`, `-only baftas`, `-only guldbagge`, `-only cannes`, `-only venice` or `-only berlin` (comma separated for several) to sync just that ceremony. The others print `skipped` and aren't read. An unknown name is an error, and nothing is written.
+4. To see a real sync, run it again on the copy without `-dry-run`. A second run prints `unchanged` for every ceremony.
+5. When only one file changed, add `-only oscars`, `-only golden-globes`, `-only baftas`, `-only guldbagge`, `-only cannes`, `-only venice` or `-only berlin` (comma separated for several) to sync just that ceremony. The others print `skipped` and aren't read. An unknown name is an error, and nothing is written.
 
 Once the PR merges and deploys, the maintainer runs the sync on production with `make prod-sync SYNC='sync-awards'`, on a temporary Machine beside the database (see the `Makefile`). Agents never run it, and never point `DATABASE_URL` at production.
 
