@@ -56,10 +56,10 @@ var (
 	}
 	baftaChanges = []Change{
 		{Added: true, Movie: "Marriage Story", Award: "2020 Original Screenplay: Noah Baumbach"},
-		{Movie: "Barbie", Award: "2023 Leading Actress: Margot Robbie", Updates: []string{"person: linked to the movie's person"}},
-		{Movie: "Barbie", Award: "2023 Supporting Actor: Ryan Gosling", Updates: []string{"winner: yes → no"}},
-		{Added: true, Movie: "Barbie", Award: "2023 Original Screenplay: Greta Gerwig"},
-		{Added: true, Movie: "Barbie", Award: "2023 Costume Design: Jacqueline Durran"},
+		{Movie: "Barbie", Award: "2024 Leading Actress: Margot Robbie", Updates: []string{"person: linked to the movie's person"}},
+		{Movie: "Barbie", Award: "2024 Supporting Actor: Ryan Gosling", Updates: []string{"winner: yes → no"}},
+		{Added: true, Movie: "Barbie", Award: "2024 Original Screenplay: Greta Gerwig"},
+		{Added: true, Movie: "Barbie", Award: "2024 Costume Design: Jacqueline Durran"},
 	}
 	guldbaggeChanges = []Change{
 		{Added: true, Movie: "Marriage Story", Award: "2020 Best Foreign Film"},
@@ -243,10 +243,10 @@ func TestProgress(t *testing.T) {
 // The BAFTAs when none are stored
 var plannedBaftas = []Change{
 	{Added: true, Movie: "Marriage Story", Award: "2020 Original Screenplay: Noah Baumbach"},
-	{Added: true, Movie: "Barbie", Award: "2023 Leading Actress: Margot Robbie"},
-	{Added: true, Movie: "Barbie", Award: "2023 Supporting Actor: Ryan Gosling"},
-	{Added: true, Movie: "Barbie", Award: "2023 Original Screenplay: Greta Gerwig"},
-	{Added: true, Movie: "Barbie", Award: "2023 Costume Design: Jacqueline Durran"},
+	{Added: true, Movie: "Barbie", Award: "2024 Leading Actress: Margot Robbie"},
+	{Added: true, Movie: "Barbie", Award: "2024 Supporting Actor: Ryan Gosling"},
+	{Added: true, Movie: "Barbie", Award: "2024 Original Screenplay: Greta Gerwig"},
+	{Added: true, Movie: "Barbie", Award: "2024 Costume Design: Jacqueline Durran"},
 }
 
 func TestPlan(t *testing.T) {

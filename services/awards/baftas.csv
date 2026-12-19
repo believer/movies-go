@@ -129,7 +129,6 @@ Year,Category,Film,FilmId,Nominees,Winner
 1952,Film From Any Source,White Corridors,tt0044214,,FALSE
 1952,Special Award,Gerald McBoing Boing,,,TRUE
 1952,Special Award,Enterprise,,,FALSE
-1952,Special Award,Enterprise,,,FALSE
 1952,Special Award,Henry Moore,,,FALSE
 1952,Special Award,The Isle Of Man TT 1950,,,FALSE
 1952,Special Award,Mother's Day,,,FALSE
@@ -2605,7 +2604,7 @@ Year,Category,Film,FilmId,Nominees,Winner
 1986,Special Visual Effects,Brazil,tt0088846,"George Gibbs, Richard Conway",TRUE
 1986,Special Visual Effects,Back To The Future,tt0088763,"Kevin Pike, Ken Ralston",FALSE
 1986,Special Visual Effects,Legend,tt0089469,"Nick Allder, Peter Voysey",FALSE
-1986,Special Visual Effects,The Purple Rose Of Cairo,tt0089853,"R, Greenberg Associates",FALSE
+1986,Special Visual Effects,The Purple Rose Of Cairo,tt0089853,R/Greenberg Associates,FALSE
 1987,Achievement in Direction,Woody Allen,,Hannah And Her Sisters,TRUE
 1987,Achievement in Direction,Roland Joffé,,The Mission,FALSE
 1987,Achievement in Direction,Neil Jordan,,Mona Lisa,FALSE
@@ -4175,98 +4174,98 @@ Year,Category,Film,FilmId,Nominees,Winner
 2020,Supporting Actress,Little Women,tt3281548,Florence Pugh,FALSE
 2020,Supporting Actress,Bombshell,tt6394270,Margot Robbie,FALSE
 2020,Supporting Actress,Once Upon a Time.. in Hollywood,tt7131622,Margot Robbie,FALSE
-2022,Best Film,The Power of the Dog,tt10272386,"Jane Campion, Iain Canning, Roger Frappier, Tanya Seghatchian, Emile Sherman",TRUE
+2022,Best Film,The Power of the Dog,tt10293406,"Jane Campion, Iain Canning, Roger Frappier, Tanya Seghatchian, Emile Sherman",TRUE
 2022,Best Film,Belfast,tt12789558,"Laura Berwick, Kenneth Branagh, Becca Kovacik, Tamar Thomas",
 2022,Best Film,Don't Look Up,tt11286314,"Adam McKay, Kevin Messick",
 2022,Best Film,Dune,tt1160419,"Mary Parent, Cale Boyter, Denis Villeneuve",
 2022,Best Film,Licorice Pizza,tt11271038,"Sara Murphy, Paul Thomas Anderson, Adam Somner",
-2022,Best Director,The Power of the Dog,tt10272386,Jane Campion,TRUE
-2022,Best Director,After Love,tt12584804,Aleem Khan,
-2022,Best Director,Drive My Car,tt14358792,Ryûsuke Hamaguchi,
-2022,Best Director,Happening,tt13933884,Audrey Diwan,
-2022,Best Director,Licorice Pizza,tt11038048,Paul Thomas Anderson,
-2022,Best Director,Titane,tt10470012,Julia Ducournau,
-2022,Leading Actor,King Richard,tt11893374,Will Smith,TRUE
-2022,Leading Actor,Ali & Ava,tt13560574,Adeel Akhtar,
-2022,Leading Actor,Swan Song,tt12378902,Mahershala Ali,
-2022,Leading Actor,The Power of the Dog,tt10272386,Benedict Cumberbatch,
+2022,Best Director,The Power of the Dog,tt10293406,Jane Campion,TRUE
+2022,Best Director,After Love,tt10692788,Aleem Khan,
+2022,Best Director,Drive My Car,tt14039582,Ryûsuke Hamaguchi,
+2022,Best Director,Happening,tt13880104,Audrey Diwan,
+2022,Best Director,Licorice Pizza,tt11271038,Paul Thomas Anderson,
+2022,Best Director,Titane,tt10944760,Julia Ducournau,
+2022,Leading Actor,King Richard,tt9620288,Will Smith,TRUE
+2022,Leading Actor,Ali & Ava,tt11559472,Adeel Akhtar,
+2022,Leading Actor,Swan Song,tt13207508,Mahershala Ali,
+2022,Leading Actor,The Power of the Dog,tt10293406,Benedict Cumberbatch,
 2022,Leading Actor,Don't Look Up,tt11286314,Leonardo DiCaprio,
-2022,Leading Actor,Boiling Point,tt14146954,Stephen Graham,
-2022,Leading Actress,After Love,tt12584804,Joanna Scanlan,TRUE
+2022,Leading Actor,Boiling Point,tt11127680,Stephen Graham,
+2022,Leading Actress,After Love,tt10692788,Joanna Scanlan,TRUE
 2022,Leading Actress,House of Gucci,tt11214590,Lady Gaga,
-2022,Leading Actress,Licorice Pizza,tt11038048,Alana Haim,
+2022,Leading Actress,Licorice Pizza,tt11271038,Alana Haim,
 2022,Leading Actress,CODA,tt10366460,Emilia Jones,
-2022,Leading Actress,The Worst Person in the World,tt10370615,Renate Reinsve,
-2022,Leading Actress,Passing,tt13206838,Tessa Thompson,
+2022,Leading Actress,The Worst Person in the World,tt10370710,Renate Reinsve,
+2022,Leading Actress,Passing,tt8893974,Tessa Thompson,
 2022,Supporting Actor,CODA,tt10366460,Troy Kotsur,TRUE
 2022,Supporting Actor,West Side Story,tt3581652,Mike Faist,
 2022,Supporting Actor,Belfast,tt12789558,Ciarán Hinds,
-2022,Supporting Actor,C'mon C'mon,tt14190506,Woody Norman,
-2022,Supporting Actor,The Power of the Dog,tt10272386,Jesse Plemons,
-2022,Supporting Actor,The Power of the Dog,tt10272386,Kodi Smit-McPhee,
+2022,Supporting Actor,C'mon C'mon,tt10986222,Woody Norman,
+2022,Supporting Actor,The Power of the Dog,tt10293406,Jesse Plemons,
+2022,Supporting Actor,The Power of the Dog,tt10293406,Kodi Smit-McPhee,
 2022,Supporting Actress,West Side Story,tt3581652,Ariana DeBose,TRUE
 2022,Supporting Actress,Belfast,tt12789558,Caitríona Balfe,
-2022,Supporting Actress,The Lost Daughter,tt10549564,Jessie Buckley,
-2022,Supporting Actress,Mass,tt12701182,Ann Dowd,
-2022,Supporting Actress,King Richard,tt11893374,Aunjanue Ellis,
-2022,Supporting Actress,Passing,tt13206838,Ruth Negga,
+2022,Supporting Actress,The Lost Daughter,tt9100054,Jessie Buckley,
+2022,Supporting Actress,Mass,tt11389748,Ann Dowd,
+2022,Supporting Actress,King Richard,tt9620288,Aunjanue Ellis,
+2022,Supporting Actress,Passing,tt8893974,Ruth Negga,
 2022,Outstanding British Film,Belfast,tt12789558,"Kenneth Branagh, Laura Berwick, Becca Kovacik, Tamar Thomas",TRUE
-2022,Outstanding British Film,After Love,tt12584804,"Aleem Khan, Matthieu De Braconier",
-2022,Outstanding British Film,Ali & Ava,tt13560574,"Clio Barnard, Tracy O'Riordan",
-2022,Outstanding British Film,Boiling Point,tt14146954,"Philip Barantini, Bart Ruspoli, Hester Ruoff, James Cummings",
-2022,Outstanding British Film,Cyrano,tt10215044,"Joe Wright, Tim Bevan, Eric Fellner, Guy Heely, Erica Schmidt",
-2022,Outstanding British Film,Everybody's Talking About Jamie,tt9107816,"Jonathan Butterell, Peter Carlton, Mark Herbert, Tom Macrae",
+2022,Outstanding British Film,After Love,tt10692788,"Aleem Khan, Matthieu De Braconier",
+2022,Outstanding British Film,Ali & Ava,tt11559472,"Clio Barnard, Tracy O'Riordan",
+2022,Outstanding British Film,Boiling Point,tt11127680,"Philip Barantini, Bart Ruspoli, Hester Ruoff, James Cummings",
+2022,Outstanding British Film,Cyrano,tt12889404,"Joe Wright, Tim Bevan, Eric Fellner, Guy Heely, Erica Schmidt",
+2022,Outstanding British Film,Everybody's Talking About Jamie,tt8635092,"Jonathan Butterell, Peter Carlton, Mark Herbert, Tom Macrae",
 2022,Outstanding British Film,House of Gucci,tt11214590,"Ridley Scott, Mark Huffam, Giannina Scott, Kevin J. Walsh",
-2022,Outstanding British Film,Last Night in Soho,tt9639980,"Edgar Wright, Tim Bevan, Eric Fellner, Nira Park",
+2022,Outstanding British Film,Last Night in Soho,tt9639470,"Edgar Wright, Tim Bevan, Eric Fellner, Nira Park",
 2022,Outstanding British Film,No Time to Die,tt2382320,"Cary Joji Fukunaga, Barbara Broccoli, Michael G. Wilson",
-2022,Outstanding British Film,Passing,tt13206838,"Rebecca Hall, Margot Hand, Nina Yang Bongiovi, Forest Whitaker",
-2022,Outstanding Debut (British),The Harder They Fall,tt10160804,Jeymes Samuel (Writer/Director),TRUE
-2022,Outstanding Debut (British),After Love,tt12584804,Aleem Khan (Writer/Director),
-2022,Outstanding Debut (British),Boiling Point,tt14146954,"James Cummings (Writer), Hester Ruoff (Producer)",
-2022,Outstanding Debut (British),Keyboard Fantasies,tt14296454,"Posy Dixon (Writer/Director), Liv Proctor (Producer)",
-2022,Outstanding Debut (British),Passing,tt13206838,Rebecca Hall (Writer/Director),
+2022,Outstanding British Film,Passing,tt8893974,"Rebecca Hall, Margot Hand, Nina Yang Bongiovi, Forest Whitaker",
+2022,Outstanding Debut (British),The Harder They Fall,tt10160804,Jeymes Samuel,TRUE
+2022,Outstanding Debut (British),After Love,tt10692788,Aleem Khan,
+2022,Outstanding Debut (British),Boiling Point,tt11127680,"James Cummings, Hester Ruoff",
+2022,Outstanding Debut (British),Keyboard Fantasies,tt11613502,"Posy Dixon, Liv Proctor",
+2022,Outstanding Debut (British),Passing,tt8893974,Rebecca Hall,
 2022,Adapted Screenplay,CODA,tt10366460,Siân Heder,TRUE
-2022,Adapted Screenplay,Drive My Car,tt14358792,Ryûsuke Hamaguchi,
+2022,Adapted Screenplay,Drive My Car,tt14039582,Ryûsuke Hamaguchi,
 2022,Adapted Screenplay,Dune,tt1160419,"Denis Villeneuve, Eric Roth, Jon Spaihts",
-2022,Adapted Screenplay,The Lost Daughter,tt10549564,Maggie Gyllenhaal,
-2022,Adapted Screenplay,The Power of the Dog,tt10272386,Jane Campion,
-2022,Original Screenplay,Licorice Pizza,tt11038048,Paul Thomas Anderson,TRUE
+2022,Adapted Screenplay,The Lost Daughter,tt9100054,Maggie Gyllenhaal,
+2022,Adapted Screenplay,The Power of the Dog,tt10293406,Jane Campion,
+2022,Original Screenplay,Licorice Pizza,tt11271038,Paul Thomas Anderson,TRUE
 2022,Original Screenplay,Being the Ricardos,tt10937602,Aaron Sorkin,
 2022,Original Screenplay,Belfast,tt12789558,Kenneth Branagh,
 2022,Original Screenplay,Don't Look Up,tt11286314,Adam McKay,
-2022,Original Screenplay,King Richard,tt11893374,Zach Baylin,
+2022,Original Screenplay,King Richard,tt9620288,Zach Baylin,
 2022,Cinematography,Dune,tt1160419,Greig Fraser,TRUE
-2022,Cinematography,Nightmare Alley,tt7740420,Dan Laustsen,
+2022,Cinematography,Nightmare Alley,tt7740496,Dan Laustsen,
 2022,Cinematography,No Time to Die,tt2382320,Linus Sandgren,
-2022,Cinematography,The Power of the Dog,tt10272386,Ari Wegner,
-2022,Cinematography,The Tragedy of Macbeth,tt10427434,Bruno Delbonnel,
+2022,Cinematography,The Power of the Dog,tt10293406,Ari Wegner,
+2022,Cinematography,The Tragedy of Macbeth,tt10095582,Bruno Delbonnel,
 2022,Editing,No Time to Die,tt2382320,"Tom Cross, Elliot Graham",TRUE
 2022,Editing,Belfast,tt12789558,Úna Ní Dhonghaíle,
 2022,Editing,Dune,tt1160419,Joe Walker,
-2022,Editing,Licorice Pizza,tt11038048,Andy Jurgensen,
-2022,Editing,Summer of Soul,tt10954962,Joshua L. Pearson,
+2022,Editing,Licorice Pizza,tt11271038,Andy Jurgensen,
+2022,Editing,Summer of Soul,tt7378922,Joshua L. Pearson,
 2022,Original Score,Dune,tt1160419,Hans Zimmer,TRUE
 2022,Original Score,Being the Ricardos,tt10937602,Daniel Pemberton,
 2022,Original Score,Don't Look Up,tt11286314,Nicholas Britell,
-2022,Original Score,The French Dispatch,tt8588092,Alexandre Desplat,
-2022,Original Score,The Power of the Dog,tt10272386,Jonny Greenwood,
+2022,Original Score,The French Dispatch,tt8847712,Alexandre Desplat,
+2022,Original Score,The Power of the Dog,tt10293406,Jonny Greenwood,
 2022,Production Design,Dune,tt1160419,"Patrice Vermette, Zsuzsanna Sipos",TRUE
-2022,Production Design,Cyrano,tt10215044,"Sarah Greenwood, Katie Spencer",
-2022,Production Design,The French Dispatch,tt8588092,"Adam Stockhausen, Rena Deangelo",
-2022,Production Design,Nightmare Alley,tt7740420,"Tamara Deverell, Shane Vieau",
+2022,Production Design,Cyrano,tt12889404,"Sarah Greenwood, Katie Spencer",
+2022,Production Design,The French Dispatch,tt8847712,"Adam Stockhausen, Rena Deangelo",
+2022,Production Design,Nightmare Alley,tt7740496,"Tamara Deverell, Shane Vieau",
 2022,Production Design,West Side Story,tt3581652,"Adam Stockhausen, Rena Deangelo",
 2022,Costume Design,Cruella,tt3228774,Jenny Beavan,TRUE
-2022,Costume Design,Cyrano,tt10215044,Massimo Cantini Parrini,
+2022,Costume Design,Cyrano,tt12889404,Massimo Cantini Parrini,
 2022,Costume Design,Dune,tt1160419,"Robert Morgan, Jacqueline West",
-2022,Costume Design,The French Dispatch,tt8588092,Milena Canonero,
-2022,Costume Design,Nightmare Alley,tt7740420,Luis Sequeira,
-2022,Make-Up & Hair,The Eyes of Tammy Faye,tt13649950,"Linda Dowds, Stephanie Ingram, Justin Raleigh",TRUE
+2022,Costume Design,The French Dispatch,tt8847712,Milena Canonero,
+2022,Costume Design,Nightmare Alley,tt7740496,Luis Sequeira,
+2022,Make-Up & Hair,The Eyes of Tammy Faye,tt9115530,"Linda Dowds, Stephanie Ingram, Justin Raleigh",TRUE
 2022,Make-Up & Hair,Cruella,tt3228774,"Nadia Stacey, Naomi Donne",
-2022,Make-Up & Hair,Cyrano,tt10215044,"Alessandro Bertolazzi, Siân Miller",
+2022,Make-Up & Hair,Cyrano,tt12889404,"Alessandro Bertolazzi, Siân Miller",
 2022,Make-Up & Hair,Dune,tt1160419,"Love Larson, Donald Mowat",
 2022,Make-Up & Hair,House of Gucci,tt11214590,"Frederic Aspiras, Jane Carboni, Giuliano Mariana, Sarah Nicole Tanno",
 2022,Sound,Dune,tt1160419,"Mac Ruth, Mark Mangini, Doug Hemphill, Theo Green, Ron Bartlett",TRUE
-2022,Sound,Last Night in Soho,tt9639980,"Colin Nicolson, Julian Slater, Tim Cavagin, Dan Morgan",
+2022,Sound,Last Night in Soho,tt9639470,"Colin Nicolson, Julian Slater, Tim Cavagin, Dan Morgan",
 2022,Sound,No Time to Die,tt2382320,"James Harrison, Simon Hayes, Paul Massey, Oliver Tarney, Mark Taylor",
 2022,Sound,A Quiet Place Part II,tt8332922,"Erik Aadahl, Michael Barosky, Brandon Proctor, Ethan Van Der Ryn",
 2022,Sound,West Side Story,tt3581652,"Brian Chumney, Tod Maitland, Andy Nelson, Gary Rydstrom",
@@ -4275,375 +4274,375 @@ Year,Category,Film,FilmId,Nominees,Winner
 2022,Special Visual Effects,Ghostbusters: Afterlife,tt7069210,"Aharon Bourland, Sheena Duggal, Pier Lefebvre, Alessandro Ongaro",
 2022,Special Visual Effects,The Matrix Resurrections,tt10838180,"Tom Debenham, Hew J Evans, Dan Glass, J.D. Schwaim",
 2022,Special Visual Effects,No Time to Die,tt2382320,"Mark Bokowski, Chris Corbould, Joel Green, Charlie Noble",
-2022,Film Not in the English Language,Drive My Car,tt14358792,"Ryûsuke Hamaguchi, Teruhisa Yamamoto",TRUE
-2022,Film Not in the English Language,The Hand of God,tt15065906,"Paolo Sorrentino, Lorenzo Mieli",
-2022,Film Not in the English Language,Parallel Mothers,tt13613840,"Pedro Almodóvar, Agustín Almodóvar",
-2022,Film Not in the English Language,Petite Maman,tt12380814,Céline Sciamma,
-2022,Film Not in the English Language,The Worst Person in the World,tt10370615,"Joachim Trier, Thomas Robsahm",
-2022,Animated Film,Encanto,tt8946378,"Jared Bush, Byron Howard, Yvett Merino, Clarke Spencer",TRUE
+2022,Film Not in the English Language,Drive My Car,tt14039582,"Ryûsuke Hamaguchi, Teruhisa Yamamoto",TRUE
+2022,Film Not in the English Language,The Hand of God,tt12680684,"Paolo Sorrentino, Lorenzo Mieli",
+2022,Film Not in the English Language,Parallel Mothers,tt12618926,"Pedro Almodóvar, Agustín Almodóvar",
+2022,Film Not in the English Language,Petite Maman,tt13204490,Céline Sciamma,
+2022,Film Not in the English Language,The Worst Person in the World,tt10370710,"Joachim Trier, Thomas Robsahm",
+2022,Animated Film,Encanto,tt2953050,"Jared Bush, Byron Howard, Yvett Merino, Clarke Spencer",TRUE
 2022,Animated Film,Flee,tt11743610,"Jonas Poher Rasmussen, Monica Hellström",
 2022,Animated Film,Luca,tt12801262,"Enrico Casarosa, Andrea Warren",
 2022,Animated Film,The Mitchells vs. the Machines,tt7979580,"Mike Rianda, Phil Lord, Christopher Miller",
-2022,Documentary,Summer of Soul,tt10954962,"Ahmir 'Questlove' Thompson, David Dinerstein, Robert Fyvolent, Joseph Patel",TRUE
-2022,Documentary,Becoming Cousteau,tt13236694,"Liz Garbus, Dan Cogan",
-2022,Documentary,Cow,tt8960888,"Andrea Arnold, Kat Mansoor",
+2022,Documentary,Summer of Soul,tt7378922,"Ahmir 'Questlove' Thompson, David Dinerstein, Robert Fyvolent, Joseph Patel",TRUE
+2022,Documentary,Becoming Cousteau,tt10334438,"Liz Garbus, Dan Cogan",
+2022,Documentary,Cow,tt11548822,"Andrea Arnold, Kat Mansoor",
 2022,Documentary,Flee,tt11743610,"Jonas Poher Rasmussen, Monica Hellström",
-2022,Documentary,The Rescue,tt14477070,"Elizabeth Chai Vasarhelyi, Jimmy Chin, John Battsek, P.J. Van Sandwijk",
+2022,Documentary,The Rescue,tt9098872,"Elizabeth Chai Vasarhelyi, Jimmy Chin, John Battsek, P.J. Van Sandwijk",
 2022,Casting,West Side Story,tt3581652,Cindy Tolan,TRUE
-2022,Casting,Boiling Point,tt14146954,Carolyn McLeod,
+2022,Casting,Boiling Point,tt11127680,Carolyn McLeod,
 2022,Casting,Dune,tt1160419,Francine Maisler,
-2022,Casting,The Hand of God,tt15065906,"Massimo Appolloni, Annamaria Sambucco",
-2022,Casting,King Richard,tt11893374,"Rich Delia, Avy Kaufman",
-2022,British Short Film,Femme,tt13999028,"Sam H. Freeman, Ng Choon Ping, Sam Ritzenberg, Hayley Williams",TRUE
-2022,British Short Film,The Black Cop,tt13547888,Cherish Oteka,
-2022,British Short Film,The Palace,tt15215518,Jo Prichard,
-2022,British Short Film,Stuffed,tt13622756,"Theo Rhys, Joss Holden-Rea",
-2022,British Short Film,Three Meetings of the Extraordinary Committee,tt14620558,"Michael Woodward, Max Barron, Daniel Wheldon",
-2022,British Short Animation,Do Not Feed the Pigeons,tt14620526,Jordi Morera,TRUE
-2022,British Short Animation,Affairs of the Art,tt11924344,"Joanna Quinn, Les Mills",
-2022,British Short Animation,Night of the Living Dread,tt14622394,"Ida Melum, Danielle Goff, Laura Jayne Tunbridge, Hannah Kelso",
+2022,Casting,The Hand of God,tt12680684,"Massimo Appolloni, Annamaria Sambucco",
+2022,Casting,King Richard,tt9620288,"Rich Delia, Avy Kaufman",
+2022,British Short Film,Femme,tt13389096,"Sam H. Freeman, Ng Choon Ping, Sam Ritzenberg, Hayley Williams",TRUE
+2022,British Short Film,The Black Cop,tt15670622,Cherish Oteka,
+2022,British Short Film,The Palace,,Jo Prichard,
+2022,British Short Film,Stuffed,,"Theo Rhys, Joss Holden-Rea",
+2022,British Short Film,Three Meetings of the Extraordinary Committee,tt17031860,"Michael Woodward, Max Barron, Daniel Wheldon",
+2022,British Short Animation,Do Not Feed the Pigeons,tt13283710,Jordi Morera,TRUE
+2022,British Short Animation,Affairs of the Art,tt14293560,"Joanna Quinn, Les Mills",
+2022,British Short Animation,Night of the Living Dread,tt13575264,"Ida Melum, Danielle Goff, Laura Jayne Tunbridge, Hannah Kelso",
 2022,EE Rising Star,,,Lashana Lynch,TRUE
 2022,EE Rising Star,,,Ariana DeBose,
 2022,EE Rising Star,,,Harris Dickinson,
 2022,EE Rising Star,,,Millicent Simmonds,
 2022,EE Rising Star,,,Kodi Smit-McPhee,
-2023,Best Film,Oppenheimer,tt15398776,"Christopher Nolan, Charles Roven, Emma Thomas",TRUE
-2023,Best Film,Anatomy of a Fall,tt17009710,"Marie-Ange Luciani, David Thion",
-2023,Best Film,The Holdovers,tt14849194,Mark Johnson,
-2023,Best Film,Killers of the Flower Moon,tt5537002,"Dan Friedkin, Daniel Lupi, Martin Scorsese, Bradley Thomas",
-2023,Best Film,Poor Things,tt14230458,"Ed Guiney, Yorgos Lanthimos, Andrew Lowe, Emma Stone",
-2023,Best Director,Oppenheimer,tt15398776,Christopher Nolan,TRUE
-2023,Best Director,All of Us Strangers,tt21454134,Andrew Haigh,
-2023,Best Director,Anatomy of a Fall,tt17009710,Justine Triet,
-2023,Best Director,The Holdovers,tt14849194,Alexander Payne,
-2023,Best Director,Maestro,tt5535276,Bradley Cooper,
-2023,Best Director,The Zone of Interest,tt7160372,Jonathan Glazer,
-2023,Leading Actor,Oppenheimer,tt15398776,Cillian Murphy,TRUE
-2023,Leading Actor,Maestro,tt5535276,Bradley Cooper,
-2023,Leading Actor,Rustin,tt18333498,Colman Domingo,
-2023,Leading Actor,The Holdovers,tt14849194,Paul Giamatti,
-2023,Leading Actor,Saltburn,tt17351924,Barry Keoghan,
-2023,Leading Actor,Past Lives,tt21082228,Teo Yoo,
-2023,Leading Actress,Poor Things,tt14230458,Emma Stone,TRUE
-2023,Leading Actress,The Color Purple,tt1830884,Fantasia Barrino,
-2023,Leading Actress,Anatomy of a Fall,tt17009710,Sandra Hüller,
-2023,Leading Actress,Maestro,tt5535276,Carey Mulligan,
-2023,Leading Actress,Rye Lane,tt13024866,Vivian Oparah,
-2023,Leading Actress,Barbie,tt1517268,Margot Robbie,
-2023,Supporting Actor,Oppenheimer,tt15398776,Robert Downey Jr.,TRUE
-2023,Supporting Actor,Killers of the Flower Moon,tt5537002,Robert De Niro,
-2023,Supporting Actor,Saltburn,tt17351924,Jacob Elordi,
-2023,Supporting Actor,Barbie,tt1517268,Ryan Gosling,
-2023,Supporting Actor,All of Us Strangers,tt21454134,Paul Mescal,
-2023,Supporting Actor,The Holdovers,tt14849194,Dominic Sessa,
-2023,Supporting Actress,The Holdovers,tt14849194,Da'Vine Joy Randolph,TRUE
-2023,Supporting Actress,Oppenheimer,tt15398776,Emily Blunt,
-2023,Supporting Actress,The Color Purple,tt1830884,Danielle Brooks,
-2023,Supporting Actress,All of Us Strangers,tt21454134,Claire Foy,
-2023,Supporting Actress,The Zone of Interest,tt7160372,Sandra Hüller,
-2023,Supporting Actress,Saltburn,tt17351924,Rosamund Pike,
-2023,Outstanding British Film,The Zone of Interest,tt7160372,"Jonathan Glazer, James Wilson, Ewa Puszczyńska",TRUE
-2023,Outstanding British Film,All of Us Strangers,tt21454134,"Andrew Haigh, Graham Broadbent, Pete Czernin, Sarah Harvey",
-2023,Outstanding British Film,How to Have Sex,tt23060882,"Molly Manning Walker, Emily Leo, Ivana Mackinnon, Konstantinos Kontovrakis",
-2023,Outstanding British Film,Napoleon,tt13287846,"Ridley Scott, Mark Huffam, Kevin J. Walsh, David Scarpa",
-2023,Outstanding British Film,The Old Oak,tt25826088,"Ken Loach, Rebecca O'Brien, Paul Laverty",
-2023,Outstanding British Film,Poor Things,tt14230458,"Yorgos Lanthimos, Ed Guiney, Andrew Lowe, Emma Stone, Tony McNamara",
-2023,Outstanding British Film,Rye Lane,tt13024866,"Raine Allen-Miller, Yvonne Isimeme Ibazebo, Damian Jones, Nathan Bryon, Tom Melia",
-2023,Outstanding British Film,Saltburn,tt17351924,"Emerald Fennell, Josey McNamara, Margot Robbie",
-2023,Outstanding British Film,Scrapper,tt21220504,"Charlotte Regan, Theo Barrowclough",
-2023,Outstanding British Film,Wonka,tt6166392,"Paul King, Alexandra Derbyshire, David Heyman, Simon Farnaby",
-2023,Outstanding Debut (British),Earth Mama,tt22209848,"Savanah Leaf (Writer/Director/Producer), Shirley O'Connor (Producer), Medb Riordan (Producer)",TRUE
-2023,Outstanding Debut (British),Blue Bag Life,tt20437736,"Lisa Selby (Director), Rebecca Lloyd-Evans (Director/Producer), Alex Fry (Producer)",
-2023,Outstanding Debut (British),Bobi Wine: The People's President,tt16363540,Christopher Sharp (Director),
-2023,Outstanding Debut (British),How to Have Sex,tt23060882,Molly Manning Walker (Writer/Director),
-2023,Outstanding Debut (British),Is There Anybody Out There?,tt22178064,Ella Glendining (Director),
-2023,Adapted Screenplay,American Fiction,tt16400028,Cord Jefferson,TRUE
-2023,Adapted Screenplay,All of Us Strangers,tt21454134,Andrew Haigh,
-2023,Adapted Screenplay,Oppenheimer,tt15398776,Christopher Nolan,
-2023,Adapted Screenplay,Poor Things,tt14230458,Tony McNamara,
-2023,Adapted Screenplay,The Zone of Interest,tt7160372,Jonathan Glazer,
-2023,Original Screenplay,Anatomy of a Fall,tt17009710,"Justine Triet, Arthur Harari",TRUE
-2023,Original Screenplay,Barbie,tt1517268,"Greta Gerwig, Noah Baumbach",
-2023,Original Screenplay,The Holdovers,tt14849194,David Hemingson,
-2023,Original Screenplay,Maestro,tt5535276,"Bradley Cooper, Josh Singer",
-2023,Original Screenplay,Past Lives,tt21082228,Celine Song,
-2023,Cinematography,Oppenheimer,tt15398776,Hoyte Van Hoytema,TRUE
-2023,Cinematography,Killers of the Flower Moon,tt5537002,Rodrigo Prieto,
-2023,Cinematography,Maestro,tt5535276,Matthew Libatique,
-2023,Cinematography,Poor Things,tt14230458,Robbie Ryan,
-2023,Cinematography,The Zone of Interest,tt7160372,Łukasz Żal,
-2023,Editing,Oppenheimer,tt15398776,Jennifer Lame,TRUE
-2023,Editing,Anatomy of a Fall,tt17009710,Laurent Sénéchal,
-2023,Editing,Killers of the Flower Moon,tt5537002,Thelma Schoonmaker,
-2023,Editing,Poor Things,tt14230458,Yorgos Mavropsaridis,
-2023,Editing,The Zone of Interest,tt7160372,Paul Watts,
-2023,Original Score,Oppenheimer,tt15398776,Ludwig Göransson,TRUE
-2023,Original Score,Killers of the Flower Moon,tt5537002,Robbie Robertson,
-2023,Original Score,Poor Things,tt14230458,Jerskin Fendrix,
-2023,Original Score,Saltburn,tt17351924,Anthony Willis,
-2023,Original Score,Spider-Man: Across the Spider-Verse,tt9362722,Daniel Pemberton,
-2023,Production Design,Poor Things,tt14230458,"Shona Heath, James Price, Zsuzsa Mihalek",TRUE
-2023,Production Design,Barbie,tt1517268,"Sarah Greenwood, Katie Spencer",
-2023,Production Design,Killers of the Flower Moon,tt5537002,"Jack Fisk, Adam Willis",
-2023,Production Design,Oppenheimer,tt15398776,"Ruth De Jong, Claire Kaufman",
-2023,Production Design,The Zone of Interest,tt7160372,"Chris Oddy, Joanna Maria Kuś, Katarzyna Sikora",
-2023,Costume Design,Poor Things,tt14230458,Holly Waddington,TRUE
-2023,Costume Design,Barbie,tt1517268,Jacqueline Durran,
-2023,Costume Design,Killers of the Flower Moon,tt5537002,Jacqueline West,
-2023,Costume Design,Napoleon,tt13287846,"Dave Crossman, Janty Yates",
-2023,Costume Design,Oppenheimer,tt15398776,Ellen Mirojnick,
-2023,Make-Up & Hair,Poor Things,tt14230458,"Nadia Stacey, Mark Coulier, Josh Weston",TRUE
-2023,Make-Up & Hair,Killers of the Flower Moon,tt5537002,"Kay Georgiou, Thomas Nellen",
-2023,Make-Up & Hair,Maestro,tt5535276,"Sian Grigg, Kay Georgiou, Kazu Hiro, Lori McCoy-Bell",
-2023,Make-Up & Hair,Napoleon,tt13287846,"Jana Carboni, Francesco Pegoretti, Satinder Chumber, Julia Vernon",
-2023,Make-Up & Hair,Oppenheimer,tt15398776,"Luisa Abel, Jaime Leigh McIntosh, Jason Hamer, Ahou Mofid",
-2023,Sound,The Zone of Interest,tt7160372,"Johnnie Burn, Tarn Willers",TRUE
-2023,Sound,Ferrari,tt3758542,"Angelo Bonanni, Tony Lamberti, Andy Nelson, Lee Orloff, Bernard Weiser",
-2023,Sound,Maestro,tt5535276,"Richard King, Steve Morrow, Tom Ozanich, Jason Ruder, Dean Zupancic",
-2023,Sound,Mission: Impossible – Dead Reckoning Part One,tt9603212,"Chris Burdon, James H. Mather, Chris Munro, Mark Taylor",
-2023,Sound,Oppenheimer,tt15398776,"Willie Burton, Richard King, Kevin O'Connell, Gary A. Rizzo",
-2023,Special Visual Effects,Poor Things,tt14230458,Simon Hughes,TRUE
-2023,Special Visual Effects,The Creator,tt11858890,"Jonathan Bullock, Charmaine Chan, Ian Comley, Jay Cooper",
-2023,Special Visual Effects,Guardians of the Galaxy Vol. 3,tt6791350,"Theo Bialek, Stephane Ceretti, Alexis Wajsbrot, Guy Williams",
-2023,Special Visual Effects,Mission: Impossible – Dead Reckoning Part One,tt9603212,"Neil Corbould, Simone Coco, Jeff Sutherland, Alex Wuttke",
-2023,Special Visual Effects,Napoleon,tt13287846,"Henry Badgett, Neil Corbould, Charley Henley, Luc-Ewen Martin-Fenouillet",
-2023,Film Not in the English Language,The Zone of Interest,tt7160372,Jonathan Glazer,TRUE
-2023,Film Not in the English Language,20 Days in Mariupol,tt27007340,"Mstyslav Chernov, Raney Aronson Rath",
-2023,Film Not in the English Language,Anatomy of a Fall,tt17009710,"Justine Triet, Marie-Ange Luciani, David Thion",
-2023,Film Not in the English Language,Past Lives,tt21082228,"Celine Song, David Hinojosa, Pamela Koffler, Christine Vachon",
-2023,Film Not in the English Language,Society of the Snow,tt16277242,"J.A. Bayona, Belén Atienza",
-2023,Animated Film,The Boy and the Heron,tt6587046,"Hayao Miyazaki, Toshio Suzuki",TRUE
-2023,Animated Film,Chicken Run: Dawn of the Nugget,tt8110302,"Sam Fell, Leyla Hobart, Steve Pegram",
-2023,Animated Film,Elemental,tt15789038,"Peter Sohn, Denise Ream",
-2023,Animated Film,Spider-Man: Across the Spider-Verse,tt9362722,"Joaquim Dos Santos, Kemp Powers, Justin K. Thompson, Avi Arad, Phil Lord, Christopher Miller, Amy Pascal, Christina Steinberg",
-2023,Documentary,20 Days in Mariupol,tt27007340,"Mstyslav Chernov, Raney Aronson Rath",TRUE
-2023,Documentary,American Symphony,tt20873180,"Matthew Heineman, Lauren Domino, Joedan Okun",
-2023,Documentary,Beyond Utopia,tt21451704,"Madeleine Gavin, Rachel Cohen, Jana Edelbaum",
-2023,Documentary,Still: A Michael J. Fox Movie,tt18269128,"Davis Guggenheim, Jonathan King, Annetta Marion",
-2023,Documentary,Wham!,tt21807560,Chris Smith,
-2023,Casting,The Holdovers,tt14849194,Susan Shopmaker,TRUE
-2023,Casting,All of Us Strangers,tt21454134,Kahleen Crawford,
-2023,Casting,Anatomy of a Fall,tt17009710,Cynthia Arra,
-2023,Casting,How to Have Sex,tt23060882,Isabella Odoffin,
-2023,Casting,Killers of the Flower Moon,tt5537002,"Ellen Lewis, Rene Haynes",
-2023,British Short Film,Jellyfish and Lobster,tt23044820,"Yasmin Afifi, Elizabeth Rufai",TRUE
-2023,British Short Film,Festival of Slaps,tt23044692,"Abdou Cissé, Cheri Darbon, George Telfer",
-2023,British Short Film,Gorka,tt24062076,"Joe Weiland, Alex Jefferson",
-2023,British Short Film,Such a Lovely Day,tt22847048,"Simon Woods, Polly Stokes, Emma Norton, Kate Phibbs",
-2023,British Short Film,Yellow,tt22961754,"Elham Ehsas, Dina Mousawi, Azeem Bhati, Yiannis Manolopoulos",
-2023,British Short Animation,Crab Day,tt22963344,"Ross Stringer, Bartosz Stanislawek, Aleksandra Sykulak",TRUE
-2023,British Short Animation,Visible Mending,tt18618028,"Samantha Moore, Tilley Bancroft",
-2023,British Short Animation,Wild Summon,tt19651186,"Karni Arieli, Saul Freed, Jay Woolley",
-2023,EE Rising Star,,,Mia McKenna-Bruce,TRUE
-2023,EE Rising Star,,,Phoebe Dynevor,
-2023,EE Rising Star,,,Ayo Edebiri,
-2023,EE Rising Star,,,Jacob Elordi,
-2023,EE Rising Star,,,Sophie Wilde,
-2024,Best Film,All Quiet on the Western Front,tt12361974,Malte Grunert,TRUE
-2024,Best Film,The Banshees of Inisherin,tt11813216,"Graham Broadbent, Pete Czernin, Martin McDonagh",
-2024,Best Film,Elvis,tt3704428,"Gail Berman, Baz Luhrmann, Catherine Martin, Patrick McCormick, Schuyler Weiss",
-2024,Best Film,Everything Everywhere All at Once,tt6710474,"Daniel Kwan, Daniel Scheinert, Jonathan Wang",
-2024,Best Film,Tár,tt14444726,"Todd Field, Scott Lambert, Alexandra Milchan",
-2024,Best Director,All Quiet on the Western Front,tt12361974,Edward Berger,TRUE
-2024,Best Director,The Banshees of Inisherin,tt11813216,Martin McDonagh,
-2024,Best Director,Decision to Leave,tt18073174,Park Chan-Wook,
-2024,Best Director,Everything Everywhere All at Once,tt6710474,"Daniel Kwan, Daniel Scheinert",
-2024,Best Director,Tár,tt14444726,Todd Field,
-2024,Best Director,The Woman King,tt8093700,Gina Prince-Bythewood,
-2024,Leading Actor,Elvis,tt3704428,Austin Butler,TRUE
-2024,Leading Actor,The Banshees of Inisherin,tt11813216,Colin Farrell,
-2024,Leading Actor,The Whale,tt11813216,Brendan Fraser,
-2024,Leading Actor,Good Luck to You Leo Grande,tt10817244,Daryl McCormack,
-2024,Leading Actor,Aftersun,tt19816492,Paul Mescal,
-2024,Leading Actor,Living,tt15687440,Bill Nighy,
-2024,Leading Actress,Tár,tt14444726,Cate Blanchett,TRUE
-2024,Leading Actress,The Woman King,tt8093700,Viola Davis,
-2024,Leading Actress,Till,tt5971474,Danielle Deadwyler,
-2024,Leading Actress,Blonde,tt7980086,Ana De Armas,
-2024,Leading Actress,Good Luck to You Leo Grande,tt10817244,Emma Thompson,
-2024,Leading Actress,Everything Everywhere All at Once,tt6710474,Michelle Yeoh,
-2024,Supporting Actor,The Banshees of Inisherin,tt11813216,Barry Keoghan,TRUE
-2024,Supporting Actor,The Banshees of Inisherin,tt11813216,Brendan Gleeson,
-2024,Supporting Actor,Everything Everywhere All at Once,tt6710474,Ke Huy Quan,
-2024,Supporting Actor,The Good Nurse,tt11234362,Eddie Redmayne,
-2024,Supporting Actor,All Quiet on the Western Front,tt12361974,Albrecht Schuch,
-2024,Supporting Actor,Empire of Light,tt18177385,Micheal Ward,
-2024,Supporting Actress,The Banshees of Inisherin,tt11813216,Kerry Condon,TRUE
-2024,Supporting Actress,Black Panther: Wakanda Forever,tt9114286,Angela Bassett,
-2024,Supporting Actress,The Whale,tt13833688,Hong Chau,
-2024,Supporting Actress,Triangle of Sadness,tt7322224,Dolly De Leon,
-2024,Supporting Actress,Everything Everywhere All at Once,tt6710474,Jamie Lee Curtis,
-2024,Supporting Actress,She Said,tt14826974,Carey Mulligan,
-2024,Outstanding British Film,The Banshees of Inisherin,tt11813216,"Martin McDonagh, Graham Broadbent, Pete Czernin",TRUE
-2024,Outstanding British Film,Aftersun,tt19816492,"Charlotte Wells, Amy Jackson, Tristan Goligher",
-2024,Outstanding British Film,Brian and Charles,tt11769962,"Jim Archer, Rupert Majendie, David Earl, Chris Hayward",
-2024,Outstanding British Film,Empire of Light,tt18177385,"Sam Mendes, Pippa Harris",
-2024,Outstanding British Film,Good Luck to You Leo Grande,tt10817244,"Sophie Hyde, Debbie Gray, Adrian Politowski, Katy Brand",
-2024,Outstanding British Film,Living,tt15687440,"Oliver Hermanus, Elizabeth Karlsen, Stephen Woolley, Kazuo Ishiguro",
-2024,Outstanding British Film,Roald Dahl's Matilda the Musical,tt14458050,"Matthew Warchus, Tim Bevan, Eric Fellner, Jon Finn, Luke Kelly, Dennis Kelly",
-2024,Outstanding British Film,See How They Run,tt14423964,"Tom George, Gina Carter, Damian Jones, Mark Chappell",
-2024,Outstanding British Film,The Swimmers,tt17289892,"Sally El Hosaini, Jack Thorne",
-2024,Outstanding British Film,The Wonder,tt13751788,"Sebastián Lelio, Ed Guiney, Juliette Howell, Andrew Lowe, Tessa Ross, Alice Birch, Emma Donoghue",
-2024,Outstanding Debut (British),Aftersun,tt19816492,Charlotte Wells (Writer/Director),TRUE
-2024,Outstanding Debut (British),Blue Jean,tt20235802,"Georgia Oakley (Writer/Director), Hélène Sifre (Producer)",
-2024,Outstanding Debut (British),Electric Malady,tt16191624,Marie Lidén (Director),
-2024,Outstanding Debut (British),Good Luck to You Leo Grande,tt10817244,Katy Brand (Writer),
-2024,Outstanding Debut (British),Rebellion,tt22225572,Maia Kenworthy (Director),
-2024,Adapted Screenplay,All Quiet on the Western Front,tt12361974,"Edward Berger, Lesley Paterson, Ian Stokell",TRUE
-2024,Adapted Screenplay,Living,tt15687440,Kazuo Ishiguro,
-2024,Adapted Screenplay,The Quiet Girl,tt13655128,Colm Bairéad,
-2024,Adapted Screenplay,She Said,tt14826974,Rebecca Lenkiewicz,
-2024,Adapted Screenplay,The Whale,tt13833688,Samuel D. Hunter,
-2024,Original Screenplay,The Banshees of Inisherin,tt11813216,Martin McDonagh,TRUE
-2024,Original Screenplay,Everything Everywhere All at Once,tt6710474,"Daniel Kwan, Daniel Scheinert",
-2024,Original Screenplay,The Fabelmans,tt14208870,"Tony Kushner, Steven Spielberg",
-2024,Original Screenplay,Tár,tt14444726,Todd Field,
-2024,Original Screenplay,Triangle of Sadness,tt7322224,Ruben Östlund,
-2024,Cinematography,All Quiet on the Western Front,tt12361974,James Friend,TRUE
-2024,Cinematography,The Batman,tt1877830,Greig Fraser,
-2024,Cinematography,Elvis,tt3704428,Mandy Walker,
-2024,Cinematography,Empire of Light,tt18177385,Roger Deakins,
-2024,Cinematography,Top Gun: Maverick,tt1745960,Claudio Miranda,
-2024,Editing,Everything Everywhere All at Once,tt6710474,Paul Rogers,TRUE
-2024,Editing,All Quiet on the Western Front,tt12361974,Sven Budelmann,
-2024,Editing,The Banshees of Inisherin,tt11813216,Mikkel E. G. Nielsen,
-2024,Editing,Elvis,tt3704428,"Jonathan Redmond, Matt Villa",
-2024,Editing,Top Gun: Maverick,tt1745960,Eddie Hamilton,
-2024,Original Score,All Quiet on the Western Front,tt12361974,Volker Bertelmann,TRUE
-2024,Original Score,Babylon,tt10640346,Justin Hurwitz,
-2024,Original Score,The Banshees of Inisherin,tt11813216,Carter Burwell,
-2024,Original Score,Everything Everywhere All at Once,tt6710474,Son Lux,
-2024,Original Score,Guillermo Del Toro's Pinocchio,tt3864046,Alexandre Desplat,
-2024,Production Design,Babylon,tt10640346,"Florencia Martin, Anthony Carlino",TRUE
-2024,Production Design,All Quiet on the Western Front,tt12361974,"Christian M. Goldbreck, Ernestine Hipper",
-2024,Production Design,The Batman,tt1877830,"James Chinlund, Lee Sandales",
-2024,Production Design,Elvis,tt3704428,"Catherine Martin, Karen Murphy, Bev Dunn",
-2024,Production Design,Guillermo Del Toro's Pinocchio,tt3864046,"Curt Enderle, Guy Davis",
-2024,Costume Design,Elvis,tt3704428,Catherine Martin,TRUE
-2024,Costume Design,All Quiet on the Western Front,tt12361974,Lisy Christl,
-2024,Costume Design,Amsterdam,tt10038462,"J.R. Hawbaker, Albert Wolsky",
-2024,Costume Design,Babylon,tt10640346,Mary Zophres,
-2024,Costume Design,Mrs. Harris Goes to Paris,tt8683420,Jenny Beavan,
-2024,Make-Up & Hair,Elvis,tt3704428,"Jason Baird, Mark Coulier, Louise Coulston, Shane Thomas",TRUE
-2024,Make-Up & Hair,All Quiet on the Western Front,tt12361974,Heike Merker,
-2024,Make-Up & Hair,The Batman,tt1877830,"Naomi Donne, Mike Marino, Zoe Tahir",
-2024,Make-Up & Hair,Roald Dahl's Matilda the Musical,tt14458050,"Naomi Donne, Barrie Gower, Sharon Martin",
-2024,Make-Up & Hair,The Whale,tt13833688,"Anne Marie Bradley, Judy Chin, Adrien Morot",
-2024,Sound,All Quiet on the Western Front,tt12361974,"Lars Ginzsel, Frank Kruse, Viktor Prášil, Markus Stemler",TRUE
-2024,Sound,Avatar: The Way of Water,tt1630029,"Christopher Boyes, Michael Hedges, Julian Howarth, Gary Summers, Gwendolyn Yates Whittle",
-2024,Sound,Elvis,tt3704428,"Michael Keller, David Lee, Andy Nelson, Wayne Pashley",
-2024,Sound,Tár,tt14444726,"Deb Adair, Stephen Griffiths, Andy Shelley, Steve Single, Roland Winke",
-2024,Sound,Top Gun: Maverick,tt1745960,"Chris Burdon, James H. Mather, Al Nelson, Mark Taylor, Mark Weingarten",
-2024,Special Visual Effects,Avatar: The Way of Water,tt1630029,"Richard Baneham, Daniel Barrett, Joe Letteri, Eric Saindon",TRUE
-2024,Special Visual Effects,All Quiet on the Western Front,tt12361974,"Markus Frank, Kamil Jafar, Viktor Müller, Frank Petzold",
-2024,Special Visual Effects,The Batman,tt1877830,"Russell Earl, Dan Lemmon, Anders Langlands, Dominic Tuohy",
-2024,Special Visual Effects,Everything Everywhere All at Once,tt6710474,"Benjamin Brewer, Ethan Feldbau, Jonathan Kombrinck, Zak Stoltz",
-2024,Special Visual Effects,Top Gun: Maverick,tt1745960,"Seth Hill, Scott R. Fisher, Bryan Litson, Ryan Tudhope",
-2024,Film Not in the English Language,All Quiet on the Western Front,tt12361974,"Edward Berger, Malte Grunert",TRUE
-2024,Film Not in the English Language,Argentina 1985,tt21315020,"Santiago Mitre, Axel Kuschevatzky",
-2024,Film Not in the English Language,Corsage,tt15310016,Marie Kreutzer,
-2024,Film Not in the English Language,Decision to Leave,tt18073174,"Park Chan-wook, Ko Dae-seok",
-2024,Film Not in the English Language,The Quiet Girl,tt13655128,"Colm Bairéad, Cleona Ní Chrualaoí",
-2024,Animated Film,Guillermo Del Toro's Pinocchio,tt3864046,"Guillermo Del Toro, Mark Gustafson, Gary Ungar, Alex Bulkley",TRUE
-2024,Animated Film,Marcel the Shell with Shoes On,tt7265930,"Dean Fleischer Camp, Andrew Goldman, Elisabeth Holm, Caroline Kaplan, Paul Mezey",
-2024,Animated Film,Puss in Boots: The Last Wish,tt3915174,"Joel Crawford, Mark Swift",
-2024,Animated Film,Turning Red,tt8097030,"Domee Shi, Lindsey Collins",
-2024,Documentary,Navalny,tt16150456,"Daniel Roher, Diane Becker, Shane Boris, Melanie Miller, Odessa Rae",TRUE
-2024,Documentary,All That Breathes,tt20512698,"Shaunak Sen, Teddy Leifer, Aman Mann",
-2024,Documentary,All the Beauty and the Bloodshed,tt22241444,"Laura Poitras, Howard Gertler, Nan Goldin, Yoni Golijov, John Lyons",
-2024,Documentary,Fire of Love,tt16378512,"Sara Dosa, Shane Boris, Ina Fichman",
-2024,Documentary,Moonage Daydream,tt9872880,Brett Morgan,
-2024,Casting,Elvis,tt3704428,"Nikki Barrett, Denise Chamian",TRUE
-2024,Casting,Aftersun,tt19816492,Lucy Pardee,
-2024,Casting,All Quiet on the Western Front,tt12361974,Simone Bär,
-2024,Casting,Everything Everywhere All at Once,tt6710474,Sarah Halley Finn,
-2024,Casting,Triangle of Sadness,tt7322224,Pauline Hansson,
-2024,British Short Film,An Irish Goodbye,tt21265394,"Tom Berkeley, Ross White",TRUE
-2024,British Short Film,The Ballad of Olive Morris,tt21226622,Alex Kayode-Kay,
-2024,British Short Film,Bazigaga Jo,tt22097614,"Ingabire Moys, Stephanie Charmail",
-2024,British Short Film,Bus Girl,tt22053456,"Jessica Henwick, Louise Palmkvist Hansen",
-2024,British Short Film,A Drifting Up,tt20659952,Jacob Lee,
-2024,British Short Animation,The Boy the Mole the Fox and the Horse,tt14641592,"Peter Baynton, Charlie Mackesy, Cara Speller, Hannah Minghella",TRUE
-2024,British Short Animation,Middle Watch,tt23004406,"John Stevenson, Aiesha Penwarden, Giles Healy",
-2024,British Short Animation,Your Mountain Is Waiting,tt19979498,"Hannah Jacobs, Zoe Muslim, Harriet Gillian",
-2024,EE Rising Star,,,Emma Mackey,TRUE
-2024,EE Rising Star,,,Aimee Lou Wood,
-2024,EE Rising Star,,,Daryl McCormack,
-2024,EE Rising Star,,,Naomi Ackie,
-2024,EE Rising Star,,,Sheila Atim,
+2023,Best Film,All Quiet on the Western Front,tt12361974,Malte Grunert,TRUE
+2023,Best Film,The Banshees of Inisherin,tt11813216,"Graham Broadbent, Pete Czernin, Martin McDonagh",
+2023,Best Film,Elvis,tt3704428,"Gail Berman, Baz Luhrmann, Catherine Martin, Patrick McCormick, Schuyler Weiss",
+2023,Best Film,Everything Everywhere All at Once,tt6710474,"Daniel Kwan, Daniel Scheinert, Jonathan Wang",
+2023,Best Film,Tár,tt14444726,"Todd Field, Scott Lambert, Alexandra Milchan",
+2023,Best Director,All Quiet on the Western Front,tt12361974,Edward Berger,TRUE
+2023,Best Director,The Banshees of Inisherin,tt11813216,Martin McDonagh,
+2023,Best Director,Decision to Leave,tt12477480,Park Chan-Wook,
+2023,Best Director,Everything Everywhere All at Once,tt6710474,"Daniel Kwan, Daniel Scheinert",
+2023,Best Director,Tár,tt14444726,Todd Field,
+2023,Best Director,The Woman King,tt8093700,Gina Prince-Bythewood,
+2023,Leading Actor,Elvis,tt3704428,Austin Butler,TRUE
+2023,Leading Actor,The Banshees of Inisherin,tt11813216,Colin Farrell,
+2023,Leading Actor,The Whale,tt13833688,Brendan Fraser,
+2023,Leading Actor,Good Luck to You Leo Grande,tt13352968,Daryl McCormack,
+2023,Leading Actor,Aftersun,tt19770238,Paul Mescal,
+2023,Leading Actor,Living,tt9051908,Bill Nighy,
+2023,Leading Actress,Tár,tt14444726,Cate Blanchett,TRUE
+2023,Leading Actress,The Woman King,tt8093700,Viola Davis,
+2023,Leading Actress,Till,tt5971474,Danielle Deadwyler,
+2023,Leading Actress,Blonde,tt1655389,Ana De Armas,
+2023,Leading Actress,Good Luck to You Leo Grande,tt13352968,Emma Thompson,
+2023,Leading Actress,Everything Everywhere All at Once,tt6710474,Michelle Yeoh,
+2023,Supporting Actor,The Banshees of Inisherin,tt11813216,Barry Keoghan,TRUE
+2023,Supporting Actor,The Banshees of Inisherin,tt11813216,Brendan Gleeson,
+2023,Supporting Actor,Everything Everywhere All at Once,tt6710474,Ke Huy Quan,
+2023,Supporting Actor,The Good Nurse,tt4273800,Eddie Redmayne,
+2023,Supporting Actor,All Quiet on the Western Front,tt12361974,Albrecht Schuch,
+2023,Supporting Actor,Empire of Light,tt14402146,Micheal Ward,
+2023,Supporting Actress,The Banshees of Inisherin,tt11813216,Kerry Condon,TRUE
+2023,Supporting Actress,Black Panther: Wakanda Forever,tt9114286,Angela Bassett,
+2023,Supporting Actress,The Whale,tt13833688,Hong Chau,
+2023,Supporting Actress,Triangle of Sadness,tt7322224,Dolly De Leon,
+2023,Supporting Actress,Everything Everywhere All at Once,tt6710474,Jamie Lee Curtis,
+2023,Supporting Actress,She Said,tt11198810,Carey Mulligan,
+2023,Outstanding British Film,The Banshees of Inisherin,tt11813216,"Martin McDonagh, Graham Broadbent, Pete Czernin",TRUE
+2023,Outstanding British Film,Aftersun,tt19770238,"Charlotte Wells, Amy Jackson, Tristan Goligher",
+2023,Outstanding British Film,Brian and Charles,tt13270424,"Jim Archer, Rupert Majendie, David Earl, Chris Hayward",
+2023,Outstanding British Film,Empire of Light,tt14402146,"Sam Mendes, Pippa Harris",
+2023,Outstanding British Film,Good Luck to You Leo Grande,tt13352968,"Sophie Hyde, Debbie Gray, Adrian Politowski, Katy Brand",
+2023,Outstanding British Film,Living,tt9051908,"Oliver Hermanus, Elizabeth Karlsen, Stephen Woolley, Kazuo Ishiguro",
+2023,Outstanding British Film,Roald Dahl's Matilda the Musical,tt3447590,"Matthew Warchus, Tim Bevan, Eric Fellner, Jon Finn, Luke Kelly, Dennis Kelly",
+2023,Outstanding British Film,See How They Run,tt13640696,"Tom George, Gina Carter, Damian Jones, Mark Chappell",
+2023,Outstanding British Film,The Swimmers,tt8745676,"Sally El Hosaini, Jack Thorne",
+2023,Outstanding British Film,The Wonder,tt9288822,"Sebastián Lelio, Ed Guiney, Juliette Howell, Andrew Lowe, Tessa Ross, Alice Birch, Emma Donoghue",
+2023,Outstanding Debut (British),Aftersun,tt19770238,Charlotte Wells,TRUE
+2023,Outstanding Debut (British),Blue Jean,tt8649344,"Georgia Oakley, Hélène Sifre",
+2023,Outstanding Debut (British),Electric Malady,tt21046366,Marie Lidén,
+2023,Outstanding Debut (British),Good Luck to You Leo Grande,tt13352968,Katy Brand,
+2023,Outstanding Debut (British),Rebellion,tt12307006,Maia Kenworthy,
+2023,Adapted Screenplay,All Quiet on the Western Front,tt12361974,"Edward Berger, Lesley Paterson, Ian Stokell",TRUE
+2023,Adapted Screenplay,Living,tt9051908,Kazuo Ishiguro,
+2023,Adapted Screenplay,The Quiet Girl,tt15109082,Colm Bairéad,
+2023,Adapted Screenplay,She Said,tt11198810,Rebecca Lenkiewicz,
+2023,Adapted Screenplay,The Whale,tt13833688,Samuel D. Hunter,
+2023,Original Screenplay,The Banshees of Inisherin,tt11813216,Martin McDonagh,TRUE
+2023,Original Screenplay,Everything Everywhere All at Once,tt6710474,"Daniel Kwan, Daniel Scheinert",
+2023,Original Screenplay,The Fabelmans,tt14208870,"Tony Kushner, Steven Spielberg",
+2023,Original Screenplay,Tár,tt14444726,Todd Field,
+2023,Original Screenplay,Triangle of Sadness,tt7322224,Ruben Östlund,
+2023,Cinematography,All Quiet on the Western Front,tt12361974,James Friend,TRUE
+2023,Cinematography,The Batman,tt1877830,Greig Fraser,
+2023,Cinematography,Elvis,tt3704428,Mandy Walker,
+2023,Cinematography,Empire of Light,tt14402146,Roger Deakins,
+2023,Cinematography,Top Gun: Maverick,tt1745960,Claudio Miranda,
+2023,Editing,Everything Everywhere All at Once,tt6710474,Paul Rogers,TRUE
+2023,Editing,All Quiet on the Western Front,tt12361974,Sven Budelmann,
+2023,Editing,The Banshees of Inisherin,tt11813216,Mikkel E. G. Nielsen,
+2023,Editing,Elvis,tt3704428,"Jonathan Redmond, Matt Villa",
+2023,Editing,Top Gun: Maverick,tt1745960,Eddie Hamilton,
+2023,Original Score,All Quiet on the Western Front,tt12361974,Volker Bertelmann,TRUE
+2023,Original Score,Babylon,tt10640346,Justin Hurwitz,
+2023,Original Score,The Banshees of Inisherin,tt11813216,Carter Burwell,
+2023,Original Score,Everything Everywhere All at Once,tt6710474,Son Lux,
+2023,Original Score,Guillermo Del Toro's Pinocchio,tt1488589,Alexandre Desplat,
+2023,Production Design,Babylon,tt10640346,"Florencia Martin, Anthony Carlino",TRUE
+2023,Production Design,All Quiet on the Western Front,tt12361974,"Christian M. Goldbreck, Ernestine Hipper",
+2023,Production Design,The Batman,tt1877830,"James Chinlund, Lee Sandales",
+2023,Production Design,Elvis,tt3704428,"Catherine Martin, Karen Murphy, Bev Dunn",
+2023,Production Design,Guillermo Del Toro's Pinocchio,tt1488589,"Curt Enderle, Guy Davis",
+2023,Costume Design,Elvis,tt3704428,Catherine Martin,TRUE
+2023,Costume Design,All Quiet on the Western Front,tt12361974,Lisy Christl,
+2023,Costume Design,Amsterdam,tt10304142,"J.R. Hawbaker, Albert Wolsky",
+2023,Costume Design,Babylon,tt10640346,Mary Zophres,
+2023,Costume Design,Mrs. Harris Goes to Paris,tt5151570,Jenny Beavan,
+2023,Make-Up & Hair,Elvis,tt3704428,"Jason Baird, Mark Coulier, Louise Coulston, Shane Thomas",TRUE
+2023,Make-Up & Hair,All Quiet on the Western Front,tt12361974,Heike Merker,
+2023,Make-Up & Hair,The Batman,tt1877830,"Naomi Donne, Mike Marino, Zoe Tahir",
+2023,Make-Up & Hair,Roald Dahl's Matilda the Musical,tt3447590,"Naomi Donne, Barrie Gower, Sharon Martin",
+2023,Make-Up & Hair,The Whale,tt13833688,"Anne Marie Bradley, Judy Chin, Adrien Morot",
+2023,Sound,All Quiet on the Western Front,tt12361974,"Lars Ginzsel, Frank Kruse, Viktor Prášil, Markus Stemler",TRUE
+2023,Sound,Avatar: The Way of Water,tt1630029,"Christopher Boyes, Michael Hedges, Julian Howarth, Gary Summers, Gwendolyn Yates Whittle",
+2023,Sound,Elvis,tt3704428,"Michael Keller, David Lee, Andy Nelson, Wayne Pashley",
+2023,Sound,Tár,tt14444726,"Deb Adair, Stephen Griffiths, Andy Shelley, Steve Single, Roland Winke",
+2023,Sound,Top Gun: Maverick,tt1745960,"Chris Burdon, James H. Mather, Al Nelson, Mark Taylor, Mark Weingarten",
+2023,Special Visual Effects,Avatar: The Way of Water,tt1630029,"Richard Baneham, Daniel Barrett, Joe Letteri, Eric Saindon",TRUE
+2023,Special Visual Effects,All Quiet on the Western Front,tt12361974,"Markus Frank, Kamil Jafar, Viktor Müller, Frank Petzold",
+2023,Special Visual Effects,The Batman,tt1877830,"Russell Earl, Dan Lemmon, Anders Langlands, Dominic Tuohy",
+2023,Special Visual Effects,Everything Everywhere All at Once,tt6710474,"Benjamin Brewer, Ethan Feldbau, Jonathan Kombrinck, Zak Stoltz",
+2023,Special Visual Effects,Top Gun: Maverick,tt1745960,"Seth Hill, Scott R. Fisher, Bryan Litson, Ryan Tudhope",
+2023,Film Not in the English Language,All Quiet on the Western Front,tt12361974,"Edward Berger, Malte Grunert",TRUE
+2023,Film Not in the English Language,Argentina 1985,tt15301048,"Santiago Mitre, Axel Kuschevatzky",
+2023,Film Not in the English Language,Corsage,tt11992694,Marie Kreutzer,
+2023,Film Not in the English Language,Decision to Leave,tt12477480,"Park Chan-wook, Ko Dae-seok",
+2023,Film Not in the English Language,The Quiet Girl,tt15109082,"Colm Bairéad, Cleona Ní Chrualaoí",
+2023,Animated Film,Guillermo Del Toro's Pinocchio,tt1488589,"Guillermo Del Toro, Mark Gustafson, Gary Ungar, Alex Bulkley",TRUE
+2023,Animated Film,Marcel the Shell with Shoes On,tt15339456,"Dean Fleischer Camp, Andrew Goldman, Elisabeth Holm, Caroline Kaplan, Paul Mezey",
+2023,Animated Film,Puss in Boots: The Last Wish,tt3915174,"Joel Crawford, Mark Swift",
+2023,Animated Film,Turning Red,tt8097030,"Domee Shi, Lindsey Collins",
+2023,Documentary,Navalny,tt17041964,"Daniel Roher, Diane Becker, Shane Boris, Melanie Miller, Odessa Rae",TRUE
+2023,Documentary,All That Breathes,tt16377862,"Shaunak Sen, Teddy Leifer, Aman Mann",
+2023,Documentary,All the Beauty and the Bloodshed,tt21374850,"Laura Poitras, Howard Gertler, Nan Goldin, Yoni Golijov, John Lyons",
+2023,Documentary,Fire of Love,tt16227014,"Sara Dosa, Shane Boris, Ina Fichman",
+2023,Documentary,Moonage Daydream,tt9883832,Brett Morgan,
+2023,Casting,Elvis,tt3704428,"Nikki Barrett, Denise Chamian",TRUE
+2023,Casting,Aftersun,tt19770238,Lucy Pardee,
+2023,Casting,All Quiet on the Western Front,tt12361974,Simone Bär,
+2023,Casting,Everything Everywhere All at Once,tt6710474,Sarah Halley Finn,
+2023,Casting,Triangle of Sadness,tt7322224,Pauline Hansson,
+2023,British Short Film,An Irish Goodbye,tt14625872,"Tom Berkeley, Ross White",TRUE
+2023,British Short Film,The Ballad of Olive Morris,tt16971076,Alex Kayode-Kay,
+2023,British Short Film,Bazigaga Jo,tt16247282,"Ingabire Moys, Stephanie Charmail",
+2023,British Short Film,Bus Girl,tt15301300,"Jessica Henwick, Louise Palmkvist Hansen",
+2023,British Short Film,A Drifting Up,tt26253864,Jacob Lee,
+2023,British Short Animation,The Boy the Mole the Fox and the Horse,tt22667880,"Peter Baynton, Charlie Mackesy, Cara Speller, Hannah Minghella",TRUE
+2023,British Short Animation,Middle Watch,tt18396060,"John Stevenson, Aiesha Penwarden, Giles Healy",
+2023,British Short Animation,Your Mountain Is Waiting,tt26253768,"Hannah Jacobs, Zoe Muslim, Harriet Gillian",
+2023,EE Rising Star,,,Emma Mackey,TRUE
+2023,EE Rising Star,,,Aimee Lou Wood,
+2023,EE Rising Star,,,Daryl McCormack,
+2023,EE Rising Star,,,Naomi Ackie,
+2023,EE Rising Star,,,Sheila Atim,
+2024,Best Film,Oppenheimer,tt15398776,"Christopher Nolan, Charles Roven, Emma Thomas",TRUE
+2024,Best Film,Anatomy of a Fall,tt17009710,"Marie-Ange Luciani, David Thion",
+2024,Best Film,The Holdovers,tt14849194,Mark Johnson,
+2024,Best Film,Killers of the Flower Moon,tt5537002,"Dan Friedkin, Daniel Lupi, Martin Scorsese, Bradley Thomas",
+2024,Best Film,Poor Things,tt14230458,"Ed Guiney, Yorgos Lanthimos, Andrew Lowe, Emma Stone",
+2024,Best Director,Oppenheimer,tt15398776,Christopher Nolan,TRUE
+2024,Best Director,All of Us Strangers,tt21454134,Andrew Haigh,
+2024,Best Director,Anatomy of a Fall,tt17009710,Justine Triet,
+2024,Best Director,The Holdovers,tt14849194,Alexander Payne,
+2024,Best Director,Maestro,tt5535276,Bradley Cooper,
+2024,Best Director,The Zone of Interest,tt7160372,Jonathan Glazer,
+2024,Leading Actor,Oppenheimer,tt15398776,Cillian Murphy,TRUE
+2024,Leading Actor,Maestro,tt5535276,Bradley Cooper,
+2024,Leading Actor,Rustin,tt14160834,Colman Domingo,
+2024,Leading Actor,The Holdovers,tt14849194,Paul Giamatti,
+2024,Leading Actor,Saltburn,tt17351924,Barry Keoghan,
+2024,Leading Actor,Past Lives,tt13238346,Teo Yoo,
+2024,Leading Actress,Poor Things,tt14230458,Emma Stone,TRUE
+2024,Leading Actress,The Color Purple,tt1200263,Fantasia Barrino,
+2024,Leading Actress,Anatomy of a Fall,tt17009710,Sandra Hüller,
+2024,Leading Actress,Maestro,tt5535276,Carey Mulligan,
+2024,Leading Actress,Rye Lane,tt15893750,Vivian Oparah,
+2024,Leading Actress,Barbie,tt1517268,Margot Robbie,
+2024,Supporting Actor,Oppenheimer,tt15398776,Robert Downey Jr.,TRUE
+2024,Supporting Actor,Killers of the Flower Moon,tt5537002,Robert De Niro,
+2024,Supporting Actor,Saltburn,tt17351924,Jacob Elordi,
+2024,Supporting Actor,Barbie,tt1517268,Ryan Gosling,
+2024,Supporting Actor,All of Us Strangers,tt21454134,Paul Mescal,
+2024,Supporting Actor,The Holdovers,tt14849194,Dominic Sessa,
+2024,Supporting Actress,The Holdovers,tt14849194,Da'Vine Joy Randolph,TRUE
+2024,Supporting Actress,Oppenheimer,tt15398776,Emily Blunt,
+2024,Supporting Actress,The Color Purple,tt1200263,Danielle Brooks,
+2024,Supporting Actress,All of Us Strangers,tt21454134,Claire Foy,
+2024,Supporting Actress,The Zone of Interest,tt7160372,Sandra Hüller,
+2024,Supporting Actress,Saltburn,tt17351924,Rosamund Pike,
+2024,Outstanding British Film,The Zone of Interest,tt7160372,"Jonathan Glazer, James Wilson, Ewa Puszczyńska",TRUE
+2024,Outstanding British Film,All of Us Strangers,tt21454134,"Andrew Haigh, Graham Broadbent, Pete Czernin, Sarah Harvey",
+2024,Outstanding British Film,How to Have Sex,tt22890246,"Molly Manning Walker, Emily Leo, Ivana Mackinnon, Konstantinos Kontovrakis",
+2024,Outstanding British Film,Napoleon,tt13287846,"Ridley Scott, Mark Huffam, Kevin J. Walsh, David Scarpa",
+2024,Outstanding British Film,The Old Oak,tt19883634,"Ken Loach, Rebecca O'Brien, Paul Laverty",
+2024,Outstanding British Film,Poor Things,tt14230458,"Yorgos Lanthimos, Ed Guiney, Andrew Lowe, Emma Stone, Tony McNamara",
+2024,Outstanding British Film,Rye Lane,tt15893750,"Raine Allen-Miller, Yvonne Isimeme Ibazebo, Damian Jones, Nathan Bryon, Tom Melia",
+2024,Outstanding British Film,Saltburn,tt17351924,"Emerald Fennell, Josey McNamara, Margot Robbie",
+2024,Outstanding British Film,Scrapper,tt8649252,"Charlotte Regan, Theo Barrowclough",
+2024,Outstanding British Film,Wonka,tt6166392,"Paul King, Alexandra Derbyshire, David Heyman, Simon Farnaby",
+2024,Outstanding Debut (British),Earth Mama,tt18382328,"Savanah Leaf, Shirley O'Connor, Medb Riordan",TRUE
+2024,Outstanding Debut (British),Blue Bag Life,tt22052280,"Lisa Selby, Rebecca Lloyd-Evans, Alex Fry",
+2024,Outstanding Debut (British),Bobi Wine: The People's President,tt21376900,Christopher Sharp,
+2024,Outstanding Debut (British),How to Have Sex,tt22890246,Molly Manning Walker,
+2024,Outstanding Debut (British),Is There Anybody Out There?,tt14065578,Ella Glendining,
+2024,Adapted Screenplay,American Fiction,tt23561236,Cord Jefferson,TRUE
+2024,Adapted Screenplay,All of Us Strangers,tt21454134,Andrew Haigh,
+2024,Adapted Screenplay,Oppenheimer,tt15398776,Christopher Nolan,
+2024,Adapted Screenplay,Poor Things,tt14230458,Tony McNamara,
+2024,Adapted Screenplay,The Zone of Interest,tt7160372,Jonathan Glazer,
+2024,Original Screenplay,Anatomy of a Fall,tt17009710,"Justine Triet, Arthur Harari",TRUE
+2024,Original Screenplay,Barbie,tt1517268,"Greta Gerwig, Noah Baumbach",
+2024,Original Screenplay,The Holdovers,tt14849194,David Hemingson,
+2024,Original Screenplay,Maestro,tt5535276,"Bradley Cooper, Josh Singer",
+2024,Original Screenplay,Past Lives,tt13238346,Celine Song,
+2024,Cinematography,Oppenheimer,tt15398776,Hoyte Van Hoytema,TRUE
+2024,Cinematography,Killers of the Flower Moon,tt5537002,Rodrigo Prieto,
+2024,Cinematography,Maestro,tt5535276,Matthew Libatique,
+2024,Cinematography,Poor Things,tt14230458,Robbie Ryan,
+2024,Cinematography,The Zone of Interest,tt7160372,Łukasz Żal,
+2024,Editing,Oppenheimer,tt15398776,Jennifer Lame,TRUE
+2024,Editing,Anatomy of a Fall,tt17009710,Laurent Sénéchal,
+2024,Editing,Killers of the Flower Moon,tt5537002,Thelma Schoonmaker,
+2024,Editing,Poor Things,tt14230458,Yorgos Mavropsaridis,
+2024,Editing,The Zone of Interest,tt7160372,Paul Watts,
+2024,Original Score,Oppenheimer,tt15398776,Ludwig Göransson,TRUE
+2024,Original Score,Killers of the Flower Moon,tt5537002,Robbie Robertson,
+2024,Original Score,Poor Things,tt14230458,Jerskin Fendrix,
+2024,Original Score,Saltburn,tt17351924,Anthony Willis,
+2024,Original Score,Spider-Man: Across the Spider-Verse,tt9362722,Daniel Pemberton,
+2024,Production Design,Poor Things,tt14230458,"Shona Heath, James Price, Zsuzsa Mihalek",TRUE
+2024,Production Design,Barbie,tt1517268,"Sarah Greenwood, Katie Spencer",
+2024,Production Design,Killers of the Flower Moon,tt5537002,"Jack Fisk, Adam Willis",
+2024,Production Design,Oppenheimer,tt15398776,"Ruth De Jong, Claire Kaufman",
+2024,Production Design,The Zone of Interest,tt7160372,"Chris Oddy, Joanna Maria Kuś, Katarzyna Sikora",
+2024,Costume Design,Poor Things,tt14230458,Holly Waddington,TRUE
+2024,Costume Design,Barbie,tt1517268,Jacqueline Durran,
+2024,Costume Design,Killers of the Flower Moon,tt5537002,Jacqueline West,
+2024,Costume Design,Napoleon,tt13287846,"Dave Crossman, Janty Yates",
+2024,Costume Design,Oppenheimer,tt15398776,Ellen Mirojnick,
+2024,Make-Up & Hair,Poor Things,tt14230458,"Nadia Stacey, Mark Coulier, Josh Weston",TRUE
+2024,Make-Up & Hair,Killers of the Flower Moon,tt5537002,"Kay Georgiou, Thomas Nellen",
+2024,Make-Up & Hair,Maestro,tt5535276,"Sian Grigg, Kay Georgiou, Kazu Hiro, Lori McCoy-Bell",
+2024,Make-Up & Hair,Napoleon,tt13287846,"Jana Carboni, Francesco Pegoretti, Satinder Chumber, Julia Vernon",
+2024,Make-Up & Hair,Oppenheimer,tt15398776,"Luisa Abel, Jaime Leigh McIntosh, Jason Hamer, Ahou Mofid",
+2024,Sound,The Zone of Interest,tt7160372,"Johnnie Burn, Tarn Willers",TRUE
+2024,Sound,Ferrari,tt3758542,"Angelo Bonanni, Tony Lamberti, Andy Nelson, Lee Orloff, Bernard Weiser",
+2024,Sound,Maestro,tt5535276,"Richard King, Steve Morrow, Tom Ozanich, Jason Ruder, Dean Zupancic",
+2024,Sound,Mission: Impossible – Dead Reckoning Part One,tt9603212,"Chris Burdon, James H. Mather, Chris Munro, Mark Taylor",
+2024,Sound,Oppenheimer,tt15398776,"Willie Burton, Richard King, Kevin O'Connell, Gary A. Rizzo",
+2024,Special Visual Effects,Poor Things,tt14230458,Simon Hughes,TRUE
+2024,Special Visual Effects,The Creator,tt11858890,"Jonathan Bullock, Charmaine Chan, Ian Comley, Jay Cooper",
+2024,Special Visual Effects,Guardians of the Galaxy Vol. 3,tt6791350,"Theo Bialek, Stephane Ceretti, Alexis Wajsbrot, Guy Williams",
+2024,Special Visual Effects,Mission: Impossible – Dead Reckoning Part One,tt9603212,"Neil Corbould, Simone Coco, Jeff Sutherland, Alex Wuttke",
+2024,Special Visual Effects,Napoleon,tt13287846,"Henry Badgett, Neil Corbould, Charley Henley, Luc-Ewen Martin-Fenouillet",
+2024,Film Not in the English Language,The Zone of Interest,tt7160372,Jonathan Glazer,TRUE
+2024,Film Not in the English Language,20 Days in Mariupol,tt24082438,"Mstyslav Chernov, Raney Aronson Rath",
+2024,Film Not in the English Language,Anatomy of a Fall,tt17009710,"Justine Triet, Marie-Ange Luciani, David Thion",
+2024,Film Not in the English Language,Past Lives,tt13238346,"Celine Song, David Hinojosa, Pamela Koffler, Christine Vachon",
+2024,Film Not in the English Language,Society of the Snow,tt16277242,"J.A. Bayona, Belén Atienza",
+2024,Animated Film,The Boy and the Heron,tt6587046,"Hayao Miyazaki, Toshio Suzuki",TRUE
+2024,Animated Film,Chicken Run: Dawn of the Nugget,tt8337264,"Sam Fell, Leyla Hobart, Steve Pegram",
+2024,Animated Film,Elemental,tt15789038,"Peter Sohn, Denise Ream",
+2024,Animated Film,Spider-Man: Across the Spider-Verse,tt9362722,"Joaquim Dos Santos, Kemp Powers, Justin K. Thompson, Avi Arad, Phil Lord, Christopher Miller, Amy Pascal, Christina Steinberg",
+2024,Documentary,20 Days in Mariupol,tt24082438,"Mstyslav Chernov, Raney Aronson Rath",TRUE
+2024,Documentary,American Symphony,tt28865980,"Matthew Heineman, Lauren Domino, Joedan Okun",
+2024,Documentary,Beyond Utopia,tt25470468,"Madeleine Gavin, Rachel Cohen, Jana Edelbaum",
+2024,Documentary,Still: A Michael J. Fox Movie,tt19853258,"Davis Guggenheim, Jonathan King, Annetta Marion",
+2024,Documentary,Wham!,tt27726927,Chris Smith,
+2024,Casting,The Holdovers,tt14849194,Susan Shopmaker,TRUE
+2024,Casting,All of Us Strangers,tt21454134,Kahleen Crawford,
+2024,Casting,Anatomy of a Fall,tt17009710,Cynthia Arra,
+2024,Casting,How to Have Sex,tt22890246,Isabella Odoffin,
+2024,Casting,Killers of the Flower Moon,tt5537002,"Ellen Lewis, Rene Haynes",
+2024,British Short Film,Jellyfish and Lobster,tt26769826,"Yasmin Afifi, Elizabeth Rufai",TRUE
+2024,British Short Film,Festival of Slaps,tt29228169,"Abdou Cissé, Cheri Darbon, George Telfer",
+2024,British Short Film,Gorka,tt27727876,"Joe Weiland, Alex Jefferson",
+2024,British Short Film,Such a Lovely Day,tt20779716,"Simon Woods, Polly Stokes, Emma Norton, Kate Phibbs",
+2024,British Short Film,Yellow,,"Elham Ehsas, Dina Mousawi, Azeem Bhati, Yiannis Manolopoulos",
+2024,British Short Animation,Crab Day,tt26899410,"Ross Stringer, Bartosz Stanislawek, Aleksandra Sykulak",TRUE
+2024,British Short Animation,Visible Mending,tt30023166,"Samantha Moore, Tilley Bancroft",
+2024,British Short Animation,Wild Summon,tt27658326,"Karni Arieli, Saul Freed, Jay Woolley",
+2024,EE Rising Star,,,Mia McKenna-Bruce,TRUE
+2024,EE Rising Star,,,Phoebe Dynevor,
+2024,EE Rising Star,,,Ayo Edebiri,
+2024,EE Rising Star,,,Jacob Elordi,
+2024,EE Rising Star,,,Sophie Wilde,
 2025,Best Film,Conclave,tt9731682,"Edward Berger, Tessa Ross, Juliette Howell, Michael Jackman",TRUE
 2025,Best Film,Anora,tt28607951,"Alex Coco, Samantha Quan, Sean Baker",
 2025,Best Film,The Brutalist,tt8999762,"Andrew Lauren, Nick Gordon, Brady Corbet, Brian Young",
 2025,Best Film,A Complete Unknown,tt11563598,"Fred Berger, Alex Heineman, James Mangold, Peter Mangold",
-2025,Best Film,Emilia Pérez,tt22021712,"Jacques Audiard, Pascal Caucheteux",
+2025,Best Film,Emilia Pérez,tt20221436,"Jacques Audiard, Pascal Caucheteux",
 2025,Best Director,The Brutalist,tt8999762,Brady Corbet,TRUE
 2025,Best Director,Anora,tt28607951,Sean Baker,
 2025,Best Director,Conclave,tt9731682,Edward Berger,
 2025,Best Director,Dune: Part Two,tt15239678,Denis Villeneuve,
-2025,Best Director,Emilia Pérez,tt22021712,Jacques Audiard,
+2025,Best Director,Emilia Pérez,tt20221436,Jacques Audiard,
 2025,Best Director,The Substance,tt17526714,Coralie Fargeat,
 2025,Leading Actor,The Brutalist,tt8999762,Adrien Brody,TRUE
 2025,Leading Actor,A Complete Unknown,tt11563598,Timothée Chalamet,
-2025,Leading Actor,Sing Sing,tt29870955,Colman Domingo,
+2025,Leading Actor,Sing Sing,tt28479262,Colman Domingo,
 2025,Leading Actor,Conclave,tt9731682,Ralph Fiennes,
-2025,Leading Actor,Heretic,tt23677312,Hugh Grant,
-2025,Leading Actor,The Apprentice,tt8613070,Sebastian Stan,
+2025,Leading Actor,Heretic,tt28015403,Hugh Grant,
+2025,Leading Actor,The Apprentice,tt8368368,Sebastian Stan,
 2025,Leading Actress,Anora,tt28607951,Mikey Madison,TRUE
 2025,Leading Actress,Wicked,tt1262426,Cynthia Erivo,
-2025,Leading Actress,Emilia Pérez,tt22021712,Karla Sofía Gascón,
-2025,Leading Actress,Hard Truths,tt26804470,Marianne Jean-Baptiste,
+2025,Leading Actress,Emilia Pérez,tt20221436,Karla Sofía Gascón,
+2025,Leading Actress,Hard Truths,tt11891850,Marianne Jean-Baptiste,
 2025,Leading Actress,The Substance,tt17526714,Demi Moore,
-2025,Leading Actress,The Outrun,tt23843354,Saoirse Ronan,
-2025,Supporting Actor,A Real Pain,tt31193536,Kieran Culkin,TRUE
+2025,Leading Actress,The Outrun,tt11687002,Saoirse Ronan,
+2025,Supporting Actor,A Real Pain,tt21823606,Kieran Culkin,TRUE
 2025,Supporting Actor,Anora,tt28607951,Yura Borisov,
-2025,Supporting Actor,Sing Sing,tt29870955,Clarence Maclin,
+2025,Supporting Actor,Sing Sing,tt28479262,Clarence Maclin,
 2025,Supporting Actor,A Complete Unknown,tt11563598,Edward Norton,
 2025,Supporting Actor,The Brutalist,tt8999762,Guy Pearce,
-2025,Supporting Actor,The Apprentice,tt8613070,Jeremy Strong,
-2025,Supporting Actress,Emilia Pérez,tt22021712,Zoe Saldaña,TRUE
-2025,Supporting Actress,Emilia Pérez,tt22021712,Selena Gomez,
+2025,Supporting Actor,The Apprentice,tt8368368,Jeremy Strong,
+2025,Supporting Actress,Emilia Pérez,tt20221436,Zoe Saldaña,TRUE
+2025,Supporting Actress,Emilia Pérez,tt20221436,Selena Gomez,
 2025,Supporting Actress,Wicked,tt1262426,Ariana Grande,
 2025,Supporting Actress,The Brutalist,tt8999762,Felicity Jones,
-2025,Supporting Actress,The Last Showgirl,tt27564118,Jamie Lee Curtis,
+2025,Supporting Actress,The Last Showgirl,tt31193791,Jamie Lee Curtis,
 2025,Supporting Actress,Conclave,tt9731682,Isabella Rossellini,
 2025,Outstanding British Film,Conclave,tt9731682,"Edward Berger, Tessa Ross, Juliette Howell, Michael Jackman, Peter Straughan",TRUE
-2025,Outstanding British Film,Bird,tt26251074,"Andrea Arnold, Tessa Ross, Juliette Howell, Lee Groombridge",
-2025,Outstanding British Film,Blitz,tt12864074,"Steve McQueen, Tim Bevan, Eric Fellner, Anita Overland",
+2025,Outstanding British Film,Bird,tt28277817,"Andrea Arnold, Tessa Ross, Juliette Howell, Lee Groombridge",
+2025,Outstanding British Film,Blitz,tt15939198,"Steve McQueen, Tim Bevan, Eric Fellner, Anita Overland",
 2025,Outstanding British Film,Gladiator II,tt9218128,"Scott Free, Lucy Fisher, Ridley Scott, Michael Pruss, David Scarpa, Douglas Wick",
-2025,Outstanding British Film,Hard Truths,tt26804470,"Mike Leigh, Georgina Lowe",
-2025,Outstanding British Film,Kneecap,tt26893669,"Rich Peppiatt, Trevor Birney, Jack Tarling, Ben Factor",
-2025,Outstanding British Film,Lee,tt6710680,"Kate Brewster, Serena Armitage, Liz Watts",
-2025,Outstanding British Film,Love Lies Bleeding,tt27296433,"Rose Glass, Oliver Kassman, Andrea Cornwell",
-2025,Outstanding British Film,The Outrun,tt23843354,"Sarah Brocklehurst, Dominic Norris, Andrew Adair",
-2025,Outstanding British Film,Wallace & Gromit: Vengeance Most Fowl,tt9691840,"Nick Park, Merlin Crossingham, Richard Beek",
-2025,Outstanding Debut (British),Kneecap,tt26893669,Rich Peppiatt (Director),TRUE
-2025,Outstanding Debut (British),Hoard,tt20228996,"Luna Carmoon (Director/Writer), Loran Dunn (Producer)",
-2025,Outstanding Debut (British),Monkey Man,tt13021950,Dev Patel (Director/Writer),
-2025,Outstanding Debut (British),Santosh,tt22936966,"Sandhya Suri (Director/Writer), James Bowsher (Producer)",
-2025,Outstanding Debut (British),Sister Midnight,tt25810374,Karan Kandhari (Director/Writer),
+2025,Outstanding British Film,Hard Truths,tt11891850,"Mike Leigh, Georgina Lowe",
+2025,Outstanding British Film,Kneecap,tt27367464,"Rich Peppiatt, Trevor Birney, Jack Tarling, Ben Factor",
+2025,Outstanding British Film,Lee,tt5112584,"Kate Brewster, Serena Armitage, Liz Watts",
+2025,Outstanding British Film,Love Lies Bleeding,tt19637052,"Rose Glass, Oliver Kassman, Andrea Cornwell",
+2025,Outstanding British Film,The Outrun,tt11687002,"Sarah Brocklehurst, Dominic Norris, Andrew Adair",
+2025,Outstanding British Film,Wallace & Gromit: Vengeance Most Fowl,tt17163970,"Nick Park, Merlin Crossingham, Richard Beek",
+2025,Outstanding Debut (British),Kneecap,tt27367464,Rich Peppiatt,TRUE
+2025,Outstanding Debut (British),Hoard,tt20729172,"Luna Carmoon, Loran Dunn",
+2025,Outstanding Debut (British),Monkey Man,tt9214772,Dev Patel,
+2025,Outstanding Debut (British),Santosh,tt30444418,"Sandhya Suri, James Bowsher",
+2025,Outstanding Debut (British),Sister Midnight,tt32060445,Karan Kandhari,
 2025,Adapted Screenplay,Conclave,tt9731682,Peter Straughan,TRUE
 2025,Adapted Screenplay,A Complete Unknown,tt11563598,"James Mangold, Jay Cocks",
-2025,Adapted Screenplay,Emilia Pérez,tt22021712,Jacques Audiard,
-2025,Adapted Screenplay,Nickel Boys,tt22685086,RaMell Ross,
-2025,Adapted Screenplay,Sing Sing,tt29870955,"Clint Bentley, Greg Kwedar",
-2025,Original Screenplay,A Real Pain,tt31193536,Jesse Eisenberg,TRUE
+2025,Adapted Screenplay,Emilia Pérez,tt20221436,Jacques Audiard,
+2025,Adapted Screenplay,Nickel Boys,tt23055660,RaMell Ross,
+2025,Adapted Screenplay,Sing Sing,tt28479262,"Clint Bentley, Greg Kwedar",
+2025,Original Screenplay,A Real Pain,tt21823606,Jesse Eisenberg,TRUE
 2025,Original Screenplay,Anora,tt28607951,Sean Baker,
 2025,Original Screenplay,The Brutalist,tt8999762,"Brady Corbet, Mona Fastvold",
-2025,Original Screenplay,Kneecap,tt26893669,Rich Peppiatt,
+2025,Original Screenplay,Kneecap,tt27367464,Rich Peppiatt,
 2025,Original Screenplay,The Substance,tt17526714,Coralie Fargeat,
 2025,Cinematography,The Brutalist,tt8999762,Lol Crawley,TRUE
 2025,Cinematography,Conclave,tt9731682,Stéphane Fontaine,
 2025,Cinematography,Dune: Part Two,tt15239678,Greig Fraser,
-2025,Cinematography,Emilia Pérez,tt22021712,Paul Guilhaume,
+2025,Cinematography,Emilia Pérez,tt20221436,Paul Guilhaume,
 2025,Cinematography,Nosferatu,tt5040012,Jarin Blaschke,
 2025,Editing,Conclave,tt9731682,Nick Emerson,TRUE
 2025,Editing,Anora,tt28607951,Sean Baker,
 2025,Editing,Dune: Part Two,tt15239678,Joe Walker,
-2025,Editing,Emilia Pérez,tt22021712,Juliette Welfling,
-2025,Editing,Kneecap,tt26893669,Chris Gill,
+2025,Editing,Emilia Pérez,tt20221436,Juliette Welfling,
+2025,Editing,Kneecap,tt27367464,Chris Gill,
 2025,Original Score,The Brutalist,tt8999762,Daniel Blumberg,TRUE
 2025,Original Score,Conclave,tt9731682,Volker Bertelmann,
-2025,Original Score,Emilia Pérez,tt22021712,"Camille, Clément Ducol",
+2025,Original Score,Emilia Pérez,tt20221436,"Camille, Clément Ducol",
 2025,Original Score,Nosferatu,tt5040012,Robin Carolan,
 2025,Original Score,The Wild Robot,tt29623480,Kris Bowers,
 2025,Production Design,Wicked,tt1262426,"Nathan Crowley, Lee Sandales",TRUE
@@ -4652,56 +4651,56 @@ Year,Category,Film,FilmId,Nominees,Winner
 2025,Production Design,Dune: Part Two,tt15239678,"Patrice Vermette, Zsuzsanna Sipos",
 2025,Production Design,Nosferatu,tt5040012,"Craig Lathrop, Clint Wallace",
 2025,Costume Design,Wicked,tt1262426,Paul Tazewell,TRUE
-2025,Costume Design,Blitz,tt12864074,Alexandra Byrne,
+2025,Costume Design,Blitz,tt15939198,Alexandra Byrne,
 2025,Costume Design,A Complete Unknown,tt11563598,Arianne Phillips,
 2025,Costume Design,Conclave,tt9731682,Lisy Christl,
 2025,Costume Design,Nosferatu,tt5040012,Linda Muir,
 2025,Make-Up & Hair,The Substance,tt17526714,"Pierre-Olivier Persin, Stéphanie Guillon, Frédérique Arguello, Marilyne Scarselli",TRUE
 2025,Make-Up & Hair,Dune: Part Two,tt15239678,"Valérie Deloof, Victor Fleurant, Victor Praud, Stéphane Thiébaut, Emmanuelle Villard",
-2025,Make-Up & Hair,Emilia Pérez,tt22021712,"Manon Jugant, Francesca Resca",
+2025,Make-Up & Hair,Emilia Pérez,tt20221436,"Manon Jugant, Francesca Resca",
 2025,Make-Up & Hair,Nosferatu,tt5040012,"Traci Loader, Jeremy Woodhead",
 2025,Make-Up & Hair,Wicked,tt1262426,"Robin Baynton, Simon Hayes, John Marquis, Andy Nelson, Nancy Nugent Title",
 2025,Sound,Dune: Part Two,tt15239678,"Gareth John, Al Nelson, Gwendolyn Yates Whittle, Gary A. Rizzo, Juan Peralta",TRUE
-2025,Sound,Blitz,tt12864074,"Joakim Sundström, Niall Brady, Tim Cavagin, Stuart Hilliker, Omar Majid",
+2025,Sound,Blitz,tt15939198,"Joakim Sundström, Niall Brady, Tim Cavagin, Stuart Hilliker, Omar Majid",
 2025,Sound,Gladiator II,tt9218128,"Simon Hayes, Michael Minkler, Martin Steyer, Mark Taylor",
 2025,Sound,The Substance,tt17526714,"Olivier Touche, Benoît Gaudio, Niall Brady",
 2025,Sound,Wicked,tt1262426,"Robin Baynton, Simon Hayes, John Marquis, Andy Nelson, Nancy Nugent Title",
 2025,Special Visual Effects,Dune: Part Two,tt15239678,"Paul Lambert, Stephen James, Gerd Nefzer, Rhys Salcombe",TRUE
-2025,Special Visual Effects,Better Man,tt10886954,"Luke Millar, David Clayton, Keith Herft, Peter Stubbs",
+2025,Special Visual Effects,Better Man,tt14260836,"Luke Millar, David Clayton, Keith Herft, Peter Stubbs",
 2025,Special Visual Effects,Gladiator II,tt9218128,"Mark Bakowski, Neil Corbould, Nikki Penny, Pietro Ponti",
 2025,Special Visual Effects,Kingdom of the Planet of the Apes,tt11389872,"Erik Winquist, Rodney Burke, Paul Story, Stephen Unterfranz",
 2025,Special Visual Effects,Wicked,tt1262426,"Pablo Helman, Paul Corbould, Jonathan Fawkner, Anthony Smith",
-2025,Film Not in the English Language,Emilia Pérez,tt22021712,"Jacques Audiard, Pascal Caucheteux",TRUE
-2025,Film Not in the English Language,All We Imagine as Light,tt21219584,"Payal Kapadia, Thomas Hakim, Julien Graff",
-2025,Film Not in the English Language,I'm Still Here,tt30318764,"Walter Salles, Maria Ionescu",
-2025,Film Not in the English Language,Kneecap,tt26893669,"Rich Peppiatt, Trevor Birney, Jack Tarling, Ben Factor",
-2025,Film Not in the English Language,The Seed of the Sacred Fig,tt30951412,"Mohammad Rasoulof, Mani Tilgner",
-2025,Animated Film,Wallace & Gromit: Vengeance Most Fowl,tt9691840,"Nick Park, Merlin Crossingham, Richard Beek",TRUE
-2025,Animated Film,Flow,tt21823606,"Gints Zilbalodis, Matīss Kaža",
+2025,Film Not in the English Language,Emilia Pérez,tt20221436,"Jacques Audiard, Pascal Caucheteux",TRUE
+2025,Film Not in the English Language,All We Imagine as Light,tt32086077,"Payal Kapadia, Thomas Hakim, Julien Graff",
+2025,Film Not in the English Language,I'm Still Here,tt14961016,"Walter Salles, Maria Ionescu",
+2025,Film Not in the English Language,Kneecap,tt27367464,"Rich Peppiatt, Trevor Birney, Jack Tarling, Ben Factor",
+2025,Film Not in the English Language,The Seed of the Sacred Fig,tt32178949,"Mohammad Rasoulof, Mani Tilgner",
+2025,Animated Film,Wallace & Gromit: Vengeance Most Fowl,tt17163970,"Nick Park, Merlin Crossingham, Richard Beek",TRUE
+2025,Animated Film,Flow,tt4772188,"Gints Zilbalodis, Matīss Kaža",
 2025,Animated Film,Inside Out 2,tt22022452,"Kelsey Mann, Mark Nielsen",
 2025,Animated Film,The Wild Robot,tt29623480,"Chris Sanders, Jeff Hermann",
-2025,Documentary,Super/Man: The Christopher Reeve Story,tt29143729,"Ian Bonhôte, Peter Ettedgui",TRUE
-2025,Documentary,Black Box Diaries,tt29804835,Shiori Itō,
-2025,Documentary,Daughters,tt28105629,"Angela Patton, Natalie Rae",
-2025,Documentary,No Other Land,tt28083696,"Basel Adra, Hamdan Ballal, Yuval Abraham, Rachel Szor",
-2025,Documentary,Will & Harper,tt32120904,Josh Alexander,
-2025,Children's & Family Film,Wallace & Gromit: Vengeance Most Fowl,tt9691840,"Nick Park, Merlin Crossingham, Richard Beek",TRUE
-2025,Children's & Family Film,Flow,tt21823606,"Gints Zilbalodis, Matīss Kaža",
-2025,Children's & Family Film,Kensuke's Kingdom,tt10580954,"Kirk Hendry, Neil Boyle, Camilla Deakin",
+2025,Documentary,Super/Man: The Christopher Reeve Story,tt27902121,"Ian Bonhôte, Peter Ettedgui",TRUE
+2025,Documentary,Black Box Diaries,tt30227076,Shiori Itō,
+2025,Documentary,Daughters,tt12336480,"Angela Patton, Natalie Rae",
+2025,Documentary,No Other Land,tt30953759,"Basel Adra, Hamdan Ballal, Yuval Abraham, Rachel Szor",
+2025,Documentary,Will & Harper,tt30321133,Josh Alexander,
+2025,Children's & Family Film,Wallace & Gromit: Vengeance Most Fowl,tt17163970,"Nick Park, Merlin Crossingham, Richard Beek",TRUE
+2025,Children's & Family Film,Flow,tt4772188,"Gints Zilbalodis, Matīss Kaža",
+2025,Children's & Family Film,Kensuke's Kingdom,tt5674658,"Kirk Hendry, Neil Boyle, Camilla Deakin",
 2025,Children's & Family Film,The Wild Robot,tt29623480,"Chris Sanders, Jeff Hermann",
 2025,Casting,Anora,tt28607951,Jennifer Venditti,TRUE
-2025,Casting,The Apprentice,tt8613070,Stephanie Gorin,
+2025,Casting,The Apprentice,tt8368368,Stephanie Gorin,
 2025,Casting,A Complete Unknown,tt11563598,Yesi Ramirez,
 2025,Casting,Conclave,tt9731682,Shayna Markowitz,
-2025,Casting,Kneecap,tt26893669,Carla Stronge,
-2025,British Short Film,Rock Paper Scissors,tt32049012,"Rosie Holsworth, Jack Cocker, Josh Jessup",TRUE
-2025,British Short Film,The Flowers Stand Silently Witnessing,tt31649296,"Theo Panagopoulos, Rosie Crerar",
-2025,British Short Film,Marion,tt30671702,"Rebecca Lloyd-Evans, Lily Pilkington",
-2025,British Short Film,Milk,tt29918244,"Ben Gregor, Vanessa Kirby",
-2025,British Short Film,Stomach Bug,tt32399232,"Leanne Welham, Valentina Brazzini, Emma Lawson",
-2025,British Short Animation,Wander to Wonder,tt26561700,"Nina Gantz, Stienette Bosklopper, Simon Cartwright, Maarten Swart",TRUE
-2025,British Short Animation,Adiós,tt26393254,"José Prats, Natalia Kyriacou, Bernardo Angeletti",
-2025,British Short Animation,Mog's Christmas,tt28879720,"Robin Shaw, Joanna Harrison, Camilla Deakin, Ruth Fielding",
+2025,Casting,Kneecap,tt27367464,Carla Stronge,
+2025,British Short Film,Rock Paper Scissors,,"Rosie Holsworth, Jack Cocker, Josh Jessup",TRUE
+2025,British Short Film,The Flowers Stand Silently Witnessing,tt33014334,"Theo Panagopoulos, Rosie Crerar",
+2025,British Short Film,Marion,tt32989921,"Rebecca Lloyd-Evans, Lily Pilkington",
+2025,British Short Film,Milk,,"Ben Gregor, Vanessa Kirby",
+2025,British Short Film,Stomach Bug,tt28632018,"Leanne Welham, Valentina Brazzini, Emma Lawson",
+2025,British Short Animation,Wander to Wonder,tt28768679,"Nina Gantz, Stienette Bosklopper, Simon Cartwright, Maarten Swart",TRUE
+2025,British Short Animation,Adiós,tt32611458,"José Prats, Natalia Kyriacou, Bernardo Angeletti",
+2025,British Short Animation,Mog's Christmas,tt27836891,"Robin Shaw, Joanna Harrison, Camilla Deakin, Ruth Fielding",
 2025,EE Rising Star,,,David Jonsson,TRUE
 2025,EE Rising Star,,,Marisa Abela,
 2025,EE Rising Star,,,Jharrel Jerome,
@@ -4752,11 +4751,11 @@ Year,Category,Film,FilmId,Nominees,Winner
 2026,Outstanding British Film,Mr. Burton,tt5171016,"Marc Evans, Ed Talfan, Josh Hyams, Hannah Thomas, Trevor Matthews, Tom Bullough",
 2026,Outstanding British Film,Pillion,tt32321317,"Harry Lighton, Emma Norton, Lee Groombridge, Ed Guiney, Andrew Lowe",
 2026,Outstanding British Film,Steve,tt32985279,"Tim Mielants, Alan Moloney, Cillian Murphy, Max Porter",
-2026,Outstanding Debut (British),My Father's Shadow,tt35695538,"Akinola Davies Jr. (Director), Wale Davies (Writer)",TRUE
-2026,Outstanding Debut (British),The Ceremony,tt26691106,"Jack King (Director/Writer), Hollie Bryan (Producer), Lucy Meer (Producer)",
-2026,Outstanding Debut (British),Pillion,tt32321317,Harry Lighton (Director/Writer),
-2026,Outstanding Debut (British),A Want in Her,tt33567409,Myrid Carten (Director),
-2026,Outstanding Debut (British),Wasteman,tt29028515,"Cal McMau (Director), Hunter Andrews (Writer), Eoin Doran (Writer)",
+2026,Outstanding Debut (British),My Father's Shadow,tt35695538,"Akinola Davies Jr., Wale Davies",TRUE
+2026,Outstanding Debut (British),The Ceremony,tt26691106,"Jack King, Hollie Bryan, Lucy Meer",
+2026,Outstanding Debut (British),Pillion,tt32321317,Harry Lighton,
+2026,Outstanding Debut (British),A Want in Her,tt33567409,Myrid Carten,
+2026,Outstanding Debut (British),Wasteman,tt29028515,"Cal McMau, Hunter Andrews, Eoin Doran",
 2026,Adapted Screenplay,One Battle After Another,tt30144839,Paul Thomas Anderson,TRUE
 2026,Adapted Screenplay,The Ballad of Wallis Island,tt27674982,"Tom Basden, Tim Key",
 2026,Adapted Screenplay,Bugonia,tt12300742,Will Tracy,

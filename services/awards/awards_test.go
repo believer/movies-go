@@ -47,10 +47,10 @@ var (
 		{Type: "academy-award", Year: "2023", Name: "Writing (Adapted Screenplay)", Person: text("Greta Gerwig"), Matched: text("Greta Gerwig")},
 	}
 	barbieBaftas = []award{
-		{Type: "bafta", Year: "2023", Name: "Costume Design", Person: text("Jacqueline Durran"), Matched: text("Jacqueline Durran")},
-		{Type: "bafta", Year: "2023", Name: "Leading Actress", Person: text("Margot Robbie"), Matched: text("Margot Robbie")},
-		{Type: "bafta", Year: "2023", Name: "Original Screenplay", Person: text("Greta Gerwig"), Matched: text("Greta Gerwig")},
-		{Type: "bafta", Year: "2023", Name: "Supporting Actor", Person: text("Ryan Gosling"), Matched: text("Ryan Gosling")},
+		{Type: "bafta", Year: "2024", Name: "Costume Design", Person: text("Jacqueline Durran"), Matched: text("Jacqueline Durran")},
+		{Type: "bafta", Year: "2024", Name: "Leading Actress", Person: text("Margot Robbie"), Matched: text("Margot Robbie")},
+		{Type: "bafta", Year: "2024", Name: "Original Screenplay", Person: text("Greta Gerwig"), Matched: text("Greta Gerwig")},
+		{Type: "bafta", Year: "2024", Name: "Supporting Actor", Person: text("Ryan Gosling"), Matched: text("Ryan Gosling")},
 	}
 )
 
@@ -60,7 +60,7 @@ const (
 	staleOscar  = `INSERT INTO award (name, imdb_id, winner, year, detail, type) VALUES ('Music (Original Song)', 'tt1517268', false, '2023', 'What Was I Made For?', 'academy-award')`
 	staleBaftas = `
 INSERT INTO award (name, imdb_id, winner, year, person, person_id, type)
-    VALUES ('Supporting Actor', 'tt1517268', true, '2023', 'Ryan Gosling', 2, 'bafta'), ('Leading Actress', 'tt1517268', false, '2023', 'Margot Robbie', NULL, 'bafta')`
+    VALUES ('Supporting Actor', 'tt1517268', true, '2024', 'Ryan Gosling', 2, 'bafta'), ('Leading Actress', 'tt1517268', false, '2024', 'Margot Robbie', NULL, 'bafta')`
 )
 
 // setup puts Barbie in the database with some of its nominees among its
