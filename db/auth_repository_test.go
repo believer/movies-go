@@ -41,4 +41,27 @@ func TestCreateUser(t *testing.T) {
 		_, err = repo.CreateUser("Ada Byron", "ada", "other hash")
 		assert.ErrorIs(t, err, ErrUsernameTaken)
 	})
+
+	t.Run("a username that's taken in another case", func(t *testing.T) {
+		repo := setup(t)
+
+		_, err := repo.CreateUser("Ada Lovelace", "ada", "hash")
+		require.NoError(t, err)
+
+		_, err = repo.CreateUser("Ada Byron", "ADA", "other hash")
+		assert.ErrorIs(t, err, ErrUsernameTaken)
+	})
+}
+
+func TestGetUserForLogin(t *testing.T) {
+	conn := dbtest.Open(t)
+	dbtest.Truncate(t, conn, "user")
+	repo := NewAuthRepository(conn)
+
+	id, err := repo.CreateUser("Ada Lovelace", "ada", "hash")
+	require.NoError(t, err)
+
+	user, err := repo.GetUserForLogin("Ada")
+	require.NoError(t, err)
+	assert.Equal(t, id, user.ID)
 }

@@ -27,14 +27,15 @@ func NewAuthRepository(db *sqlx.DB) *AuthRepository {
 	return &AuthRepository{db}
 }
 
+// GetUserForLogin returns the user with the username, in any case.
 func (r *AuthRepository) GetUserForLogin(username string) (UserAuth, error) {
 	var user UserAuth
-	err := r.db.Get(&user, "SELECT id, password_hash FROM public.user WHERE username = $1", username)
+	err := r.db.Get(&user, "SELECT id, password_hash FROM public.user WHERE lower(username) = lower($1)", username)
 	return user, err
 }
 
 // CreateUser adds a user and returns their ID, or ErrUsernameTaken when
-// another user has the username.
+// another user has the username, in any case.
 func (r *AuthRepository) CreateUser(name string, username string, passwordHash string) (string, error) {
 	var id string
 	err := r.db.Get(&id, `INSERT INTO "user" (name, username, password_hash)

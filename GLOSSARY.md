@@ -17,7 +17,7 @@ Someone a user watches movies with. Each user keeps their own friends, and nobod
 _Avoid_: other user, seen with
 
 **Linked friend**:
-A friend linked to their own account. The user asks by username, and the link holds once that account accepts. It goes both ways: accepting gives the other user a linked friend too. Either side can unlink.
+A friend linked to their own account. The user asks by username, in any case, and the request reaches only the account that had the username when asked: never one that takes it later. The link holds once that account accepts. It goes both ways: accepting gives the other user a linked friend too. Either side can unlink.
 
 **Profile**:
 What a user sees of a linked friend: how often and when they last watched together, and the friend's own latest watches and stats. Only while the link holds both ways.

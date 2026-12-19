@@ -7,18 +7,28 @@ import (
 )
 
 // Linking a Friend to their account (see Linked friend in GLOSSARY.md). A
-// Friend's link_username is the account asked, and stays once linked.
+// Friend's link_username is the username asked, and asked_user_id is the
+// account whose username matched it, ignoring case, when the request was
+// made. Both stay once linked.
 // linked_user_id is set once that account accepts.
 
 // RequestLink asks the username's account to link with the user's Friend.
-// The username needn't exist. It returns sql.ErrNoRows when the user has no
-// unlinked Friend with the ID.
+// The username needn't exist: then the request reaches no one, not even an
+// account that takes the username later. It returns sql.ErrNoRows when the
+// user has no unlinked Friend with the ID.
 func (r *FriendRepository) RequestLink(id int, userID string, username string) error {
 	result, err := r.db.Exec(`
 UPDATE
     friend
 SET
-    link_username = $3
+    link_username = $3,
+    asked_user_id = (
+        SELECT
+            id
+        FROM
+            "user"
+        WHERE
+            lower(username) = lower($3))
 WHERE
     id = $1
     AND user_id = $2
@@ -54,6 +64,7 @@ UPDATE
     friend f
 SET
     link_username = NULL,
+    asked_user_id = NULL,
     linked_user_id = NULL
 FROM
     friend old
@@ -74,6 +85,7 @@ UPDATE
     friend
 SET
     link_username = NULL,
+    asked_user_id = NULL,
     linked_user_id = NULL
 WHERE
     user_id = $1
@@ -100,13 +112,7 @@ FROM
     friend f
     INNER JOIN "user" u ON u.id = f.user_id
 WHERE
-    f.link_username = (
-        SELECT
-            username
-        FROM
-            "user"
-        WHERE
-            id = $1)
+    f.asked_user_id = $1
     AND f.linked_user_id IS NULL
     AND f.user_id != $1
 ORDER BY
@@ -124,13 +130,7 @@ SELECT
 FROM
     friend f
 WHERE
-    f.link_username = (
-        SELECT
-            username
-        FROM
-            "user"
-        WHERE
-            id = $1)
+    f.asked_user_id = $1
     AND f.linked_user_id IS NULL
     AND f.user_id != $1
 `, userID)
@@ -165,13 +165,7 @@ FROM
     "user" u
 WHERE
     f.id = $1
-    AND f.link_username = (
-        SELECT
-            username
-        FROM
-            "user"
-        WHERE
-            id = $2)
+    AND f.asked_user_id = $2
     AND f.linked_user_id IS NULL
     AND f.user_id != $2
     AND u.id = f.user_id
@@ -184,15 +178,17 @@ RETURNING
 		return err
 	}
 
-	// The Friend that asked the asking user already
+	// The Friend that asked the asking user's username already, even before
+	// their account existed
 	result, err := tx.Exec(`
 UPDATE
     friend
 SET
+    asked_user_id = $3,
     linked_user_id = $3
 WHERE
     user_id = $1
-    AND link_username = $2`, userID, asker.Username, asker.ID)
+    AND lower(link_username) = lower($2)`, userID, asker.Username, asker.ID)
 
 	if err != nil {
 		return err
@@ -208,6 +204,7 @@ UPDATE
     friend
 SET
     link_username = $3,
+    asked_user_id = $4,
     linked_user_id = $4
 WHERE
     user_id = $1
@@ -224,7 +221,7 @@ WHERE
 
 	// A new one, with the username after a name another Friend has
 	_, err = tx.Exec(`
-INSERT INTO friend (user_id, name, link_username, linked_user_id)
+INSERT INTO friend (user_id, name, link_username, asked_user_id, linked_user_id)
 SELECT
     $1,
     CASE WHEN EXISTS (
@@ -240,6 +237,7 @@ SELECT
         $2
     END,
     $3,
+    $4,
     $4`, userID, asker.Name, asker.Username, asker.ID, fmt.Sprintf("%s (%s)", asker.Name, asker.Username))
 
 	return commitIf(tx, err)
@@ -252,16 +250,11 @@ func (r *FriendRepository) DeclineLink(friendID int, userID string) error {
 UPDATE
     friend
 SET
-    link_username = NULL
+    link_username = NULL,
+    asked_user_id = NULL
 WHERE
     id = $1
-    AND link_username = (
-        SELECT
-            username
-        FROM
-            "user"
-        WHERE
-            id = $2)
+    AND asked_user_id = $2
     AND linked_user_id IS NULL
     AND user_id != $2`, friendID, userID)
 
