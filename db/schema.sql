@@ -1242,6 +1242,14 @@ ALTER TABLE ONLY public.movie_series
 
 
 --
+-- Name: now_playing now_playing_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.now_playing
+    ADD CONSTRAINT now_playing_pkey PRIMARY KEY (movie_id, user_id);
+
+
+--
 -- Name: official_list_movie official_list_movie_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1417,6 +1425,13 @@ CREATE INDEX award_imdb_id_idx ON public.award USING btree (imdb_id);
 
 
 --
+-- Name: award_person_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX award_person_id_idx ON public.award USING btree (person_id);
+
+
+--
 -- Name: award_unique; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1508,13 +1523,6 @@ CREATE INDEX idx_rating_user_id ON public.rating USING btree (user_id);
 
 
 --
--- Name: idx_seen_user_filtered; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX idx_seen_user_filtered ON public.seen USING btree (movie_id) WHERE (user_id = 1);
-
-
---
 -- Name: idx_seen_user_year; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1529,10 +1537,24 @@ CREATE UNIQUE INDEX language_unique ON public.language USING btree (name);
 
 
 --
+-- Name: movie_company_company_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX movie_company_company_id_idx ON public.movie_company USING btree (company_id);
+
+
+--
 -- Name: movie_company_unique; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE UNIQUE INDEX movie_company_unique ON public.movie_company USING btree (movie_id, company_id);
+
+
+--
+-- Name: movie_country_country_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX movie_country_country_id_idx ON public.movie_country USING btree (country_id);
 
 
 --
@@ -1571,10 +1593,10 @@ CREATE INDEX movie_genre_movie_id_idx ON public.movie_genre USING btree (movie_i
 
 
 --
--- Name: movie_id_user_pkey; Type: INDEX; Schema: public; Owner: -
+-- Name: movie_language_language_id_idx; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX movie_id_user_pkey ON public.now_playing USING btree (movie_id, user_id);
+CREATE INDEX movie_language_language_id_idx ON public.movie_language USING btree (language_id);
 
 
 --
@@ -1641,12 +1663,10 @@ CREATE INDEX seen_movie_id_user_id_idx ON public.seen USING btree (user_id, movi
 
 
 --
--- Name: seen_user_id_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: seen_with_friend_id_idx; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX seen_user_id_idx ON public.seen USING btree (user_id);
-
-ALTER TABLE public.seen CLUSTER ON seen_user_id_idx;
+CREATE INDEX seen_with_friend_id_idx ON public.seen_with USING btree (friend_id);
 
 
 --
@@ -1814,6 +1834,22 @@ ALTER TABLE ONLY public.movie_series
 
 
 --
+-- Name: now_playing now_playing_movie_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.now_playing
+    ADD CONSTRAINT now_playing_movie_id_fkey FOREIGN KEY (movie_id) REFERENCES public.movie(id);
+
+
+--
+-- Name: now_playing now_playing_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.now_playing
+    ADD CONSTRAINT now_playing_user_id_fkey FOREIGN KEY (user_id) REFERENCES public."user"(id);
+
+
+--
 -- Name: official_list_movie official_list_movie_list_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1898,7 +1934,7 @@ ALTER TABLE ONLY public.seen_with
 --
 
 ALTER TABLE ONLY public.seen_with
-    ADD CONSTRAINT seen_with_seen_id_fkey FOREIGN KEY (seen_id) REFERENCES public.seen(id);
+    ADD CONSTRAINT seen_with_seen_id_fkey FOREIGN KEY (seen_id) REFERENCES public.seen(id) ON DELETE CASCADE;
 
 
 --
@@ -1934,6 +1970,22 @@ ALTER TABLE ONLY public.watch_suggestion
 
 
 --
+-- Name: watchlist watchlist_movie_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchlist
+    ADD CONSTRAINT watchlist_movie_id_fkey FOREIGN KEY (movie_id) REFERENCES public.movie(id);
+
+
+--
+-- Name: watchlist watchlist_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.watchlist
+    ADD CONSTRAINT watchlist_user_id_fkey FOREIGN KEY (user_id) REFERENCES public."user"(id);
+
+
+--
 -- PostgreSQL database dump complete
 --
 
@@ -1956,5 +2008,6 @@ INSERT INTO public.goose_db_version (version_id, is_applied) VALUES
     (14, true),
     (15, true),
     (16, true),
-    (17, true);
+    (17, true),
+    (18, true);
 
