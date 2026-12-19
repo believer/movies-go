@@ -119,7 +119,7 @@ func (h *AdminSeriesHandler) CreateSeries(c *fiber.Ctx) error {
 }
 
 func (h *AdminSeriesHandler) GetSeries(c *fiber.Ctx) error {
-	id, err := c.ParamsInt("id")
+	id, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)
@@ -157,7 +157,7 @@ func (h *AdminSeriesHandler) renderManage(c *fiber.Ctx, id int) error {
 func (h *AdminSeriesHandler) RenameSeries(c *fiber.Ctx) error {
 	const target = "#admin-series-name-error"
 
-	id, err := c.ParamsInt("id")
+	id, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)
@@ -180,7 +180,7 @@ func (h *AdminSeriesHandler) RenameSeries(c *fiber.Ctx) error {
 }
 
 func (h *AdminSeriesHandler) DeleteSeries(c *fiber.Ctx) error {
-	id, err := c.ParamsInt("id")
+	id, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)
@@ -198,7 +198,7 @@ func (h *AdminSeriesHandler) DeleteSeries(c *fiber.Ctx) error {
 func (h *AdminSeriesHandler) AddParent(c *fiber.Ctx) error {
 	const target = "#admin-series-parent-error"
 
-	id, err := c.ParamsInt("id")
+	id, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)
@@ -218,13 +218,13 @@ func (h *AdminSeriesHandler) AddParent(c *fiber.Ctx) error {
 }
 
 func (h *AdminSeriesHandler) RemoveParent(c *fiber.Ctx) error {
-	id, err := c.ParamsInt("id")
+	id, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)
 	}
 
-	parentID, err := c.ParamsInt("parentId")
+	parentID, err := NewRequest(c).ParamID("parentId")
 
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)
@@ -238,7 +238,7 @@ func (h *AdminSeriesHandler) RemoveParent(c *fiber.Ctx) error {
 }
 
 func (h *AdminSeriesHandler) SearchMovies(c *fiber.Ctx) error {
-	id, err := c.ParamsInt("id")
+	id, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)
@@ -258,7 +258,7 @@ func (h *AdminSeriesHandler) SearchMovies(c *fiber.Ctx) error {
 func (h *AdminSeriesHandler) AddMovies(c *fiber.Ctx) error {
 	const target = "#admin-series-movie-error"
 
-	id, err := c.ParamsInt("id")
+	id, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)
@@ -308,13 +308,13 @@ func (h *AdminSeriesHandler) AddMovies(c *fiber.Ctx) error {
 }
 
 func (h *AdminSeriesHandler) SetMovieNumber(c *fiber.Ctx) error {
-	id, err := c.ParamsInt("id")
+	id, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)
 	}
 
-	movieID, err := c.ParamsInt("movieId")
+	movieID, err := NewRequest(c).ParamID("movieId")
 
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)
@@ -334,13 +334,13 @@ func (h *AdminSeriesHandler) SetMovieNumber(c *fiber.Ctx) error {
 }
 
 func (h *AdminSeriesHandler) RemoveMovie(c *fiber.Ctx) error {
-	id, err := c.ParamsInt("id")
+	id, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)
 	}
 
-	movieID, err := c.ParamsInt("movieId")
+	movieID, err := NewRequest(c).ParamID("movieId")
 
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)

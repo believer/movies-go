@@ -6,6 +6,7 @@ import (
 	"believer/movies/types"
 	"database/sql"
 	"errors"
+	"strconv"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
@@ -67,7 +68,13 @@ func (h *ReviewHandler) InsertMovieReview(c *fiber.Ctx) error {
 func (h *ReviewHandler) EditMovieReview(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	movieID := req.QueryInt("movieId")
-	id := req.Params("id")
+	reviewID, err := req.ParamID("id")
+
+	if err != nil {
+		return err
+	}
+
+	id := strconv.Itoa(reviewID)
 
 	reviewData, err := h.repo.GetReviewByID(id, req.UserID())
 	if errors.Is(err, sql.ErrNoRows) {
@@ -84,7 +91,13 @@ func (h *ReviewHandler) EditMovieReview(c *fiber.Ctx) error {
 func (h *ReviewHandler) UpdateMovieReview(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	movieID := req.QueryInt("movieId")
-	id := req.Params("id")
+	reviewID, err := req.ParamID("id")
+
+	if err != nil {
+		return err
+	}
+
+	id := strconv.Itoa(reviewID)
 
 	data := new(struct {
 		Review          string `form:"review"`
@@ -122,8 +135,13 @@ func (h *ReviewHandler) UpdateMovieReview(c *fiber.Ctx) error {
 
 func (h *ReviewHandler) DeleteMovieReview(c *fiber.Ctx) error {
 	req := NewRequest(c)
+	reviewID, err := req.ParamID("id")
 
-	return h.deleteReview(c, req.Params("id"), req.UserID(), req.QueryInt("movieId"))
+	if err != nil {
+		return err
+	}
+
+	return h.deleteReview(c, strconv.Itoa(reviewID), req.UserID(), req.QueryInt("movieId"))
 }
 
 // deleteReview deletes the user's Review and renders the movie's Review

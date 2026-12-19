@@ -1,12 +1,15 @@
 package handlers
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"testing"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestRequestHelpersAuthenticated(t *testing.T) {
@@ -128,6 +131,65 @@ func TestRequestAccepts(t *testing.T) {
 			resp, err := app.Test(req)
 			assert.NoError(t, err)
 			assert.Equal(t, http.StatusOK, resp.StatusCode)
+		})
+	}
+}
+
+// A huge page would overflow the offset into a negative one
+func TestRequestPageCapped(t *testing.T) {
+	app := fiber.New()
+
+	app.Get("/test-page", func(c *fiber.Ctx) error {
+		req := NewRequest(c)
+
+		assert.Equal(t, maxPage, req.Page())
+		assert.Positive(t, req.Offset())
+
+		return c.SendStatus(http.StatusOK)
+	})
+
+	req := httptest.NewRequest(http.MethodGet, "/test-page?page=9223372036854775807", nil)
+	resp, err := app.Test(req)
+	assert.NoError(t, err)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+}
+
+func TestRequestParamID(t *testing.T) {
+	app := fiber.New()
+
+	app.Get("/test/:id", func(c *fiber.Ctx) error {
+		id, err := NewRequest(c).ParamID("id")
+
+		if err != nil {
+			return err
+		}
+
+		return c.SendString(strconv.Itoa(id))
+	})
+
+	for path, want := range map[string]int{
+		"/test/42":                   42,
+		"/test/hugh-jackman-6968":    6968,
+		"/test/2147483647":           2147483647,
+		"/test/foo":                  fiber.StatusNotFound,
+		"/test/0":                    fiber.StatusNotFound,
+		"/test/heat-0":               fiber.StatusNotFound,
+		"/test/2147483648":           fiber.StatusNotFound,
+		"/test/99999999999999999999": fiber.StatusNotFound,
+	} {
+		t.Run(path, func(t *testing.T) {
+			resp, err := app.Test(httptest.NewRequest(http.MethodGet, path, nil))
+			require.NoError(t, err)
+
+			if want == fiber.StatusNotFound {
+				assert.Equal(t, fiber.StatusNotFound, resp.StatusCode)
+				return
+			}
+
+			body, err := io.ReadAll(resp.Body)
+			require.NoError(t, err)
+			assert.Equal(t, http.StatusOK, resp.StatusCode)
+			assert.Equal(t, strconv.Itoa(want), string(body))
 		})
 	}
 }

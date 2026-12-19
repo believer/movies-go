@@ -2,11 +2,9 @@ package handlers
 
 import (
 	"believer/movies/db"
-	"believer/movies/slug"
 	"believer/movies/views"
 	"database/sql"
 	"errors"
-	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -23,13 +21,7 @@ func NewProfileHandler(repo db.ProfileQuerier) *ProfileHandler {
 // user's Friend, or one not linked both ways, is not found.
 func (h *ProfileHandler) GetProfile(c *fiber.Ctx) error {
 	userID := NewRequest(c).UserID()
-	id, err := slug.NumericID(c.Params("id"))
-
-	if err != nil {
-		return NotFound(c)
-	}
-
-	friendID, err := strconv.Atoi(id)
+	friendID, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
 		return NotFound(c)

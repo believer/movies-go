@@ -20,9 +20,9 @@ func NewAwardsHandler(repo db.AwardsQuerier) *AwardsHandler {
 func (h *AwardsHandler) GetMoviesByNumberOfAwards(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	userID := req.UserID()
-	numberOfAwards, err := req.ParamsInt("awards")
+	numberOfAwards, err := req.ParamID("awards")
 	if err != nil {
-		return err
+		return NotFound(c)
 	}
 
 	includeNominations := req.QueryBool("nominations")

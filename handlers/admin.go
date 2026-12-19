@@ -62,7 +62,7 @@ func (h *AdminHandler) SearchMovies(c *fiber.Ctx) error {
 
 func (h *AdminHandler) RefreshMovie(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	id, err := req.ParamsInt("id")
+	id, err := req.ParamID("id")
 
 	if err != nil {
 		return err

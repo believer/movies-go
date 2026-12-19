@@ -139,7 +139,7 @@ func (h *SettingsHandler) RenameFriend(c *fiber.Ctx) error {
 	const target = "#friends-rename-error"
 
 	userID := NewRequest(c).UserID()
-	id, err := c.ParamsInt("id")
+	id, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)
@@ -186,7 +186,7 @@ func (h *SettingsHandler) LinkFriend(c *fiber.Ctx) error {
 // UnlinkFriend takes back a request, or unlinks a Friend on both sides.
 func (h *SettingsHandler) UnlinkFriend(c *fiber.Ctx) error {
 	userID := NewRequest(c).UserID()
-	id, err := c.ParamsInt("id")
+	id, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)
@@ -201,7 +201,7 @@ func (h *SettingsHandler) UnlinkFriend(c *fiber.Ctx) error {
 
 func (h *SettingsHandler) DeleteFriend(c *fiber.Ctx) error {
 	userID := NewRequest(c).UserID()
-	id, err := c.ParamsInt("id")
+	id, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
 		return c.SendStatus(fiber.StatusNotFound)

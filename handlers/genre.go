@@ -5,6 +5,7 @@ import (
 	"believer/movies/views"
 	"database/sql"
 	"errors"
+	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -33,7 +34,13 @@ func (h *GenreHandler) ListGenres(c *fiber.Ctx) error {
 
 func (h *GenreHandler) GetGenre(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	id := req.IDString()
+	paramID, err := req.ParamID("id")
+
+	if err != nil {
+		return NotFound(c)
+	}
+
+	id := strconv.Itoa(paramID)
 	genre, err := h.repo.GetGenreName(id)
 
 	if errors.Is(err, sql.ErrNoRows) {

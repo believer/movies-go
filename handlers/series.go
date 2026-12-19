@@ -20,7 +20,13 @@ func NewSeriesHandler(repo db.SeriesQuerier) *SeriesHandler {
 
 func (h *SeriesHandler) GetSeries(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	id := req.IDString()
+	paramID, err := req.ParamID("id")
+
+	if err != nil {
+		return NotFound(c)
+	}
+
+	id := strconv.Itoa(paramID)
 
 	series, err := h.repo.GetSeriesByID(id)
 

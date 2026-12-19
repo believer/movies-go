@@ -46,14 +46,3 @@ func TestID(t *testing.T) {
 		})
 	}
 }
-
-func TestNumericID(t *testing.T) {
-	got, err := NumericID("/root/sub/test-1234")
-
-	assert.NoError(t, err)
-	assert.Equal(t, "1234", got)
-
-	_, err = NumericID("/root/sub/test-test")
-
-	assert.EqualError(t, err, "not a valid ID")
-}

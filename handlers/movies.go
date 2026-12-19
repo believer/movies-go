@@ -20,7 +20,6 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/lib/pq"
 )
 
 type MovieHandler struct {
@@ -34,15 +33,17 @@ func NewMovieHandler(repo db.MovieQuerier, intake *intake.Intake) *MovieHandler 
 
 func (h *MovieHandler) GetMovieByID(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	id := req.MovieID()
+	movieID, err := req.ParamID("id")
 	userID := req.UserID()
 
+	if err != nil {
+		return NotFound(c)
+	}
+
+	id := strconv.Itoa(movieID)
 	movieData, err := h.repo.GetByID(id, userID)
 
-	var pgErr *pq.Error
-
-	// An ID past the integer range can't be a movie either
-	if errors.Is(err, sql.ErrNoRows) || errors.As(err, &pgErr) && strings.Contains(pgErr.Message, "is out of range for type integer") {
+	if errors.Is(err, sql.ErrNoRows) {
 		return NotFound(c)
 	}
 
@@ -94,15 +95,13 @@ func (h *MovieHandler) GetMovieByID(c *fiber.Ctx) error {
 
 func (h *MovieHandler) GetMovieOthersSeenByID(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	id := req.MovieID()
-
-	idAsInt, err := strconv.Atoi(id)
+	idAsInt, err := req.ParamID("id")
 
 	if err != nil {
 		return err
 	}
 
-	others, err := h.repo.RatingsByOthers(id)
+	others, err := h.repo.RatingsByOthers(strconv.Itoa(idAsInt))
 
 	if err != nil {
 		return err
@@ -308,13 +307,20 @@ func (h *MovieHandler) GetByImdbId(c *fiber.Ctx) error {
 
 func (h *MovieHandler) DeleteSeenMovie(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	movieId, err := req.ParamsInt("id")
-	seenId := req.Params("seenId")
+	movieId, err := req.ParamID("id")
 	userID := req.UserID()
 
 	if err != nil {
 		return err
 	}
+
+	watchID, err := req.ParamID("seenId")
+
+	if err != nil {
+		return err
+	}
+
+	seenId := strconv.Itoa(watchID)
 
 	tx, err := h.repo.Begin()
 	if err != nil {
@@ -344,11 +350,11 @@ func (h *MovieHandler) DeleteSeenMovie(c *fiber.Ctx) error {
 
 func (h *MovieHandler) DeleteNowPlaying(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	movieIdStr := req.Params("id")
-	movieId, err := strconv.Atoi(movieIdStr)
+	movieId, err := req.ParamID("id")
 	if err != nil {
 		return err
 	}
+	movieIdStr := strconv.Itoa(movieId)
 	userID := req.UserID()
 
 	err = h.repo.DeleteNowPlayingDirect(userID, movieId)
@@ -384,13 +390,20 @@ func (h *MovieHandler) renderWatched(c *fiber.Ctx, movieID string, userID string
 
 func (h *MovieHandler) GetSeenMovie(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	movieId, err := req.ParamsInt("id")
-	seenId := req.Params("seenId")
+	movieId, err := req.ParamID("id")
 	userId := req.UserID()
 
 	if err != nil {
 		return err
 	}
+
+	watchID, err := req.ParamID("seenId")
+
+	if err != nil {
+		return err
+	}
+
+	seenId := strconv.Itoa(watchID)
 
 	watch, err := h.repo.GetSeenMovie(seenId, userId)
 
@@ -418,13 +431,20 @@ func (h *MovieHandler) GetSeenMovie(c *fiber.Ctx) error {
 
 func (h *MovieHandler) UpdateSeenMovie(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	movieId, err := req.ParamsInt("id")
-	seenID := req.Params("seenId")
+	movieId, err := req.ParamID("id")
 	userID := req.UserID()
 
 	if err != nil {
 		return err
 	}
+
+	watchID, err := req.ParamID("seenId")
+
+	if err != nil {
+		return err
+	}
+
+	seenID := strconv.Itoa(watchID)
 
 	// Parse form data and watched at time
 	data := new(struct {
@@ -459,9 +479,7 @@ func (h *MovieHandler) UpdateSeenMovie(c *fiber.Ctx) error {
 func (h *MovieHandler) CreateSeenMovie(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	userID := req.UserID()
-	movieId := req.Params("id")
-
-	id, err := strconv.Atoi(movieId)
+	id, err := req.ParamID("id")
 
 	if err != nil {
 		return err
@@ -479,7 +497,7 @@ func (h *MovieHandler) CreateSeenMovie(c *fiber.Ctx) error {
 
 	InvalidateStatsCache(userID)
 
-	c.Set("HX-Redirect", "/movie/"+movieId)
+	c.Set("HX-Redirect", fmt.Sprintf("/movie/%d", id))
 
 	return c.SendStatus(fiber.StatusOK)
 }
@@ -512,7 +530,7 @@ func (h *MovieHandler) HandleSearch(c *fiber.Ctx) error {
 
 func (h *MovieHandler) DeleteRating(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	movieId, err := req.ParamsInt("id")
+	movieId, err := req.ParamID("id")
 	userId := req.UserID()
 
 	if err != nil {
@@ -547,7 +565,7 @@ func (h *MovieHandler) DeleteRating(c *fiber.Ctx) error {
 // from the current one
 func (h *MovieHandler) GetEditRatingForm(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	movieId, err := req.ParamsInt("id")
+	movieId, err := req.ParamID("id")
 	currentRating := req.QueryInt("rating")
 
 	if err != nil {
@@ -563,7 +581,7 @@ func (h *MovieHandler) GetEditRatingForm(c *fiber.Ctx) error {
 // GetNewRatingForm returns the form that adds a Rating
 func (h *MovieHandler) GetNewRatingForm(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	movieId, err := req.ParamsInt("id")
+	movieId, err := req.ParamID("id")
 
 	if err != nil {
 		return err
@@ -576,7 +594,7 @@ func (h *MovieHandler) GetNewRatingForm(c *fiber.Ctx) error {
 
 func (h *MovieHandler) PostRating(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	movieId, err := req.ParamsInt("id")
+	movieId, err := req.ParamID("id")
 	userId := req.UserID()
 
 	if err != nil {
@@ -626,7 +644,7 @@ func (h *MovieHandler) PostRating(c *fiber.Ctx) error {
 
 func (h *MovieHandler) UpdateRating(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	movieId, err := req.ParamsInt("id")
+	movieId, err := req.ParamID("id")
 	userId := req.UserID()
 
 	if err != nil {
@@ -690,7 +708,7 @@ func (h *MovieHandler) UpdateMovieByID(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	userId := req.UserID()
 
-	id, err := req.ParamsInt("id")
+	id, err := req.ParamID("id")
 
 	if err != nil {
 		return err
@@ -713,8 +731,12 @@ func (h *MovieHandler) UpdateMovieByID(c *fiber.Ctx) error {
 
 func (h *MovieHandler) WatchProviders(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	id := req.MovieID()
+	movieID, err := req.ParamID("id")
 	userID := req.UserID()
+
+	if err != nil {
+		return err
+	}
 
 	storedProviders, err := h.repo.GetUserWatchProviders(userID)
 
@@ -722,7 +744,7 @@ func (h *MovieHandler) WatchProviders(c *fiber.Ctx) error {
 		return err
 	}
 
-	movieObj, err := h.repo.GetMovieTitleAndImdbID(id)
+	movieObj, err := h.repo.GetMovieTitleAndImdbID(strconv.Itoa(movieID))
 
 	if err != nil {
 		return err
