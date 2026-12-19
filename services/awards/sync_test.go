@@ -146,6 +146,33 @@ INSERT INTO award (name, imdb_id, winner, year, person, person_id, type)
 			award{Type: "bafta", Year: "2026", Name: "Best Director", Person: text("Ryan Coogler"), Matched: text("Ryan Coogler")})
 	})
 
+	t.Run("updates a ceremony's award beside another's of the same name, year and person, and changes nothing when synced again", func(t *testing.T) {
+		db := setup(t)
+		exec(t, db, `
+INSERT INTO movie (id, title, imdb_id, release_date) VALUES (3, 'Sinners', 'tt31193180', '2025-04-16');
+INSERT INTO person (id, name, original_id) VALUES (6, 'Ryan Coogler', 6);
+INSERT INTO movie_person (movie_id, person_id, job) VALUES (3, 6, 'director');
+
+-- The Golden Globe as synced, and a stale BAFTA win the sync corrects
+INSERT INTO award (name, imdb_id, winner, year, person, person_id, type)
+    VALUES ('Best Director', 'tt31193180', false, '2026', 'Ryan Coogler', 6, 'golden-globe'),
+        ('Best Director', 'tt31193180', true, '2026', 'Ryan Coogler', 6, 'bafta');
+`)
+
+		reports, err := Sync(db, nil, "golden-globes", "baftas")
+		require.NoError(t, err)
+
+		assert.Contains(t, reports[2].Changes, Change{Movie: "Sinners", Award: "2026 Best Director: Ryan Coogler", Updates: []string{"winner: yes → no"}})
+		assert.NotContains(t, reports[1].Changes, Change{Movie: "Sinners", Award: "2026 Best Director: Ryan Coogler"})
+
+		reports, err = Sync(db, nil, "golden-globes", "baftas")
+		require.NoError(t, err)
+
+		for _, r := range reports {
+			assert.Zero(t, r.Added+r.Updated, r.Ceremony)
+		}
+	})
+
 	t.Run("rejects an unknown ceremony", func(t *testing.T) {
 		_, err := Sync(setup(t), nil, "grammys")
 

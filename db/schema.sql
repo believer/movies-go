@@ -1408,6 +1408,13 @@ ALTER TABLE ONLY public.watchlist
 
 
 --
+-- Name: award_imdb_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX award_imdb_id_idx ON public.award USING btree (imdb_id);
+
+
+--
 -- Name: award_unique; Type: INDEX; Schema: public; Owner: -
 --
 
