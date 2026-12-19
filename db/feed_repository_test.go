@@ -2,6 +2,7 @@ package db
 
 import (
 	"believer/movies/db/dbtest"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -39,13 +40,13 @@ func TestGetFeedMovies(t *testing.T) {
 	t.Run("lists Watches at the same time latest logged first", func(t *testing.T) {
 		ts := setupStats(t)
 
-		// More ties than twice the page of 20, logged in ID order, so the
-		// order of the rows doesn't pass for the tiebreak
+		// More ties than twice the page of 20. Log the highest movie IDs
+		// first so ordering by movie ID can't stand in for Watch ID.
 		movies := ts.tiedMovies(t, "Tied", 41)
-		watches := make([]int, len(movies))
+		slices.Reverse(movies)
 
-		for i, id := range movies {
-			require.NoError(t, ts.db.Get(&watches[i], `INSERT INTO seen (user_id, movie_id, date) VALUES (1, $1, '2026-01-01') RETURNING id`, id))
+		for _, id := range movies {
+			ts.watch(t, 1, id, "2026-01-01")
 		}
 
 		ts.exec(t, `ANALYZE movie, seen`)

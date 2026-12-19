@@ -56,9 +56,12 @@ func TestWatchlistOrder(t *testing.T) {
 	}
 
 	t.Run("TBD by date added, ties by ID", func(t *testing.T) {
+		tbd := sections["tbd"]
+		ts.exec(t, `UPDATE watchlist SET created_at = '2023-01-01' WHERE movie_id = $1`, tbd[0])
+
 		movies, err := repo.GetTBDMovies("1")
 
 		require.NoError(t, err)
-		assert.Equal(t, reversed(sections["tbd"]), movieIDs(movies))
+		assert.Equal(t, []int{tbd[0], tbd[2], tbd[1]}, movieIDs(movies))
 	})
 }
