@@ -379,6 +379,11 @@ INSERT INTO movie_person (movie_id, person_id, job) VALUES (3, 8, 'cast'), (3, 7
 			{Type: "academy-award", Year: "1966", Name: "Cinematography (Color)"},
 			{Type: "academy-award", Year: "1966", Name: "Sound Mixing"},
 		}, awardsOf(t, db, sandPebbles, "academy-award"))
+		// The Golden Globes give his full name, which only one of them has
+		assert.Equal(t, []award{
+			{Type: "golden-globe", Year: "1967", Name: "Best Motion Picture – Drama"},
+			{Type: "golden-globe", Year: "1967", Name: "Best Supporting Actor", Person: text("Mako Iwamatsu"), Matched: text("Mako Iwamatsu")},
+		}, awardsOf(t, db, sandPebbles, "golden-globe"))
 	})
 }
 
