@@ -4,16 +4,20 @@ import { search } from "./search"
 test("search finds movies by title", async ({ page }) => {
 	await page.goto("/")
 
-	// The Dark Knight was watched twice, so it's listed twice
+	// The Dark Knight was watched twice, so the feed lists it twice, and the
+	// results once
 	await search(page, "dark knig")
 	await expect(
 		page.getByRole("link", { name: "The Dark Knight", exact: true })
-	).toHaveCount(2)
+	).toHaveCount(1)
 
 	await search(page, "movie:batman beg")
 	await expect(
 		page.getByRole("link", { name: "Batman Begins", exact: true })
 	).toBeVisible()
+	await expect(
+		page.getByRole("link", { name: "The Dark Knight", exact: true })
+	).toHaveCount(0)
 })
 
 test("search finds movies by their latest Rating", async ({ page }) => {
