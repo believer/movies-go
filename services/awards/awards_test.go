@@ -320,11 +320,11 @@ func TestAddNominees(t *testing.T) {
 		sandPebbles     = "tt0060934"
 	)
 
-	t.Run("adds no award for a row without nominees", func(t *testing.T) {
+	t.Run("gives a row without nominees to the movie, with no person", func(t *testing.T) {
 		db := setup(t)
 
-		// The Fallen Idol's 1949 BAFTAs name no one, and every BAFTA names
-		// people. Its Academy Awards name Carol Reed.
+		// The Fallen Idol's 1949 BAFTAs name no one, though every BAFTA
+		// names people. Its Academy Awards name Carol Reed.
 		exec(t, db, `
 INSERT INTO movie (id, title, imdb_id, release_date) VALUES (3, 'The Fallen Idol', 'tt0040338', '1948-09-30');
 INSERT INTO person (id, name, original_id) VALUES (6, 'Ralph Richardson', 6), (7, 'Carol Reed', 7);
@@ -333,10 +333,22 @@ INSERT INTO movie_person (movie_id, person_id, job) VALUES (3, 6, 'cast'), (3, 7
 
 		add(t, db, fallenIdol)
 
-		assert.Empty(t, awardsOf(t, db, fallenIdol, "bafta"))
+		assert.Equal(t, []award{
+			{Type: "bafta", Year: "1949", Name: "British Film", Winner: true},
+			{Type: "bafta", Year: "1949", Name: "Film From Any Source"},
+		}, awardsOf(t, db, fallenIdol, "bafta"))
 		assert.Equal(t, []award{
 			{Type: "academy-award", Year: "1949", Name: "Directing", Person: text("Carol Reed"), Matched: text("Carol Reed")},
 		}, awardsOf(t, db, fallenIdol, "academy-award"))
+	})
+
+	t.Run("adds no award for a named nominee who isn't among the movie's people", func(t *testing.T) {
+		db := setup(t)
+		exec(t, db, `DELETE FROM movie_person WHERE movie_id = 1`)
+
+		add(t, db, barbie)
+
+		assert.Empty(t, awardsOf(t, db, barbie, "bafta"))
 	})
 
 	t.Run("names the person whose name is the nominee's over one whose name contains it", func(t *testing.T) {
