@@ -66,7 +66,7 @@ func TestGetMovieByID(t *testing.T) {
 		repo.On("SeenByUser", "456", "user-123").Return(mockSeen, nil)
 		repo.On("Cast", "456").Return(mockCast, false, nil)
 
-		app := setupMovieApp(NewMovieHandler(repo, nil))
+		app := setupMovieApp(NewMovieHandler(repo, nil, nil))
 
 		req := httptest.NewRequest(http.MethodGet, "/movie/inception-456", nil)
 		req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
@@ -83,7 +83,7 @@ func TestGetMovieOthersSeenByID(t *testing.T) {
 		mockOthers := types.OthersStats{Seen: 2, AverageRating: 8.5}
 		repo.On("RatingsByOthers", "456").Return(mockOthers, nil)
 
-		app := setupMovieApp(NewMovieHandler(repo, nil))
+		app := setupMovieApp(NewMovieHandler(repo, nil, nil))
 
 		req := httptest.NewRequest(http.MethodGet, "/movie/inception-456/seen/others", nil)
 		resp, err := app.Test(req)
@@ -99,7 +99,7 @@ func TestGetByImdbId(t *testing.T) {
 		mockMovie := types.Movie{ID: 456, Title: "Inception"}
 		repo.On("GetMovieByImdbID", "tt1375666").Return(mockMovie, nil)
 
-		app := setupMovieApp(NewMovieHandler(repo, nil))
+		app := setupMovieApp(NewMovieHandler(repo, nil, nil))
 
 		req := httptest.NewRequest(http.MethodGet, "/movie/imdb?imdbId=tt1375666", nil)
 		resp, err := app.Test(req)
@@ -118,7 +118,7 @@ func TestDeleteNowPlaying(t *testing.T) {
 		repo.On("SeenByUser", "456", "user-123").Return([]movie.WatchedAt{}, nil)
 		repo.On("IsWatchlisted", "456", "user-123").Return(true, nil)
 
-		app := setupMovieApp(NewMovieHandler(repo, nil))
+		app := setupMovieApp(NewMovieHandler(repo, nil, nil))
 
 		req := httptest.NewRequest(http.MethodDelete, "/movie/456/now-playing", nil)
 		req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
@@ -147,7 +147,7 @@ func TestSeenMovieNotTheUsers(t *testing.T) {
 		repo := mocks.NewMockMovieQuerier(t)
 		repo.On("GetSeenMovie", "99", "user-123").Return(types.WatchForm{}, sql.ErrNoRows)
 
-		app := setupMovieApp(NewMovieHandler(repo, nil))
+		app := setupMovieApp(NewMovieHandler(repo, nil, nil))
 
 		assert.Equal(t, http.StatusNotFound, send(t, app, http.MethodGet, "/movie/456/seen/99/edit", ""))
 	})
@@ -156,7 +156,7 @@ func TestSeenMovieNotTheUsers(t *testing.T) {
 		repo := mocks.NewMockMovieQuerier(t)
 		repo.On("UpdateSeenMovie", "99", "user-123", mock.Anything, []string{"2"}, []string{"Kim"}).Return(sql.ErrNoRows)
 
-		app := setupMovieApp(NewMovieHandler(repo, nil))
+		app := setupMovieApp(NewMovieHandler(repo, nil, nil))
 
 		assert.Equal(t, http.StatusNotFound, send(t, app, http.MethodPut, "/movie/456/seen/99/edit", "watched_at=2026-05-06&friend=2&new_friends=Kim,+kim"))
 	})
@@ -171,7 +171,7 @@ func TestSeenMovieNotTheUsers(t *testing.T) {
 		repo.On("Begin").Return(tx, nil)
 		repo.On("DeleteSeenMovie", mock.Anything, "99", "user-123").Return(sql.ErrNoRows)
 
-		app := setupMovieApp(NewMovieHandler(repo, nil))
+		app := setupMovieApp(NewMovieHandler(repo, nil, nil))
 
 		assert.Equal(t, http.StatusNotFound, send(t, app, http.MethodDelete, "/movie/456/seen/99", ""))
 	})
@@ -201,7 +201,7 @@ func TestSeenMovieEditKeepsTime(t *testing.T) {
 			repo.On("GetFriends", "user-123").Return([]list.DataListItem{{Label: "Alex", Value: "4"}}, nil)
 			repo.On("UpdateSeenMovie", "7", "user-123", mock.MatchedBy(tc.watchedAt.Equal), []string{"4"}, []string(nil)).Return(nil)
 
-			app := setupMovieApp(NewMovieHandler(repo, nil))
+			app := setupMovieApp(NewMovieHandler(repo, nil, nil))
 			send := func(method string, body string) *http.Response {
 				req := httptest.NewRequest(method, "/movie/456/seen/7/edit", strings.NewReader(body))
 				req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
@@ -251,8 +251,10 @@ func TestGetMovieNewFromSuggestion(t *testing.T) {
 		}, nil)
 		repo.On("IsWatchlisted", "456", "user-123").Return(false, nil)
 		repo.On("GetMovieByIDSimple", 456).Return(types.Movie{ID: 456, Title: "Heat"}, nil)
+		admins := mocks.NewMockAdminQuerier(t)
+		admins.On("IsAdmin", "user-123").Return(false, nil)
 
-		app := setupMovieApp(NewMovieHandler(repo, nil))
+		app := setupMovieApp(NewMovieHandler(repo, admins, nil))
 		req := httptest.NewRequest(http.MethodGet, "/movie/new?suggestion=9", nil)
 		req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
 		req.AddCookie(&http.Cookie{Name: timezone.Cookie, Value: "America/New_York"})
@@ -278,7 +280,7 @@ func TestGetMovieNewFromSuggestion(t *testing.T) {
 		repo.On("GetFriends", "user-123").Return([]list.DataListItem{}, nil)
 		repo.On("GetWatchSuggestion", 9, "user-123").Return(types.WatchSuggestion{}, sql.ErrNoRows)
 
-		app := setupMovieApp(NewMovieHandler(repo, nil))
+		app := setupMovieApp(NewMovieHandler(repo, nil, nil))
 		req := httptest.NewRequest(http.MethodGet, "/movie/new?suggestion=9", nil)
 		req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
 
@@ -286,4 +288,41 @@ func TestGetMovieNewFromSuggestion(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
 	})
+}
+
+// Series and a movie's Wilhelm scream are shared by every user, so only
+// admins get their fields
+func TestGetMovieNewSharedFields(t *testing.T) {
+	for _, tt := range []struct {
+		name    string
+		isAdmin bool
+	}{
+		{"shows a non-admin no series or Wilhelm scream fields", false},
+		{"shows an admin the series and Wilhelm scream fields", true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			repo := mocks.NewMockMovieQuerier(t)
+			repo.On("GetFriends", "user-123").Return([]list.DataListItem{}, nil)
+			admins := mocks.NewMockAdminQuerier(t)
+			admins.On("IsAdmin", "user-123").Return(tt.isAdmin, nil)
+
+			app := setupMovieApp(NewMovieHandler(repo, admins, nil))
+			req := httptest.NewRequest(http.MethodGet, "/movie/new", nil)
+			req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
+
+			resp, err := app.Test(req)
+			require.NoError(t, err)
+			assert.Equal(t, http.StatusOK, resp.StatusCode)
+
+			doc, err := goquery.NewDocumentFromReader(resp.Body)
+			require.NoError(t, err)
+
+			for _, name := range []string{"series", "number_in_series", "wilhelm_scream"} {
+				assert.Equal(t, tt.isAdmin, doc.Find(`input[name="`+name+`"]`).Length() == 1, name)
+			}
+
+			// The rest of the form shows either way
+			assert.Equal(t, 1, doc.Find(`input[name="watched_at"]`).Length())
+		})
+	}
 }

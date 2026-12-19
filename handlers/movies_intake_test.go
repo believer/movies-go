@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"believer/movies/db"
 	"believer/movies/db/mocks"
 	"believer/movies/services/intake"
 	"believer/movies/services/tmdb"
@@ -53,7 +54,7 @@ func TestPostMovieNew(t *testing.T) {
 		movies.seedUser(t, 1)
 		movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
 
-		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), movies.intake))
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), db.NewAdminRepository(movies.db), movies.intake))
 
 		resp := postForm(t, app, "/movie/new", url.Values{
 			"imdb_id":    {"https://www.imdb.com/title/tt0111161/"},
@@ -74,7 +75,7 @@ func TestPostMovieNew(t *testing.T) {
 		movies.seedUser(t, 1)
 		movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
 
-		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), movies.intake))
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), db.NewAdminRepository(movies.db), movies.intake))
 
 		resp := postForm(t, app, "/movie/new", url.Values{
 			"imdb_id":    {"tt0111161"},
@@ -91,7 +92,7 @@ func TestPostMovieNew(t *testing.T) {
 		movies.seedUser(t, 1)
 		movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
 
-		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), movies.intake))
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), db.NewAdminRepository(movies.db), movies.intake))
 
 		resp := postForm(t, app, "/movie/new", url.Values{
 			"imdb_id":     {"tt0111161"},
@@ -115,7 +116,7 @@ func TestPostMovieNew(t *testing.T) {
 		require.NoError(t, movies.db.Get(&seenID, `INSERT INTO seen (user_id, movie_id, date) VALUES (2, $1, '2020-01-01') RETURNING id`, movieID))
 		require.NoError(t, movies.db.Get(&suggestionID, `INSERT INTO watch_suggestion (seen_id, user_id) VALUES ($1, 1) RETURNING id`, seenID))
 
-		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), movies.intake))
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), db.NewAdminRepository(movies.db), movies.intake))
 
 		resp := postForm(t, app, "/movie/new", url.Values{
 			"imdb_id":    {"tt0111161"},
@@ -175,7 +176,7 @@ func TestPostMovieNew(t *testing.T) {
 		movies.seedUser(t, 1)
 		movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
 
-		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), movies.intake))
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), db.NewAdminRepository(movies.db), movies.intake))
 		form := url.Values{"imdb_id": {"tt0111161"}, "watchlist": {"true"}, "rating": {"8"}}
 
 		resp := postForm(t, app, "/movie/new", form)
@@ -188,12 +189,53 @@ func TestPostMovieNew(t *testing.T) {
 		assert.Equal(t, "#error", resp.Header.Get("HX-Retarget"))
 	})
 
+	// Series and a movie's Wilhelm scream are shared by every user
+	seriesForm := url.Values{
+		"imdb_id":          {"tt0111161"},
+		"series":           {"Star Wars"},
+		"number_in_series": {"1"},
+		"wilhelm_scream":   {"true"},
+	}
+
+	t.Run("logs a non-admin's watch without the series or Wilhelm scream", func(t *testing.T) {
+		movies := setupIntake(t)
+		movies.seedUser(t, 1)
+		movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
+
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), db.NewAdminRepository(movies.db), movies.intake))
+
+		resp := postForm(t, app, "/movie/new", seriesForm)
+
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Equal(t, 1, movies.count(t, `SELECT count(*) FROM seen WHERE movie_id = 1 AND user_id = 1`))
+		assert.Equal(t, 0, movies.count(t, `SELECT count(*) FROM series`))
+		assert.Equal(t, 0, movies.count(t, `SELECT count(*) FROM movie_series`))
+		assert.Equal(t, 0, movies.count(t, `SELECT count(*) FROM movie WHERE wilhelm`))
+	})
+
+	t.Run("logs an admin's watch with the series and Wilhelm scream", func(t *testing.T) {
+		movies := setupIntake(t)
+		movies.seedUser(t, 1)
+		_, err := movies.db.Exec(`UPDATE "user" SET role = 'admin' WHERE id = 1`)
+		require.NoError(t, err)
+		movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
+
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), db.NewAdminRepository(movies.db), movies.intake))
+
+		resp := postForm(t, app, "/movie/new", seriesForm)
+
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Equal(t, 1, movies.count(t, `SELECT count(*) FROM seen WHERE movie_id = 1 AND user_id = 1`))
+		assert.Equal(t, 1, movies.count(t, `SELECT count(*) FROM movie_series ms JOIN series s ON s.id = ms.series_id WHERE ms.movie_id = 1 AND s.name = 'Star Wars'`))
+		assert.Equal(t, 1, movies.count(t, `SELECT count(*) FROM movie WHERE id = 1 AND wilhelm`))
+	})
+
 	t.Run("dry run only adds the movie", func(t *testing.T) {
 		movies := setupIntake(t)
 		movies.seedUser(t, 1)
 		movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
 
-		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), movies.intake))
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), db.NewAdminRepository(movies.db), movies.intake))
 
 		resp := postForm(t, app, "/movie/new", url.Values{"imdb_id": {"tt0111161"}, "dry_run": {"true"}, "review": {"Hope"}})
 
@@ -213,7 +255,7 @@ func TestCreateSeenMovie(t *testing.T) {
 		id, err := movies.intake.AddToWatchlist("1", intake.ByExternalID("tt0111161"), intake.MovieOptions{})
 		require.NoError(t, err)
 
-		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), movies.intake))
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), db.NewAdminRepository(movies.db), movies.intake))
 
 		resp := postForm(t, app, "/movie/1/seen", url.Values{})
 
@@ -230,7 +272,7 @@ func TestPlaybackProgress(t *testing.T) {
 		movies.seedUser(t, 1)
 		movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
 
-		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), movies.intake))
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), db.NewAdminRepository(movies.db), movies.intake))
 
 		resp := postForm(t, app, "/hooks/playback", url.Values{"imdb_id": {"tt0111161"}, "completed": {"true"}})
 
@@ -249,7 +291,7 @@ func TestPlaybackProgress(t *testing.T) {
 		repo := mocks.NewMockMovieQuerier(t)
 		repo.On("UpdateNowPlaying", id, 90.5, "1").Return(nil)
 
-		app := setupIntakeMovieApp(NewMovieHandler(repo, movies.intake))
+		app := setupIntakeMovieApp(NewMovieHandler(repo, nil, movies.intake))
 
 		for range 3 {
 			resp := postForm(t, app, "/hooks/playback", url.Values{"imdb_id": {"tt0111161"}, "position": {"1:30:30"}})

@@ -55,7 +55,7 @@ func SetupRoutes(app *fiber.App) {
 	movieGroup := app.Group("/movie")
 
 	movieRepo := db.NewMovieRepository(db.Client)
-	movieHandler := h.NewMovieHandler(movieRepo, movieIntake)
+	movieHandler := h.NewMovieHandler(movieRepo, adminRepo, movieIntake)
 
 	movieGroup.Get("/", redirectToHome)
 	movieGroup.Get("/imdb", movieHandler.GetByImdbId)

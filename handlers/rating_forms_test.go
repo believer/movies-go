@@ -18,7 +18,7 @@ import (
 
 func TestRatingForms(t *testing.T) {
 	app := fiber.New()
-	h := NewMovieHandler(mocks.NewMockMovieQuerier(t), nil)
+	h := NewMovieHandler(mocks.NewMockMovieQuerier(t), nil, nil)
 	app.Get("/movie/:id/rating/edit", h.GetEditRatingForm)
 	app.Get("/movie/:id/rating/new", h.GetNewRatingForm)
 
