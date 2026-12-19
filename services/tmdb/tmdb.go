@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strconv"
 	"time"
 )
 
@@ -78,10 +79,19 @@ func (t *Tmdb) Credits() (MovieCreditsResponse, error) {
 }
 
 func (t *Tmdb) Search(query string) (SearchMovieResponse, error) {
-	return fetchJSON[SearchMovieResponse](
-		[]string{"search", "movie"},
-		map[string]string{"query": query},
-	)
+	return t.SearchYear(query, 0)
+}
+
+// SearchYear searches movies released in year, or in any year when it is
+// zero.
+func (t *Tmdb) SearchYear(query string, year int) (SearchMovieResponse, error) {
+	params := map[string]string{"query": query}
+
+	if year != 0 {
+		params["year"] = strconv.Itoa(year)
+	}
+
+	return fetchJSON[SearchMovieResponse]([]string{"search", "movie"}, params)
 }
 
 // WatchProviders returns an empty response when TMDB has no providers.

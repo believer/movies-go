@@ -3,6 +3,7 @@ package handlers
 import (
 	"believer/movies/db"
 	"believer/movies/db/mocks"
+	"believer/movies/timezone"
 	"believer/movies/types"
 	"bytes"
 	"database/sql"
@@ -23,6 +24,7 @@ type settingsTest struct {
 	repo    *mocks.MockSettingsQuerier
 	admins  *mocks.MockAdminQuerier
 	friends *mocks.MockFriendQuerier
+	imports *fakeImportService
 }
 
 func setupSettingsApp(t *testing.T) settingsTest {
@@ -32,6 +34,7 @@ func setupSettingsApp(t *testing.T) settingsTest {
 		repo:    mocks.NewMockSettingsQuerier(t),
 		admins:  mocks.NewMockAdminQuerier(t),
 		friends: mocks.NewMockFriendQuerier(t),
+		imports: &fakeImportService{},
 	}
 
 	st.app = fiber.New()
@@ -39,10 +42,11 @@ func setupSettingsApp(t *testing.T) settingsTest {
 	st.app.Use(func(c *fiber.Ctx) error {
 		c.Locals("UserId", "user-123")
 		c.Locals("IsAuthenticated", c.Cookies("token") != "")
+		c.Locals(timezone.Key, timezone.Parse("Asia/Tokyo"))
 		return c.Next()
 	})
 
-	SettingsRoutes(st.app.Group("/settings"), NewSettingsHandler(st.repo, st.admins, st.friends))
+	SettingsRoutes(st.app.Group("/settings"), NewSettingsHandler(st.repo, st.admins, st.friends, st.imports))
 
 	return st
 }

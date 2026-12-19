@@ -44,13 +44,26 @@ type Review struct {
 // doesn't stop the watch. The movie leaves the user's watchlist and now
 // playing. Everything is written in one transaction.
 func (i *Intake) LogWatch(userID string, ref MovieRef, opts MovieOptions, w Watch) (int, error) {
+	return i.logWatch(userID, ref, opts, w, true)
+}
+
+// LogImportedWatch is LogWatch for a Watch brought in from another diary.
+// It doesn't refresh a movie already in the database from TMDB, so a large
+// import doesn't fetch every existing movie again.
+func (i *Intake) LogImportedWatch(userID string, ref MovieRef, opts MovieOptions, w Watch) (int, error) {
+	return i.logWatch(userID, ref, opts, w, false)
+}
+
+func (i *Intake) logWatch(userID string, ref MovieRef, opts MovieOptions, w Watch, refresh bool) (int, error) {
 	p, err := i.resolve(ref)
 
 	if err != nil {
 		return 0, err
 	}
 
-	p = i.refetch(p)
+	if refresh {
+		p = i.refetch(p)
+	}
 
 	tx, err := i.db.Beginx()
 

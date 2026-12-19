@@ -5,6 +5,7 @@ import (
 	"believer/movies/db"
 	"believer/movies/handlers"
 	"believer/movies/router"
+	"believer/movies/services/importer"
 	"believer/movies/timezone"
 	"context"
 	"errors"
@@ -41,6 +42,8 @@ func newApp() *fiber.App {
 	app := fiber.New(fiber.Config{
 		DisableStartupMessage: true,
 		ErrorHandler:          handleError,
+		// Room for the largest diary export and its multipart form
+		BodyLimit: importer.MaxExportBytes + 1<<20,
 	})
 
 	// Compress responses for clients that accept it: pages, htmx partials,

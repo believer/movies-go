@@ -1,0 +1,73 @@
+package views
+
+import (
+	"believer/movies/components/form"
+	"believer/movies/components/input"
+	"believer/movies/components/section"
+	"believer/movies/format"
+	"believer/movies/services/importer"
+	"fmt"
+)
+
+templ SettingsImport(job *importer.Job) {
+	@section.Section(section.Props{Title: "Import"}) {
+		@form.Form(form.Props{
+			Attrs: templ.Attributes{
+				"enctype":     "multipart/form-data",
+				"hx-encoding": "multipart/form-data",
+				"hx-post":     "/settings/import",
+				"hx-swap":     "outerHTML",
+				"hx-target":   "#import-status",
+			},
+			Submit:  "Import",
+			ErrorID: "import-error",
+		}) {
+			<div class="input">
+				@input.Label("import-source", "Import from")
+				<div class="select">
+					<select id="import-source" name="source" required>
+						<option value="letterboxd">Letterboxd</option>
+						<option value="imdb">IMDb</option>
+					</select>
+				</div>
+			</div>
+			<div class="input">
+				@input.Label("import-file", "CSV file")
+				<input id="import-file" type="file" name="file" accept=".zip,.csv" required/>
+				@input.Help("Letterboxd: upload your export .zip. IMDb: upload ratings.csv.")
+			</div>
+		}
+		if job != nil {
+			@SettingsImportStatus(*job)
+		} else {
+			<div id="import-status" class="settings-import__status"></div>
+		}
+	}
+}
+
+templ SettingsImportStatus(job importer.Job) {
+	<div
+		id="import-status"
+		class="settings-import__status"
+		if !job.Finished {
+			hx-post={ fmt.Sprintf("/settings/import/%d/step", job.ID) }
+			hx-trigger="load"
+			hx-target="this"
+			hx-swap="outerHTML"
+		}
+	>
+		if job.Finished {
+			<p>{ job.Summary() }</p>
+		} else {
+			<p>Importing { format.Number(job.Processed) } of { format.Number(job.Total) }</p>
+		}
+	</div>
+}
+
+// SettingsImportStopped replaces an import's progress when a step fails. A
+// reload resumes the import.
+templ SettingsImportStopped() {
+	<div id="import-status" class="settings-import__status">
+		<p>The import stopped. Reload the page to continue it.</p>
+	</div>
+}

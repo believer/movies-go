@@ -9,12 +9,14 @@ import "believer/movies/components/form"
 import "believer/movies/components/button"
 import "believer/movies/components/empty-state"
 import "believer/movies/components/list"
+import "believer/movies/services/importer"
 import "believer/movies/types"
 import "fmt"
 import "strconv"
 
 type SettingsProps struct {
 	Friends   []types.Friend
+	Import    *importer.Job
 	IsAdmin   bool
 	Providers []checkbox.Props
 }
@@ -147,11 +149,13 @@ templ SettingsFriends(friends []types.Friend) {
 				}) {
 					<div class="input">
 						@input.Label("link-friend", "Link a friend to their account")
-						<select id="link-friend" name="friend" required>
-							for _, f := range unlinked {
-								<option value={ strconv.Itoa(f.ID) }>{ f.Name }</option>
-							}
-						</select>
+						<div class="select">
+							<select id="link-friend" name="friend" required>
+								for _, f := range unlinked {
+									<option value={ strconv.Itoa(f.ID) }>{ f.Name }</option>
+								}
+							</select>
+						</div>
 					</div>
 					@input.Text(input.TextProps{
 						Name:     "username",
@@ -244,6 +248,7 @@ templ Settings(props SettingsProps) {
 				}
 			}
 			@SettingsFriends(props.Friends)
+			@SettingsImport(props.Import)
 			if props.IsAdmin {
 				@section.Section(section.Props{Title: "Admin"}) {
 					@link.Link(link.Props{Href: "/admin"}) {
