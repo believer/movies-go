@@ -379,7 +379,7 @@ GROUP BY
 
 // DeleteSeenMovie deletes the user's Watch, or returns sql.ErrNoRows when the
 // user has no Watch with the ID.
-// Its Friends go with it (seen_with cascades).
+// Its links to Friends are removed by the seen_with cascade.
 func (r *MovieRepository) DeleteSeenMovie(tx *sqlx.Tx, seenID string, userID string) error {
 	res, err := tx.Exec(`DELETE FROM seen
 WHERE id = $1

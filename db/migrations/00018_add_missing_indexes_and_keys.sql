@@ -18,7 +18,7 @@ DROP INDEX idx_seen_user_filtered;
 DROP INDEX seen_user_id_idx;
 
 -- A Watchlist entry and a Now playing row belong to a movie and a user that
--- exist. Production had no rows without them.
+-- exist. The production backup had no rows without them.
 ALTER TABLE watchlist
     ADD CONSTRAINT watchlist_movie_id_fkey FOREIGN KEY (movie_id) REFERENCES movie (id),
     ADD CONSTRAINT watchlist_user_id_fkey FOREIGN KEY (user_id) REFERENCES "user" (id);
@@ -28,7 +28,7 @@ ALTER TABLE now_playing
     ADD CONSTRAINT now_playing_movie_id_fkey FOREIGN KEY (movie_id) REFERENCES movie (id),
     ADD CONSTRAINT now_playing_user_id_fkey FOREIGN KEY (user_id) REFERENCES "user" (id);
 
--- A Watch's Friends go with it
+-- Deleting a Watch removes its links to Friends
 ALTER TABLE seen_with
     DROP CONSTRAINT seen_with_seen_id_fkey,
     ADD CONSTRAINT seen_with_seen_id_fkey FOREIGN KEY (seen_id) REFERENCES seen (id) ON DELETE CASCADE;

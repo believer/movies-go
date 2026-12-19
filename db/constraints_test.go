@@ -7,9 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-// TestRowsNeedTheirMovieAndUser checks that a Watchlist entry and a Now
-// playing row can't point at a movie or user that doesn't exist.
-func TestRowsNeedTheirMovieAndUser(t *testing.T) {
+func TestWatchlistAndNowPlayingRequireMovieAndUser(t *testing.T) {
 	ts := setupStats(t)
 	heat := ts.movie(t, "Heat")
 
