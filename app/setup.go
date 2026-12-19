@@ -46,7 +46,7 @@ func newApp() *fiber.App {
 	// Compress responses for clients that accept it: pages, htmx partials,
 	// the stylesheet and the files in public/. Fiber's static Compress isn't
 	// used: it saves the compressed files beside the originals, and the app
-	// only reads /app.
+	// can't write to /app.
 	app.Use(compress.New())
 
 	return app
@@ -164,12 +164,15 @@ func SetupAndRunApp(cssSources fs.FS) error {
 	ln, err := net.Listen("tcp", ":"+port)
 
 	if err != nil {
-		return err
+		return fmt.Errorf("listen: %w", err)
 	}
 
-	// Fly sends SIGINT on a deploy or stop, and docker stop SIGTERM
+	// Fly sends SIGINT on a deploy or stop, and docker stop SIGTERM. After
+	// the first, a second signal gets Go's default handling and ends the app
+	// at once.
 	stop, cancel := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	defer cancel()
+	context.AfterFunc(stop, cancel)
 
 	return serve(stop, app, ln, shutdownTimeout)
 }

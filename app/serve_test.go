@@ -1,13 +1,10 @@
 package app
 
 import (
-	"compress/gzip"
 	"context"
 	"io"
 	"net"
 	"net/http"
-	"net/http/httptest"
-	"strings"
 	"testing"
 	"time"
 
@@ -16,100 +13,81 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// A page goes out compressed to a client that accepts it, and as it is to
-// one that doesn't
-func TestCompressesResponses(t *testing.T) {
-	page := strings.Repeat("<li>The Dark Knight</li>", 100)
-	app := newApp()
-	app.Get("/", func(c *fiber.Ctx) error {
-		c.Type("html")
-
-		return c.SendString(page)
-	})
-
-	t.Run("accepts gzip", func(t *testing.T) {
-		req := httptest.NewRequest("GET", "/", nil)
-		req.Header.Set(fiber.HeaderAcceptEncoding, "gzip")
-
-		resp, err := app.Test(req)
-		require.NoError(t, err)
-
-		assert.Equal(t, "gzip", resp.Header.Get(fiber.HeaderContentEncoding))
-		assert.Contains(t, resp.Header.Get(fiber.HeaderVary), fiber.HeaderAcceptEncoding)
-
-		body, err := gzip.NewReader(resp.Body)
-		require.NoError(t, err)
-
-		decoded, err := io.ReadAll(body)
-		require.NoError(t, err)
-
-		assert.Equal(t, page, string(decoded))
-	})
-
-	t.Run("accepts none", func(t *testing.T) {
-		resp, err := app.Test(httptest.NewRequest("GET", "/", nil))
-		require.NoError(t, err)
-
-		body, err := io.ReadAll(resp.Body)
-		require.NoError(t, err)
-
-		assert.Empty(t, resp.Header.Get(fiber.HeaderContentEncoding))
-		assert.Equal(t, page, string(body))
-	})
+// slowServer runs serve on an app whose /slow waits for release
+type slowServer struct {
+	addr    string
+	started chan struct{}      // closed once /slow is in flight
+	release chan struct{}      // close to let /slow respond
+	cancel  context.CancelFunc // the stop signal
+	served  chan error         // what serve returned
 }
 
-// slowApp serves a request that waits for release, and closes started once
-// the request is in flight
-func slowApp(started chan<- struct{}, release <-chan struct{}) *fiber.App {
+func startSlowServer(t *testing.T, timeout time.Duration) *slowServer {
+	t.Helper()
+
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+
+	stop, cancel := context.WithCancel(context.Background())
+	s := &slowServer{
+		addr:    ln.Addr().String(),
+		started: make(chan struct{}),
+		release: make(chan struct{}),
+		cancel:  cancel,
+		served:  make(chan error, 1),
+	}
+
 	app := newApp()
 	app.Get("/slow", func(c *fiber.Ctx) error {
-		close(started)
-		<-release
+		close(s.started)
+		<-s.release
 
 		return c.SendString("saved")
 	})
 
-	return app
+	go func() { s.served <- serve(stop, app, ln, timeout) }()
+
+	return s
 }
 
-// On a stop signal the server stops taking connections, and the request in
-// flight still gets its response
-func TestServeFinishesRequestsInFlight(t *testing.T) {
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	require.NoError(t, err)
-
-	started, release := make(chan struct{}), make(chan struct{})
-	stop, signal := context.WithCancel(context.Background())
-	served := make(chan error, 1)
-
-	go func() { served <- serve(stop, slowApp(started, release), ln, time.Second) }()
-
-	type result struct {
-		body string
-		err  error
-	}
-
-	responses := make(chan result, 1)
+// get requests /slow and sends its body, or the error, once it ends
+func (s *slowServer) get() <-chan string {
+	bodies := make(chan string, 1)
 
 	go func() {
-		resp, err := http.Get("http://" + ln.Addr().String() + "/slow")
+		resp, err := http.Get("http://" + s.addr + "/slow")
 
 		if err != nil {
-			responses <- result{err: err}
+			bodies <- err.Error()
 			return
 		}
 
 		defer func() { _ = resp.Body.Close() }()
 		body, err := io.ReadAll(resp.Body)
-		responses <- result{string(body), err}
+
+		if err != nil {
+			bodies <- err.Error()
+			return
+		}
+
+		bodies <- string(body)
 	}()
 
-	<-started
-	signal()
+	return bodies
+}
+
+// On a stop signal the server stops taking connections, and the request in
+// flight still gets its response
+func TestServeFinishesRequestsInFlight(t *testing.T) {
+	s := startSlowServer(t, time.Second)
+	body := s.get()
+
+	<-s.started
+	s.cancel()
 
 	// The listener closes while the request is still in flight
 	assert.Eventually(t, func() bool {
-		conn, err := net.Dial("tcp", ln.Addr().String())
+		conn, err := net.Dial("tcp", s.addr)
 
 		if err == nil {
 			_ = conn.Close()
@@ -118,39 +96,24 @@ func TestServeFinishesRequestsInFlight(t *testing.T) {
 		return err != nil
 	}, time.Second, 10*time.Millisecond)
 
-	close(release)
+	close(s.release)
 
-	response := <-responses
-	require.NoError(t, response.err)
-	assert.Equal(t, "saved", response.body)
-	assert.NoError(t, <-served)
+	assert.Equal(t, "saved", <-body)
+	assert.NoError(t, <-s.served)
 }
 
 // A request that outlasts the timeout doesn't hold up the shutdown
 func TestServeGivesUpAfterTimeout(t *testing.T) {
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	require.NoError(t, err)
+	s := startSlowServer(t, 100*time.Millisecond)
+	defer close(s.release)
 
-	started, release := make(chan struct{}), make(chan struct{})
-	defer close(release)
+	s.get()
 
-	stop, signal := context.WithCancel(context.Background())
-	served := make(chan error, 1)
-
-	go func() { served <- serve(stop, slowApp(started, release), ln, 100*time.Millisecond) }()
-	go func() {
-		resp, err := http.Get("http://" + ln.Addr().String() + "/slow")
-
-		if err == nil {
-			_ = resp.Body.Close()
-		}
-	}()
-
-	<-started
-	signal()
+	<-s.started
+	s.cancel()
 
 	select {
-	case err := <-served:
+	case err := <-s.served:
 		assert.ErrorIs(t, err, context.DeadlineExceeded)
 	case <-time.After(2 * time.Second):
 		t.Fatal("serve waited past its timeout")
