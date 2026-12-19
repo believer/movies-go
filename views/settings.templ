@@ -76,6 +76,24 @@ func unlinkedFriends(friends []types.Friend) []types.Friend {
 
 // SettingsFriends is the user's Friends, to add, rename, delete and link to
 // their accounts. Each change answers with it, read again.
+// SettingsWatchProviders is the form saving the user's watch providers. It
+// swaps itself for the answer to a save, so a save answers with it alone.
+templ SettingsWatchProviders(providers []checkbox.Props) {
+	@form.Form(form.Props{
+		Attrs: templ.Attributes{
+			"hx-put":  "/settings/watch-providers",
+			"hx-swap": "outerHTML",
+		},
+		Submit: "Save",
+	}) {
+		<section class="checkbox-group">
+			for _, c := range providers {
+				@checkbox.Checkbox(c)
+			}
+		</section>
+	}
+}
+
 templ SettingsFriends(friends []types.Friend) {
 	<div id="friends">
 		@section.Section(section.Props{Title: "Friends", NumberOfItems: len(friends)}) {
@@ -232,20 +250,7 @@ templ Settings(props SettingsProps) {
 				}
 			}
 			@section.Section(section.Props{Title: "My Watch Providers"}) {
-				@form.Form(form.Props{
-					Attrs: templ.Attributes{
-						"hx-put":    "/settings/watch-providers",
-						"hx-select": "form",
-						"hx-swap":   "outerHTML",
-					},
-					Submit: "Save",
-				}) {
-					<section class="checkbox-group">
-						for _, c := range props.Providers {
-							@checkbox.Checkbox(c)
-						}
-					</section>
-				}
+				@SettingsWatchProviders(props.Providers)
 			}
 			@SettingsFriends(props.Friends)
 			@SettingsImport(props.Import)
