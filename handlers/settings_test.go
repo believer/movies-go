@@ -88,7 +88,7 @@ func TestSettings(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			st := setupSettingsApp(t)
-			st.repo.On("GetWatchProviders", "user-123").Return("Netflix,HBO Max", nil)
+			st.repo.On("GetWatchProviders", "user-123").Return("Netflix,HBO Max,SVT Play", nil)
 			st.admins.On("IsAdmin", "user-123").Return(tc.isAdmin, nil)
 			st.friends.On("GetFriends", "user-123").Return([]types.Friend{
 				{ID: 7, Name: "Alex"},
@@ -102,6 +102,11 @@ func TestSettings(t *testing.T) {
 
 			// Only admins get the link to the admin area
 			assert.Equal(t, tc.isAdmin, strings.Contains(body, `href="/admin"`))
+
+			// The provider is named as TMDB names it, and the saved choice
+			// stays checked
+			assert.Contains(t, body, `value="SVT Play"`)
+			assert.NotContains(t, body, `value="SVT"`)
 
 			// Deleting says how many Watches lose the Friend
 			assert.Contains(t, body, `value="Robin"`)

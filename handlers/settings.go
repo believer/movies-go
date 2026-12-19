@@ -237,7 +237,7 @@ func watchProviders(selectedProviders string) []checkbox.Props {
 		"HBO Max",
 		"Netflix",
 		"SF Anytime",
-		"SVT",
+		"SVT Play",
 		"TV4 Play",
 		"Viaplay",
 	}
