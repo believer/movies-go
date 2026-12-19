@@ -4,8 +4,8 @@ import (
 	"believer/movies/db"
 	"believer/movies/types"
 	"believer/movies/views"
-	"fmt"
 	"log/slog"
+	"net/url"
 	"sort"
 	"strings"
 
@@ -34,7 +34,7 @@ func (h *FeedHandler) GetFeed(c *fiber.Ctx) error {
 	searchQueryType := "movie"
 
 	if searchQuery != "" {
-		c.Set("HX-Push-Url", fmt.Sprintf("/?search=%s", searchQuery))
+		c.Set("HX-Push-Url", "/?search="+url.QueryEscape(searchQuery))
 
 		// Query string with a specifier for type. For example:
 		// - movie:godfa

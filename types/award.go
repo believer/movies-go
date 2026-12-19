@@ -172,6 +172,11 @@ var Ceremonies = []Ceremony{
 	},
 }
 
+// Title names the ceremony's year: "Academy Awards 2024".
+func (c Ceremony) Title(year string) string {
+	return c.Name + " " + year
+}
+
 func GetCeremony(awardType string) (Ceremony, bool) {
 	for _, c := range Ceremonies {
 		if c.Type == awardType {

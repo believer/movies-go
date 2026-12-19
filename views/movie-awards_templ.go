@@ -474,7 +474,7 @@ func MovieAwards(groups []types.CeremonyAwards) templ.Component {
 					}
 					return nil
 				})
-				templ_7745c5c3_Err = ceremony(fmt.Sprintf("%s %s", g.Ceremony.Name, g.Year()), g.LinkToYear(), g).Render(templ.WithChildren(ctx, templ_7745c5c3_Var10), templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = ceremony(g.Ceremony.Title(g.Year()), g.LinkToYear(), g).Render(templ.WithChildren(ctx, templ_7745c5c3_Var10), templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

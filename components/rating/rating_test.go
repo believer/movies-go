@@ -45,8 +45,11 @@ func TestRating(t *testing.T) {
 		assert.Equal(t, "/movie/456/rating", del.AttrOr("hx-delete", ""))
 		assert.Equal(t, "#rating", del.AttrOr("hx-target", ""))
 		assert.Equal(t, "Delete rating?", del.AttrOr("hx-confirm", ""))
-		// The global rating updates once the Rating is gone
-		assert.Contains(t, del.AttrOr("hx-on::before:init", ""), "update-rating")
+		// The global rating updates once the Rating is gone, not when the
+		// button is set up
+		assert.Contains(t, del.AttrOr("hx-on::after:request", ""), "update-rating")
+		_, onInit := del.Attr("hx-on::before:init")
+		assert.False(t, onInit)
 	})
 }
 

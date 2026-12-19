@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -137,6 +138,21 @@ func TestGetFeed(t *testing.T) {
 		resp, err := app.Test(req)
 		assert.NoError(t, err)
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
+	})
+
+	t.Run("pushes the search's URL escaped", func(t *testing.T) {
+		feedRepo := mocks.NewMockFeedQuerier(t)
+		nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
+
+		feedRepo.On("SearchMovies", "Fast & Furious #7").Return(types.Movies{}, nil)
+		nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
+
+		app := setupFeedApp(feedRepo, nowPlayingRepo)
+
+		req := httptest.NewRequest(http.MethodGet, "/?search="+url.QueryEscape("Fast & Furious #7"), nil)
+		resp, err := app.Test(req)
+		require.NoError(t, err)
+		assert.Equal(t, "/?search=Fast+%26+Furious+%237", resp.Header.Get("HX-Push-Url"))
 	})
 
 	// April 30 at 23:30 in UTC is May 1 in Stockholm, and still April 30 in

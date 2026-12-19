@@ -110,9 +110,7 @@ templ listPageRow(m types.Movie, items int, ranked bool) {
 		}
 		@separator.Separator()
 		@list.Trailing() {
-			@link.Link(link.Props{Href: m.LinkToYear()}) {
-				{ m.ISOReleaseDate() }
-			}
+			@releaseDate(m)
 			@seen.Seen(seen.Props{
 				Seen:   m.Seen,
 				ImdbId: m.ImdbID,

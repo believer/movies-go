@@ -32,9 +32,7 @@ templ seriesList(movies types.Movies, longestNumber int) {
 				}
 				@separator.Separator()
 				@list.Trailing() {
-					@link.Link(link.Props{Href: movie.LinkToYear()}) {
-						{ movie.ISOReleaseDate() }
-					}
+					@releaseDate(movie)
 					@seen.Seen(seen.Props{
 						Seen:   movie.Seen,
 						ImdbId: movie.ImdbID,

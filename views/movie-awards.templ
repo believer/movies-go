@@ -54,7 +54,7 @@ templ ceremony(name, href string, g types.CeremonyAwards) {
 templ MovieAwards(groups []types.CeremonyAwards) {
 	@awardsSection(groups) {
 		for _, g := range groups {
-			@ceremony(fmt.Sprintf("%s %s", g.Ceremony.Name, g.Year()), g.LinkToYear(), g) {
+			@ceremony(g.Ceremony.Title(g.Year()), g.LinkToYear(), g) {
 				@list.Ol() {
 					for _, award := range g.Awards {
 						@list.Li() {

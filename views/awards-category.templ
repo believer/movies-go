@@ -8,16 +8,19 @@ import "believer/movies/components/list"
 import "believer/movies/components/link"
 
 type AwardsCategoryProps struct {
-	Awards []types.AwardsByCategory
-	Sort   string
-	Type   string
-	Year   string
+	Awards   []types.AwardsByCategory
+	Ceremony types.Ceremony
+	Sort     string
+	Year     string
 }
 
 templ AwardsCategory(props AwardsCategoryProps) {
-	@layout.Layout(layout.Props{Title: props.Year}) {
-		{{ c, _ := types.GetCeremony(props.Type) }}
-		@awardSort(props.Sort, props.Year, props.Type)
+	@layout.Layout(layout.Props{Title: props.Ceremony.Title(props.Year)}) {
+		{{ c := props.Ceremony }}
+		@awardSort(props.Sort, props.Year, c.Type)
+		if len(props.Awards) == 0 {
+			@noAwards(props.Year)
+		}
 		for _, group := range props.Awards {
 			@section.Section(section.Props{Title: group.Category}) {
 				@list.Ol() {

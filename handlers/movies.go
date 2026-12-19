@@ -784,8 +784,9 @@ func (h *MovieHandler) WatchProviders(c *fiber.Ctx) error {
 
 	hasProviders := len(watchProviders.Results.SE.Buy) > 0 || len(watchProviders.Results.SE.Rent) > 0 || len(watchProviders.Results.SE.Subscription) > 0
 
+	// Nothing replaces the lazy section. A 404 would do the same, but the
+	// browser logs it as a failed request.
 	if !hasProviders {
-		c.Status(fiber.StatusNotFound)
 		return c.SendString("")
 	}
 

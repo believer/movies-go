@@ -8,6 +8,7 @@ import (
 	"believer/movies/timezone"
 	"believer/movies/types"
 	"database/sql"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -326,4 +327,30 @@ func TestGetMovieNewSharedFields(t *testing.T) {
 			assert.Equal(t, 1, doc.Find(`input[name="watched_at"]`).Length())
 		})
 	}
+}
+
+func TestWatchProviders(t *testing.T) {
+	t.Run("answers nothing for a movie without providers", func(t *testing.T) {
+		tmdb := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_, _ = w.Write([]byte(`{"results": {}}`))
+		}))
+		t.Cleanup(tmdb.Close)
+		t.Setenv("TMDB_BASE_URL", tmdb.URL)
+
+		repo := mocks.NewMockMovieQuerier(t)
+		repo.On("GetUserWatchProviders", "user-123").Return("", nil)
+		repo.On("GetMovieTitleAndImdbID", "456").Return(types.Movie{Title: "Inception", ImdbID: "tt1375666"}, nil)
+
+		app := setupMovieApp(NewMovieHandler(repo, nil, nil))
+
+		resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/movie/456/watch-providers", nil))
+		require.NoError(t, err)
+
+		// A 200 with no body replaces the lazy section with nothing,
+		// without the browser logging a failed request
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		body, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+		assert.Empty(t, body)
+	})
 }

@@ -67,9 +67,7 @@ func (h *AwardsHandler) GetAwardsByYear(c *fiber.Ctx) error {
 
 	year := strconv.Itoa(yearNumber)
 	sort := req.QueryDefault("sort", "Movie")
-	awardType := req.Query("type")
-
-	_, err = ceremonyFromQuery(c)
+	ceremony, err := ceremonyFromQuery(c)
 
 	if err != nil {
 		return err
@@ -77,30 +75,30 @@ func (h *AwardsHandler) GetAwardsByYear(c *fiber.Ctx) error {
 
 	switch sort {
 	case "Movie":
-		awards, err := h.repo.GetGroupedByMovie(year, awardType)
+		awards, err := h.repo.GetGroupedByMovie(year, ceremony.Type)
 
 		if err != nil {
 			return err
 		}
 
 		return Render(c, views.AwardsPage(views.AwardsPageProps{
+			Ceremony:      ceremony,
 			GroupedAwards: awards,
 			Sort:          sort,
-			Type:          awardType,
 			Year:          year,
 		}))
 	case "Category":
-		awards, err := h.repo.GetGroupedByCategory(year, awardType)
+		awards, err := h.repo.GetGroupedByCategory(year, ceremony.Type)
 
 		if err != nil {
 			return err
 		}
 
 		return Render(c, views.AwardsCategory(views.AwardsCategoryProps{
-			Awards: awards,
-			Sort:   sort,
-			Type:   awardType,
-			Year:   year,
+			Awards:   awards,
+			Ceremony: ceremony,
+			Sort:     sort,
+			Year:     year,
 		}))
 	default:
 		return fiber.NewError(fiber.StatusBadRequest, "Invalid sort value")

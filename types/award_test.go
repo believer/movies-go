@@ -131,3 +131,8 @@ func TestCeremonyResult(t *testing.T) {
 	assert.Equal(t, "In competition", venice.Result(false))
 	assert.Equal(t, "In competition", berlin.Result(false))
 }
+
+func TestCeremonyTitle(t *testing.T) {
+	c, _ := GetCeremony("berlin")
+	assert.Equal(t, "Berlin Film Festival 2002", c.Title("2002"))
+}
