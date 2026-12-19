@@ -7,22 +7,6 @@
   margin-inline: auto;
 }
 
-.feed-search__header {
-  display: flex;
-  flex-direction: column;
-  row-gap: var(--spacing-2);
-}
-
-.feed-search__filters {
-  font-size: var(--text-xs);
-  color: var(--color-content-secondary);
-
-  code {
-    font-family:
-      Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  }
-}
-
 .feed-search__results {
   display: flex;
   flex-direction: column;

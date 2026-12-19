@@ -119,9 +119,3 @@ test("signed in search offers to add a movie from TMDB", async ({
 	await expect(page).toHaveURL(/\/movie\/new\?imdbId=9000002$/)
 	await expect(page.getByLabel("IMDb ID or TMDB ID")).toHaveValue("9000002")
 })
-
-test("the search names its filters", async ({ page }) => {
-	await page.goto("/")
-
-	await expect(page.getByText(/Filter with/)).toContainText("actor:")
-})
