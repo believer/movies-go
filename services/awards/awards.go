@@ -148,9 +148,11 @@ func (c ceremony) addRow(tx *sqlx.Tx, report *Report, titles map[string]string, 
 		return nil
 	}
 
+	nominees := row("Nominees")
+
 	switch {
-	case c.namesPeople(category):
-		for _, n := range strings.Split(row("Nominees"), ", ") {
+	case c.namesPeople(category) && strings.TrimSpace(nominees) != "":
+		for _, n := range strings.Split(nominees, ", ") {
 			// An empty nominee would match every one of the movie's people
 			if n == "" {
 				continue
