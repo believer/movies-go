@@ -1,0 +1,16 @@
+package views
+
+import (
+	"believer/movies/components/link"
+	"believer/movies/types"
+)
+
+// releaseDate links a movie's release date to its year. A movie without one
+// shows nothing.
+templ releaseDate(m types.Movie) {
+	if m.ReleaseDate.Valid {
+		@link.Link(link.Props{Href: m.LinkToYear()}) {
+			{ m.ISOReleaseDate() }
+		}
+	}
+}

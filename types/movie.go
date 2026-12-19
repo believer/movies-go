@@ -196,15 +196,10 @@ func (m Movie) Progress() string {
 	return fmt.Sprintf("width: %f%%", percent)
 }
 
-// Link to the movie's release year
+// Link to the movie's release year. A movie without a release date has no
+// year to link to, so check ReleaseDate.Valid first.
 func (m Movie) LinkToYear() string {
-	year := m.ReleaseDate.Time
-
-	if year.Year() == 1 {
-		year = m.CreatedAt
-	}
-
-	return yearLink(year)
+	return yearLink(m.ReleaseDate.Time)
 }
 
 // Link to the movie's watchlist add

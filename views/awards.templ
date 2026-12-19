@@ -2,6 +2,7 @@ package views
 
 import (
 	"believer/movies/components/dropdown"
+	"believer/movies/components/empty-state"
 	"believer/movies/components/input"
 	"believer/movies/components/layout"
 	"believer/movies/components/link"
@@ -13,9 +14,9 @@ import (
 )
 
 type AwardsPageProps struct {
+	Ceremony      types.Ceremony
 	GroupedAwards []types.AwardsByYear
 	Sort          string
-	Type          string
 	Year          string
 }
 
@@ -35,10 +36,19 @@ templ awardSort(sort, year, awardType string) {
 	</div>
 }
 
+templ noAwards(year string) {
+	@emptystate.EmptyState() {
+		No awards in { year }
+	}
+}
+
 templ AwardsPage(props AwardsPageProps) {
-	@layout.Layout(layout.Props{Title: props.Year}) {
-		{{ c, _ := types.GetCeremony(props.Type) }}
-		@awardSort(props.Sort, props.Year, props.Type)
+	@layout.Layout(layout.Props{Title: props.Ceremony.Title(props.Year)}) {
+		{{ c := props.Ceremony }}
+		@awardSort(props.Sort, props.Year, c.Type)
+		if len(props.GroupedAwards) == 0 {
+			@noAwards(props.Year)
+		}
 		for _, group := range props.GroupedAwards {
 			@section.Section(section.Props{
 				Title: group.Title,

@@ -54,7 +54,7 @@ templ GetRating(props Props) {
 					"hx-target":          "#rating",
 					"hx-delete":          fmt.Sprintf("/movie/%d/rating", props.MovieId),
 					"hx-confirm":         "Delete rating?",
-					"hx-on::before:init": "document.body.dispatchEvent(new Event('update-rating'))",
+					"hx-on::after:request": "document.body.dispatchEvent(new Event('update-rating'))",
 				},
 			}) {
 				Delete

@@ -290,6 +290,29 @@ test("a movie's Golden Bear links to the festival's year", async ({ page }) => {
 	)
 })
 
+test("an awards year page names its ceremony", async ({ page }) => {
+	for (const sort of ["Movie", "Category"]) {
+		await page.goto(`/awards/year/2002?type=berlin&sort=${sort}`)
+
+		await expect(page).toHaveTitle("Berlin Film Festival 2002")
+		await expect(
+			page.getByRole("heading", { level: 1, name: "Berlin Film Festival 2002" })
+		).toBeVisible()
+		await expect(page.getByText("No awards in 2002")).toHaveCount(0)
+	}
+})
+
+test("an awards year page without awards says so", async ({ page }) => {
+	for (const sort of ["Movie", "Category"]) {
+		// The seed has no Berlin awards for 1970, the year the festival was
+		// called off before its awards
+		await page.goto(`/awards/year/1970?type=berlin&sort=${sort}`)
+
+		await expect(page).toHaveTitle("Berlin Film Festival 1970")
+		await expect(page.getByText("No awards in 1970")).toBeVisible()
+	}
+})
+
 test("a movie's Golden Globe for a song shows the song", async ({ page }) => {
 	await page.goto("/movie/the-lion-king-12")
 
