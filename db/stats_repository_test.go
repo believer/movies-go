@@ -73,6 +73,17 @@ func (ts testStats) movie(t *testing.T, title string) int {
 	return id
 }
 
+// movieIDs returns the movies' IDs, in order.
+func movieIDs(movies types.Movies) []int {
+	ids := []int{}
+
+	for _, m := range movies {
+		ids = append(ids, m.ID)
+	}
+
+	return ids
+}
+
 func (ts testStats) watch(t *testing.T, userID int, movieID int, date string) {
 	t.Helper()
 	ts.exec(t, `INSERT INTO seen (user_id, movie_id, date) VALUES ($1, $2, $3)`, userID, movieID, date)
@@ -1002,4 +1013,29 @@ func TestGetSeenWith(t *testing.T) {
 		{Name: "Sam", Count: 2},
 		{Name: "Kim", ID: strconv.Itoa(kim), Count: 1},
 	}, items)
+}
+
+func TestGetRatingsForYear(t *testing.T) {
+	ts := setupStats(t)
+	heat := ts.movie(t, "Heat")
+	ronin := ts.movie(t, "Ronin")
+	thief := ts.movie(t, "Thief")
+	ts.rate(t, 1, heat, 8, "2025-03-01")
+	ts.rate(t, 1, ronin, 8, "2025-05-01")
+	ts.rate(t, 1, thief, 9, "2025-09-01")
+
+	// Heat twice in the year, after a Watch the year before. Ronin between
+	// Heat's two Watches, so ordering Heat by any Watch but its first moves
+	// it after Ronin.
+	ts.watch(t, 1, heat, "2024-12-30 20:00")
+	ts.watch(t, 1, heat, "2025-03-01 20:00")
+	ts.watch(t, 1, ronin, "2025-05-01 20:00")
+	ts.watch(t, 1, heat, "2025-07-01 20:00")
+	ts.watch(t, 1, thief, "2025-09-01 20:00")
+
+	movies, err := NewStatsRepository(ts.db).GetRatingsForYear("2025", "1")
+
+	require.NoError(t, err)
+	assert.Equal(t, []int{thief, heat, ronin}, movieIDs(movies))
+	assertUTC(t, "2025-03-01 20:00", movies[1].WatchedAt.Time)
 }

@@ -461,11 +461,12 @@ WHERE
 func (r *StatsRepository) GetRatingsForYear(year string, userID string) (types.Movies, error) {
 	var movies types.Movies
 	err := r.db.Select(&movies, `
-SELECT DISTINCT
+SELECT
     m.id,
     m.title,
     rr.rating,
-    s.date AS "watched_at"
+    -- A movie watched again in the year is listed once, at its first Watch
+    MIN(s.date) AS "watched_at"
 FROM
     seen s
     INNER JOIN movie m ON m.id = s.movie_id
@@ -474,9 +475,13 @@ FROM
 WHERE
     EXTRACT('YEAR' FROM s.date) = $1
     AND s.user_id = $2
+GROUP BY
+    m.id,
+    rr.rating
 ORDER BY
     rr.rating DESC,
-    s.date ASC
+    MIN(s.date) ASC,
+    m.id
 	`, year, userID)
 	return movies, err
 }

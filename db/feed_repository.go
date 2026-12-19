@@ -38,14 +38,21 @@ SELECT
                     ms2.movie_id = m.id ORDER BY s2.name ASC)), '[]') AS all_series
 FROM
     movie AS m
-    LEFT JOIN movie_series AS ms ON ms.movie_id = m.id
-    LEFT JOIN series AS se ON se.id = ms.series_id
 WHERE
     m.title ILIKE '%' || $1 || '%'
     OR m.original_title ILIKE '%' || $1 || '%'
-    OR se.name ILIKE '%' || $1 || '%'
+    OR EXISTS (
+        SELECT
+            1
+        FROM
+            movie_series ms
+            INNER JOIN series se ON se.id = ms.series_id
+        WHERE
+            ms.movie_id = m.id
+            AND se.name ILIKE '%' || $1 || '%')
 ORDER BY
-    m.release_date DESC
+    m.release_date DESC,
+    m.id
 	`, query)
 	return movies, err
 }
@@ -119,8 +126,6 @@ SELECT
 FROM
     seen AS s
     INNER JOIN movie AS m ON m.id = s.movie_id
-    LEFT JOIN movie_series AS ms ON ms.movie_id = m.id
-    LEFT JOIN series AS se ON se.id = ms.series_id
 WHERE
     user_id = $2
 ORDER BY

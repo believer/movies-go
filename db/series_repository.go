@@ -436,29 +436,36 @@ const seriesMoviesQuery = `
 WITH RECURSIVE series_hierarchy AS (
     -- Base case: Start with the specified series
     SELECT
-        s.id AS series_id,
-        s.name AS series_name
-    FROM
-        series s
-    WHERE
-        s.id = $1
+        $1::integer AS series_id,
+        0 AS depth
     UNION ALL
     -- Recursive case: Find all child series using the join table
     SELECT
-        child.id AS series_id,
-        child.name AS series_name
+        sp.series_id,
+        sh.depth + 1
     FROM
-        series child
-        INNER JOIN series_parents sp ON child.id = sp.series_id
+        series_parents sp
         INNER JOIN series_hierarchy sh ON sp.parent_id = sh.series_id
+),
+-- A series under two parents is reached twice: keep it once, at the
+-- shallowest depth
+descendants AS (
+    SELECT
+        series_id,
+        MIN(depth) AS depth
+    FROM
+        series_hierarchy
+    GROUP BY
+        series_id
 )
 SELECT
     sh.series_id AS "id",
-    sh.series_name AS "name",
+    s.name AS "name",
     ARRAY_TO_JSON(COALESCE(array_agg(json_build_object('id', m.id, 'title', m.title, 'releaseDate', to_char(m.release_date, 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), 'numberInSeries', ms.number_in_series, 'seen', (w.movie_id IS NOT NULL), 'runtime', m.runtime, 'rating', r.rating)
             ORDER BY ms.number_in_series ASC, m.id ASC) FILTER (WHERE m.id IS NOT NULL), '{}'::json[])) AS movies
 FROM
-    series_hierarchy sh
+    descendants sh
+    INNER JOIN series s ON s.id = sh.series_id
     LEFT JOIN movie_series ms ON ms.series_id = sh.series_id
     LEFT JOIN movie m ON m.id = ms.movie_id
     LEFT JOIN latest_rating AS r ON r.movie_id = m.id
@@ -467,5 +474,10 @@ FROM
         AND w.user_id = $2
 GROUP BY
     sh.series_id,
-    sh.series_name
+    sh.depth,
+    s.name
+ORDER BY
+    sh.depth,
+    s.name,
+    sh.series_id
 `

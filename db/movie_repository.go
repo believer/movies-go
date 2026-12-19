@@ -127,8 +127,6 @@ FROM
     LEFT JOIN genre AS g ON g.id = mg.genre_id
     LEFT JOIN latest_rating AS r ON r.movie_id = m.id
         AND r.user_id = $2
-    LEFT JOIN movie_series AS ms ON ms.movie_id = m.id
-    LEFT JOIN series AS se ON se.id = ms.series_id
     LEFT JOIN movie_language AS ml ON ml.movie_id = m.id
     LEFT JOIN "language" AS l ON l.id = ml.language_id
     LEFT JOIN now_playing AS np ON np.movie_id = m.id
