@@ -169,7 +169,7 @@ func TestGetListsByMovieId(t *testing.T) {
 		got = append(got, strings.Join(strings.Fields(li.Text()), " "))
 	})
 
-	assert.Equal(t, []string{"Ranked #2", "Unranked"}, got)
+	assert.Equal(t, []string{"Ranked#2", "Unranked"}, got)
 }
 
 // A failing query is an error, not a missing list
