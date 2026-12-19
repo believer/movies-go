@@ -20,7 +20,10 @@ type NewMovieProps struct {
 	Friends     []list.DataListItem
 	ImdbID      string
 	InWatchlist bool
-	Movie       types.Movie
+	// IsAdmin shows the series and Wilhelm scream fields: they're shared by
+	// every user
+	IsAdmin bool
+	Movie   types.Movie
 	// Suggestion is the Suggested Watch the form logs, which fills in its
 	// date and Friend. Zero for none.
 	Suggestion types.WatchSuggestion
@@ -94,12 +97,13 @@ templ NewMovie(props NewMovieProps) {
 					Selected: props.friends(),
 				})
 				@newFriends()
-				<div class="new-movie__series">
-					@input.Text(input.TextProps{
-						Name:  "series",
-						Label: "Series",
-						List:  "series_list",
-						Hyperscript: `
+				if props.IsAdmin {
+					<div class="new-movie__series">
+						@input.Text(input.TextProps{
+							Name:  "series",
+							Label: "Series",
+							List:  "series_list",
+							Hyperscript: `
             on keyup
             if my.value is not empty
             add @required='' to #number_in_series
@@ -113,21 +117,22 @@ templ NewMovie(props NewMovieProps) {
             set #series_name's innerText to '' 
             end
             `,
-					}) {
-						<div class="new-movie__selected-series" id="series_name"></div>
-						@section.Lazy("/movie/new/series")
-					}
-					@input.Number(input.NumberProps{
-						Name:  "number_in_series",
-						Label: "Number in series",
-						Min:   0,
-						Max:   1000,
+						}) {
+							<div class="new-movie__selected-series" id="series_name"></div>
+							@section.Lazy("/movie/new/series")
+						}
+						@input.Number(input.NumberProps{
+							Name:  "number_in_series",
+							Label: "Number in series",
+							Min:   0,
+							Max:   1000,
+						})
+					</div>
+					@checkbox.Checkbox(checkbox.Props{
+						Name:  "wilhelm_scream",
+						Label: "Wilhelm scream",
 					})
-				</div>
-				@checkbox.Checkbox(checkbox.Props{
-					Name:  "wilhelm_scream",
-					Label: "Wilhelm scream",
-				})
+				}
 			}
 		}
 	}

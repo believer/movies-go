@@ -92,7 +92,7 @@ func TestMissingPagesAnswerNotFound(t *testing.T) {
 			handler: func(t *testing.T) fiber.Handler {
 				repo := mocks.NewMockMovieQuerier(t)
 				repo.On("GetByID", "999", "user-123").Return(types.Movie{}, sql.ErrNoRows)
-				return NewMovieHandler(repo, nil).GetMovieByID
+				return NewMovieHandler(repo, nil, nil).GetMovieByID
 			},
 		},
 		{
@@ -100,7 +100,7 @@ func TestMissingPagesAnswerNotFound(t *testing.T) {
 			route: "/movie/:id",
 			path:  "/movie/heat-99999999999",
 			handler: func(t *testing.T) fiber.Handler {
-				return NewMovieHandler(mocks.NewMockMovieQuerier(t), nil).GetMovieByID
+				return NewMovieHandler(mocks.NewMockMovieQuerier(t), nil, nil).GetMovieByID
 			},
 		},
 		{

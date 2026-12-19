@@ -1,4 +1,5 @@
-import { acceptDialogs, expect, logWatch, test } from "./fixtures"
+import { baseURL } from "./env"
+import { acceptDialogs, expect, logWatch, mintToken, test } from "./fixtures"
 import { batmanBegins, interstellar } from "./seed"
 
 test("a user logs a Watch of a movie in the diary", async ({
@@ -124,12 +125,31 @@ test("a user adds and deletes a rewatch", async ({ page, user: _ }) => {
 	await expect(page.getByText("February 3, 2017")).toHaveCount(0)
 })
 
-test("the Series field names the series picked until it's cleared", async ({
+test("a user who isn't an admin gets no Series or Wilhelm scream fields", async ({
 	page,
 	user: _,
 }) => {
 	await page.goto("/movie/new")
 	await page.getByText("Additional fields").click()
+
+	await expect(page.getByLabel("Watched at")).toBeVisible()
+	await expect(page.getByLabel("Series", { exact: true })).toHaveCount(0)
+	await expect(page.getByLabel("Wilhelm scream")).toHaveCount(0)
+})
+
+test("the Series field names the series picked until it's cleared", async ({
+	context,
+	page,
+}) => {
+	// User 1's role is admin in the seed. The test only reads, so it can share
+	// them with other tests
+	await context.addCookies([
+		{ name: "token", value: mintToken(1), url: baseURL },
+	])
+	await page.goto("/movie/new")
+	await page.getByText("Additional fields").click()
+
+	await expect(page.getByLabel("Wilhelm scream")).toBeVisible()
 
 	const series = page.getByLabel("Series", { exact: true })
 	const name = page.locator("#series_name")

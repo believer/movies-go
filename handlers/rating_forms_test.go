@@ -18,7 +18,7 @@ import (
 
 func TestRatingForms(t *testing.T) {
 	app := fiber.New()
-	h := NewMovieHandler(mocks.NewMockMovieQuerier(t), nil)
+	h := NewMovieHandler(mocks.NewMockMovieQuerier(t), nil, nil)
 	app.Get("/movie/:id/rating/edit", h.GetEditRatingForm)
 	app.Get("/movie/:id/rating/new", h.GetNewRatingForm)
 
@@ -73,7 +73,7 @@ func TestSaveRating(t *testing.T) {
 	for _, method := range []string{http.MethodPost, http.MethodPut} {
 		for _, rating := range []string{"0", "11", "abc", "40000", ""} {
 			t.Run(fmt.Sprintf("%s rejects %q", method, rating), func(t *testing.T) {
-				resp := send(t, NewMovieHandler(mocks.NewMockMovieQuerier(t), nil), method, rating)
+				resp := send(t, NewMovieHandler(mocks.NewMockMovieQuerier(t), nil, nil), method, rating)
 
 				assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
 				assert.Equal(t, "#rating-error", resp.Header.Get("HX-Retarget"))
@@ -85,7 +85,7 @@ func TestSaveRating(t *testing.T) {
 		repo := mocks.NewMockMovieQuerier(t)
 		repo.On("UpdateRating", "user-123", 456, 7).Return(nil)
 
-		resp := send(t, NewMovieHandler(repo, nil), http.MethodPut, "7")
+		resp := send(t, NewMovieHandler(repo, nil, nil), http.MethodPut, "7")
 
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 	})
@@ -94,7 +94,7 @@ func TestSaveRating(t *testing.T) {
 		repo := mocks.NewMockMovieQuerier(t)
 		repo.On("UpdateRating", "user-123", 456, 7).Return(sql.ErrNoRows)
 
-		resp := send(t, NewMovieHandler(repo, nil), http.MethodPut, "7")
+		resp := send(t, NewMovieHandler(repo, nil, nil), http.MethodPut, "7")
 
 		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
 	})

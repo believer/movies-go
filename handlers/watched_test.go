@@ -49,7 +49,7 @@ func TestWatchedAfterDelete(t *testing.T) {
 
 		req := httptest.NewRequest(method, path, nil)
 		req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
-		resp, err := setupMovieApp(NewMovieHandler(repo, nil)).Test(req)
+		resp, err := setupMovieApp(NewMovieHandler(repo, nil, nil)).Test(req)
 		require.NoError(t, err)
 		require.Equal(t, http.StatusOK, resp.StatusCode)
 

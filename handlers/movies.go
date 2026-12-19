@@ -24,11 +24,12 @@ import (
 
 type MovieHandler struct {
 	repo   db.MovieQuerier
+	admins db.AdminQuerier
 	intake *intake.Intake
 }
 
-func NewMovieHandler(repo db.MovieQuerier, intake *intake.Intake) *MovieHandler {
-	return &MovieHandler{repo, intake}
+func NewMovieHandler(repo db.MovieQuerier, admins db.AdminQuerier, intake *intake.Intake) *MovieHandler {
+	return &MovieHandler{repo, admins, intake}
 }
 
 func (h *MovieHandler) GetMovieByID(c *fiber.Ctx) error {
@@ -151,11 +152,18 @@ func (h *MovieHandler) GetMovieNew(c *fiber.Ctx) error {
 		imdbId = suggestion.ImdbID
 	}
 
+	isAdmin, err := h.admins.IsAdmin(userID)
+
+	if err != nil {
+		return err
+	}
+
 	if id == 0 {
 		return Render(c, views.NewMovie(views.NewMovieProps{
 			Friends:     friends,
 			ImdbID:      imdbId,
 			InWatchlist: false,
+			IsAdmin:     isAdmin,
 			Movie:       movieData,
 		}))
 	}
@@ -176,6 +184,7 @@ func (h *MovieHandler) GetMovieNew(c *fiber.Ctx) error {
 		Friends:     friends,
 		ImdbID:      imdbId,
 		InWatchlist: isInWatchlist,
+		IsAdmin:     isAdmin,
 		Movie:       movieData,
 		Suggestion:  suggestion,
 	}))
@@ -235,6 +244,20 @@ func (h *MovieHandler) PostMovieNew(c *fiber.Ctx) error {
 		}
 
 		opts.Series = &series
+	}
+
+	// Series and a movie's Wilhelm scream are shared by every user, so only
+	// an admin's are kept
+	if opts.WilhelmScream || opts.Series != nil {
+		isAdmin, err := h.admins.IsAdmin(userId)
+
+		if err != nil {
+			return err
+		}
+
+		if !isAdmin {
+			opts = intake.MovieOptions{}
+		}
 	}
 
 	ref := intake.ByExternalID(imdbId)
