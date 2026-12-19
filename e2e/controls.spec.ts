@@ -1,4 +1,4 @@
-import { expect, logWatch, test } from "./fixtures"
+import { addWatchlistMovie, expect, logWatch, test } from "./fixtures"
 import { duplicateIds } from "./ids"
 import { inception, interstellar } from "./seed"
 
@@ -48,8 +48,24 @@ test("a stats select still picks its year", async ({ page }) => {
 		.selectOption("2021")
 
 	await expect(
-		page.getByRole("combobox", { name: "Year for Seen by weekday" })
+		page.getByRole("combobox", { name: "Year for Seen 2021 by weekday" })
 	).toHaveValue("2021")
+})
+
+test("the Watchlist names each sort control and gives it its own id", async ({
+	page,
+	user,
+}) => {
+	await addWatchlistMovie(user, "2024-01-01")
+	await addWatchlistMovie(user, "2099-01-01")
+	await page.goto("/watchlist")
+
+	for (const name of ["Sort released movies", "Sort unreleased movies"]) {
+		await expect(
+			page.getByRole("combobox", { name, exact: true })
+		).toBeVisible()
+	}
+	expect(await duplicateIds(page)).toEqual([])
 })
 
 test("Now playing's edit dialogs each label their own position", async ({
@@ -87,8 +103,10 @@ test("Now playing's edit dialogs each label their own position", async ({
 test("logging out is a button", async ({ page, user: _ }) => {
 	await page.goto("/settings")
 
-	await expect(page.getByRole("link", { name: "Logout" })).toHaveCount(0)
-	await page.getByRole("button", { name: "Logout" }).click()
+	const logout = page.getByText("Logout", { exact: true })
+	await expect(logout).toHaveCount(1)
+	await expect(logout).toHaveJSProperty("tagName", "BUTTON")
+	await logout.click()
 
 	await expect(page.getByRole("link", { name: "Login" })).toBeVisible()
 })
@@ -97,8 +115,10 @@ test("Back is a button that goes back", async ({ page }) => {
 	await page.goto("/")
 	await page.getByRole("link", { name: "Parasite" }).click()
 
-	await expect(page.getByRole("link", { name: "Back" })).toHaveCount(0)
-	await page.getByRole("button", { name: "Back" }).click()
+	const back = page.getByLabel("Back", { exact: true })
+	await expect(back).toHaveCount(1)
+	await expect(back).toHaveJSProperty("tagName", "BUTTON")
+	await back.click()
 
 	await expect(page).toHaveURL(/\/$/)
 })
@@ -107,8 +127,10 @@ test("adding a new watch is a button", async ({ page, user }) => {
 	await logWatch(user, interstellar, "2018-06-01 20:00")
 	await page.goto(interstellar.path)
 
-	await expect(page.getByRole("link", { name: "Add new watch" })).toHaveCount(0)
-	await page.getByRole("button", { name: "Add new watch" }).click()
+	const addWatch = page.getByText("Add new watch", { exact: true })
+	await expect(addWatch).toHaveCount(1)
+	await expect(addWatch).toHaveJSProperty("tagName", "BUTTON")
+	await addWatch.click()
 
 	await expect(page.getByRole("heading", { name: /^Watched/ })).toHaveText(
 		"Watched (2)"

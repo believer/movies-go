@@ -49,6 +49,19 @@ export async function logWatch(user: User, movie: SeedMovie, date: string) {
 	)
 }
 
+/* Adds a movie of its own to a fresh user's Watchlist. */
+export async function addWatchlistMovie(user: User, releaseDate: string) {
+	const title = `E2E movie ${randomUUID()}`
+	await query(
+		`WITH added AS (
+			INSERT INTO movie (title, imdb_id, release_date) VALUES ($1, $1, $2)
+			RETURNING id
+		)
+		INSERT INTO watchlist (movie_id, user_id) SELECT id, $3 FROM added`,
+		[title, releaseDate, user.id]
+	)
+}
+
 /* A movie of its own for a test that changes movies everyone sees, such as
  * the series they're in. Its title is unique, so no other test finds it. */
 export async function createMovie(
