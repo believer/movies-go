@@ -51,6 +51,13 @@ WHERE
             ms.movie_id = m.id
             AND se.name ILIKE '%' || $1 || '%')
 ORDER BY
+    CASE
+        WHEN lower(m.title) = lower($1) THEN 0
+        WHEN m.title ILIKE $1 || '%' THEN 1
+        WHEN m.original_title ILIKE $1 || '%' THEN 2
+        WHEN m.title ILIKE '%' || $1 || '%' OR m.original_title ILIKE '%' || $1 || '%' THEN 3
+        ELSE 4
+    END,
     m.release_date DESC,
     m.id
 	`, query)
@@ -63,17 +70,22 @@ func (r *FeedRepository) SearchPersons(query string, job string) (types.Persons,
 SELECT
     p.id,
     p.name,
-    count(*)
+    count(DISTINCT mp.movie_id)
 FROM
     person p
     INNER JOIN movie_person mp ON mp.person_id = p.id
 WHERE
     p."name" ILIKE '%' || $1 || '%'
-    AND mp.job = $2
+    AND ($2 = '' OR mp.job::text = $2)
 GROUP BY
     p.id
 ORDER BY
-    COUNT DESC,
+    CASE
+        WHEN lower(p.name) = lower($1) THEN 0
+        WHEN p.name ILIKE $1 || '%' THEN 1
+        ELSE 2
+    END,
+    COUNT(DISTINCT mp.movie_id) DESC,
     p.id
 LIMIT 100
 	`, query, job)

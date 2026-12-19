@@ -43,7 +43,7 @@ templ Lookup(p LookupProps) {
 	} else {
 		@input.Text(input.TextProps{
 			Name:     "imdb_id",
-			Label:    "IMDb ID",
+			Label:    "IMDb ID or TMDB ID",
 			Value:    p.ImdbID,
 			Required: true,
 			Attrs:    templ.Attributes{"readonly": true},

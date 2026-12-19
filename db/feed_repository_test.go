@@ -2,6 +2,7 @@ package db
 
 import (
 	"believer/movies/db/dbtest"
+	"fmt"
 	"slices"
 	"testing"
 
@@ -98,6 +99,46 @@ func TestSearchMovies(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, []int{homecoming}, movieIDs(movies))
 	})
+
+	t.Run("ranks title matches exact, prefix, substring, then series", func(t *testing.T) {
+		ts := setupStats(t)
+
+		// Newer releases first, so release-date order would reverse this
+		seriesMatch := ts.movie(t, "Cold")
+		var seriesID int
+		require.NoError(t, ts.db.Get(&seriesID, `INSERT INTO series (name) VALUES ('Heat') RETURNING id`))
+		ts.exec(t, `INSERT INTO movie_series (series_id, movie_id, number_in_series) VALUES ($1, $2, 1)`, seriesID, seriesMatch)
+		substring := ts.movie(t, "The Heat Is On")
+		prefix := ts.movie(t, "Heatwave")
+		exact := ts.movie(t, "Heat")
+
+		// The series match is newest, then the substring, prefix and exact
+		for i, id := range []int{exact, prefix, substring, seriesMatch} {
+			ts.exec(t, `UPDATE movie SET release_date = $1 WHERE id = $2`, fmt.Sprintf("202%d-01-01", i), id)
+		}
+
+		ts.exec(t, `ANALYZE movie`)
+
+		movies, err := NewFeedRepository(ts.db).SearchMovies("heat")
+
+		require.NoError(t, err)
+		assert.Equal(t, []int{exact, prefix, substring, seriesMatch}, movieIDs(movies))
+	})
+
+	t.Run("ranks an original title prefix above a title substring", func(t *testing.T) {
+		ts := setupStats(t)
+
+		substring := ts.movie(t, "The Heat Is On")
+		originalPrefix := ts.movie(t, "Some Other Title")
+		ts.exec(t, `UPDATE movie SET original_title = 'Heatwave', release_date = '2020-01-01' WHERE id = $1`, originalPrefix)
+		ts.exec(t, `UPDATE movie SET release_date = '2021-01-01' WHERE id = $1`, substring)
+		ts.exec(t, `ANALYZE movie`)
+
+		movies, err := NewFeedRepository(ts.db).SearchMovies("heat")
+
+		require.NoError(t, err)
+		assert.Equal(t, []int{originalPrefix, substring}, movieIDs(movies))
+	})
 }
 
 func TestSearchPersons(t *testing.T) {
@@ -132,5 +173,66 @@ func TestSearchPersons(t *testing.T) {
 		}
 
 		assert.Equal(t, tied[:100], ids)
+	})
+
+	t.Run("searches every job when given none", func(t *testing.T) {
+		ts := setupStats(t)
+		director := ts.person(t, "Paul Director", 0)
+		ts.credit(t, ts.movie(t, "Heat"), director, "director")
+
+		repo := NewFeedRepository(ts.db)
+
+		persons, err := repo.SearchPersons("paul", "")
+		require.NoError(t, err)
+		require.Len(t, persons, 1)
+		assert.Equal(t, director, persons[0].ID)
+
+		persons, err = repo.SearchPersons("paul", "cast")
+		require.NoError(t, err)
+		assert.Empty(t, persons)
+	})
+
+	t.Run("counts a movie once when the person held two jobs on it", func(t *testing.T) {
+		ts := setupStats(t)
+		person := ts.person(t, "Paul", 0)
+		movie := ts.movie(t, "Heat")
+		ts.credit(t, movie, person, "cast")
+		ts.credit(t, movie, person, "director")
+
+		persons, err := NewFeedRepository(ts.db).SearchPersons("paul", "")
+
+		require.NoError(t, err)
+		require.Len(t, persons, 1)
+		assert.Equal(t, 1, persons[0].NumberOfMovies)
+	})
+
+	t.Run("ranks an exact name before a prefix, and both before a substring", func(t *testing.T) {
+		ts := setupStats(t)
+		repo := NewFeedRepository(ts.db)
+
+		substring := ts.person(t, "Jean-Paul", 0)
+		prefix := ts.person(t, "Pauline", 0)
+		exact := ts.person(t, "Paul", 0)
+
+		// More credits for the lower ranks, so credit count would reverse this
+		addCredits := func(person int, movies int) {
+			for i := 0; i < movies; i++ {
+				ts.credit(t, ts.movie(t, fmt.Sprintf("Credit %d %d", person, i)), person, "cast")
+			}
+		}
+
+		addCredits(substring, 3)
+		addCredits(prefix, 2)
+		addCredits(exact, 1)
+		ts.exec(t, `ANALYZE movie_person, person`)
+
+		persons, err := repo.SearchPersons("paul", "")
+
+		require.NoError(t, err)
+		ids := []int{}
+		for _, p := range persons {
+			ids = append(ids, p.ID)
+		}
+		assert.Equal(t, []int{exact, prefix, substring}, ids)
 	})
 }

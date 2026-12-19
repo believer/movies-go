@@ -5,8 +5,10 @@ import (
 	"believer/movies/components/layout"
 	"believer/movies/components/link"
 	"believer/movies/components/list"
+	"believer/movies/components/section"
 	"believer/movies/components/separator"
 	"believer/movies/format"
+	"believer/movies/services/tmdb"
 	"believer/movies/types"
 	"fmt"
 	"time"
@@ -16,11 +18,13 @@ type FeedProps struct {
 	GroupedMovies map[string]types.Movies
 	LastHeader    string
 	SortedKeys    []string
+	MovieCount    int
 	Persons       types.Persons
 	NextPage      int
 	NowPlaying    types.Movies
 	Query         string
 	QueryType     string
+	TMDBSearch    []tmdb.SearchResult
 }
 
 templ Feed(props FeedProps) {
@@ -29,10 +33,10 @@ templ Feed(props FeedProps) {
 			<search>
 				<div class="input">
 					<input
-						aria-label="Find a movie, actor, director, producer, or composer"
+						aria-label="Find a movie or person"
 						type="search"
 						name="search"
-						placeholder="Find a movie"
+						placeholder="Find a movie or person"
 						hx-get="/"
 						hx-select="#feed"
 						hx-trigger="keyup changed delay:500ms, search"
@@ -45,120 +49,181 @@ templ Feed(props FeedProps) {
 					/>
 				</div>
 			</search>
-			switch props.QueryType {
-				case "person":
-					if len(props.Persons) > 0 {
-						@list.Ol(list.Props{ID: "feed"}) {
-							for _, person := range props.Persons {
-								@list.Li() {
-									@link.Link(link.Props{Href: person.LinkTo()}) {
-										{ person.Name }
-									}
-									@separator.Separator()
-									<div class="trailing">
-										<div class="secondary">
-											{ person.NumberOfMovies } movies
-										</div>
-									</div>
-								}
-							}
-						}
-					} else {
-						@emptystate.EmptyState(emptystate.Props{ID: "feed"}) {
-							No persons found
-						}
+			if props.Query == "" {
+				if len(props.GroupedMovies) > 0 {
+					@movieList(props, true)
+				} else if len(props.NowPlaying) > 0 {
+					<ol class="feed-list" id="feed">
+						@feedNowPlaying(props.NowPlaying)
+						<li class="empty-state">No movies seen</li>
+					</ol>
+				} else {
+					@emptystate.EmptyState(emptystate.Props{ID: "feed"}) {
+						No movies seen
 					}
-				case "movie":
+				}
+			} else {
+				<div id="feed" class="feed-search__results">
 					if len(props.GroupedMovies) > 0 {
-						<ol class="feed-list" id="feed">
-							@feedNowPlaying(props.NowPlaying)
-							{{ currentHeader := props.LastHeader }}
-							{{ currentYear := currentHeader[:4] }}
-							for _, k := range props.SortedKeys {
-								{{
-									var year = ""
-									if k != "TBD" {
-										year = k[:4]
-									}
-								}}
-								{{ currentHeader = k }}
-								if currentYear != year {
-									<li class="feed-list__year-wrap">
-										<a class="feed-list__year" href={ templ.SafeURL(fmt.Sprintf("/year/%s", year)) }>
-											{ year }
-										</a>
-									</li>
-								}
-								if props.LastHeader != currentHeader {
-									<li class="feed-list__month-wrap">
-										<div class="feed-list__month">
-											if currentHeader != "TBD" {
-												{ currentHeader[8:] }
-											} else {
-												TBD
-											}
-										</div>
-									</li>
-								}
-								{{ currentYear = year }}
-								for _, movie := range props.GroupedMovies[k] {
-									<li class="feed-list__card">
-										<header>
-											<h2>
-												<a href={ movie.LinkTo() }>
-													{ movie.Title }
-												</a>
-											</h2>
-											<div class="subtitle">
-												if movie.WatchedAt.Valid {
-													<time
-														title={ format.DateTime(movie.WatchedAt.Time) }
-														datetime={ movie.WatchedAt.Time.UTC().Format(time.RFC3339) }
-													>
-														{ format.Date(movie.WatchedAt.Time) }
-													</time>
-												}
-												if len(movie.AllSeries) == 1 {
-													<span>
-														- { movie.AllSeries[0].Name } #{  movie.AllSeries[0].NumberInSeries }
-													</span>
-												} else if len(movie.AllSeries) > 1 {
-													<span>
-														- { len(movie.AllSeries) } series
-													</span>
-												}
-											</div>
-										</header>
-										if movie.Overview != "" {
-											<p class="overview">
-												{ movie.Overview }
-											</p>
-										}
-									</li>
-								}
-							}
-							if props.Query == "" {
-								<li
-									hx-get={ fmt.Sprintf("/?page=%d&last-header=%s", props.NextPage, currentHeader) }
-									hx-trigger="intersect rootMargin:'0px 0px 1000px 0px'"
-									hx-swap="outerHTML"
-									hx-select="li:not(.now-playing__movie, .feed-list__now-playing)"
-								></li>
-							}
-						</ol>
-					} else if props.Query == "" && len(props.NowPlaying) > 0 {
-						<ol class="feed-list" id="feed">
-							@feedNowPlaying(props.NowPlaying)
-							<li class="empty-state">No movies seen</li>
-						</ol>
-					} else {
-						@emptystate.EmptyState(emptystate.Props{ID: "feed"}) {
-							No movies seen
+						@section.Section(section.Props{Title: "Movies", NumberOfItems: props.MovieCount}) {
+							@movieList(props, false)
 						}
 					}
+					if len(props.Persons) > 0 {
+						@section.Section(section.Props{Title: "People", NumberOfItems: len(props.Persons)}) {
+							@personList(props.Persons)
+						}
+					}
+					if len(props.TMDBSearch) > 0 {
+						@section.Section(section.Props{Title: "Add from TMDB"}) {
+							@tmdbResults(props.TMDBSearch)
+						}
+					}
+					if len(props.GroupedMovies) == 0 && len(props.Persons) == 0 && len(props.TMDBSearch) == 0 {
+						@emptystate.EmptyState() {
+							if props.QueryType == "movie" {
+								No movies found
+							} else if props.QueryType == "person" {
+								No persons found
+							} else {
+								No results found
+							}
+						}
+					}
+				</div>
 			}
 		</div>
 	}
+}
+
+templ movieList(props FeedProps, inFeed bool) {
+	<ol class="feed-list" if inFeed { id="feed" }>
+		if inFeed {
+			@feedNowPlaying(props.NowPlaying)
+		}
+		{{ currentHeader := props.LastHeader }}
+		{{ currentYear := currentHeader[:4] }}
+		for _, k := range props.SortedKeys {
+			{{
+				var year = ""
+				if k != "TBD" {
+					year = k[:4]
+				}
+			}}
+			{{ currentHeader = k }}
+			if currentYear != year {
+				<li class="feed-list__year-wrap">
+					<a class="feed-list__year" href={ templ.SafeURL(fmt.Sprintf("/year/%s", year)) }>
+						{ year }
+					</a>
+				</li>
+			}
+			if props.LastHeader != currentHeader {
+				<li class="feed-list__month-wrap">
+					<div class="feed-list__month">
+						if currentHeader != "TBD" {
+							{ currentHeader[8:] }
+						} else {
+							TBD
+						}
+					</div>
+				</li>
+			}
+			{{ currentYear = year }}
+			for _, movie := range props.GroupedMovies[k] {
+				<li class="feed-list__card">
+					<header>
+						if inFeed {
+							<h2>
+								<a href={ movie.LinkTo() }>
+									{ movie.Title }
+								</a>
+							</h2>
+						} else {
+							<h3>
+								<a href={ movie.LinkTo() }>
+									{ movie.Title }
+								</a>
+							</h3>
+						}
+						<div class="subtitle">
+							if movie.WatchedAt.Valid {
+								<time
+									title={ format.DateTime(movie.WatchedAt.Time) }
+									datetime={ movie.WatchedAt.Time.UTC().Format(time.RFC3339) }
+								>
+									{ format.Date(movie.WatchedAt.Time) }
+								</time>
+							}
+							if len(movie.AllSeries) == 1 {
+								<span>
+									- { movie.AllSeries[0].Name } #{  movie.AllSeries[0].NumberInSeries }
+								</span>
+							} else if len(movie.AllSeries) > 1 {
+								<span>
+									- { len(movie.AllSeries) } series
+								</span>
+							}
+						</div>
+					</header>
+					if movie.Overview != "" {
+						<p class="overview">
+							{ movie.Overview }
+						</p>
+					}
+				</li>
+			}
+		}
+		if inFeed {
+			<li
+				hx-get={ fmt.Sprintf("/?page=%d&last-header=%s", props.NextPage, currentHeader) }
+				hx-trigger="intersect rootMargin:'0px 0px 1000px 0px'"
+				hx-swap="outerHTML"
+				hx-select="li:not(.now-playing__movie, .feed-list__now-playing)"
+			></li>
+		}
+	</ol>
+}
+
+templ personList(persons types.Persons) {
+	@list.Ol() {
+		for _, person := range persons {
+			@list.Li() {
+				@link.Link(link.Props{Href: person.LinkTo()}) {
+					{ person.Name }
+				}
+				@separator.Separator()
+				<div class="trailing">
+					<div class="secondary">
+						{ person.NumberOfMovies } movies
+					</div>
+				</div>
+			}
+		}
+	}
+}
+
+templ tmdbResults(results []tmdb.SearchResult) {
+	<ul class="feed-search__tmdb">
+		for _, result := range results {
+			{{
+				title := result.Title
+				if len(result.ReleaseDate) >= 4 {
+					title = fmt.Sprintf("%s (%s)", title, result.ReleaseDate[:4])
+				}
+			}}
+			<li>
+				@link.Link(link.Props{Href: fmt.Sprintf("/movie/new?imdbId=%d", result.Id)}) {
+					{ title }
+				}
+				if result.Overview != "" {
+					<p class="overview">
+						{ result.Overview }
+					</p>
+				}
+			</li>
+		}
+	</ul>
 }
 
 templ feedNowPlaying(movies types.Movies) {

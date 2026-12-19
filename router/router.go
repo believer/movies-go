@@ -24,7 +24,7 @@ func SetupRoutes(app *fiber.App) {
 
 	feedRepo := db.NewFeedRepository(db.Client)
 	nowPlayingRepo := db.NewNowPlayingRepository(db.Client)
-	feedHandler := h.NewFeedHandler(feedRepo, nowPlayingRepo)
+	feedHandler := h.NewFeedHandler(feedRepo, nowPlayingRepo, tmdb.New(""))
 	app.Get("/", feedHandler.GetFeed)
 
 	// Auth

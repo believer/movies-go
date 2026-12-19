@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"believer/movies/db"
+	"believer/movies/services/tmdb"
 	"believer/movies/types"
 	"believer/movies/views"
 	"log/slog"
@@ -12,81 +13,114 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
+// MovieSearcher searches TMDB for movies to add to the diary. tmdb.Tmdb
+// implements it.
+type MovieSearcher interface {
+	Search(query string) (tmdb.SearchMovieResponse, error)
+}
+
 type FeedHandler struct {
 	repo           db.FeedQuerier
 	nowPlayingRepo db.NowPlayingQuerier
+	searcher       MovieSearcher
 }
 
-func NewFeedHandler(repo db.FeedQuerier, nowPlayingRepo db.NowPlayingQuerier) *FeedHandler {
-	return &FeedHandler{repo, nowPlayingRepo}
+func NewFeedHandler(repo db.FeedQuerier, nowPlayingRepo db.NowPlayingQuerier, searcher MovieSearcher) *FeedHandler {
+	return &FeedHandler{repo, nowPlayingRepo, searcher}
+}
+
+// splitSearch reads a leading filter such as "actor:" from a search. A query
+// without a known filter is plain text, so a title containing a colon still
+// searches as typed.
+func splitSearch(searchQuery string) (filter string, query string) {
+	before, after, ok := strings.Cut(searchQuery, ":")
+
+	if !ok {
+		return "", strings.TrimSpace(searchQuery)
+	}
+
+	filter = strings.ToLower(strings.TrimSpace(before))
+	query = strings.TrimSpace(after)
+
+	if filter == "dp" || filter == "dop" {
+		filter = "cinematographer"
+	}
+
+	switch filter {
+	case "movie", "actor", "cast", "director", "writer", "producer", "composer", "cinematographer", "editor", "rating":
+		return filter, query
+	}
+
+	return "", strings.TrimSpace(searchQuery)
 }
 
 func (h *FeedHandler) GetFeed(c *fiber.Ctx) error {
 	var movies types.Movies
 	var persons types.Persons
 	var nowPlaying types.Movies
+	var tmdbResults []tmdb.SearchResult
 	req := NewRequest(c)
 
 	page := req.Page()
 	lastHeader := c.Query("last-header", "0000-00-January")
-	searchQuery := c.Query("search")
+	searchQuery := strings.TrimSpace(c.Query("search"))
 	userID := req.UserID()
 	searchQueryType := "movie"
 
 	if searchQuery != "" {
 		c.Set("HX-Push-Url", "/?search="+url.QueryEscape(searchQuery))
 
-		// Query string with a specifier for type. For example:
-		// - movie:godfa
-		// - actor:ryan
-		// - rating:3
-		if queryType, query, ok := strings.Cut(searchQuery, ":"); ok {
-			queryType = strings.ToLower(queryType)
-			query = strings.TrimSpace(query)
+		filter, query := splitSearch(searchQuery)
 
-			if queryType == "dp" || queryType == "dop" {
-				queryType = "cinematographer"
-			}
+		var err error
 
-			switch queryType {
-			case "movie":
-				var err error
-				movies, err = h.repo.SearchMovies(query)
+		switch filter {
+		case "":
+			searchQueryType = "all"
 
-				if err != nil {
-					return err
-				}
-			case "actor", "cast":
-				var err error
-				persons, err = h.repo.SearchPersons(query, "cast")
-				searchQueryType = "person"
-
-				if err != nil {
-					return err
-				}
-			case "director", "writer", "producer", "composer", "cinematographer", "editor":
-				var err error
-				persons, err = h.repo.SearchPersons(query, queryType)
-				searchQueryType = "person"
-
-				if err != nil {
-					return err
-				}
-			case "rating":
-				var err error
-				movies, err = h.repo.SearchMoviesByRating(query, userID)
-
-				if err != nil {
-					return err
-				}
-			}
-		} else {
-			var err error
-			movies, err = h.repo.SearchMovies(searchQuery)
+			movies, err = h.repo.SearchMovies(query)
 
 			if err != nil {
 				return err
 			}
+
+			persons, err = h.repo.SearchPersons(query, "")
+
+			if err != nil {
+				return err
+			}
+
+			// A movie missing from the diary can be added from TMDB, from the
+			// results themselves. Adding needs a login, so signed out viewers
+			// get the diary's matches only.
+			if len(movies) == 0 && req.IsAuthenticated() && h.searcher != nil {
+				result, searchErr := h.searcher.Search(query)
+
+				if searchErr != nil {
+					// Treat a failed search like one with no results
+					slog.Error("failed to search TMDB", "query", query, "error", searchErr)
+				} else {
+					tmdbResults = result.Results
+				}
+
+				if len(tmdbResults) > 5 {
+					tmdbResults = tmdbResults[:5]
+				}
+			}
+		case "movie":
+			movies, err = h.repo.SearchMovies(query)
+		case "actor", "cast":
+			persons, err = h.repo.SearchPersons(query, "cast")
+			searchQueryType = "person"
+		case "director", "writer", "producer", "composer", "cinematographer", "editor":
+			persons, err = h.repo.SearchPersons(query, filter)
+			searchQueryType = "person"
+		case "rating":
+			movies, err = h.repo.SearchMoviesByRating(query, userID)
+		}
+
+		if err != nil {
+			return err
 		}
 	} else {
 		var err error
@@ -150,11 +184,13 @@ func (h *FeedHandler) GetFeed(c *fiber.Ctx) error {
 		LastHeader:    lastHeader,
 		GroupedMovies: groupedMovies,
 		SortedKeys:    keys,
+		MovieCount:    len(movies),
 		NextPage:      page + 1,
 		NowPlaying:    nowPlaying,
 		Persons:       persons,
 		Query:         searchQuery,
 		QueryType:     searchQueryType,
+		TMDBSearch:    tmdbResults,
 	})
 
 	return Render(c, feed)
