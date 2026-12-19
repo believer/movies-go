@@ -1,4 +1,29 @@
 @layer components {
+  /* Wraps a select to draw its chevron, which a select can't hold itself */
+  .select {
+    position: relative;
+    display: flex;
+
+    &::after {
+      position: absolute;
+      top: 0;
+      right: var(--spacing-4);
+      bottom: 0;
+      width: 0.45em;
+      height: 0.45em;
+      margin-block: auto;
+      pointer-events: none;
+      content: "";
+      border-right: 1px solid var(--color-content-secondary);
+      border-bottom: 1px solid var(--color-content-secondary);
+      transform: rotate(45deg);
+    }
+
+    select {
+      flex: 1;
+    }
+  }
+
   .now-playing {
     h2,
     h3 {
