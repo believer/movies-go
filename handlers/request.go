@@ -138,10 +138,12 @@ func (r Request) Accepts(mediaType string) bool {
 	return false
 }
 
-// ClientIP is the IP Fly's proxy names in Fly-Client-IP, where the app runs.
-// The proxy sets the header on every request, so a client can't pick it, and
-// connects from an address of its own, which c.IP() would give for every
-// client. Without the proxy, as in development, it's the connection's.
+// ClientIP is the IP Fly's proxy names in Fly-Client-IP. It relies on the app
+// running behind that proxy, which sets the header from the connection it
+// accepted, so a client can't pick it. Anywhere else a client could set the
+// header and pick its own IP. The proxy connects from an address of its own,
+// which c.IP() would give for every client. Without the header, as in
+// development, it's the connection's IP.
 func (r Request) ClientIP() string {
 	if ip := r.Get("Fly-Client-IP"); ip != "" {
 		return ip

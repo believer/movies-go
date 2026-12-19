@@ -118,10 +118,10 @@ func (h *AuthHandler) Logout(c *fiber.Ctx) error {
 	return c.SendStatus(200)
 }
 
-// validUsername is a username other users can read and type: a to z, in
-// any case, digits, ., _ and -. Letters outside a to z are left out, so no
-// username looks like another's in a different alphabet.
-var validUsername = regexp.MustCompile(`^[A-Za-z0-9._-]{2,32}$`)
+// usernamePattern matches a username other users can read and type: a to
+// z, in any case, digits, ., _ and -. Letters outside a to z are left out, so
+// no username looks like another's in a different alphabet.
+var usernamePattern = regexp.MustCompile(`^[A-Za-z0-9._-]{2,32}$`)
 
 type signupFormData struct {
 	Name     string `form:"name"`
@@ -152,7 +152,7 @@ func (h *AuthHandler) Signup(c *fiber.Ctx) error {
 		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Pick a name of at most 64 characters")
 	case strings.IndexFunc(name, unicode.IsControl) >= 0:
 		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Pick a name without control characters")
-	case !validUsername.MatchString(username):
+	case !usernamePattern.MatchString(username):
 		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Pick a username of 2 to 32 letters, digits, ., _ or -")
 	case utf8.RuneCountInString(data.Password) < 8:
 		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Pick a password of at least 8 characters")
@@ -220,9 +220,9 @@ func authRateLimit() int {
 	return limit
 }
 
-func limitAuth(max int) fiber.Handler {
+func limitAuth(limit int) fiber.Handler {
 	return limiter.New(limiter.Config{
-		Max:          max,
+		Max:          limit,
 		Expiration:   time.Minute,
 		KeyGenerator: func(c *fiber.Ctx) string { return NewRequest(c).ClientIP() },
 		LimitReached: func(c *fiber.Ctx) error {

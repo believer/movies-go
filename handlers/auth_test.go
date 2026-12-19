@@ -241,7 +241,7 @@ func TestSignup(t *testing.T) {
 		assert.Equal(t, "7", tokenUserID(t, resp, "super-secret-key"))
 	})
 
-	t.Run("counts a name's length in letters, not bytes", func(t *testing.T) {
+	t.Run("counts a name's length in characters, not bytes", func(t *testing.T) {
 		t.Setenv("ADMIN_SECRET", "super-secret-key")
 
 		name := strings.Repeat("å", 64)
@@ -269,7 +269,7 @@ func TestSignup(t *testing.T) {
 			"Enter your name",
 		},
 		{
-			"a name over 64 letters",
+			"a name over 64 characters",
 			url.Values{"name": {strings.Repeat("å", 65)}, "username": {"ada"}, "password": {"correct horse"}},
 			http.StatusUnprocessableEntity,
 			"Pick a name of at most 64 characters",
