@@ -132,7 +132,7 @@ func TestPostMovieNew(t *testing.T) {
 		movies.seedUser(t, 1)
 		movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
 
-		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), movies.intake))
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), nil, movies.intake))
 
 		resp := postForm(t, app, "/movie/new", url.Values{"imdb_id": {"tt0111161"}, "rating": {""}})
 
@@ -146,7 +146,7 @@ func TestPostMovieNew(t *testing.T) {
 		movies.seedUser(t, 1)
 		movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
 
-		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), movies.intake))
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), nil, movies.intake))
 
 		resp := postForm(t, app, "/movie/new", url.Values{"imdb_id": {"tt0111161"}, "review": {" \n "}})
 
@@ -161,7 +161,7 @@ func TestPostMovieNew(t *testing.T) {
 			movies.seedUser(t, 1)
 			movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
 
-			app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), movies.intake))
+			app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), nil, movies.intake))
 
 			resp := postForm(t, app, "/movie/new", url.Values{"imdb_id": {"tt0111161"}, "rating": {rating}})
 
@@ -189,7 +189,6 @@ func TestPostMovieNew(t *testing.T) {
 		assert.Equal(t, "#error", resp.Header.Get("HX-Retarget"))
 	})
 
-	// Series and a movie's Wilhelm scream are shared by every user
 	seriesForm := url.Values{
 		"imdb_id":          {"tt0111161"},
 		"series":           {"Star Wars"},
@@ -211,6 +210,27 @@ func TestPostMovieNew(t *testing.T) {
 		assert.Equal(t, 0, movies.count(t, `SELECT count(*) FROM series`))
 		assert.Equal(t, 0, movies.count(t, `SELECT count(*) FROM movie_series`))
 		assert.Equal(t, 0, movies.count(t, `SELECT count(*) FROM movie WHERE wilhelm`))
+	})
+
+	t.Run("doesn't add a non-admin's watch to an existing series", func(t *testing.T) {
+		movies := setupIntake(t)
+		movies.seedUser(t, 1)
+		movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
+
+		var seriesID int
+		require.NoError(t, movies.db.Get(&seriesID, `INSERT INTO series (name) VALUES ('Star Wars') RETURNING id`))
+
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), db.NewAdminRepository(movies.db), movies.intake))
+
+		resp := postForm(t, app, "/movie/new", url.Values{
+			"imdb_id":          {"tt0111161"},
+			"series":           {strconv.Itoa(seriesID)},
+			"number_in_series": {"4"},
+		})
+
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Equal(t, 1, movies.count(t, `SELECT count(*) FROM seen WHERE movie_id = 1 AND user_id = 1`))
+		assert.Equal(t, 0, movies.count(t, `SELECT count(*) FROM movie_series`))
 	})
 
 	t.Run("logs an admin's watch with the series and Wilhelm scream", func(t *testing.T) {

@@ -125,8 +125,6 @@ test("a user adds and deletes a rewatch", async ({ page, user: _ }) => {
 	await expect(page.getByText("February 3, 2017")).toHaveCount(0)
 })
 
-// Series and a movie's Wilhelm scream are shared by every user, so only
-// admins get their fields
 test("a user who isn't an admin gets no Series or Wilhelm scream fields", async ({
 	page,
 	user: _,

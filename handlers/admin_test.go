@@ -178,7 +178,7 @@ func TestAdminBadIDs(t *testing.T) {
 
 			admin := NewAdminHandler(repo, nil)
 			app := setupAdminApp(admin)
-			app.Patch("/movie/:id", admin.RequireAdmin, NewMovieHandler(mocks.NewMockMovieQuerier(t), nil).UpdateMovieByID)
+			app.Patch("/movie/:id", admin.RequireAdmin, NewMovieHandler(mocks.NewMockMovieQuerier(t), nil, nil).UpdateMovieByID)
 
 			resp, _ := adminRequest(t, app, http.MethodPatch, path)
 

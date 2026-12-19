@@ -248,7 +248,7 @@ func (h *MovieHandler) PostMovieNew(c *fiber.Ctx) error {
 
 	// Series and a movie's Wilhelm scream are shared by every user, so only
 	// an admin's are kept
-	if opts != (intake.MovieOptions{}) {
+	if opts.WilhelmScream || opts.Series != nil {
 		isAdmin, err := h.admins.IsAdmin(userId)
 
 		if err != nil {

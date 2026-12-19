@@ -290,8 +290,6 @@ func TestGetMovieNewFromSuggestion(t *testing.T) {
 	})
 }
 
-// Series and a movie's Wilhelm scream are shared by every user, so only
-// admins get their fields
 func TestGetMovieNewSharedFields(t *testing.T) {
 	for _, tt := range []struct {
 		name    string
