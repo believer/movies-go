@@ -15,6 +15,7 @@ jobs:
     name: Auto-merge
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       # GitHub starts no workflow from a merge by this token, so the merge
       # doesn't run Release. The next merge deploys it, after Release's

@@ -24,6 +24,7 @@ jobs:
     name: Deploy app
     needs: [test]
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # A deploy cancelled halfway can leave machines on different releases, so
     # one in progress always finishes. A newer deploy waits for it and replaces
     # any older one still waiting. The smoke check stays out of the group: a
@@ -34,7 +35,9 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
-      - uses: superfly/flyctl-actions/setup-flyctl@master
+      # A release tag, not master, since this job holds FLY_API_TOKEN.
+      # Dependabot raises it.
+      - uses: superfly/flyctl-actions/setup-flyctl@1.6
       # Build with the Go version in go.mod, as the PR checks do
       - run: flyctl deploy --remote-only --build-arg GO_VERSION="$(sed -n 's/^go //p' go.mod)"
         env:
@@ -47,13 +50,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # pnpm and its cache as in the PR checks
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           # A version the runner image has cached, so setup-node doesn't download
           # one. Node only runs Playwright here.
           node-version: 24
+          cache: pnpm
       - name: Install dependencies
-        run: npm install -g pnpm && pnpm install
+        run: pnpm install --frozen-lockfile
       - name: Install Playwright Browsers
         run: pnpm exec playwright install --with-deps chromium
       - name: Run smoke check
