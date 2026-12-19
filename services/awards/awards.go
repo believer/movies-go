@@ -163,11 +163,11 @@ func (c ceremony) addRow(tx *sqlx.Tx, report *Report, titles map[string]string, 
 
 			err = upsert(tx, report, c.change(titles[imdbID], year, category, n, winner), personID, `
 				WITH old AS (
-				    SELECT winner, person_id FROM award WHERE (imdb_id, name, YEAR, person, detail) IS NOT DISTINCT FROM ($2, $1, $4, $5, NULL::text)
+				    SELECT winner, person_id FROM award WHERE (type, imdb_id, name, YEAR, person, detail) IS NOT DISTINCT FROM ($7, $2, $1, $4, $5, NULL::text)
 				)
 				INSERT INTO award (name, imdb_id, winner, YEAR, person, person_id, type)
 				    VALUES ($1, $2, $3, $4, $5, $6, $7)
-				ON CONFLICT (imdb_id, name, YEAR, person, detail)
+				ON CONFLICT (type, imdb_id, name, YEAR, person, detail)
 				    DO UPDATE SET
 				        winner = excluded.winner,
 				        name = excluded.name,
@@ -187,11 +187,11 @@ func (c ceremony) addRow(tx *sqlx.Tx, report *Report, titles map[string]string, 
 
 		err := upsert(tx, report, c.change(titles[imdbID], year, category, detail, winner), 0, `
 			WITH old AS (
-			    SELECT winner, person_id FROM award WHERE (imdb_id, name, YEAR, person, detail) IS NOT DISTINCT FROM ($2, $1, $4, NULL::text, $5)
+			    SELECT winner, person_id FROM award WHERE (type, imdb_id, name, YEAR, person, detail) IS NOT DISTINCT FROM ($6, $2, $1, $4, NULL::text, $5)
 			)
 			INSERT INTO award (name, imdb_id, winner, YEAR, detail, type)
 			    VALUES ($1, $2, $3, $4, $5, $6)
-			ON CONFLICT (imdb_id, name, YEAR, person, detail)
+			ON CONFLICT (type, imdb_id, name, YEAR, person, detail)
 			    DO UPDATE SET
 			        winner = excluded.winner
 			    WHERE award.winner <> excluded.winner
@@ -206,11 +206,11 @@ func (c ceremony) addRow(tx *sqlx.Tx, report *Report, titles map[string]string, 
 	default:
 		err := upsert(tx, report, c.change(titles[imdbID], year, category, "", winner), 0, `
 			WITH old AS (
-			    SELECT winner, person_id FROM award WHERE (imdb_id, name, YEAR, person, detail) IS NOT DISTINCT FROM ($2, $1, $4, NULL::text, NULL::text)
+			    SELECT winner, person_id FROM award WHERE (type, imdb_id, name, YEAR, person, detail) IS NOT DISTINCT FROM ($5, $2, $1, $4, NULL::text, NULL::text)
 			)
 			INSERT INTO award (name, imdb_id, winner, YEAR, type)
 			    VALUES ($1, $2, $3, $4, $5)
-			ON CONFLICT (imdb_id, name, YEAR, person, detail)
+			ON CONFLICT (type, imdb_id, name, YEAR, person, detail)
 			    DO UPDATE SET
 			        winner = excluded.winner
 			    WHERE award.winner <> excluded.winner
