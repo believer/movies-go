@@ -313,6 +313,100 @@ func TestAddGoldenGlobes(t *testing.T) {
 	})
 }
 
+func TestAddNominees(t *testing.T) {
+	const (
+		fallenIdol      = "tt0040338"
+		captainPhillips = "tt1535109"
+		sandPebbles     = "tt0060934"
+	)
+
+	t.Run("adds no award for a row without nominees", func(t *testing.T) {
+		db := setup(t)
+
+		// The Fallen Idol's 1949 BAFTAs name no one, and every BAFTA names
+		// people. Its Academy Awards name Carol Reed.
+		exec(t, db, `
+INSERT INTO movie (id, title, imdb_id, release_date) VALUES (3, 'The Fallen Idol', 'tt0040338', '1948-09-30');
+INSERT INTO person (id, name, original_id) VALUES (6, 'Ralph Richardson', 6), (7, 'Carol Reed', 7);
+INSERT INTO movie_person (movie_id, person_id, job) VALUES (3, 6, 'cast'), (3, 7, 'director');
+`)
+
+		add(t, db, fallenIdol)
+
+		assert.Empty(t, awardsOf(t, db, fallenIdol, "bafta"))
+		assert.Equal(t, []award{
+			{Type: "academy-award", Year: "1949", Name: "Directing", Person: text("Carol Reed"), Matched: text("Carol Reed")},
+		}, awardsOf(t, db, fallenIdol, "academy-award"))
+	})
+
+	t.Run("names the person whose name is the nominee's over one whose name contains it", func(t *testing.T) {
+		db := setup(t)
+
+		// Barkhad Abdirahman, also in Captain Phillips, has the lower ID
+		exec(t, db, `
+INSERT INTO movie (id, title, imdb_id, release_date) VALUES (3, 'Captain Phillips', 'tt1535109', '2013-10-11');
+INSERT INTO person (id, name, original_id) VALUES (7, 'barkhad abdi', 7), (6, 'Barkhad Abdirahman', 6);
+INSERT INTO movie_person (movie_id, person_id, job) VALUES (3, 6, 'cast'), (3, 7, 'cast');
+`)
+
+		add(t, db, captainPhillips)
+
+		assert.Equal(t, []award{
+			{Type: "academy-award", Year: "2013", Name: "Actor in a Supporting Role", Person: text("Barkhad Abdi"), Matched: text("barkhad abdi")},
+			{Type: "academy-award", Year: "2013", Name: "Best Picture"},
+			{Type: "academy-award", Year: "2013", Name: "Sound Editing"},
+			{Type: "academy-award", Year: "2013", Name: "Sound Mixing"},
+		}, awardsOf(t, db, captainPhillips, "academy-award"))
+	})
+
+	t.Run("names the same person on every run when several contain the nominee", func(t *testing.T) {
+		db := setup(t)
+
+		// Inserted in reverse ID order, so the table's own order differs
+		exec(t, db, `
+INSERT INTO movie (id, title, imdb_id, release_date) VALUES (3, 'The Sand Pebbles', 'tt0060934', '1966-12-20');
+INSERT INTO person (id, name, original_id) VALUES (8, 'Makoto Iwamatsu', 8), (7, 'Mako Iwamatsu', 7), (6, 'Mako Hattori', 6);
+INSERT INTO movie_person (movie_id, person_id, job) VALUES (3, 8, 'cast'), (3, 7, 'cast'), (3, 6, 'cast');
+`)
+
+		add(t, db, sandPebbles)
+		add(t, db, sandPebbles)
+
+		assert.Equal(t, []award{
+			{Type: "academy-award", Year: "1966", Name: "Actor in a Supporting Role", Person: text("Mako"), Matched: text("Mako Hattori")},
+			{Type: "academy-award", Year: "1966", Name: "Art Direction (Color)"},
+			{Type: "academy-award", Year: "1966", Name: "Best Picture"},
+			{Type: "academy-award", Year: "1966", Name: "Cinematography (Color)"},
+			{Type: "academy-award", Year: "1966", Name: "Sound Mixing"},
+		}, awardsOf(t, db, sandPebbles, "academy-award"))
+		// The Golden Globes give his full name, which only one of them has
+		assert.Equal(t, []award{
+			{Type: "golden-globe", Year: "1967", Name: "Best Motion Picture – Drama"},
+			{Type: "golden-globe", Year: "1967", Name: "Best Supporting Actor", Person: text("Mako Iwamatsu"), Matched: text("Mako Iwamatsu")},
+		}, awardsOf(t, db, sandPebbles, "golden-globe"))
+	})
+}
+
+func TestFindPerson(t *testing.T) {
+	t.Run("matches a nominee's % and _ as themselves", func(t *testing.T) {
+		db := setup(t)
+		exec(t, db, `
+INSERT INTO person (id, name, original_id) VALUES (6, '50% Greta', 6), (7, 'Greta_Gerwig', 7), (8, 'Back\slash', 8);
+INSERT INTO movie_person (movie_id, person_id, job) VALUES (1, 6, 'cast'), (1, 7, 'cast'), (1, 8, 'cast');
+`)
+
+		tx, err := db.Beginx()
+		require.NoError(t, err)
+		defer tx.Rollback()
+
+		for nominee, want := range map[string]int{"%": 6, "Greta%Gerwig": 0, "_": 7, "Greta_": 7, "Greta Gerwi_": 0, `\s`: 8, `\`: 8} {
+			id, err := findPerson(tx, barbie, nominee)
+			require.NoError(t, err)
+			assert.Equal(t, want, id, nominee)
+		}
+	})
+}
+
 func TestAddAwardsWithoutID(t *testing.T) {
 	t.Run("adds nothing for a movie without an IMDb ID", func(t *testing.T) {
 		db := setup(t)
