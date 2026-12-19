@@ -7,8 +7,9 @@ import (
 )
 
 // Linking a Friend to their account (see Linked friend in GLOSSARY.md). A
-// Friend's link_username is the username asked, and asked_user_id the account
-// that had it, in any case, when asked. Both stay once linked.
+// Friend's link_username is the username asked, and asked_user_id is the
+// account whose username matched it, ignoring case, when the request was
+// made. Both stay once linked.
 // linked_user_id is set once that account accepts.
 
 // RequestLink asks the username's account to link with the user's Friend.
