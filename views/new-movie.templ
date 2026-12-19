@@ -54,7 +54,7 @@ templ NewMovie(props NewMovieProps) {
 					<strong>{ props.Movie.Title }</strong>
 				</div>
 			}
-			@movie.Lookup(movie.LookupProps{ImdbID: props.ImdbID})
+			@movie.Lookup(movie.LookupProps{ImdbID: props.ImdbID, LogWatch: true})
 			@input.Number(input.NumberProps{
 				Name:     "rating",
 				Label:    "Rating",

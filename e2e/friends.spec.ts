@@ -203,7 +203,7 @@ test("a Watch with a linked Friend waits in their Inbox, to add to their own dia
 		/\d+/,
 	])
 	await otherPage.getByLabel("Rating").fill("8")
-	await otherPage.getByRole("button", { name: "Add" }).click()
+	await otherPage.getByRole("button", { name: "Add", exact: true }).click()
 
 	await expect(otherPage.getByRole("heading", { name: /^Watched/ })).toHaveText(
 		"Watched (1)"

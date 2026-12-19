@@ -9,8 +9,8 @@ import (
 )
 
 func TestLookup(t *testing.T) {
-	t.Run("searches by title, or takes an ID", func(t *testing.T) {
-		doc := componenttest.Render(t, Lookup(LookupProps{}))
+	t.Run("searches by title, or takes an ID that logs a Watch", func(t *testing.T) {
+		doc := componenttest.Render(t, Lookup(LookupProps{LogWatch: true}))
 
 		search := doc.Find(`input[name="search"]`)
 		require.Equal(t, 1, search.Length())
@@ -25,6 +25,15 @@ func TestLookup(t *testing.T) {
 		assert.Equal(t, "/movie/imdb", id.AttrOr("hx-get", ""))
 		assert.Equal(t, "imdb_id-help", id.AttrOr("aria-describedby", ""))
 		assert.Equal(t, 1, doc.Find(`#imdb_id-help + .search-results`).Length())
+	})
+
+	t.Run("leaves the existing movie out when the form doesn't log a Watch", func(t *testing.T) {
+		doc := componenttest.Render(t, Lookup(LookupProps{}))
+
+		id := doc.Find(`input[name="imdb_id"]`)
+		require.Equal(t, 1, id.Length())
+		assert.False(t, id.Is("[hx-get]"))
+		assert.Zero(t, doc.Find(`#imdb_id-help + .search-results`).Length())
 	})
 
 	t.Run("a movie already picked keeps its ID", func(t *testing.T) {

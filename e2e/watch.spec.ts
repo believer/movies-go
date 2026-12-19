@@ -16,7 +16,7 @@ test("a user logs a Watch of a movie in the diary", async ({
 	await page.getByLabel("Rating").fill("7")
 	await page.getByText("Additional fields").click()
 	await page.getByLabel("Watched at").fill("2018-06-01T20:00")
-	await page.getByRole("button", { name: "Add" }).click()
+	await page.getByRole("button", { name: "Add", exact: true }).click()
 
 	await expect(
 		page.getByRole("heading", { name: "Batman Begins", level: 1 })
@@ -51,7 +51,7 @@ test.describe("in New York", () => {
 		await page.getByText("Additional fields").click()
 		await expect(page.getByText("Time zone is America/New_York.")).toBeVisible()
 		await page.getByLabel("Watched at").fill("2018-06-01T20:00")
-		await page.getByRole("button", { name: "Add" }).click()
+		await page.getByRole("button", { name: "Add", exact: true }).click()
 
 		await expect(
 			page.getByRole("heading", { name: "Batman Begins", level: 1 })
@@ -107,7 +107,7 @@ test("a user adds and deletes a rewatch", async ({ page, user: _ }) => {
 	await page.getByLabel("Rating").fill("8")
 	await page.getByText("Additional fields").click()
 	await page.getByLabel("Watched at").fill("2017-02-03T19:00")
-	await page.getByRole("button", { name: "Add" }).click()
+	await page.getByRole("button", { name: "Add", exact: true }).click()
 
 	const watched = page.getByRole("heading", { name: /^Watched/ })
 

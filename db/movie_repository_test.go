@@ -162,6 +162,24 @@ func TestGetByIDRatedAt(t *testing.T) {
 	assertUTC(t, "2026-01-02 23:30", movie.RatedAt.Time)
 }
 
+func TestGetMovieByImdbID(t *testing.T) {
+	ts := setupStats(t)
+
+	var id int
+	require.NoError(t, ts.db.Get(&id, `INSERT INTO movie (title, imdb_id, tmdb_id) VALUES ('Heat', 'tt0113277', 949) RETURNING id`))
+	repo := NewMovieRepository(ts.db)
+
+	for _, externalID := range []string{"tt0113277", "949"} {
+		t.Run("returns the movie by "+externalID, func(t *testing.T) {
+			movie, err := repo.GetMovieByImdbID(externalID)
+
+			require.NoError(t, err)
+			assert.Equal(t, id, movie.ID)
+			assert.Equal(t, "Heat", movie.Title)
+		})
+	}
+}
+
 func TestGetSeenMovie(t *testing.T) {
 	tw := setupWatch(t)
 

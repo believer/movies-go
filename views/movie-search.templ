@@ -8,7 +8,7 @@ templ MovieSearch(movies []tmdb.SearchResult) {
 			for _, movie := range movies {
 				<li>
 					<button type="button"
-						_="on click set the (value of #imdb_id) to @data-id then remove closest <ul/> then set the (value of #search) to ''"
+						_="on click set the (value of #imdb_id) to @data-id then remove closest <ul/> then set the (value of #search) to '' then send input to #imdb_id"
 						data-id={ movie.Id }
 						class="new-movie-search__card"
 					>

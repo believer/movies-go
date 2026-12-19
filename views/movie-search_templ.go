@@ -34,7 +34,7 @@ func MovieSearch(movies []tmdb.SearchResult) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			for _, movie := range movies {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<li><button type=\"button\" _=\"on click set the (value of #imdb_id) to @data-id then remove closest <ul/> then set the (value of #search) to ''\" data-id=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<li><button type=\"button\" _=\"on click set the (value of #imdb_id) to @data-id then remove closest <ul/> then set the (value of #search) to '' then send input to #imdb_id\" data-id=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
