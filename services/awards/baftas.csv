@@ -129,7 +129,6 @@ Year,Category,Film,FilmId,Nominees,Winner
 1952,Film From Any Source,White Corridors,tt0044214,,FALSE
 1952,Special Award,Gerald McBoing Boing,,,TRUE
 1952,Special Award,Enterprise,,,FALSE
-1952,Special Award,Enterprise,,,FALSE
 1952,Special Award,Henry Moore,,,FALSE
 1952,Special Award,The Isle Of Man TT 1950,,,FALSE
 1952,Special Award,Mother's Day,,,FALSE
@@ -4220,11 +4219,11 @@ Year,Category,Film,FilmId,Nominees,Winner
 2022,Outstanding British Film,Last Night in Soho,tt9639470,"Edgar Wright, Tim Bevan, Eric Fellner, Nira Park",
 2022,Outstanding British Film,No Time to Die,tt2382320,"Cary Joji Fukunaga, Barbara Broccoli, Michael G. Wilson",
 2022,Outstanding British Film,Passing,tt8893974,"Rebecca Hall, Margot Hand, Nina Yang Bongiovi, Forest Whitaker",
-2022,Outstanding Debut (British),The Harder They Fall,tt10160804,Jeymes Samuel (Writer/Director),TRUE
-2022,Outstanding Debut (British),After Love,tt10692788,Aleem Khan (Writer/Director),
-2022,Outstanding Debut (British),Boiling Point,tt11127680,"James Cummings (Writer), Hester Ruoff (Producer)",
-2022,Outstanding Debut (British),Keyboard Fantasies,tt11613502,"Posy Dixon (Writer/Director), Liv Proctor (Producer)",
-2022,Outstanding Debut (British),Passing,tt8893974,Rebecca Hall (Writer/Director),
+2022,Outstanding Debut (British),The Harder They Fall,tt10160804,Jeymes Samuel,TRUE
+2022,Outstanding Debut (British),After Love,tt10692788,Aleem Khan,
+2022,Outstanding Debut (British),Boiling Point,tt11127680,"James Cummings, Hester Ruoff",
+2022,Outstanding Debut (British),Keyboard Fantasies,tt11613502,"Posy Dixon, Liv Proctor",
+2022,Outstanding Debut (British),Passing,tt8893974,Rebecca Hall,
 2022,Adapted Screenplay,CODA,tt10366460,Siân Heder,TRUE
 2022,Adapted Screenplay,Drive My Car,tt14039582,Ryûsuke Hamaguchi,
 2022,Adapted Screenplay,Dune,tt1160419,"Denis Villeneuve, Eric Roth, Jon Spaihts",
@@ -4352,11 +4351,11 @@ Year,Category,Film,FilmId,Nominees,Winner
 2023,Outstanding British Film,See How They Run,tt13640696,"Tom George, Gina Carter, Damian Jones, Mark Chappell",
 2023,Outstanding British Film,The Swimmers,tt8745676,"Sally El Hosaini, Jack Thorne",
 2023,Outstanding British Film,The Wonder,tt9288822,"Sebastián Lelio, Ed Guiney, Juliette Howell, Andrew Lowe, Tessa Ross, Alice Birch, Emma Donoghue",
-2023,Outstanding Debut (British),Aftersun,tt19770238,Charlotte Wells (Writer/Director),TRUE
-2023,Outstanding Debut (British),Blue Jean,tt8649344,"Georgia Oakley (Writer/Director), Hélène Sifre (Producer)",
-2023,Outstanding Debut (British),Electric Malady,tt21046366,Marie Lidén (Director),
-2023,Outstanding Debut (British),Good Luck to You Leo Grande,tt13352968,Katy Brand (Writer),
-2023,Outstanding Debut (British),Rebellion,tt12307006,Maia Kenworthy (Director),
+2023,Outstanding Debut (British),Aftersun,tt19770238,Charlotte Wells,TRUE
+2023,Outstanding Debut (British),Blue Jean,tt8649344,"Georgia Oakley, Hélène Sifre",
+2023,Outstanding Debut (British),Electric Malady,tt21046366,Marie Lidén,
+2023,Outstanding Debut (British),Good Luck to You Leo Grande,tt13352968,Katy Brand,
+2023,Outstanding Debut (British),Rebellion,tt12307006,Maia Kenworthy,
 2023,Adapted Screenplay,All Quiet on the Western Front,tt12361974,"Edward Berger, Lesley Paterson, Ian Stokell",TRUE
 2023,Adapted Screenplay,Living,tt9051908,Kazuo Ishiguro,
 2023,Adapted Screenplay,The Quiet Girl,tt15109082,Colm Bairéad,
@@ -4484,11 +4483,11 @@ Year,Category,Film,FilmId,Nominees,Winner
 2024,Outstanding British Film,Saltburn,tt17351924,"Emerald Fennell, Josey McNamara, Margot Robbie",
 2024,Outstanding British Film,Scrapper,tt8649252,"Charlotte Regan, Theo Barrowclough",
 2024,Outstanding British Film,Wonka,tt6166392,"Paul King, Alexandra Derbyshire, David Heyman, Simon Farnaby",
-2024,Outstanding Debut (British),Earth Mama,tt18382328,"Savanah Leaf (Writer/Director/Producer), Shirley O'Connor (Producer), Medb Riordan (Producer)",TRUE
-2024,Outstanding Debut (British),Blue Bag Life,tt22052280,"Lisa Selby (Director), Rebecca Lloyd-Evans (Director/Producer), Alex Fry (Producer)",
-2024,Outstanding Debut (British),Bobi Wine: The People's President,tt21376900,Christopher Sharp (Director),
-2024,Outstanding Debut (British),How to Have Sex,tt22890246,Molly Manning Walker (Writer/Director),
-2024,Outstanding Debut (British),Is There Anybody Out There?,tt14065578,Ella Glendining (Director),
+2024,Outstanding Debut (British),Earth Mama,tt18382328,"Savanah Leaf, Shirley O'Connor, Medb Riordan",TRUE
+2024,Outstanding Debut (British),Blue Bag Life,tt22052280,"Lisa Selby, Rebecca Lloyd-Evans, Alex Fry",
+2024,Outstanding Debut (British),Bobi Wine: The People's President,tt21376900,Christopher Sharp,
+2024,Outstanding Debut (British),How to Have Sex,tt22890246,Molly Manning Walker,
+2024,Outstanding Debut (British),Is There Anybody Out There?,tt14065578,Ella Glendining,
 2024,Adapted Screenplay,American Fiction,tt23561236,Cord Jefferson,TRUE
 2024,Adapted Screenplay,All of Us Strangers,tt21454134,Andrew Haigh,
 2024,Adapted Screenplay,Oppenheimer,tt15398776,Christopher Nolan,
@@ -4616,11 +4615,11 @@ Year,Category,Film,FilmId,Nominees,Winner
 2025,Outstanding British Film,Love Lies Bleeding,tt19637052,"Rose Glass, Oliver Kassman, Andrea Cornwell",
 2025,Outstanding British Film,The Outrun,tt11687002,"Sarah Brocklehurst, Dominic Norris, Andrew Adair",
 2025,Outstanding British Film,Wallace & Gromit: Vengeance Most Fowl,tt17163970,"Nick Park, Merlin Crossingham, Richard Beek",
-2025,Outstanding Debut (British),Kneecap,tt27367464,Rich Peppiatt (Director),TRUE
-2025,Outstanding Debut (British),Hoard,tt20729172,"Luna Carmoon (Director/Writer), Loran Dunn (Producer)",
-2025,Outstanding Debut (British),Monkey Man,tt9214772,Dev Patel (Director/Writer),
-2025,Outstanding Debut (British),Santosh,tt30444418,"Sandhya Suri (Director/Writer), James Bowsher (Producer)",
-2025,Outstanding Debut (British),Sister Midnight,tt32060445,Karan Kandhari (Director/Writer),
+2025,Outstanding Debut (British),Kneecap,tt27367464,Rich Peppiatt,TRUE
+2025,Outstanding Debut (British),Hoard,tt20729172,"Luna Carmoon, Loran Dunn",
+2025,Outstanding Debut (British),Monkey Man,tt9214772,Dev Patel,
+2025,Outstanding Debut (British),Santosh,tt30444418,"Sandhya Suri, James Bowsher",
+2025,Outstanding Debut (British),Sister Midnight,tt32060445,Karan Kandhari,
 2025,Adapted Screenplay,Conclave,tt9731682,Peter Straughan,TRUE
 2025,Adapted Screenplay,A Complete Unknown,tt11563598,"James Mangold, Jay Cocks",
 2025,Adapted Screenplay,Emilia Pérez,tt20221436,Jacques Audiard,
@@ -4752,11 +4751,11 @@ Year,Category,Film,FilmId,Nominees,Winner
 2026,Outstanding British Film,Mr. Burton,tt5171016,"Marc Evans, Ed Talfan, Josh Hyams, Hannah Thomas, Trevor Matthews, Tom Bullough",
 2026,Outstanding British Film,Pillion,tt32321317,"Harry Lighton, Emma Norton, Lee Groombridge, Ed Guiney, Andrew Lowe",
 2026,Outstanding British Film,Steve,tt32985279,"Tim Mielants, Alan Moloney, Cillian Murphy, Max Porter",
-2026,Outstanding Debut (British),My Father's Shadow,tt35695538,"Akinola Davies Jr. (Director), Wale Davies (Writer)",TRUE
-2026,Outstanding Debut (British),The Ceremony,tt26691106,"Jack King (Director/Writer), Hollie Bryan (Producer), Lucy Meer (Producer)",
-2026,Outstanding Debut (British),Pillion,tt32321317,Harry Lighton (Director/Writer),
-2026,Outstanding Debut (British),A Want in Her,tt33567409,Myrid Carten (Director),
-2026,Outstanding Debut (British),Wasteman,tt29028515,"Cal McMau (Director), Hunter Andrews (Writer), Eoin Doran (Writer)",
+2026,Outstanding Debut (British),My Father's Shadow,tt35695538,"Akinola Davies Jr., Wale Davies",TRUE
+2026,Outstanding Debut (British),The Ceremony,tt26691106,"Jack King, Hollie Bryan, Lucy Meer",
+2026,Outstanding Debut (British),Pillion,tt32321317,Harry Lighton,
+2026,Outstanding Debut (British),A Want in Her,tt33567409,Myrid Carten,
+2026,Outstanding Debut (British),Wasteman,tt29028515,"Cal McMau, Hunter Andrews, Eoin Doran",
 2026,Adapted Screenplay,One Battle After Another,tt30144839,Paul Thomas Anderson,TRUE
 2026,Adapted Screenplay,The Ballad of Wallis Island,tt27674982,"Tom Basden, Tim Key",
 2026,Adapted Screenplay,Bugonia,tt12300742,Will Tracy,

@@ -20,8 +20,8 @@ var (
 )
 
 // TestFiles checks every award file for the mistakes that lose an award or
-// put it on another movie. Rows without a FilmId are never added, so only the
-// header, FilmId and Winner checks read them.
+// put it on another movie. Named films are checked for repeated rows even
+// when they have no FilmId yet.
 func TestFiles(t *testing.T) {
 	headers := map[string]string{
 		"oscars.csv":        "Year,CanonicalCategory,Category,Film,FilmId,Nominees,Winner,Detail",
@@ -69,6 +69,15 @@ func TestFiles(t *testing.T) {
 					problem("Winner %q isn't TRUE, FALSE or empty", w)
 				}
 
+				if title != "" {
+					key := strings.Join(r, "\x00")
+					if first, ok := seen[key]; ok {
+						problem("repeats line %d", first)
+					} else {
+						seen[key] = line
+					}
+				}
+
 				if id == "" {
 					continue
 				}
@@ -89,12 +98,6 @@ func TestFiles(t *testing.T) {
 					titles[id] = title
 				}
 
-				key := strings.Join(r, ",")
-				if first, ok := seen[key]; ok {
-					problem("repeats line %d", first)
-				} else {
-					seen[key] = line
-				}
 			}
 		})
 	}
