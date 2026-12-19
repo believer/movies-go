@@ -9,13 +9,13 @@ import (
 )
 
 func TestH1(t *testing.T) {
-	t.Run("a title, with a link back", func(t *testing.T) {
+	t.Run("a title, with a Back button", func(t *testing.T) {
 		doc := componenttest.Render(t, H1(), componenttest.Text("Inception"))
 
 		assert.Equal(t, "Inception", doc.Find("h1").Text())
 		assert.Zero(t, doc.Find(".subtitle").Length())
 
-		back := doc.Find(`a[aria-label="Back"]`)
+		back := doc.Find(`button[aria-label="Back"]`)
 		require.Equal(t, 1, back.Length())
 		assert.Equal(t, "on click go back", back.AttrOr("_", ""))
 	})

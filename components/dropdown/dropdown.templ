@@ -1,7 +1,10 @@
 package dropdown
 
+import "strings"
+
 type Props struct {
 	Attrs   templ.Attributes
+	Label   string
 	Name    string
 	Route   string
 	Options []string
@@ -9,11 +12,15 @@ type Props struct {
 }
 
 templ Dropdown(props Props) {
+	{{ id := props.Name }}
+	if props.Label != "" {
+		{{ id = props.Name + "-" + strings.ReplaceAll(strings.TrimPrefix(props.Route, "/"), "/", "-") }}
+		<label class="visually-hidden" for={ id }>{ props.Label }</label>
+	}
 	<select
 		class="dropdown"
-		id={ props.Name }
+		id={ id }
 		name={ props.Name }
-		value={ props.Value }
 		hx-get={ props.Route }
 		hx-swap="outerHTML"
 		hx-target="closest section"

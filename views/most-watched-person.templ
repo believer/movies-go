@@ -22,6 +22,7 @@ templ HighestRating(props HighestRatingProps) {
 	@section.Section(section.Props{
 		Title: props.Title,
 		Action: dropdown.Dropdown(dropdown.Props{
+			Label:   "Job for Highest ranked person",
 			Route:   "/stats/highest-ranked-person",
 			Name:    "job",
 			Options: props.Jobs,

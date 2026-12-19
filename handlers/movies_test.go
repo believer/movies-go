@@ -104,8 +104,11 @@ func TestGetByImdbId(t *testing.T) {
 		req := httptest.NewRequest(http.MethodGet, "/movie/imdb?imdbId=tt1375666", nil)
 		resp, err := app.Test(req)
 
-		assert.NoError(t, err)
+		require.NoError(t, err)
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		doc, err := goquery.NewDocumentFromReader(resp.Body)
+		require.NoError(t, err)
+		assert.Equal(t, "add a new watch", strings.TrimSpace(doc.Find(`button[hx-post="/movie/456/seen"]`).Text()))
 	})
 }
 

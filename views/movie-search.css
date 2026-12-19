@@ -2,7 +2,9 @@
   display: flex;
   flex-direction: column;
   row-gap: var(--spacing-2);
+  inline-size: 100%;
   padding: var(--spacing-2);
+  text-align: start;
   background-color: var(--color-background-primary);
   border-radius: var(--rounded-sm);
   transition: background-color 200ms ease-in-out;

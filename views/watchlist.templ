@@ -22,7 +22,12 @@ type WatchlistProps struct {
 }
 
 templ SortWatchlist(route string, currentOrder string) {
+	{{ label := "Sort released movies" }}
+	if route == "/watchlist/unreleased-movies" {
+		{{ label = "Sort unreleased movies" }}
+	}
 	@dropdown.Dropdown(dropdown.Props{
+		Label:   label,
 		Name:    "sortOrder",
 		Route:   route,
 		Options: []string{"Date added", "Release date"},

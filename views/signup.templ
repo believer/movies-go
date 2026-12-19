@@ -19,8 +19,8 @@ templ Signup() {
 			Page:    true,
 		}) {
 			@input.Text(input.TextProps{Name: "name", Label: "Name", HelpText: "Linked friends see it", ErrorID: "error"})
-			@input.Text(input.TextProps{Name: "username", Label: "Username", ErrorID: "error"})
-			@input.Password(input.PasswordProps{Name: "password", Label: "Password"})
+			@input.Text(input.TextProps{Name: "username", Label: "Username", ErrorID: "error", Attrs: templ.Attributes{"autocomplete": "username"}})
+			@input.Password(input.PasswordProps{Name: "password", Label: "Password", Autocomplete: "new-password"})
 		}
 	}
 }

@@ -65,7 +65,7 @@ func Signup() templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = input.Text(input.TextProps{Name: "username", Label: "Username", ErrorID: "error"}).Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = input.Text(input.TextProps{Name: "username", Label: "Username", ErrorID: "error", Attrs: templ.Attributes{"autocomplete": "username"}}).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -73,7 +73,7 @@ func Signup() templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = input.Password(input.PasswordProps{Name: "password", Label: "Password"}).Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = input.Password(input.PasswordProps{Name: "password", Label: "Password", Autocomplete: "new-password"}).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

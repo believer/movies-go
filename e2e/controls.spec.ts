@@ -1,0 +1,157 @@
+import { expect, logWatch, test } from "./fixtures"
+import { duplicateIds } from "./ids"
+import { inception, interstellar } from "./seed"
+
+test("a list row's seen toggle says whether the movie is seen", async ({
+	page,
+	user,
+}) => {
+	await logWatch(user, inception, "2018-06-01 20:00")
+	await page.goto("/list/movies-to-see-2?sort=Year")
+
+	const row = (title: string) =>
+		page.getByRole("listitem").filter({
+			has: page.getByRole("link", { name: title, exact: true }),
+		})
+
+	await expect(row("Inception").getByRole("button")).toHaveAccessibleName(
+		"Seen"
+	)
+	await expect(row("Jurassic Park").getByRole("button")).toHaveAccessibleName(
+		"Unseen"
+	)
+})
+
+test("stats name each select by its section, and repeat no ids", async ({
+	page,
+}) => {
+	await page.goto("/stats")
+
+	for (const name of [
+		"Year for Ratings this year",
+		"Year for Seen this year by month",
+		"Year for Seen by weekday",
+		"Year for Cast",
+		"Year for Director",
+		"Job for Highest ranked person",
+	]) {
+		await expect(page.getByRole("combobox", { name })).toBeVisible()
+	}
+
+	expect(await duplicateIds(page)).toEqual([])
+})
+
+test("a stats select still picks its year", async ({ page }) => {
+	await page.goto("/stats")
+	await page
+		.getByRole("combobox", { name: "Year for Seen by weekday" })
+		.selectOption("2021")
+
+	await expect(
+		page.getByRole("combobox", { name: "Year for Seen by weekday" })
+	).toHaveValue("2021")
+})
+
+test("Now playing's edit dialogs each label their own position", async ({
+	page,
+	user: _,
+}) => {
+	await page.goto("/now-playing/manage")
+
+	for (const [i, imdbId] of ["tt0107290", interstellar.imdbId].entries()) {
+		await page.getByLabel("IMDb ID or TMDB ID").fill(imdbId)
+		await page
+			.getByRole("spinbutton", { name: "Position (minutes)" })
+			.fill(String(30 + i))
+		await page.getByRole("button", { name: "Add Movie" }).click()
+		await expect(
+			page.getByRole("heading", { name: `Currently Watching (${i + 1})` })
+		).toBeVisible()
+	}
+
+	await page
+		.getByRole("listitem")
+		.filter({ hasText: "Interstellar" })
+		.getByRole("button", { name: "Edit" })
+		.click()
+
+	const dialog = page.getByRole("dialog", { name: "Interstellar" })
+
+	await expect(dialog.getByLabel("Position (minutes)")).toHaveValue("31")
+	expect(await duplicateIds(page)).toEqual([])
+
+	await dialog.getByRole("button", { name: "Close modal" }).click()
+	await expect(dialog).toBeHidden()
+})
+
+test("logging out is a button", async ({ page, user: _ }) => {
+	await page.goto("/settings")
+
+	await expect(page.getByRole("link", { name: "Logout" })).toHaveCount(0)
+	await page.getByRole("button", { name: "Logout" }).click()
+
+	await expect(page.getByRole("link", { name: "Login" })).toBeVisible()
+})
+
+test("Back is a button that goes back", async ({ page }) => {
+	await page.goto("/")
+	await page.getByRole("link", { name: "Parasite" }).click()
+
+	await expect(page.getByRole("link", { name: "Back" })).toHaveCount(0)
+	await page.getByRole("button", { name: "Back" }).click()
+
+	await expect(page).toHaveURL(/\/$/)
+})
+
+test("adding a new watch is a button", async ({ page, user }) => {
+	await logWatch(user, interstellar, "2018-06-01 20:00")
+	await page.goto(interstellar.path)
+
+	await expect(page.getByRole("link", { name: "Add new watch" })).toHaveCount(0)
+	await page.getByRole("button", { name: "Add new watch" }).click()
+
+	await expect(page.getByRole("heading", { name: /^Watched/ })).toHaveText(
+		"Watched (2)"
+	)
+})
+
+test("the theme is a named group, Auto until one is picked", async ({
+	page,
+	user: _,
+}) => {
+	await page.goto("/settings")
+
+	const theme = page.getByRole("group", { name: "Theme" })
+
+	await expect(theme.getByRole("radio", { name: "Auto" })).toBeChecked()
+
+	await theme.getByRole("radio", { name: "Dark" }).check()
+	await page.reload()
+
+	await expect(theme.getByRole("radio", { name: "Dark" })).toBeChecked()
+	await expect(theme.getByRole("radio", { name: "Auto" })).not.toBeChecked()
+})
+
+test("password managers can tell logging in from signing up", async ({
+	page,
+}) => {
+	await page.goto("/login")
+	await expect(page.getByLabel("Username")).toHaveAttribute(
+		"autocomplete",
+		"username"
+	)
+	await expect(page.getByLabel("Password")).toHaveAttribute(
+		"autocomplete",
+		"current-password"
+	)
+
+	await page.goto("/signup")
+	await expect(page.getByLabel("Username")).toHaveAttribute(
+		"autocomplete",
+		"username"
+	)
+	await expect(page.getByLabel("Password")).toHaveAttribute(
+		"autocomplete",
+		"new-password"
+	)
+})

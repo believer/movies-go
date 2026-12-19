@@ -177,16 +177,10 @@ templ Movie(props MovieProps) {
 
 templ MovieExists(movie types.Movie) {
 	<strong>{ movie.Title }</strong> exists in your library. Would you like to 
-	@link.Link(link.Props{
-		Href: "#",
-		Attrs: templ.Attributes{
-			"hx-post": fmt.Sprintf("/movie/%d/seen", movie.ID),
-		},
-		Style: map[string]templ.SafeCSSProperty{
-			"--font-size": "var(--text-xs)",
-		}},
-	) {
+	<button type="button" class="link" hx-post={ fmt.Sprintf("/movie/%d/seen", movie.ID) }
+		style="--font-size: var(--text-xs)"
+	>
 		add a new watch
-	}
+	</button>
 	?
 }

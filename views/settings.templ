@@ -196,7 +196,7 @@ templ Settings(props SettingsProps) {
 		</script>
 		<div class="settings">
 			@section.Section(section.Props{Title: "Theme"}) {
-				@input.RadioGroup() {
+				@input.RadioGroup("Theme") {
 					@input.Radio(input.RadioProps{
 						ID:    "light",
 						Name:  "theme",
@@ -221,6 +221,7 @@ templ Settings(props SettingsProps) {
 						Label: "Auto",
 						Value: "light dark",
 						Attrs: templ.Attributes{
+							"checked": true,
 							"_": "install Theme(theme: 'light dark')",
 						},
 					})
@@ -251,14 +252,9 @@ templ Settings(props SettingsProps) {
 				}
 			}
 			@section.Section(section.Props{Title: "Profile"}) {
-				@link.Link(link.Props{
-					Href: "/logout",
-					Attrs: templ.Attributes{
-						"hx-post": "/logout",
-					}},
-				) {
+				<button type="button" class="link" hx-post="/logout">
 					Logout
-				}
+				</button>
 			}
 		</div>
 	}
