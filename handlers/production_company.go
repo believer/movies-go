@@ -5,6 +5,7 @@ import (
 	"believer/movies/views"
 	"database/sql"
 	"errors"
+	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -35,7 +36,13 @@ func (h *ProductionCompanyHandler) ListProductionCompanies(c *fiber.Ctx) error {
 
 func (h *ProductionCompanyHandler) GetProductionCompany(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	id := req.IDString()
+	paramID, err := req.ParamID("id")
+
+	if err != nil {
+		return NotFound(c)
+	}
+
+	id := strconv.Itoa(paramID)
 	company, err := h.repo.GetProductionCompanyName(id)
 
 	if errors.Is(err, sql.ErrNoRows) {

@@ -5,6 +5,7 @@ import (
 	"believer/movies/views"
 	"database/sql"
 	"errors"
+	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -33,7 +34,13 @@ func (h *LanguageHandler) ListLanguages(c *fiber.Ctx) error {
 
 func (h *LanguageHandler) GetLanguage(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	id := req.IDString()
+	paramID, err := req.ParamID("id")
+
+	if err != nil {
+		return NotFound(c)
+	}
+
+	id := strconv.Itoa(paramID)
 	language, err := h.repo.GetLanguageName(id)
 
 	if errors.Is(err, sql.ErrNoRows) {

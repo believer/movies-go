@@ -6,6 +6,7 @@ import (
 	"believer/movies/views"
 	"database/sql"
 	"errors"
+	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -20,7 +21,13 @@ func NewPersonHandler(repo db.PersonQuerier) *PersonHandler {
 
 func (h *PersonHandler) GetPersonByID(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	id := req.IDString()
+	paramID, err := req.ParamID("id")
+
+	if err != nil {
+		return NotFound(c)
+	}
+
+	id := strconv.Itoa(paramID)
 	person, err := h.repo.GetPersonByID(id, req.UserID())
 
 	if errors.Is(err, sql.ErrNoRows) {

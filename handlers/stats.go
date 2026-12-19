@@ -310,8 +310,13 @@ func (h *StatsHandler) GetRatingsByYear(c *fiber.Ctx) error {
 func (h *StatsHandler) GetRatingsForYear(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	userId := req.UserID()
-	year := req.Params("year")
+	yearNumber, err := req.ParamNumber("year")
 
+	if err != nil {
+		return NotFound(c)
+	}
+
+	year := strconv.Itoa(yearNumber)
 	movies, err := h.repo.GetRatingsForYear(year, userId)
 
 	if err != nil {

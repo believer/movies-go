@@ -62,7 +62,7 @@ func (h *AdminHandler) SearchMovies(c *fiber.Ctx) error {
 
 func (h *AdminHandler) RefreshMovie(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	id, err := req.ParamsInt("id")
+	id, err := req.ParamID("id")
 
 	if err != nil {
 		return err
@@ -71,7 +71,7 @@ func (h *AdminHandler) RefreshMovie(c *fiber.Ctx) error {
 	err = h.intake.RefreshMovie(id)
 
 	if errors.Is(err, intake.ErrMovieNotFound) {
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	if err != nil {

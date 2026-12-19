@@ -90,8 +90,7 @@ func (h *NowPlayingHandler) PutNowPlaying(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	userID := req.UserID()
 
-	movieIDStr := req.Params("id")
-	movieID, err := strconv.Atoi(movieIDStr)
+	movieID, err := req.ParamID("id")
 	if err != nil {
 		return err
 	}
@@ -122,8 +121,7 @@ func (h *NowPlayingHandler) DeleteNowPlaying(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	userID := req.UserID()
 
-	movieIDStr := req.Params("id")
-	movieID, err := strconv.Atoi(movieIDStr)
+	movieID, err := req.ParamID("id")
 	if err != nil {
 		return err
 	}

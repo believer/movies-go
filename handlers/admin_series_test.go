@@ -5,6 +5,7 @@ import (
 	"believer/movies/db/mocks"
 	"believer/movies/types"
 	"database/sql"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -341,4 +342,35 @@ func TestAdminSeriesMovies(t *testing.T) {
 		resp, _ := at.request(t, http.MethodDelete, "/admin/series/1/movies/2", nil)
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 	})
+}
+
+// The series mock has no expectations, so a handler that reached the
+// repository with a bad ID would fail the test
+func TestAdminSeriesBadIDs(t *testing.T) {
+	routes := []struct{ method, path string }{
+		{http.MethodGet, "/admin/series/%s"},
+		{http.MethodPut, "/admin/series/%s"},
+		{http.MethodDelete, "/admin/series/%s"},
+		{http.MethodPost, "/admin/series/%s/parents"},
+		{http.MethodDelete, "/admin/series/%s/parents/1"},
+		{http.MethodDelete, "/admin/series/1/parents/%s"},
+		{http.MethodGet, "/admin/series/%s/movies"},
+		{http.MethodPost, "/admin/series/%s/movies"},
+		{http.MethodPut, "/admin/series/%s/movies/1"},
+		{http.MethodPut, "/admin/series/1/movies/%s"},
+		{http.MethodDelete, "/admin/series/%s/movies/1"},
+		{http.MethodDelete, "/admin/series/1/movies/%s"},
+	}
+
+	for _, route := range routes {
+		for _, bad := range []string{"foo", "2147483648"} {
+			path := fmt.Sprintf(route.path, bad)
+
+			t.Run(route.method+" "+path, func(t *testing.T) {
+				resp, _ := setupAdminSeriesApp(t).request(t, route.method, path, url.Values{"name": {"Batman"}, "number": {"1"}})
+
+				assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+			})
+		}
+	}
 }

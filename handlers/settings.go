@@ -101,7 +101,7 @@ func friendError(c *fiber.Ctx, target string, name string, err error) error {
 	case errors.Is(err, db.ErrUsernameAsked):
 		return formError(c, fiber.StatusConflict, target, fmt.Sprintf("Another friend is linked to %s, or asked to be", name))
 	case errors.Is(err, sql.ErrNoRows):
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	return err
@@ -138,11 +138,12 @@ func (h *SettingsHandler) AddFriend(c *fiber.Ctx) error {
 func (h *SettingsHandler) RenameFriend(c *fiber.Ctx) error {
 	const target = "#friends-rename-error"
 
-	userID := NewRequest(c).UserID()
-	id, err := c.ParamsInt("id")
+	req := NewRequest(c)
+	userID := req.UserID()
+	id, err := req.ParamID("id")
 
 	if err != nil {
-		return c.SendStatus(fiber.StatusNotFound)
+		return err
 	}
 
 	name := strings.TrimSpace(c.FormValue("name"))
@@ -185,11 +186,12 @@ func (h *SettingsHandler) LinkFriend(c *fiber.Ctx) error {
 
 // UnlinkFriend takes back a request, or unlinks a Friend on both sides.
 func (h *SettingsHandler) UnlinkFriend(c *fiber.Ctx) error {
-	userID := NewRequest(c).UserID()
-	id, err := c.ParamsInt("id")
+	req := NewRequest(c)
+	userID := req.UserID()
+	id, err := req.ParamID("id")
 
 	if err != nil {
-		return c.SendStatus(fiber.StatusNotFound)
+		return err
 	}
 
 	if err := h.friends.Unlink(id, userID); err != nil {
@@ -200,11 +202,12 @@ func (h *SettingsHandler) UnlinkFriend(c *fiber.Ctx) error {
 }
 
 func (h *SettingsHandler) DeleteFriend(c *fiber.Ctx) error {
-	userID := NewRequest(c).UserID()
-	id, err := c.ParamsInt("id")
+	req := NewRequest(c)
+	userID := req.UserID()
+	id, err := req.ParamID("id")
 
 	if err != nil {
-		return c.SendStatus(fiber.StatusNotFound)
+		return err
 	}
 
 	if err := h.friends.DeleteFriend(id, userID); err != nil {

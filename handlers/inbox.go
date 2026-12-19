@@ -70,17 +70,18 @@ func inboxAnswered(c *fiber.Ctx) {
 
 // DismissSuggestion answers a Suggested Watch without logging it.
 func (h *InboxHandler) DismissSuggestion(c *fiber.Ctx) error {
-	userID := NewRequest(c).UserID()
-	id, err := c.ParamsInt("id")
+	req := NewRequest(c)
+	userID := req.UserID()
+	id, err := req.ParamID("id")
 
 	if err != nil {
-		return c.SendStatus(fiber.StatusNotFound)
+		return err
 	}
 
 	err = h.friends.DismissWatchSuggestion(id, userID)
 
 	if errors.Is(err, sql.ErrNoRows) {
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	if err != nil {
@@ -121,17 +122,18 @@ func (h *InboxHandler) DeclineLink(c *fiber.Ctx) error {
 
 // answerLink accepts or declines the request of the Friend in the path.
 func (h *InboxHandler) answerLink(c *fiber.Ctx, answer func(friendID int, userID string) error) error {
-	userID := NewRequest(c).UserID()
-	id, err := c.ParamsInt("id")
+	req := NewRequest(c)
+	userID := req.UserID()
+	id, err := req.ParamID("id")
 
 	if err != nil {
-		return c.SendStatus(fiber.StatusNotFound)
+		return err
 	}
 
 	err = answer(id, userID)
 
 	if errors.Is(err, sql.ErrNoRows) {
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	if err != nil {

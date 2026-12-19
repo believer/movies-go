@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"errors"
 	"slices"
+	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -34,7 +35,13 @@ func (h *ListHandler) GetLists(c *fiber.Ctx) error {
 
 func (h *ListHandler) GetListById(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	id := req.IDString()
+	paramID, err := req.ParamID("id")
+
+	if err != nil {
+		return NotFound(c)
+	}
+
+	id := strconv.Itoa(paramID)
 	sort := req.QueryDefault("sort", "seen")
 	l, err := h.repo.GetList(id)
 
@@ -72,9 +79,13 @@ func (h *ListHandler) GetListById(c *fiber.Ctx) error {
 
 func (h *ListHandler) GetListsByMovieId(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	movieID := req.IDString()
+	movieID, err := req.ParamID("id")
 
-	lists, err := h.repo.GetListsByMovieID(movieID)
+	if err != nil {
+		return err
+	}
+
+	lists, err := h.repo.GetListsByMovieID(strconv.Itoa(movieID))
 
 	if err != nil {
 		return err

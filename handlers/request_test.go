@@ -1,12 +1,15 @@
 package handlers
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"testing"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestRequestHelpersAuthenticated(t *testing.T) {
@@ -128,6 +131,82 @@ func TestRequestAccepts(t *testing.T) {
 			resp, err := app.Test(req)
 			assert.NoError(t, err)
 			assert.Equal(t, http.StatusOK, resp.StatusCode)
+		})
+	}
+}
+
+// A huge page would overflow the offset into a negative one
+func TestRequestPageCapped(t *testing.T) {
+	app := fiber.New()
+
+	app.Get("/test-page", func(c *fiber.Ctx) error {
+		req := NewRequest(c)
+
+		assert.Equal(t, maxPage, req.Page())
+		assert.Positive(t, req.Offset())
+
+		return c.SendStatus(http.StatusOK)
+	})
+
+	req := httptest.NewRequest(http.MethodGet, "/test-page?page=9223372036854775807", nil)
+	resp, err := app.Test(req)
+	assert.NoError(t, err)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+}
+
+func TestRequestParamID(t *testing.T) {
+	app := fiber.New()
+
+	read := func(c *fiber.Ctx, n int, err error) error {
+		if err != nil {
+			return err
+		}
+
+		return c.SendString(strconv.Itoa(n))
+	}
+
+	app.Get("/id/:id", func(c *fiber.Ctx) error {
+		id, err := NewRequest(c).ParamID("id")
+		return read(c, id, err)
+	})
+	app.Get("/number/:n", func(c *fiber.Ctx) error {
+		n, err := NewRequest(c).ParamNumber("n")
+		return read(c, n, err)
+	})
+
+	for _, tc := range []struct {
+		path string
+		want int
+		ok   bool
+	}{
+		{"/id/42", 42, true},
+		{"/id/hugh-jackman-6968", 6968, true},
+		{"/id/2147483647", 2147483647, true},
+		{"/id/foo", 0, false},
+		{"/id/0", 0, false},
+		{"/id/heat-0", 0, false},
+		{"/id/2147483648", 0, false},
+		{"/id/99999999999999999999", 0, false},
+		{"/number/2011", 2011, true},
+		// A number has no self-healing URL
+		{"/number/year-2011", 0, false},
+		{"/number/-4", 0, false},
+		{"/number/abc", 0, false},
+		{"/number/2147483648", 0, false},
+	} {
+		t.Run(tc.path, func(t *testing.T) {
+			resp, err := app.Test(httptest.NewRequest(http.MethodGet, tc.path, nil))
+			require.NoError(t, err)
+
+			if !tc.ok {
+				assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+				return
+			}
+
+			body, err := io.ReadAll(resp.Body)
+			require.NoError(t, err)
+			assert.Equal(t, http.StatusOK, resp.StatusCode)
+			assert.Equal(t, strconv.Itoa(tc.want), string(body))
 		})
 	}
 }

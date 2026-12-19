@@ -6,6 +6,7 @@ import (
 	"believer/movies/types"
 	"database/sql"
 	"errors"
+	"strconv"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
@@ -67,11 +68,17 @@ func (h *ReviewHandler) InsertMovieReview(c *fiber.Ctx) error {
 func (h *ReviewHandler) EditMovieReview(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	movieID := req.QueryInt("movieId")
-	id := req.Params("id")
+	reviewID, err := req.ParamID("id")
+
+	if err != nil {
+		return err
+	}
+
+	id := strconv.Itoa(reviewID)
 
 	reviewData, err := h.repo.GetReviewByID(id, req.UserID())
 	if errors.Is(err, sql.ErrNoRows) {
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	if err != nil {
@@ -84,7 +91,13 @@ func (h *ReviewHandler) EditMovieReview(c *fiber.Ctx) error {
 func (h *ReviewHandler) UpdateMovieReview(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	movieID := req.QueryInt("movieId")
-	id := req.Params("id")
+	reviewID, err := req.ParamID("id")
+
+	if err != nil {
+		return err
+	}
+
+	id := strconv.Itoa(reviewID)
 
 	data := new(struct {
 		Review          string `form:"review"`
@@ -106,7 +119,7 @@ func (h *ReviewHandler) UpdateMovieReview(c *fiber.Ctx) error {
 
 	reviewData, err := h.repo.UpdateReview(id, req.UserID(), data.Review, data.IsPrivateReview)
 	if errors.Is(err, sql.ErrNoRows) {
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	if err != nil {
@@ -122,8 +135,13 @@ func (h *ReviewHandler) UpdateMovieReview(c *fiber.Ctx) error {
 
 func (h *ReviewHandler) DeleteMovieReview(c *fiber.Ctx) error {
 	req := NewRequest(c)
+	reviewID, err := req.ParamID("id")
 
-	return h.deleteReview(c, req.Params("id"), req.UserID(), req.QueryInt("movieId"))
+	if err != nil {
+		return err
+	}
+
+	return h.deleteReview(c, strconv.Itoa(reviewID), req.UserID(), req.QueryInt("movieId"))
 }
 
 // deleteReview deletes the user's Review and renders the movie's Review
@@ -131,7 +149,7 @@ func (h *ReviewHandler) DeleteMovieReview(c *fiber.Ctx) error {
 func (h *ReviewHandler) deleteReview(c *fiber.Ctx, id string, userID string, movieID int) error {
 	err := h.repo.DeleteReview(id, userID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	if err != nil {

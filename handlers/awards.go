@@ -5,6 +5,7 @@ import (
 	"believer/movies/types"
 	"believer/movies/views"
 	"fmt"
+	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -20,9 +21,9 @@ func NewAwardsHandler(repo db.AwardsQuerier) *AwardsHandler {
 func (h *AwardsHandler) GetMoviesByNumberOfAwards(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	userID := req.UserID()
-	numberOfAwards, err := req.ParamsInt("awards")
+	numberOfAwards, err := req.ParamNumber("awards")
 	if err != nil {
-		return err
+		return NotFound(c)
 	}
 
 	includeNominations := req.QueryBool("nominations")
@@ -58,11 +59,17 @@ func (h *AwardsHandler) GetMoviesByNumberOfAwards(c *fiber.Ctx) error {
 
 func (h *AwardsHandler) GetAwardsByYear(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	year := req.Params("year")
+	yearNumber, err := req.ParamNumber("year")
+
+	if err != nil {
+		return NotFound(c)
+	}
+
+	year := strconv.Itoa(yearNumber)
 	sort := req.QueryDefault("sort", "Movie")
 	awardType := req.Query("type")
 
-	_, err := ceremonyFromQuery(c)
+	_, err = ceremonyFromQuery(c)
 
 	if err != nil {
 		return err

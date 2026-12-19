@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/gofiber/fiber/v2"
@@ -140,5 +141,78 @@ func TestNonPublicRoutesRequireLogin(t *testing.T) {
 
 	for key := range publicRoutes {
 		assert.True(t, registered[key], "public route %q is not registered", key)
+	}
+}
+
+// idParam matches the path parameters that hold a row's ID
+var idParam = regexp.MustCompile(`:(id|seenId|movieId|parentId)\b`)
+
+// notIDRoutes have an :id that isn't a numeric ID, or can't run without a
+// database. RequireAdmin looks the user up, so the admin handlers' tests
+// send them bad IDs instead: TestAdminBadIDs and TestAdminSeriesBadIDs.
+var notIDRoutes = regexp.MustCompile(`^(GET /production-country/:id|\w+ /admin/|PATCH /movie/:id$)`)
+
+// TestBadIDsAreNotFound sends every route with a numeric path parameter a
+// value that can't be a row's: not a number, or past the integer range. Like
+// TestNonPublicRoutesRequireLogin it runs with a nil db.Client, so a handler
+// must reject the value before it touches a repository.
+func TestBadIDsAreNotFound(t *testing.T) {
+	app := fiber.New()
+	app.Use(recover.New())
+	app.Use(func(c *fiber.Ctx) error {
+		c.Locals("IsAuthenticated", true)
+		c.Locals("UserId", "1")
+		return c.Next()
+	})
+
+	SetupRoutes(app)
+
+	// Routes that read a number other than an ID
+	numbered := map[string]string{
+		"GET /year/:year":          ":year",
+		"GET /awards/:awards":      ":awards",
+		"GET /awards/year/:year":   ":year",
+		"GET /stats/ratings/:year": ":year",
+	}
+	tested := map[string]bool{}
+
+	for _, route := range app.GetRoutes(true) {
+		key := route.Method + " " + route.Path
+
+		if route.Method == http.MethodHead || notIDRoutes.MatchString(key) {
+			continue
+		}
+
+		params := idParam.FindAllString(route.Path, -1)
+
+		if param, ok := numbered[key]; ok {
+			params = append(params, param)
+		}
+
+		for _, param := range params {
+			for _, bad := range []string{"foo", "2147483648"} {
+				path := strings.Replace(route.Path, param, bad, 1)
+				path = pathParam.ReplaceAllString(path, "1")
+
+				t.Run(route.Method+" "+path, func(t *testing.T) {
+					resp, err := app.Test(httptest.NewRequest(route.Method, path, nil))
+
+					assert.NoError(t, err)
+					assert.Equal(t, fiber.StatusNotFound, resp.StatusCode)
+				})
+			}
+		}
+
+		tested[key] = len(params) > 0
+	}
+
+	// The routes the issue (#334) named, so a renamed parameter can't skip them
+	for _, key := range []string{
+		"GET /series/:id", "GET /person/:id", "GET /genre/:id", "GET /language/:id",
+		"GET /production-company/:id", "GET /movie/:id/lists", "GET /year/:year",
+		"GET /awards/:awards", "GET /awards/year/:year", "GET /stats/ratings/:year",
+		"POST /movie/:id/rating", "PUT /now-playing/:id",
+	} {
+		assert.True(t, tested[key], "%s isn't tested", key)
 	}
 }

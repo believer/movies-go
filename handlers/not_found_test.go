@@ -11,7 +11,6 @@ import (
 
 	"github.com/PuerkitoBio/goquery"
 	"github.com/gofiber/fiber/v2"
-	"github.com/lib/pq"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -101,11 +100,7 @@ func TestMissingPagesAnswerNotFound(t *testing.T) {
 			route: "/movie/:id",
 			path:  "/movie/heat-99999999999",
 			handler: func(t *testing.T) fiber.Handler {
-				repo := mocks.NewMockMovieQuerier(t)
-				repo.On("GetByID", "99999999999", "user-123").Return(types.Movie{}, &pq.Error{
-					Message: `value "99999999999" is out of range for type integer`,
-				})
-				return NewMovieHandler(repo, nil).GetMovieByID
+				return NewMovieHandler(mocks.NewMockMovieQuerier(t), nil).GetMovieByID
 			},
 		},
 		{

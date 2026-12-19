@@ -1,11 +1,9 @@
 package slug
 
 import (
-	"errors"
 	"fmt"
 	"path"
 	"regexp"
-	"strconv"
 	"strings"
 
 	"golang.org/x/text/unicode/norm"
@@ -52,16 +50,4 @@ func ID(text string) string {
 	base := path.Base(text)
 
 	return base[strings.LastIndex(base, "-")+1:]
-}
-
-// NumericID returns the ID of a self-healing URL, or an error when
-// the ID isn't a number.
-func NumericID(text string) (string, error) {
-	id := ID(text)
-
-	if _, err := strconv.Atoi(id); err != nil {
-		return "", errors.New("not a valid ID")
-	}
-
-	return id, nil
 }

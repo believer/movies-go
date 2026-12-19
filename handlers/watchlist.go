@@ -3,6 +3,7 @@ package handlers
 import (
 	"believer/movies/db"
 	"believer/movies/views"
+	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -84,7 +85,13 @@ func (h *WatchlistHandler) GetWatchlistUnreleasedMovies(c *fiber.Ctx) error {
 
 func (h *WatchlistHandler) DeleteFromWatchlist(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	err := h.repo.DeleteFromWatchlist(req.IDString(), req.UserID())
+	movieID, err := req.ParamID("id")
+
+	if err != nil {
+		return err
+	}
+
+	err = h.repo.DeleteFromWatchlist(strconv.Itoa(movieID), req.UserID())
 
 	if err != nil {
 		return err

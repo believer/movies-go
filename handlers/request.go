@@ -3,7 +3,9 @@ package handlers
 import (
 	"believer/movies/slug"
 	"believer/movies/timezone"
+	"math"
 	"mime"
+	"strconv"
 	"strings"
 	"time"
 
@@ -53,13 +55,31 @@ func (r Request) FormTimeZone() *time.Location {
 	return r.TimeZone()
 }
 
-// MovieID returns the self-healed movie ID or "0" if parsing fails.
-func (r Request) MovieID() string {
-	id, err := slug.NumericID(r.Params("id"))
-	if err != nil {
-		return "0"
+// ParamID returns the ID in the path parameter key, alone or after the last
+// hyphen of a self-healing URL. An ID is a positive 32-bit integer, the
+// range of the ID columns. Anything else is no row's ID, so it returns
+// fiber.ErrNotFound: a page answers it with NotFound(c), and a fragment
+// returns it, which answers a plain 404 like any missing row.
+func (r Request) ParamID(key string) (int, error) {
+	return positiveInt32(slug.ID(r.Params(key)))
+}
+
+// ParamNumber returns the path parameter key as a positive 32-bit integer,
+// such as a year. Unlike ParamID it reads the whole value, since a number
+// has no self-healing URL. Anything else returns fiber.ErrNotFound, as for
+// ParamID.
+func (r Request) ParamNumber(key string) (int, error) {
+	return positiveInt32(r.Params(key))
+}
+
+func positiveInt32(s string) (int, error) {
+	n, err := strconv.ParseInt(s, 10, 32)
+
+	if err != nil || n < 1 {
+		return 0, fiber.ErrNotFound
 	}
-	return id
+
+	return int(n), nil
 }
 
 // IDString returns the self-healed ID from path as a string.
@@ -75,10 +95,14 @@ func (r Request) Year() string {
 // pageSize matches the LIMIT 50 in the paged queries in db/
 const pageSize = 50
 
+// maxPage is the last page whose offset fits in 32 bits, so Offset can't
+// overflow
+const maxPage = math.MaxInt32 / pageSize
+
 // Page returns the "page" query parameter, defaulting to 1. A page below 1
-// is page 1, so Offset never goes negative.
+// is page 1, and one past maxPage is maxPage, so Offset never goes negative.
 func (r Request) Page() int {
-	return max(r.QueryInt("page", 1), 1)
+	return min(max(r.QueryInt("page", 1), 1), maxPage)
 }
 
 // Offset returns the SQL query offset based on the current page.
