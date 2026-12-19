@@ -4,11 +4,17 @@ import (
 	"believer/movies/db"
 	"believer/movies/views"
 	"errors"
+	"log/slog"
 	"os"
+	"regexp"
+	"strconv"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/limiter"
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -44,7 +50,7 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 
 	// Get the password hash of the user from the database
 	var err error
-	user, err = h.repo.GetUserForLogin(data.Username)
+	user, err = h.repo.GetUserForLogin(strings.TrimSpace(data.Username))
 
 	if err != nil {
 		return setHXError(c, "Invalid username or password")
@@ -112,6 +118,11 @@ func (h *AuthHandler) Logout(c *fiber.Ctx) error {
 	return c.SendStatus(200)
 }
 
+// usernamePattern matches a username other users can read and type: a to
+// z, in any case, digits, ., _ and -. Letters outside a to z are left out, so
+// no username looks like another's in a different alphabet.
+var usernamePattern = regexp.MustCompile(`^[A-Za-z0-9._-]{2,32}$`)
+
 type signupFormData struct {
 	Name     string `form:"name"`
 	Username string `form:"username"`
@@ -137,10 +148,14 @@ func (h *AuthHandler) Signup(c *fiber.Ctx) error {
 	switch {
 	case name == "":
 		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Enter your name")
-	case username == "":
-		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Pick a username")
-	case data.Password == "":
-		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Pick a password")
+	case utf8.RuneCountInString(name) > 64:
+		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Pick a name of at most 64 characters")
+	case strings.IndexFunc(name, unicode.IsControl) >= 0:
+		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Pick a name without control characters")
+	case !usernamePattern.MatchString(username):
+		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Pick a username of 2 to 32 letters, digits, ., _ or -")
+	case utf8.RuneCountInString(data.Password) < 8:
+		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Pick a password of at least 8 characters")
 	}
 
 	hash, err := bcrypt.GenerateFromPassword([]byte(data.Password), bcrypt.DefaultCost)
@@ -175,4 +190,43 @@ func setHXError(c *fiber.Ctx, message string) error {
 	c.Set("HX-Reswap", "innerHTML")
 
 	return c.Status(fiber.StatusUnauthorized).SendString(message)
+}
+
+// LimitAuth limits logins and sign ups from each client to AUTH_RATE_LIMIT a
+// minute, failed ones included, so passwords can't be guessed and accounts
+// made without limit.
+func LimitAuth() fiber.Handler {
+	return limitAuth(authRateLimit())
+}
+
+// authRateLimit is AUTH_RATE_LIMIT, or 10 when it's unset or not a positive
+// number. The E2E server sets it high: its tests all log in from one IP.
+func authRateLimit() int {
+	const fallback = 10
+
+	value := os.Getenv("AUTH_RATE_LIMIT")
+
+	if value == "" {
+		return fallback
+	}
+
+	limit, err := strconv.Atoi(value)
+
+	if err != nil || limit < 1 {
+		slog.Warn("AUTH_RATE_LIMIT isn't a positive number", "value", value)
+		return fallback
+	}
+
+	return limit
+}
+
+func limitAuth(limit int) fiber.Handler {
+	return limiter.New(limiter.Config{
+		Max:          limit,
+		Expiration:   time.Minute,
+		KeyGenerator: func(c *fiber.Ctx) string { return NewRequest(c).ClientIP() },
+		LimitReached: func(c *fiber.Ctx) error {
+			return formError(c, fiber.StatusTooManyRequests, "#error", "Too many tries. Wait a minute and try again")
+		},
+	})
 }

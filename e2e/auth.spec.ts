@@ -1,6 +1,5 @@
-import { randomUUID } from "node:crypto"
 import { baseURL } from "./env"
-import { createUser, expect, mintToken, test } from "./fixtures"
+import { createUser, expect, mintToken, newUsername, test } from "./fixtures"
 
 test("a user logs in with the login form", async ({ page }) => {
 	const user = await createUser()
@@ -28,7 +27,7 @@ test("someone signs up from the login page and is logged in", async ({
 	await expect(page).toHaveURL(/\/signup$/)
 
 	await page.getByLabel("Name", { exact: true }).fill("Ada Lovelace")
-	await page.getByLabel("Username").fill(`e2e-${randomUUID()}`)
+	await page.getByLabel("Username").fill(newUsername())
 	await page.getByLabel("Password").fill("correct horse")
 	await page.getByRole("button", { name: "Sign up" }).click()
 

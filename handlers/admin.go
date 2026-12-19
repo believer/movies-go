@@ -19,7 +19,8 @@ func NewAdminHandler(repo db.AdminQuerier, intake *intake.Intake) *AdminHandler 
 	return &AdminHandler{repo, intake}
 }
 
-// RequireAdmin lets admins through and answers 401 to everyone else.
+// RequireAdmin lets admins through. It answers 401 to a visitor, who may log
+// in as an admin, and 403 to a user who isn't one.
 func (h *AdminHandler) RequireAdmin(c *fiber.Ctx) error {
 	req := NewRequest(c)
 
@@ -34,7 +35,7 @@ func (h *AdminHandler) RequireAdmin(c *fiber.Ctx) error {
 	}
 
 	if !isAdmin {
-		return c.SendStatus(fiber.StatusUnauthorized)
+		return c.SendStatus(fiber.StatusForbidden)
 	}
 
 	return c.Next()

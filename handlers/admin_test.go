@@ -65,7 +65,7 @@ func TestRequireAdmin(t *testing.T) {
 		repo.On("IsAdmin", "1").Return(false, nil)
 
 		resp, _ := adminRequest(t, setupAdminApp(NewAdminHandler(repo, nil)), http.MethodGet, "/admin")
-		assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
+		assert.Equal(t, http.StatusForbidden, resp.StatusCode)
 	})
 
 	t.Run("lets an admin through", func(t *testing.T) {

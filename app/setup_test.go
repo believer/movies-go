@@ -69,7 +69,13 @@ func newAuthApp(t *testing.T) *fiber.App {
 func signToken(t *testing.T, claims jwt.MapClaims, secret string) string {
 	t.Helper()
 
-	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(secret))
+	return signTokenWith(t, jwt.SigningMethodHS256, claims, secret)
+}
+
+func signTokenWith(t *testing.T, method jwt.SigningMethod, claims jwt.MapClaims, secret string) string {
+	t.Helper()
+
+	token, err := jwt.NewWithClaims(method, claims).SignedString([]byte(secret))
 	assert.NoError(t, err)
 
 	return token
@@ -129,6 +135,19 @@ func TestAuthenticateTreatsInvalidTokenAsLoggedOut(t *testing.T) {
 		})
 	}
 
+	// The login form signs with HS256 alone
+	t.Run("signed with HS384", func(t *testing.T) {
+		app := newAuthApp(t)
+		token := signTokenWith(t, jwt.SigningMethodHS384, jwt.MapClaims{
+			"id":  "42",
+			"exp": time.Now().Add(time.Hour).Unix(),
+		}, "test-secret")
+		resp, body := requestWithToken(t, app, token)
+
+		assert.Equal(t, fiber.StatusOK, resp.StatusCode)
+		assert.Equal(t, "false 1", body)
+	})
+
 	t.Run("malformed", func(t *testing.T) {
 		app := newAuthApp(t)
 		resp, body := requestWithToken(t, app, "not-a-token")
@@ -136,5 +155,19 @@ func TestAuthenticateTreatsInvalidTokenAsLoggedOut(t *testing.T) {
 		assert.Equal(t, fiber.StatusOK, resp.StatusCode)
 		assert.Equal(t, "false 1", body)
 		assert.Contains(t, resp.Header.Get(fiber.HeaderSetCookie), "token=;")
+	})
+}
+
+// Tokens are signed with ADMIN_SECRET, so without one anyone could sign a
+// token for any user
+func TestCheckEnv(t *testing.T) {
+	t.Run("refuses an empty ADMIN_SECRET", func(t *testing.T) {
+		t.Setenv("ADMIN_SECRET", "")
+		assert.ErrorContains(t, checkEnv(), "ADMIN_SECRET")
+	})
+
+	t.Run("accepts an ADMIN_SECRET", func(t *testing.T) {
+		t.Setenv("ADMIN_SECRET", "test-secret")
+		assert.NoError(t, checkEnv())
 	})
 }

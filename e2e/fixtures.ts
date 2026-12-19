@@ -25,11 +25,15 @@ async function query<T extends pg.QueryResultRow>(
 	}
 }
 
+/* A username no one has, of the 32 characters sign up allows at most */
+export const newUsername = () =>
+	`e2e-${randomUUID().replaceAll("-", "").slice(0, 28)}`
+
 /* A new user with the seed's password, "password". Write tests each use
  * their own, so their Watches, Ratings and the rest never meet another
  * test's. */
 export async function createUser(): Promise<User> {
-	const username = `e2e-${randomUUID()}`
+	const username = newUsername()
 	const [{ id }] = await query<{ id: number }>(
 		`INSERT INTO "user" (username, name, password_hash)
 		SELECT $1, $1, password_hash FROM "user" WHERE id = 1
