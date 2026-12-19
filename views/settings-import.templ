@@ -24,10 +24,12 @@ templ SettingsImport(job *importer.Job) {
 		}) {
 			<div class="input">
 				@input.Label("import-source", "Import from")
-				<select id="import-source" name="source" required>
-					<option value="letterboxd">Letterboxd</option>
-					<option value="imdb">IMDb</option>
-				</select>
+				<div class="select">
+					<select id="import-source" name="source" required>
+						<option value="letterboxd">Letterboxd</option>
+						<option value="imdb">IMDb</option>
+					</select>
+				</div>
 			</div>
 			<div class="input">
 				@input.Label("import-file", "CSV file")

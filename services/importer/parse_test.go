@@ -155,7 +155,7 @@ func TestParseLetterboxdErrors(t *testing.T) {
 
 	t.Run("rejects an export without a diary, watched, ratings or reviews file", func(t *testing.T) {
 		_, err := Parse(SourceLetterboxd, zipBytes(t, map[string]string{
-			"profile.csv": "Date Joined,Username\n2025-04-18,someone\n",
+			"profile.csv":   "Date Joined,Username\n2025-04-18,someone\n",
 			"watchlist.csv": "Date,Name,Year,Letterboxd URI\n",
 		}))
 		assert.Error(t, err)

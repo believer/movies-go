@@ -9,7 +9,7 @@
     content: "*";
   }
 
-  label:has(+ :where(input, textarea, select)) {
+  label:has(+ :where(input, textarea, select, .select)) {
     font-size: var(--text-sm);
     font-weight: 600;
     color: var(--color-content-secondary);
@@ -33,10 +33,36 @@
   }
 
   select:not([multiple]) {
+    width: 100%;
     height: 44px;
-    padding-inline: var(--spacing-4);
+    padding-inline: var(--spacing-4) calc(var(--spacing-8) + var(--spacing-2));
+    appearance: none;
     border: 1px solid var(--color-border-primary);
     border-radius: var(--border-radius, var(--spacing-1));
+  }
+
+  .select {
+    position: relative;
+    display: flex;
+
+    &::after {
+      position: absolute;
+      top: 0;
+      right: var(--spacing-4);
+      bottom: 0;
+      width: 0.45em;
+      height: 0.45em;
+      margin-block: auto;
+      pointer-events: none;
+      content: "";
+      border-right: 1px solid var(--color-content-secondary);
+      border-bottom: 1px solid var(--color-content-secondary);
+      transform: rotate(45deg);
+    }
+
+    select {
+      flex: 1;
+    }
   }
 
   textarea {

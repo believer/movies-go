@@ -315,8 +315,8 @@ func pickSearchResult(results []tmdb.SearchResult, title string, year int) (tmdb
 
 	var (
 		first, exact, sameYear tmdb.SearchResult
-		hasFirst, hasExact    bool
-		hasYear               bool
+		hasFirst, hasExact     bool
+		hasYear                bool
 	)
 
 	for _, result := range results {

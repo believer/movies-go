@@ -149,11 +149,13 @@ templ SettingsFriends(friends []types.Friend) {
 				}) {
 					<div class="input">
 						@input.Label("link-friend", "Link a friend to their account")
-						<select id="link-friend" name="friend" required>
-							for _, f := range unlinked {
-								<option value={ strconv.Itoa(f.ID) }>{ f.Name }</option>
-							}
-						</select>
+						<div class="select">
+							<select id="link-friend" name="friend" required>
+								for _, f := range unlinked {
+									<option value={ strconv.Itoa(f.ID) }>{ f.Name }</option>
+								}
+							</select>
+						</div>
 					</div>
 					@input.Text(input.TextProps{
 						Name:     "username",
