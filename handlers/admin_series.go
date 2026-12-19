@@ -62,7 +62,7 @@ func seriesError(c *fiber.Ctx, target string, name string, err error) error {
 	case errors.Is(err, db.ErrSeriesNotEmpty):
 		return formError(c, fiber.StatusConflict, target, "Only a series without movies, parents or child series can be deleted")
 	case errors.Is(err, sql.ErrNoRows):
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	return err
@@ -122,13 +122,13 @@ func (h *AdminSeriesHandler) GetSeries(c *fiber.Ctx) error {
 	id, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
-		return c.SendStatus(fiber.StatusNotFound)
+		return err
 	}
 
 	series, err := h.repo.GetAdminSeries(id)
 
 	if errors.Is(err, sql.ErrNoRows) {
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	if err != nil {
@@ -144,7 +144,7 @@ func (h *AdminSeriesHandler) renderManage(c *fiber.Ctx, id int) error {
 	series, err := h.repo.GetAdminSeries(id)
 
 	if errors.Is(err, sql.ErrNoRows) {
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	if err != nil {
@@ -160,7 +160,7 @@ func (h *AdminSeriesHandler) RenameSeries(c *fiber.Ctx) error {
 	id, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
-		return c.SendStatus(fiber.StatusNotFound)
+		return err
 	}
 
 	name := strings.TrimSpace(c.FormValue("name"))
@@ -183,7 +183,7 @@ func (h *AdminSeriesHandler) DeleteSeries(c *fiber.Ctx) error {
 	id, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
-		return c.SendStatus(fiber.StatusNotFound)
+		return err
 	}
 
 	if err := h.repo.DeleteSeries(id); err != nil {
@@ -201,7 +201,7 @@ func (h *AdminSeriesHandler) AddParent(c *fiber.Ctx) error {
 	id, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
-		return c.SendStatus(fiber.StatusNotFound)
+		return err
 	}
 
 	parent := strings.TrimSpace(c.FormValue("parent"))
@@ -218,16 +218,17 @@ func (h *AdminSeriesHandler) AddParent(c *fiber.Ctx) error {
 }
 
 func (h *AdminSeriesHandler) RemoveParent(c *fiber.Ctx) error {
-	id, err := NewRequest(c).ParamID("id")
+	req := NewRequest(c)
+	id, err := req.ParamID("id")
 
 	if err != nil {
-		return c.SendStatus(fiber.StatusNotFound)
+		return err
 	}
 
-	parentID, err := NewRequest(c).ParamID("parentId")
+	parentID, err := req.ParamID("parentId")
 
 	if err != nil {
-		return c.SendStatus(fiber.StatusNotFound)
+		return err
 	}
 
 	if err := h.repo.RemoveSeriesParent(id, parentID); err != nil {
@@ -241,7 +242,7 @@ func (h *AdminSeriesHandler) SearchMovies(c *fiber.Ctx) error {
 	id, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
-		return c.SendStatus(fiber.StatusNotFound)
+		return err
 	}
 
 	movies, err := h.repo.SearchMoviesToAdd(id, c.Query("search"))
@@ -261,7 +262,7 @@ func (h *AdminSeriesHandler) AddMovies(c *fiber.Ctx) error {
 	id, err := NewRequest(c).ParamID("id")
 
 	if err != nil {
-		return c.SendStatus(fiber.StatusNotFound)
+		return err
 	}
 
 	args := c.Request().PostArgs()
@@ -308,16 +309,17 @@ func (h *AdminSeriesHandler) AddMovies(c *fiber.Ctx) error {
 }
 
 func (h *AdminSeriesHandler) SetMovieNumber(c *fiber.Ctx) error {
-	id, err := NewRequest(c).ParamID("id")
+	req := NewRequest(c)
+	id, err := req.ParamID("id")
 
 	if err != nil {
-		return c.SendStatus(fiber.StatusNotFound)
+		return err
 	}
 
-	movieID, err := NewRequest(c).ParamID("movieId")
+	movieID, err := req.ParamID("movieId")
 
 	if err != nil {
-		return c.SendStatus(fiber.StatusNotFound)
+		return err
 	}
 
 	number, ok := formNumber(c, "number")
@@ -334,16 +336,17 @@ func (h *AdminSeriesHandler) SetMovieNumber(c *fiber.Ctx) error {
 }
 
 func (h *AdminSeriesHandler) RemoveMovie(c *fiber.Ctx) error {
-	id, err := NewRequest(c).ParamID("id")
+	req := NewRequest(c)
+	id, err := req.ParamID("id")
 
 	if err != nil {
-		return c.SendStatus(fiber.StatusNotFound)
+		return err
 	}
 
-	movieID, err := NewRequest(c).ParamID("movieId")
+	movieID, err := req.ParamID("movieId")
 
 	if err != nil {
-		return c.SendStatus(fiber.StatusNotFound)
+		return err
 	}
 
 	if err := h.repo.RemoveMovieFromSeries(id, movieID); err != nil {

@@ -59,15 +59,27 @@ func (r Request) FormTimeZone() *time.Location {
 // hyphen of a self-healing URL. An ID is a positive 32-bit integer, the
 // range of the ID columns. Anything else is no row's ID, so it returns
 // fiber.ErrNotFound: a page answers it with NotFound(c), and a fragment
-// returns it as a plain 404.
+// returns it, which answers a plain 404 like any missing row.
 func (r Request) ParamID(key string) (int, error) {
-	id, err := strconv.ParseInt(slug.ID(r.Params(key)), 10, 32)
+	return positiveInt32(slug.ID(r.Params(key)))
+}
 
-	if err != nil || id < 1 {
+// ParamNumber returns the path parameter key as a positive 32-bit integer,
+// such as a year. Unlike ParamID it reads the whole value, since a number
+// has no self-healing URL. Anything else returns fiber.ErrNotFound, as for
+// ParamID.
+func (r Request) ParamNumber(key string) (int, error) {
+	return positiveInt32(r.Params(key))
+}
+
+func positiveInt32(s string) (int, error) {
+	n, err := strconv.ParseInt(s, 10, 32)
+
+	if err != nil || n < 1 {
 		return 0, fiber.ErrNotFound
 	}
 
-	return int(id), nil
+	return int(n), nil
 }
 
 // IDString returns the self-healed ID from path as a string.

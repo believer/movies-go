@@ -148,8 +148,8 @@ func TestNonPublicRoutesRequireLogin(t *testing.T) {
 var idParam = regexp.MustCompile(`:(id|seenId|movieId|parentId)\b`)
 
 // notIDRoutes have an :id that isn't a numeric ID, or can't run without a
-// database. RequireAdmin looks the user up, so the handlers behind it test
-// their bad IDs themselves.
+// database. RequireAdmin looks the user up, so the admin handlers' tests
+// send them bad IDs instead: TestAdminBadIDs and TestAdminSeriesBadIDs.
 var notIDRoutes = regexp.MustCompile(`^(GET /production-country/:id|\w+ /admin/|PATCH /movie/:id$)`)
 
 // TestBadIDsAreNotFound sends every route with a numeric path parameter a
@@ -167,8 +167,13 @@ func TestBadIDsAreNotFound(t *testing.T) {
 
 	SetupRoutes(app)
 
-	// /year/:year and /awards/:awards read numbers too
-	numbered := map[string]string{"GET /year/:year": ":year", "GET /awards/:awards": ":awards"}
+	// Routes that read a number other than an ID
+	numbered := map[string]string{
+		"GET /year/:year":          ":year",
+		"GET /awards/:awards":      ":awards",
+		"GET /awards/year/:year":   ":year",
+		"GET /stats/ratings/:year": ":year",
+	}
 	tested := map[string]bool{}
 
 	for _, route := range app.GetRoutes(true) {
@@ -195,17 +200,18 @@ func TestBadIDsAreNotFound(t *testing.T) {
 					assert.NoError(t, err)
 					assert.Equal(t, fiber.StatusNotFound, resp.StatusCode)
 				})
-
-				tested[key] = true
 			}
 		}
+
+		tested[key] = len(params) > 0
 	}
 
 	// The routes the issue (#334) named, so a renamed parameter can't skip them
 	for _, key := range []string{
 		"GET /series/:id", "GET /person/:id", "GET /genre/:id", "GET /language/:id",
 		"GET /production-company/:id", "GET /movie/:id/lists", "GET /year/:year",
-		"GET /awards/:awards", "POST /movie/:id/rating", "PUT /now-playing/:id",
+		"GET /awards/:awards", "GET /awards/year/:year", "GET /stats/ratings/:year",
+		"POST /movie/:id/rating", "PUT /now-playing/:id",
 	} {
 		assert.True(t, tested[key], "%s isn't tested", key)
 	}

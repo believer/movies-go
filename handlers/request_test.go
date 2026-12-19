@@ -157,39 +157,56 @@ func TestRequestPageCapped(t *testing.T) {
 func TestRequestParamID(t *testing.T) {
 	app := fiber.New()
 
-	app.Get("/test/:id", func(c *fiber.Ctx) error {
-		id, err := NewRequest(c).ParamID("id")
-
+	read := func(c *fiber.Ctx, n int, err error) error {
 		if err != nil {
 			return err
 		}
 
-		return c.SendString(strconv.Itoa(id))
+		return c.SendString(strconv.Itoa(n))
+	}
+
+	app.Get("/id/:id", func(c *fiber.Ctx) error {
+		id, err := NewRequest(c).ParamID("id")
+		return read(c, id, err)
+	})
+	app.Get("/number/:n", func(c *fiber.Ctx) error {
+		n, err := NewRequest(c).ParamNumber("n")
+		return read(c, n, err)
 	})
 
-	for path, want := range map[string]int{
-		"/test/42":                   42,
-		"/test/hugh-jackman-6968":    6968,
-		"/test/2147483647":           2147483647,
-		"/test/foo":                  fiber.StatusNotFound,
-		"/test/0":                    fiber.StatusNotFound,
-		"/test/heat-0":               fiber.StatusNotFound,
-		"/test/2147483648":           fiber.StatusNotFound,
-		"/test/99999999999999999999": fiber.StatusNotFound,
+	for _, tc := range []struct {
+		path string
+		want int
+		ok   bool
+	}{
+		{"/id/42", 42, true},
+		{"/id/hugh-jackman-6968", 6968, true},
+		{"/id/2147483647", 2147483647, true},
+		{"/id/foo", 0, false},
+		{"/id/0", 0, false},
+		{"/id/heat-0", 0, false},
+		{"/id/2147483648", 0, false},
+		{"/id/99999999999999999999", 0, false},
+		{"/number/2011", 2011, true},
+		// A number has no self-healing URL
+		{"/number/year-2011", 0, false},
+		{"/number/-4", 0, false},
+		{"/number/abc", 0, false},
+		{"/number/2147483648", 0, false},
 	} {
-		t.Run(path, func(t *testing.T) {
-			resp, err := app.Test(httptest.NewRequest(http.MethodGet, path, nil))
+		t.Run(tc.path, func(t *testing.T) {
+			resp, err := app.Test(httptest.NewRequest(http.MethodGet, tc.path, nil))
 			require.NoError(t, err)
 
-			if want == fiber.StatusNotFound {
-				assert.Equal(t, fiber.StatusNotFound, resp.StatusCode)
+			if !tc.ok {
+				assert.Equal(t, http.StatusNotFound, resp.StatusCode)
 				return
 			}
 
 			body, err := io.ReadAll(resp.Body)
 			require.NoError(t, err)
 			assert.Equal(t, http.StatusOK, resp.StatusCode)
-			assert.Equal(t, strconv.Itoa(want), string(body))
+			assert.Equal(t, strconv.Itoa(tc.want), string(body))
 		})
 	}
 }

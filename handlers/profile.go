@@ -20,8 +20,9 @@ func NewProfileHandler(repo db.ProfileQuerier) *ProfileHandler {
 // GetProfile shows the Profile of one of the user's linked Friends. Another
 // user's Friend, or one not linked both ways, is not found.
 func (h *ProfileHandler) GetProfile(c *fiber.Ctx) error {
-	userID := NewRequest(c).UserID()
-	friendID, err := NewRequest(c).ParamID("id")
+	req := NewRequest(c)
+	userID := req.UserID()
+	friendID, err := req.ParamID("id")
 
 	if err != nil {
 		return NotFound(c)

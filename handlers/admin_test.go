@@ -156,3 +156,33 @@ func TestAdminRefreshStaleMovies(t *testing.T) {
 	assert.Contains(t, body, "Gone from TMDB")
 	assert.NotContains(t, body, "Shawshank")
 }
+
+// A refresh of an ID that can't be a movie's answers 404 before it reaches
+// TMDB: the handlers have no Movie intake, so one that tried would panic
+func TestAdminBadIDs(t *testing.T) {
+	for _, path := range []string{"/admin/movie/foo/refresh", "/admin/movie/2147483648/refresh"} {
+		t.Run("POST "+path, func(t *testing.T) {
+			repo := mocks.NewMockAdminQuerier(t)
+			repo.On("IsAdmin", "1").Return(true, nil)
+
+			resp, _ := adminRequest(t, setupAdminApp(NewAdminHandler(repo, nil)), http.MethodPost, path)
+
+			assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+		})
+	}
+
+	for _, path := range []string{"/movie/foo", "/movie/2147483648"} {
+		t.Run("PATCH "+path, func(t *testing.T) {
+			repo := mocks.NewMockAdminQuerier(t)
+			repo.On("IsAdmin", "1").Return(true, nil)
+
+			admin := NewAdminHandler(repo, nil)
+			app := setupAdminApp(admin)
+			app.Patch("/movie/:id", admin.RequireAdmin, NewMovieHandler(mocks.NewMockMovieQuerier(t), nil).UpdateMovieByID)
+
+			resp, _ := adminRequest(t, app, http.MethodPatch, path)
+
+			assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+		})
+	}
+}

@@ -71,7 +71,7 @@ func (h *AdminHandler) RefreshMovie(c *fiber.Ctx) error {
 	err = h.intake.RefreshMovie(id)
 
 	if errors.Is(err, intake.ErrMovieNotFound) {
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	if err != nil {

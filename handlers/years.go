@@ -18,7 +18,7 @@ func NewYearsHandler(repo db.YearsQuerier) *YearsHandler {
 
 func (h *YearsHandler) GetMoviesByYear(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	yearNumber, err := req.ParamID("year")
+	yearNumber, err := req.ParamNumber("year")
 
 	if err != nil {
 		return NotFound(c)

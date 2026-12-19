@@ -331,7 +331,7 @@ func (h *MovieHandler) DeleteSeenMovie(c *fiber.Ctx) error {
 	err = h.repo.DeleteSeenMovie(tx, seenId, userID)
 
 	if errors.Is(err, sql.ErrNoRows) {
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	if err != nil {
@@ -408,7 +408,7 @@ func (h *MovieHandler) GetSeenMovie(c *fiber.Ctx) error {
 	watch, err := h.repo.GetSeenMovie(seenId, userId)
 
 	if errors.Is(err, sql.ErrNoRows) {
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	if err != nil {
@@ -462,7 +462,7 @@ func (h *MovieHandler) UpdateSeenMovie(c *fiber.Ctx) error {
 	err = h.repo.UpdateSeenMovie(seenID, userID, watchedAt, data.Friend, ParseFriendNames(data.NewFriends))
 
 	if errors.Is(err, sql.ErrNoRows) {
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	if err != nil {
@@ -488,7 +488,7 @@ func (h *MovieHandler) CreateSeenMovie(c *fiber.Ctx) error {
 	_, err = h.intake.LogWatch(userID, intake.ByID(id), intake.MovieOptions{}, intake.Watch{WatchedAt: time.Now()})
 
 	if errors.Is(err, intake.ErrMovieNotFound) {
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	if err != nil {
@@ -667,7 +667,7 @@ func (h *MovieHandler) UpdateRating(c *fiber.Ctx) error {
 	err = h.repo.UpdateRating(userId, movieId, ratingVal)
 
 	if errors.Is(err, sql.ErrNoRows) {
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	if err != nil {
@@ -717,7 +717,7 @@ func (h *MovieHandler) UpdateMovieByID(c *fiber.Ctx) error {
 	err = h.intake.RefreshMovie(id)
 
 	if errors.Is(err, intake.ErrMovieNotFound) {
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	if err != nil {

@@ -78,7 +78,7 @@ func (h *ReviewHandler) EditMovieReview(c *fiber.Ctx) error {
 
 	reviewData, err := h.repo.GetReviewByID(id, req.UserID())
 	if errors.Is(err, sql.ErrNoRows) {
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	if err != nil {
@@ -119,7 +119,7 @@ func (h *ReviewHandler) UpdateMovieReview(c *fiber.Ctx) error {
 
 	reviewData, err := h.repo.UpdateReview(id, req.UserID(), data.Review, data.IsPrivateReview)
 	if errors.Is(err, sql.ErrNoRows) {
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	if err != nil {
@@ -149,7 +149,7 @@ func (h *ReviewHandler) DeleteMovieReview(c *fiber.Ctx) error {
 func (h *ReviewHandler) deleteReview(c *fiber.Ctx, id string, userID string, movieID int) error {
 	err := h.repo.DeleteReview(id, userID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return c.SendStatus(fiber.StatusNotFound)
+		return fiber.ErrNotFound
 	}
 
 	if err != nil {
