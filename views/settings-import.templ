@@ -63,3 +63,11 @@ templ SettingsImportStatus(job importer.Job) {
 		}
 	</div>
 }
+
+// SettingsImportStopped replaces an import's progress when a step fails. A
+// reload resumes the import.
+templ SettingsImportStopped() {
+	<div id="import-status" class="settings-import__status">
+		<p>The import stopped. Reload the page to continue it.</p>
+	</div>
+}

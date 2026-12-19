@@ -207,6 +207,7 @@ CREATE TABLE public.import_item (
     year integer,
     imdb_id text,
     watched_on date NOT NULL,
+    approximate_date boolean DEFAULT false NOT NULL,
     rating smallint,
     review text,
     outcome text,

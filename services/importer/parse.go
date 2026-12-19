@@ -55,8 +55,12 @@ type Item struct {
 	Year      int
 	ImdbID    string
 	WatchedOn time.Time
-	Rating    int
-	Review    string
+	// ApproximateDate is set when WatchedOn is the day the export rated or
+	// listed the movie rather than a day it was watched. Any Watch of the
+	// movie then counts as this one.
+	ApproximateDate bool
+	Rating          int
+	Review          string
 }
 
 // Parsed is the watches an export holds, in the order to log them, and how
@@ -78,9 +82,14 @@ func Parse(source Source, data []byte) (Parsed, error) {
 	}
 }
 
-const maxCSVBytes = 32 << 20
+// MaxExportBytes is the largest export file an import reads.
+const MaxExportBytes = 16 << 20
 
-type table struct {
+// maxUnzippedBytes is the largest CSV a Letterboxd zip may unpack to, so a
+// small zip can't expand without limit.
+const maxUnzippedBytes = 32 << 20
+
+type csvTable struct {
 	columns map[string]bool
 	rows    []map[string]string
 }
@@ -88,7 +97,7 @@ type table struct {
 // readTable reads a CSV whose first row names its columns, ignoring case,
 // surrounding space and a UTF-8 BOM. Rows may be shorter or longer than the
 // header, as exports add columns over time.
-func readTable(data []byte) (table, error) {
+func readTable(data []byte) (csvTable, error) {
 	r := csv.NewReader(bytes.NewReader(data))
 	r.FieldsPerRecord = -1
 	r.LazyQuotes = true
@@ -96,11 +105,11 @@ func readTable(data []byte) (table, error) {
 	header, err := r.Read()
 
 	if errors.Is(err, io.EOF) {
-		return table{}, errors.New("the file is empty")
+		return csvTable{}, errors.New("the file is empty")
 	}
 
 	if err != nil {
-		return table{}, err
+		return csvTable{}, err
 	}
 
 	names := make([]string, len(header))
@@ -116,7 +125,7 @@ func readTable(data []byte) (table, error) {
 		columns[name] = true
 	}
 
-	t := table{columns: columns}
+	t := csvTable{columns: columns}
 
 	for {
 		record, err := r.Read()
@@ -126,7 +135,7 @@ func readTable(data []byte) (table, error) {
 		}
 
 		if err != nil {
-			return table{}, err
+			return csvTable{}, err
 		}
 
 		row := make(map[string]string, len(names))
@@ -143,7 +152,8 @@ func readTable(data []byte) (table, error) {
 	return t, nil
 }
 
-func value(row map[string]string, keys ...string) string {
+// field returns the first of a row's columns keys that isn't blank.
+func field(row map[string]string, keys ...string) string {
 	for _, key := range keys {
 		if v := strings.TrimSpace(row[key]); v != "" {
 			return v
@@ -187,22 +197,16 @@ func parseDate(value string) (time.Time, bool) {
 	return time.Time{}, false
 }
 
-// parseRating10 reads a Rating from 1 to 10, or zero when there is none or
+// parseIMDbRating reads a Rating from 1 to 10, or zero when there is none or
 // it isn't one.
-func parseRating10(value string) int {
-	value = strings.TrimSpace(value)
+func parseIMDbRating(value string) int {
+	rating, err := strconv.Atoi(strings.TrimSpace(value))
 
-	if value == "" {
+	if err != nil {
 		return 0
 	}
 
-	rating, err := strconv.Atoi(value)
-
-	if err != nil || rating < 1 || rating > 10 {
-		return 0
-	}
-
-	return rating
+	return validRating(rating)
 }
 
 // parseLetterboxdRating turns Letterboxd's half stars, 0.5 to 5, into a
@@ -220,8 +224,12 @@ func parseLetterboxdRating(value string) int {
 		return 0
 	}
 
-	rating := int(math.Round(stars * 2))
+	return validRating(int(math.Round(stars * 2)))
+}
 
+// validRating returns rating when it is a Rating from 1 to 10, otherwise
+// zero.
+func validRating(rating int) int {
 	if rating < 1 || rating > 10 {
 		return 0
 	}
@@ -250,26 +258,28 @@ func parseIMDb(data []byte) (Parsed, error) {
 	var parsed Parsed
 
 	for _, row := range t.rows {
-		imdbID := value(row, "const")
+		imdbID := field(row, "const")
 
-		if !strings.HasPrefix(imdbID, "tt") || !importableType(value(row, "title type")) {
+		if !strings.HasPrefix(imdbID, "tt") || !importableType(field(row, "title type")) {
 			parsed.Skipped++
 			continue
 		}
 
-		watchedOn, ok := parseDate(value(row, "date rated"))
+		watchedOn, ok := parseDate(field(row, "date rated"))
 
 		if !ok {
 			parsed.Skipped++
 			continue
 		}
 
+		// IMDb only has the day the movie was rated
 		parsed.Items = append(parsed.Items, Item{
-			Title:     value(row, "title"),
-			Year:      parseYear(value(row, "year")),
-			ImdbID:    imdbID,
-			WatchedOn: watchedOn,
-			Rating:    parseRating10(value(row, "your rating")),
+			Title:           field(row, "title"),
+			Year:            parseYear(field(row, "year")),
+			ImdbID:          imdbID,
+			WatchedOn:       watchedOn,
+			ApproximateDate: true,
+			Rating:          parseIMDbRating(field(row, "your rating")),
 		})
 	}
 
@@ -277,22 +287,28 @@ func parseIMDb(data []byte) (Parsed, error) {
 }
 
 type letterboxdFilm struct {
-	key        string
-	title      string
-	year       int
-	fromDiary  bool
-	watches    map[string]time.Time
+	title     string
+	year      int
+	fromDiary bool
+	// watches maps each day the film was watched to whether that day is
+	// approximate
+	watches    map[string]letterboxdWatch
 	rating     int
 	ratingDate time.Time
 	review     string
 	reviewDate time.Time
 }
 
-func (f *letterboxdFilm) addWatch(date time.Time) {
+type letterboxdWatch struct {
+	date        time.Time
+	approximate bool
+}
+
+func (f *letterboxdFilm) addWatch(date time.Time, approximate bool) {
 	key := date.Format("2006-01-02")
 
-	if _, exists := f.watches[key]; !exists {
-		f.watches[key] = date
+	if existing, ok := f.watches[key]; !ok || (existing.approximate && !approximate) {
+		f.watches[key] = letterboxdWatch{date: date, approximate: approximate}
 	}
 }
 
@@ -318,249 +334,196 @@ func (f *letterboxdFilm) setReview(review string, date time.Time) {
 	}
 }
 
-func parseLetterboxd(data []byte) (Parsed, error) {
+// removedEntries reports whether a folder in a Letterboxd export holds
+// entries the user deleted from their diary, or ones left without a film.
+func removedEntries(dir string) bool {
+	for _, segment := range strings.Split(strings.ToLower(dir), "/") {
+		if segment == "deleted" || segment == "orphaned" {
+			return true
+		}
+	}
+
+	return false
+}
+
+// readLetterboxdTables reads the CSVs of a Letterboxd export that hold
+// Watches, Ratings and Reviews. A file nearer the zip's root wins over one
+// of the same name deeper in, so a zip of the export's folder reads too.
+func readLetterboxdTables(data []byte) (map[string]csvTable, error) {
 	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 
 	if err != nil {
-		return Parsed{}, InvalidExportError{Reason: "the file isn't a Letterboxd export zip"}
+		return nil, InvalidExportError{Reason: "the file isn't a Letterboxd export zip"}
 	}
 
-	tables := map[string]table{}
+	tables := map[string]csvTable{}
+	depths := map[string]int{}
 	wanted := map[string]bool{"diary.csv": true, "watched.csv": true, "ratings.csv": true, "reviews.csv": true}
 
 	for _, f := range zr.File {
-		name := strings.ToLower(path.Base(f.Name))
+		dir, base := path.Split(f.Name)
+		name := strings.ToLower(base)
+		depth := strings.Count(f.Name, "/")
 
-		if f.FileInfo().IsDir() || !wanted[name] {
+		if f.FileInfo().IsDir() || !wanted[name] || removedEntries(dir) {
+			continue
+		}
+
+		if shallower, ok := depths[name]; ok && shallower <= depth {
 			continue
 		}
 
 		rc, err := f.Open()
 
 		if err != nil {
-			return Parsed{}, InvalidExportError{Reason: fmt.Sprintf("could not read %s", name)}
+			return nil, InvalidExportError{Reason: fmt.Sprintf("could not read %s", name)}
 		}
 
-		content, err := io.ReadAll(io.LimitReader(rc, maxCSVBytes+1))
+		content, err := io.ReadAll(io.LimitReader(rc, maxUnzippedBytes+1))
 		_ = rc.Close()
 
 		if err != nil {
-			return Parsed{}, InvalidExportError{Reason: fmt.Sprintf("could not read %s", name)}
+			return nil, InvalidExportError{Reason: fmt.Sprintf("could not read %s", name)}
 		}
 
-		if len(content) > maxCSVBytes {
-			return Parsed{}, InvalidExportError{Reason: fmt.Sprintf("%s is too large", name)}
+		if len(content) > maxUnzippedBytes {
+			return nil, InvalidExportError{Reason: fmt.Sprintf("%s is too large", name)}
 		}
 
 		t, err := readTable(content)
 
 		if err != nil {
-			return Parsed{}, InvalidExportError{Reason: fmt.Sprintf("could not read %s", name)}
+			return nil, InvalidExportError{Reason: fmt.Sprintf("could not read %s", name)}
 		}
 
 		tables[name] = t
+		depths[name] = depth
 	}
 
 	if len(tables) == 0 {
-		return Parsed{}, InvalidExportError{Reason: "the Letterboxd export has no diary, watched, ratings or reviews file"}
+		return nil, InvalidExportError{Reason: "the Letterboxd export has no diary, watched, ratings or reviews file"}
+	}
+
+	return tables, nil
+}
+
+func parseLetterboxd(data []byte) (Parsed, error) {
+	tables, err := readLetterboxdTables(data)
+
+	if err != nil {
+		return Parsed{}, err
 	}
 
 	films := map[string]*letterboxdFilm{}
 	skipped := 0
 
-	filmFor := func(row map[string]string) (*letterboxdFilm, bool) {
-		name := value(row, "name", "title")
-		uri := value(row, "letterboxd uri")
-		year := parseYear(value(row, "year"))
+	// eachRow calls fn with the film and date of each row of a file, and
+	// counts a row without a name or a date as skipped
+	eachRow := func(file string, dateColumns []string, fn func(film *letterboxdFilm, row map[string]string, date time.Time)) {
+		for _, row := range tables[file].rows {
+			name := field(row, "name", "title")
+			year := parseYear(field(row, "year"))
+			date, ok := parseDate(field(row, dateColumns...))
 
-		if name == "" {
-			return nil, false
-		}
-
-		key := uri
-
-		if key == "" {
-			key = fmt.Sprintf("%s|%d", strings.ToLower(name), year)
-		}
-
-		film := films[key]
-
-		if film == nil {
-			film = &letterboxdFilm{key: key, title: name, year: year, watches: map[string]time.Time{}}
-			films[key] = film
-		}
-
-		if film.title == "" {
-			film.title = name
-		}
-
-		if film.year == 0 {
-			film.year = year
-		}
-
-		return film, true
-	}
-
-	if t, ok := tables["diary.csv"]; ok {
-		for _, row := range t.rows {
-			film, ok := filmFor(row)
-
-			if !ok {
+			if name == "" || !ok {
 				skipped++
 				continue
 			}
 
-			date, ok := parseDate(value(row, "watched date", "date"))
+			// A diary entry's and a review's Letterboxd URI link to the
+			// entry, not the film, so the film is its name and year
+			key := fmt.Sprintf("%s|%d", strings.ToLower(name), year)
+			film := films[key]
 
-			if !ok {
-				skipped++
-				continue
+			if film == nil {
+				film = &letterboxdFilm{title: name, year: year, watches: map[string]letterboxdWatch{}}
+				films[key] = film
 			}
 
-			film.fromDiary = true
-			film.addWatch(date)
-			film.setRating(parseLetterboxdRating(value(row, "rating")), date)
+			fn(film, row, date)
 		}
 	}
 
-	if t, ok := tables["watched.csv"]; ok {
-		for _, row := range t.rows {
-			film, ok := filmFor(row)
+	eachRow("diary.csv", []string{"watched date", "date"}, func(film *letterboxdFilm, row map[string]string, date time.Time) {
+		film.fromDiary = true
+		film.addWatch(date, field(row, "watched date") == "")
+		film.setRating(parseLetterboxdRating(field(row, "rating")), date)
+	})
 
-			if !ok {
-				skipped++
-				continue
-			}
-
-			// The diary holds a film's Watches with their details; watched.csv
-			// only names the film
-			if film.fromDiary {
-				continue
-			}
-
-			date, ok := parseDate(value(row, "date"))
-
-			if !ok {
-				skipped++
-				continue
-			}
-
-			film.addWatch(date)
+	// The diary holds a film's Watches with their details; watched.csv only
+	// names the film, on the day it was marked watched
+	eachRow("watched.csv", []string{"date"}, func(film *letterboxdFilm, _ map[string]string, date time.Time) {
+		if !film.fromDiary {
+			film.addWatch(date, true)
 		}
-	}
+	})
 
-	if t, ok := tables["ratings.csv"]; ok {
-		for _, row := range t.rows {
-			film, ok := filmFor(row)
+	eachRow("ratings.csv", []string{"date"}, func(film *letterboxdFilm, row map[string]string, date time.Time) {
+		rating := parseLetterboxdRating(field(row, "rating"))
 
-			if !ok {
-				skipped++
-				continue
-			}
-
-			date, ok := parseDate(value(row, "date"))
-
-			if !ok {
-				skipped++
-				continue
-			}
-
-			rating := parseLetterboxdRating(value(row, "rating"))
-
-			if rating == 0 {
-				continue
-			}
-
-			film.setRating(rating, date)
-
-			// A rated film is one watched, even when watched.csv isn't in
-			// the export
-			if len(film.watches) == 0 {
-				film.addWatch(date)
-			}
+		if rating == 0 {
+			return
 		}
-	}
 
-	if t, ok := tables["reviews.csv"]; ok {
-		for _, row := range t.rows {
-			film, ok := filmFor(row)
+		film.setRating(rating, date)
 
-			if !ok {
-				skipped++
-				continue
-			}
-
-			date, ok := parseDate(value(row, "watched date", "date"))
-
-			if !ok {
-				skipped++
-				continue
-			}
-
-			film.setRating(parseLetterboxdRating(value(row, "rating")), date)
-			film.setReview(value(row, "review", "content"), date)
-
-			if len(film.watches) == 0 {
-				film.addWatch(date)
-			}
+		// A rated film is one watched, even when watched.csv isn't in the
+		// export
+		if len(film.watches) == 0 {
+			film.addWatch(date, true)
 		}
-	}
+	})
 
-	type keyedItem struct {
-		key  string
-		item Item
-	}
+	eachRow("reviews.csv", []string{"watched date", "date"}, func(film *letterboxdFilm, row map[string]string, date time.Time) {
+		film.setRating(parseLetterboxdRating(field(row, "rating")), date)
+		film.setReview(field(row, "review", "content"), date)
 
-	keyed := []keyedItem{}
+		if len(film.watches) == 0 {
+			film.addWatch(date, field(row, "watched date") == "")
+		}
+	})
+
+	items := []Item{}
 
 	for _, film := range films {
-		dates := make([]time.Time, 0, len(film.watches))
+		watches := make([]letterboxdWatch, 0, len(film.watches))
 
-		for _, date := range film.watches {
-			dates = append(dates, date)
+		for _, w := range film.watches {
+			watches = append(watches, w)
 		}
 
-		sort.Slice(dates, func(i, j int) bool {
-			return dates[i].Before(dates[j])
+		sort.Slice(watches, func(i, j int) bool {
+			return watches[i].date.Before(watches[j].date)
 		})
 
-		for i, date := range dates {
-			item := Item{Title: film.title, Year: film.year, WatchedOn: date}
+		for i, w := range watches {
+			item := Item{Title: film.title, Year: film.year, WatchedOn: w.date, ApproximateDate: w.approximate}
 
 			// The film's Rating and Review belong to its latest Watch, and
 			// only once however many times it was watched
-			if i == len(dates)-1 {
+			if i == len(watches)-1 {
 				item.Rating = film.rating
 				item.Review = film.review
 			}
 
-			keyed = append(keyed, keyedItem{key: film.key, item: item})
+			items = append(items, item)
 		}
 	}
 
-	sort.Slice(keyed, func(i, j int) bool {
-		a, b := keyed[i], keyed[j]
+	// A film is its name and year, so the sort ends on a unique key
+	sort.Slice(items, func(i, j int) bool {
+		a, b := items[i], items[j]
 
-		if !a.item.WatchedOn.Equal(b.item.WatchedOn) {
-			return a.item.WatchedOn.Before(b.item.WatchedOn)
+		if !a.WatchedOn.Equal(b.WatchedOn) {
+			return a.WatchedOn.Before(b.WatchedOn)
 		}
 
-		if a.item.Title != b.item.Title {
-			return strings.ToLower(a.item.Title) < strings.ToLower(b.item.Title)
+		if !strings.EqualFold(a.Title, b.Title) {
+			return strings.ToLower(a.Title) < strings.ToLower(b.Title)
 		}
 
-		if a.item.Year != b.item.Year {
-			return a.item.Year < b.item.Year
-		}
-
-		return a.key < b.key
+		return a.Year < b.Year
 	})
 
-	parsed := Parsed{Skipped: skipped, Items: make([]Item, 0, len(keyed))}
-
-	for _, k := range keyed {
-		parsed.Items = append(parsed.Items, k.item)
-	}
-
-	return parsed, nil
+	return Parsed{Skipped: skipped, Items: items}, nil
 }

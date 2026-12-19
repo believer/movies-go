@@ -22,6 +22,9 @@ CREATE TABLE import_item (
     year integer,
     imdb_id text,
     watched_on date NOT NULL,
+    -- watched_on is the day the export rated or listed the movie, not a day
+    -- it was watched, so any Watch of the movie counts as this one
+    approximate_date boolean NOT NULL DEFAULT false,
     rating smallint CHECK (rating IS NULL OR (rating >= 1 AND rating <= 10)),
     review text,
     outcome text CHECK (outcome IS NULL OR outcome IN ('imported', 'existing', 'not_found', 'failed')),

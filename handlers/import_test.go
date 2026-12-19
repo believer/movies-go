@@ -5,12 +5,14 @@ import (
 	"believer/movies/types"
 	"bytes"
 	"database/sql"
+	"errors"
 	"html"
 	"io"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -27,6 +29,7 @@ type fakeImportService struct {
 	startErr      error
 	stepUser      string
 	stepJobID     int
+	stepZone      *time.Location
 	stepJob       importer.Job
 	stepErr       error
 }
@@ -46,9 +49,10 @@ func (f *fakeImportService) Start(userID string, source importer.Source, data []
 	return f.startJob, f.startErr
 }
 
-func (f *fakeImportService) Step(userID string, jobID int) (importer.Job, error) {
+func (f *fakeImportService) Step(userID string, jobID int, loc *time.Location) (importer.Job, error) {
 	f.stepUser = userID
 	f.stepJobID = jobID
+	f.stepZone = loc
 
 	return f.stepJob, f.stepErr
 }
@@ -149,6 +153,7 @@ func TestSettingsImportStep(t *testing.T) {
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 		assert.Equal(t, "user-123", st.imports.stepUser)
 		assert.Equal(t, 7, st.imports.stepJobID)
+		assert.Equal(t, "Asia/Tokyo", st.imports.stepZone.String())
 		assert.Contains(t, body, "1 watch imported, 0 already existed, 0 not found.")
 		assert.NotContains(t, body, `hx-post="/settings/import/7/step"`)
 	})
@@ -160,6 +165,18 @@ func TestSettingsImportStep(t *testing.T) {
 		resp, _ := st.request(t, http.MethodPost, "/settings/import/7/step", nil)
 
 		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+	})
+
+	t.Run("says the import stopped when a step fails", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.imports.stepErr = errors.New("connection lost")
+
+		resp, body := st.request(t, http.MethodPost, "/settings/import/7/step", nil)
+
+		assert.Equal(t, http.StatusInternalServerError, resp.StatusCode)
+		assert.Contains(t, body, `id="import-status"`)
+		assert.Contains(t, body, "The import stopped. Reload the page to continue it.")
+		assert.NotContains(t, body, `hx-post="/settings/import/7/step"`)
 	})
 }
 

@@ -20,10 +20,22 @@ var (
 	ErrNoWatches     = errors.New("no movies found in the file")
 )
 
-// Searcher finds a movie on TMDB by title and year. tmdb.Tmdb implements it.
+// Searcher finds a movie on TMDB by title, released in year unless it is
+// zero. tmdb.Tmdb implements it.
 type Searcher interface {
-	Search(query string) (tmdb.SearchMovieResponse, error)
+	SearchYear(query string, year int) (tmdb.SearchMovieResponse, error)
 }
+
+// Outcome is what importing an item did.
+type Outcome string
+
+const (
+	OutcomeImported Outcome = "imported"
+	// OutcomeExisting is an item the diary already has a Watch for
+	OutcomeExisting Outcome = "existing"
+	OutcomeNotFound Outcome = "not_found"
+	OutcomeFailed   Outcome = "failed"
+)
 
 // Job is how far an import has come and what it has done.
 type Job struct {
@@ -48,7 +60,7 @@ func (j Job) Summary() string {
 	}
 
 	if j.Failed > 0 {
-		parts = append(parts, fmt.Sprintf("%d failed", j.Failed))
+		parts = append(parts, fmt.Sprintf("%d failed (import the file again to retry them)", j.Failed))
 	}
 
 	if j.Skipped > 0 {
@@ -135,8 +147,8 @@ RETURNING id`, userID, string(source), parsed.Skipped)
 	}
 
 	stmt, err := tx.Preparex(`
-INSERT INTO import_item (job_id, position, title, year, imdb_id, watched_on, rating, review)
-VALUES ($1, $2, $3, $4, $5, $6::date, $7, $8)`)
+INSERT INTO import_item (job_id, position, title, year, imdb_id, watched_on, approximate_date, rating, review)
+VALUES ($1, $2, $3, $4, $5, $6::date, $7, $8, $9)`)
 
 	if err != nil {
 		return Job{}, err
@@ -152,6 +164,7 @@ VALUES ($1, $2, $3, $4, $5, $6::date, $7, $8)`)
 			nullableInt(item.Year),
 			nullableString(item.ImdbID),
 			item.WatchedOn.Format("2006-01-02"),
+			item.ApproximateDate,
 			nullableInt(item.Rating),
 			nullableString(item.Review),
 		)
@@ -168,9 +181,22 @@ VALUES ($1, $2, $3, $4, $5, $6::date, $7, $8)`)
 	return s.job(userID, jobID)
 }
 
+// storedItem is an Item as Start queued it.
+type storedItem struct {
+	ID              int            `db:"id"`
+	Title           string         `db:"title"`
+	Year            sql.NullInt64  `db:"year"`
+	ImdbID          sql.NullString `db:"imdb_id"`
+	WatchedOn       time.Time      `db:"watched_on"`
+	ApproximateDate bool           `db:"approximate_date"`
+	Rating          sql.NullInt64  `db:"rating"`
+	Review          sql.NullString `db:"review"`
+}
+
 // Step logs the next Watch of a Job and returns the Job's progress. It does
-// nothing to a finished Job.
-func (s *Service) Step(userID string, jobID int) (Job, error) {
+// nothing to a finished Job. loc is the user's time zone, which the Watch's
+// date is in.
+func (s *Service) Step(userID string, jobID int, loc *time.Location) (Job, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -184,18 +210,10 @@ func (s *Service) Step(userID string, jobID int) (Job, error) {
 		return job, nil
 	}
 
-	var item struct {
-		ID        int            `db:"id"`
-		Title     string         `db:"title"`
-		Year      sql.NullInt64  `db:"year"`
-		ImdbID    sql.NullString `db:"imdb_id"`
-		WatchedOn time.Time      `db:"watched_on"`
-		Rating    sql.NullInt64  `db:"rating"`
-		Review    sql.NullString `db:"review"`
-	}
+	var item storedItem
 
 	err = s.db.Get(&item, `
-SELECT id, title, year, imdb_id, watched_on, rating, review
+SELECT id, title, year, imdb_id, watched_on, approximate_date, rating, review
 FROM import_item
 WHERE job_id = $1
     AND outcome IS NULL
@@ -210,149 +228,188 @@ LIMIT 1`, jobID)
 		return Job{}, err
 	}
 
-	outcome := s.importItem(userID, item.ID, item.Title, item.Year, item.ImdbID, item.WatchedOn, item.Rating, item.Review)
+	outcome := s.importItem(userID, item, loc)
 
-	if _, err := s.db.Exec(`UPDATE import_item SET outcome = $1 WHERE id = $2`, outcome, item.ID); err != nil {
+	if _, err := s.db.Exec(`UPDATE import_item SET outcome = $1 WHERE id = $2`, string(outcome), item.ID); err != nil {
 		return Job{}, err
 	}
 
 	return s.job(userID, jobID)
 }
 
-func (s *Service) importItem(userID string, itemID int, title string, year sql.NullInt64, imdbID sql.NullString, watchedOn time.Time, rating sql.NullInt64, review sql.NullString) string {
-	ref, outcome := s.movieRef(itemID, title, year, imdbID)
+func (s *Service) importItem(userID string, item storedItem, loc *time.Location) Outcome {
+	ref, outcome := s.movieRef(item)
 
 	if outcome != "" {
 		return outcome
 	}
 
-	// A movie already in the database can have a Watch on this day from an
-	// earlier import, or one logged by hand, which re-importing skips
+	// A movie already in the database can have this Watch from an earlier
+	// import, or one logged by hand, which re-importing skips
 	movieID, err := s.intake.Lookup(ref)
 
 	if err != nil {
-		slog.Error("Import lookup failed", "item", itemID, "error", err)
-		return "failed"
+		slog.Error("Import lookup failed", "item", item.ID, "error", err)
+		return OutcomeFailed
+	}
+
+	watch := intake.Watch{WatchedAt: watchTime(item.WatchedOn, loc)}
+
+	if item.Rating.Valid {
+		watch.Rating = int(item.Rating.Int64)
 	}
 
 	if movieID != 0 {
-		var exists bool
-		err := s.db.Get(&exists, `
-SELECT EXISTS (
-    SELECT 1
-    FROM seen
-    WHERE user_id = $1
-        AND movie_id = $2
-        AND date::date = $3::date)`, userID, movieID, watchedOn.Format("2006-01-02"))
+		exists, err := s.watched(userID, movieID, item, loc)
 
 		if err != nil {
-			slog.Error("Import watch check failed", "item", itemID, "error", err)
-			return "failed"
+			slog.Error("Import watch check failed", "item", item.ID, "error", err)
+			return OutcomeFailed
 		}
 
 		if exists {
-			return "existing"
+			return OutcomeExisting
+		}
+
+		// A rewatch with the Rating the user already gave the movie isn't a
+		// new Rating
+		var latest int
+		err = s.db.Get(&latest, `
+SELECT coalesce((
+    SELECT rating
+    FROM latest_rating
+    WHERE user_id = $1
+        AND movie_id = $2), 0)`, userID, movieID)
+
+		if err != nil {
+			slog.Error("Import rating check failed", "item", item.ID, "error", err)
+			return OutcomeFailed
+		}
+
+		if latest == watch.Rating {
+			watch.Rating = 0
 		}
 	}
 
-	watch := intake.Watch{WatchedAt: watchTime(watchedOn)}
-
-	if rating.Valid {
-		watch.Rating = int(rating.Int64)
-	}
-
-	if review.Valid && strings.TrimSpace(review.String) != "" {
-		watch.Review = &intake.Review{Content: review.String}
+	if item.Review.Valid && strings.TrimSpace(item.Review.String) != "" {
+		watch.Review = &intake.Review{Content: item.Review.String, Private: true}
 	}
 
 	_, err = s.intake.LogImportedWatch(userID, ref, intake.MovieOptions{}, watch)
 
 	switch {
 	case errors.Is(err, intake.ErrMovieNotFound):
-		return "not_found"
+		return OutcomeNotFound
 	case err != nil:
-		slog.Error("Import watch failed", "item", itemID, "error", err)
-		return "failed"
+		slog.Error("Import watch failed", "item", item.ID, "error", err)
+		return OutcomeFailed
 	}
 
-	return "imported"
+	return OutcomeImported
+}
+
+// watched reports whether the user's diary has the item's Watch: one on the
+// same day in loc, or any Watch of the movie when the item's date is
+// approximate.
+func (s *Service) watched(userID string, movieID int, item storedItem, loc *time.Location) (bool, error) {
+	var exists bool
+
+	if item.ApproximateDate {
+		err := s.db.Get(&exists, `
+SELECT EXISTS (
+    SELECT 1
+    FROM watched_movie
+    WHERE user_id = $1
+        AND movie_id = $2)`, userID, movieID)
+
+		return exists, err
+	}
+
+	// seen.date holds UTC
+	err := s.db.Get(&exists, `
+SELECT EXISTS (
+    SELECT 1
+    FROM seen
+    WHERE user_id = $1
+        AND movie_id = $2
+        AND (date AT TIME ZONE 'UTC' AT TIME ZONE $4)::date = $3::date)`,
+		userID, movieID, item.WatchedOn.Format("2006-01-02"), loc.String())
+
+	return exists, err
 }
 
 // movieRef finds the movie an item names: its IMDb ID when the export has
-// one, otherwise the best TMDB search result for its title and year.
-func (s *Service) movieRef(itemID int, title string, year sql.NullInt64, imdbID sql.NullString) (intake.MovieRef, string) {
-	if imdbID.Valid && strings.TrimSpace(imdbID.String) != "" {
-		return intake.ByExternalID(strings.TrimSpace(imdbID.String)), ""
+// one, otherwise the TMDB search result for its title and year.
+func (s *Service) movieRef(item storedItem) (intake.MovieRef, Outcome) {
+	if imdbID := strings.TrimSpace(item.ImdbID.String); imdbID != "" {
+		return intake.ByExternalID(imdbID), ""
 	}
 
-	if s.searcher == nil {
-		return intake.MovieRef{}, "failed"
-	}
-
-	result, err := s.searcher.Search(strings.TrimSpace(title))
+	year := int(item.Year.Int64)
+	result, err := s.searcher.SearchYear(strings.TrimSpace(item.Title), year)
 
 	if err != nil {
-		slog.Error("Import search failed", "item", itemID, "title", title, "error", err)
-		return intake.MovieRef{}, "failed"
+		slog.Error("Import search failed", "item", item.ID, "title", item.Title, "error", err)
+		return intake.MovieRef{}, OutcomeFailed
 	}
 
-	wantedYear := 0
-	if year.Valid {
-		wantedYear = int(year.Int64)
-	}
-
-	match, ok := pickSearchResult(result.Results, title, wantedYear)
+	match, ok := pickSearchResult(result.Results, item.Title, year)
 
 	if !ok {
-		return intake.MovieRef{}, "not_found"
+		return intake.MovieRef{}, OutcomeNotFound
 	}
 
 	return intake.ByExternalID(strconv.Itoa(match.Id)), ""
 }
 
+// pickSearchResult picks the search result that is the movie with this
+// title and year. Without a year only the title can match. Release years
+// one apart still match, as a film's year can differ between sites.
 func pickSearchResult(results []tmdb.SearchResult, title string, year int) (tmdb.SearchResult, bool) {
 	wantedTitle := strings.ToLower(strings.TrimSpace(title))
 
 	var (
-		first, exact, sameYear tmdb.SearchResult
-		hasFirst, hasExact     bool
-		hasYear                bool
+		exact, sameTitle, nearYear          tmdb.SearchResult
+		hasExact, hasSameTitle, hasNearYear bool
 	)
 
 	for _, result := range results {
-		if result.Id == 0 {
+		released := releaseYear(result.ReleaseDate)
+
+		if result.Id == 0 || (year != 0 && abs(released-year) > 1) {
 			continue
 		}
 
-		if !hasFirst {
-			first, hasFirst = result, true
-		}
+		titled := strings.ToLower(strings.TrimSpace(result.Title)) == wantedTitle
 
-		if strings.ToLower(strings.TrimSpace(result.Title)) == wantedTitle {
-			if !hasExact {
-				exact, hasExact = result, true
-			}
-
-			if year != 0 && releaseYear(result.ReleaseDate) == year {
-				return result, true
-			}
-		}
-
-		if year != 0 && releaseYear(result.ReleaseDate) == year && !hasYear {
-			sameYear, hasYear = result, true
+		switch {
+		case titled && released == year && !hasExact:
+			exact, hasExact = result, true
+		case titled && !hasSameTitle:
+			sameTitle, hasSameTitle = result, true
+		case !titled && year != 0 && !hasNearYear:
+			nearYear, hasNearYear = result, true
 		}
 	}
 
 	switch {
 	case hasExact:
 		return exact, true
-	case hasYear:
-		return sameYear, true
-	case hasFirst:
-		return first, true
+	case hasSameTitle:
+		return sameTitle, true
+	case hasNearYear:
+		return nearYear, true
 	default:
 		return tmdb.SearchResult{}, false
 	}
+}
+
+func abs(n int) int {
+	if n < 0 {
+		return -n
+	}
+
+	return n
 }
 
 func releaseYear(date string) int {
@@ -369,12 +426,12 @@ func releaseYear(date string) int {
 	return year
 }
 
-// watchTime puts an imported date at noon UTC, so viewers in any time zone
-// mostly see the date the export named.
-func watchTime(date time.Time) time.Time {
+// watchTime puts an imported date at noon in the user's time zone, so the
+// Watch shows on the date the export named.
+func watchTime(date time.Time, loc *time.Location) time.Time {
 	y, m, d := date.Date()
 
-	return time.Date(y, m, d, 12, 0, 0, 0, time.UTC)
+	return time.Date(y, m, d, 12, 0, 0, 0, loc)
 }
 
 // Latest returns the user's newest import job, or nil when they have none.

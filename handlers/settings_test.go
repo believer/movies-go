@@ -3,6 +3,7 @@ package handlers
 import (
 	"believer/movies/db"
 	"believer/movies/db/mocks"
+	"believer/movies/timezone"
 	"believer/movies/types"
 	"bytes"
 	"database/sql"
@@ -41,6 +42,7 @@ func setupSettingsApp(t *testing.T) settingsTest {
 	st.app.Use(func(c *fiber.Ctx) error {
 		c.Locals("UserId", "user-123")
 		c.Locals("IsAuthenticated", c.Cookies("token") != "")
+		c.Locals(timezone.Key, timezone.Parse("Asia/Tokyo"))
 		return c.Next()
 	})
 

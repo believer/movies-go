@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func setupServer(t *testing.T, handler http.HandlerFunc) {
@@ -106,6 +107,38 @@ func TestFetch(t *testing.T) {
 		assert.ErrorAs(t, err, &urlErr)
 		assert.NotContains(t, err.Error(), "secret-key")
 		assert.Contains(t, err.Error(), "query=inception")
+	})
+}
+
+func TestSearchYear(t *testing.T) {
+	t.Run("searches movies released in the year", func(t *testing.T) {
+		var query url.Values
+
+		setupServer(t, func(w http.ResponseWriter, r *http.Request) {
+			query = r.URL.Query()
+			_, _ = w.Write([]byte(`{"results": [{"id": 27205, "title": "Inception"}]}`))
+		})
+
+		result, err := New("").SearchYear("inception", 2010)
+
+		require.NoError(t, err)
+		assert.Equal(t, "inception", query.Get("query"))
+		assert.Equal(t, "2010", query.Get("year"))
+		assert.Equal(t, 27205, result.Results[0].Id)
+	})
+
+	t.Run("searches every year without one", func(t *testing.T) {
+		var query url.Values
+
+		setupServer(t, func(w http.ResponseWriter, r *http.Request) {
+			query = r.URL.Query()
+			_, _ = w.Write([]byte(`{"results": []}`))
+		})
+
+		_, err := New("").SearchYear("inception", 0)
+
+		require.NoError(t, err)
+		assert.False(t, query.Has("year"))
 	})
 }
 

@@ -1,4 +1,5 @@
 import path from "node:path"
+import type { Page } from "@playwright/test"
 import { expect, test } from "./fixtures"
 import { inception } from "./seed"
 
@@ -9,18 +10,30 @@ tt9999999,5,2022-07-03,Missing Movie,Movie,2022
 tt0000001,7,2022-07-04,Some Show,TV Series,2020
 `
 
+const imdbFile = {
+	name: "ratings.csv",
+	mimeType: "text/csv",
+	buffer: Buffer.from(imdbCsv),
+}
+
+const letterboxdZip = path.join(__dirname, "fixtures", "letterboxd.zip")
+
+async function importFile(
+	page: Page,
+	source: "imdb" | "letterboxd",
+	file: string | typeof imdbFile
+) {
+	await page.goto("/settings")
+	await page.getByLabel("Import from").selectOption(source)
+	await page.getByLabel("CSV file").setInputFiles(file)
+	await page.getByRole("button", { name: "Import", exact: true }).click()
+}
+
 test("a user imports an IMDb ratings CSV, and re-importing doesn't duplicate it", async ({
 	page,
 	user: _,
 }) => {
-	await page.goto("/settings")
-	await page.getByLabel("Import from").selectOption("imdb")
-	await page.getByLabel("CSV file").setInputFiles({
-		name: "ratings.csv",
-		mimeType: "text/csv",
-		buffer: Buffer.from(imdbCsv),
-	})
-	await page.getByRole("button", { name: "Import", exact: true }).click()
+	await importFile(page, "imdb", imdbFile)
 
 	await expect(
 		page.getByText(
@@ -35,14 +48,7 @@ test("a user imports an IMDb ratings CSV, and re-importing doesn't duplicate it"
 	await expect(page.getByText("May 1, 2020")).toBeVisible()
 	await expect(page.getByLabel("My rating").getByRole("link")).toHaveText("9")
 
-	await page.goto("/settings")
-	await page.getByLabel("Import from").selectOption("imdb")
-	await page.getByLabel("CSV file").setInputFiles({
-		name: "ratings.csv",
-		mimeType: "text/csv",
-		buffer: Buffer.from(imdbCsv),
-	})
-	await page.getByRole("button", { name: "Import", exact: true }).click()
+	await importFile(page, "imdb", imdbFile)
 
 	await expect(
 		page.getByText(
@@ -61,13 +67,10 @@ test("a user imports a Letterboxd export zip with a rewatch, rating and review",
 	page,
 	user: _,
 }) => {
-	await page.goto("/settings")
-	await page.getByLabel("Import from").selectOption("letterboxd")
-	await page
-		.getByLabel("CSV file")
-		.setInputFiles(path.join(__dirname, "fixtures", "letterboxd.zip"))
-	await page.getByRole("button", { name: "Import", exact: true }).click()
+	await importFile(page, "letterboxd", letterboxdZip)
 
+	// The export's deleted/ folder holds a watch removed from the diary,
+	// which isn't imported or counted
 	await expect(
 		page.getByText("2 watches imported, 0 already existed, 0 not found.")
 	).toBeVisible()
@@ -81,12 +84,7 @@ test("a user imports a Letterboxd export zip with a rewatch, rating and review",
 	await expect(page.getByLabel("My rating").getByRole("link")).toHaveText("9")
 	await expect(page.getByText("Still dreaming, years later.")).toBeVisible()
 
-	await page.goto("/settings")
-	await page.getByLabel("Import from").selectOption("letterboxd")
-	await page
-		.getByLabel("CSV file")
-		.setInputFiles(path.join(__dirname, "fixtures", "letterboxd.zip"))
-	await page.getByRole("button", { name: "Import", exact: true }).click()
+	await importFile(page, "letterboxd", letterboxdZip)
 
 	await expect(
 		page.getByText("0 watches imported, 2 already existed, 0 not found.")
