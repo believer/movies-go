@@ -107,8 +107,11 @@ func TestSettings(t *testing.T) {
 			// saved choices stay checked
 			assert.Contains(t, body, `checked="true" value="SVT Play"`)
 			assert.NotContains(t, body, `value="SVT"`)
-			assert.Contains(t, body, `checked="true" value="Apple TV Store"`)
-			assert.NotContains(t, body, `value="Apple TV"`)
+
+			// Apple TV, the subscription, and Apple TV Store, to buy or rent,
+			// are separate choices: saving one doesn't check the other
+			assert.Contains(t, body, `id="apple-tv-store" checked="true" value="Apple TV Store"`)
+			assert.Contains(t, body, `id="apple-tv" value="Apple TV"`)
 
 			// Deleting says how many Watches lose the Friend
 			assert.Contains(t, body, `value="Robin"`)

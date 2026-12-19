@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -807,12 +808,18 @@ func (h *MovieHandler) WatchProviders(c *fiber.Ctx) error {
 	}))
 }
 
+// hasProvider reports whether stored, the user's comma-separated provider
+// names, holds provider's whole name, so Apple TV Store isn't Apple TV
+func hasProvider(stored string, provider string) bool {
+	return slices.Contains(strings.Split(stored, ","), provider)
+}
+
 // splitProviders splits a country's providers into the user's, those named
 // in stored, and the rest
 func splitProviders(country tmdb.ProviderCountry, stored string) (mine, others views.WatchProviderCategories) {
 	split := func(providers []tmdb.Provider) (mine, others []tmdb.Provider) {
 		for _, p := range providers {
-			if strings.Contains(stored, p.Name) {
+			if hasProvider(stored, p.Name) {
 				mine = append(mine, p)
 			} else {
 				others = append(others, p)

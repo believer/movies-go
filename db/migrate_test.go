@@ -249,9 +249,10 @@ ORDER BY id`))
 	}, ratings)
 }
 
-// My Watch Providers renamed SVT to SVT Play and Apple TV to Apple TV Store,
-// so saved choices still match TMDB's providers and stay checked in Settings.
-func TestMigrateRenamesWatchProviders(t *testing.T) {
+// The watch provider SVT is SVT Play on TMDB (#383), so a saved choice still
+// matches and stays checked in Settings. Apple TV, which only ever matched
+// the subscription, stays Apple TV: Apple TV Store is a choice of its own.
+func TestMigrateRenamesSVTProvider(t *testing.T) {
 	db := dbtest.Scratch(t)
 	ctx := context.Background()
 
@@ -284,8 +285,8 @@ INSERT INTO "user" (id, username, password_hash, name, watch_providers) VALUES
 		"3:Netflix,HBO Max",
 		"4:SVT Play",
 		"5:",
-		"6:Apple TV Store",
-		"7:Netflix,Apple TV Store,SVT Play,SF Anytime",
+		"6:Apple TV",
+		"7:Netflix,Apple TV,SVT Play,SF Anytime",
 		"8:Apple TV Store",
 	}, providers)
 }
