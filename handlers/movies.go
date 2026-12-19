@@ -317,14 +317,7 @@ func (h *MovieHandler) PostMovieNew(c *fiber.Ctx) error {
 
 func (h *MovieHandler) GetByImdbId(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	imdbId := req.Query("imdb_id")
-
-	// imdbId is the old name, kept for existing clients
-	if imdbId == "" {
-		imdbId = req.Query("imdbId")
-	}
-
-	imdbId, err := ParseID(imdbId)
+	imdbId, err := ParseID(req.Query("imdb_id"))
 
 	if err != nil {
 		return c.SendString("")

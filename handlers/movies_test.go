@@ -101,7 +101,6 @@ func TestGetByImdbId(t *testing.T) {
 		wantID string
 	}{
 		{"the form's parameter name", "imdb_id=tt1375666", "tt1375666"},
-		{"the old parameter name", "imdbId=tt1375666", "tt1375666"},
 		{"a TMDB ID", "imdb_id=27205", "27205"},
 		{"a pasted IMDb URL", "imdb_id=https%3A%2F%2Fwww.imdb.com%2Ftitle%2Ftt1375666%2F", "tt1375666"},
 	} {
