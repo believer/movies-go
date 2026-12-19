@@ -32,25 +32,10 @@ var queryRules = []queryRule{
 	{
 		standard: "Deterministic order",
 		check:    cutoffWithoutUniqueKey,
-		known: []string{
-			"FeedRepository.GetFeedMovies",
-			"FeedRepository.SearchPersons",
-			"StatsRepository.GetMostWatchedByJob",
-			"StatsRepository.GetMostWatchedMovies",
-			"StatsRepository.GetShortestAndLongestMovie",
-			"genreStatsQuery",
-			"languageStatsQuery",
-			"listProductionCompaniesQuery",
-			"productionCompanyStatsQuery",
-			"productionCountryStatsQuery",
-		},
 	},
 	{
 		standard: "Deterministic order",
 		check:    unorderedUnion,
-		known: []string{
-			"StatsRepository.GetShortestAndLongestMovie",
-		},
 	},
 }
 

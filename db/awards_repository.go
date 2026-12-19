@@ -147,7 +147,8 @@ SELECT
 FROM
     movie_awards
 ORDER BY
-    title ASC
+    title ASC,
+    movie_id
 	`
 
 const awardsGroupedByCategoryQuery = `

@@ -203,7 +203,9 @@ WHERE
 GROUP BY
     1
 ORDER BY
-    date DESC
+    date DESC,
+    -- Of two Watches on one day, the one logged last
+    s.id DESC
 `, id, userID)
 
 	return watchedAt, err
@@ -562,7 +564,7 @@ SELECT
                 JSONB_BUILD_OBJECT('name', person)
             ELSE
                 JSONB_BUILD_OBJECT('name', 'N/A')
-            END) FILTER (WHERE person IS NOT NULL
+            END ORDER BY person) FILTER (WHERE person IS NOT NULL
             OR person_id IS NOT NULL), '[]'::jsonb) AS nominees,
     winner,
     detail,
@@ -580,6 +582,7 @@ GROUP BY
 ORDER BY
     winner DESC,
     category ASC,
+    year,
     detail,
     type
 		`, imdbID)

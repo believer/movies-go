@@ -81,3 +81,31 @@ INSERT INTO award (imdb_id, name, year, person, detail, winner, type) VALUES
 		}
 	})
 }
+
+func TestGetGroupedByMovie(t *testing.T) {
+	t.Run("orders movies by title, ties by ID", func(t *testing.T) {
+		ts := setupStats(t)
+		tied := ts.tiedMovies(t, "Heat", 3)
+		alien := ts.movie(t, "Alien")
+
+		// Nominated in reverse ID order, so the order of the rows doesn't
+		// pass for the tiebreak
+		for _, id := range []int{tied[2], tied[1], tied[0], alien} {
+			ts.exec(t, `INSERT INTO award (imdb_id, name, year, type) SELECT imdb_id, 'Best Picture', '1996', 'academy-award' FROM movie WHERE id = $1`, id)
+		}
+
+		ts.exec(t, `ANALYZE award, movie`)
+
+		movies, err := NewAwardsRepository(ts.db).GetGroupedByMovie("1996", "academy-award")
+
+		require.NoError(t, err)
+
+		ids := []int{}
+
+		for _, m := range movies {
+			ids = append(ids, m.MovieID)
+		}
+
+		assert.Equal(t, []int{alien, tied[0], tied[1], tied[2]}, ids)
+	})
+}

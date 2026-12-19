@@ -129,6 +129,7 @@ FROM ( SELECT DISTINCT ON (movie_id)
 GROUP BY
     pc.id
 ORDER BY
-    count DESC
+    count DESC,
+    pc.id
 LIMIT 10
 	`

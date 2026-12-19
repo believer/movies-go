@@ -92,7 +92,8 @@ WITH aggregated_cast AS (
     GROUP BY
         mp.person_id
     ORDER BY
-        count DESC
+        count DESC,
+        mp.person_id
     LIMIT 50
 )
 SELECT
@@ -104,7 +105,8 @@ FROM
     INNER JOIN person p ON p.id = ac.person_id
 ORDER BY
     ac.count DESC,
-    p.name ASC
+    p.name ASC,
+    p.id
 LIMIT 10
 	`, job, userID, year)
 	return items, err
@@ -125,7 +127,8 @@ WHERE
 GROUP BY
     m.id
 ORDER BY
-    count DESC
+    count DESC,
+    m.id
 LIMIT 20
 	`, userID)
 	return items, err
@@ -212,7 +215,8 @@ func (r *StatsRepository) GetShortestAndLongestMovie(userID string) (types.Movie
     WHERE
         s.user_id = $1
     ORDER BY
-        m.runtime ASC
+        m.runtime ASC,
+        m.id
     LIMIT 1)
 UNION ALL (
     SELECT
@@ -225,8 +229,13 @@ UNION ALL (
     WHERE
         s.user_id = $1
     ORDER BY
-        m.runtime DESC
+        m.runtime DESC,
+        m.id
     LIMIT 1)
+-- The shortest first
+ORDER BY
+    runtime,
+    id
 	`, userID)
 	return movies, err
 }
@@ -459,6 +468,9 @@ WHERE
             MAX(award_count)
         FROM
             movie_awards)
+ORDER BY
+    title,
+    id
 	`, userID)
 	return movies, err
 }
