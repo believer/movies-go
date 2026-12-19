@@ -20,6 +20,7 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
+    # Without a timeout, a hung job holds the runner for six hours
     timeout-minutes: 15
     services:
       postgres:
@@ -75,7 +76,6 @@ jobs:
   e2e:
     name: E2E (${{ matrix.browser }})
     runs-on: ubuntu-latest
-    # A hung browser would otherwise hold the runner for six hours
     timeout-minutes: 15
     strategy:
       # Finish every browser, so one failure doesn't hide another

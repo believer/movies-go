@@ -1,8 +1,8 @@
 # Build the application
 all: build
 
-# make build and make dev run the templ go.mod pins, as make check does, so
-# after a templ bump they regenerate the files with the new version
+# make build and make dev run the templ version go.mod pins, as make check
+# does, so after a templ bump they regenerate the files with the new version
 build:
 	@$(TEMPL) generate
 	@go build -o main main.go
@@ -16,6 +16,7 @@ PROXY_PORT ?= 7331
 # A worktree has no .env: run make worktree-env first.
 # make check (and so make verify) regenerates the templ files outside watch
 # mode, which leaves a running make dev failing every render: restart it.
+# Like make build, it runs the templ version go.mod pins.
 dev:
 	@PORT=$(PORT) $(TEMPL) generate --watch \
 		--open-browser=false \
