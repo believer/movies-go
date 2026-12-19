@@ -5,13 +5,18 @@ import "sync/atomic"
 type Props struct {
 	Content templ.Component
 	Toggle  templ.Component
+	Label   string
 }
 
 var counter uint64
 
 templ Popover(props Props) {
 	{{ var id = atomic.AddUint64(&counter, 1) }}
-	<button popovertarget={ id } class="popover-button">
+	<button type="button" popovertarget={ id } class="popover-button"
+		if props.Label != "" {
+			aria-label={ props.Label }
+		}
+	>
 		@props.Toggle
 	</button>
 	<div id={ id } popover class="popover">

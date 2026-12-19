@@ -111,7 +111,7 @@ func TestWatched(t *testing.T) {
 	t.Run("a logged-in user adds, edits and deletes them", func(t *testing.T) {
 		section := renderWatched(t, NewWatchedProps(inception, watches(2), false), componenttest.LoggedIn())
 
-		add := section.Find(`.section__title a[hx-post]`)
+		add := section.Find(`.section__title button[hx-post]`)
 		assert.Equal(t, "/movie/456/seen", add.AttrOr("hx-post", ""))
 		assert.Equal(t, "Add new watch", text(add))
 
@@ -147,7 +147,7 @@ func TestWatched(t *testing.T) {
 		section := renderWatched(t, NewWatchedProps(playing(37), nil, false), componenttest.LoggedIn())
 
 		assert.Equal(t, 1, section.Find("ol > li").Length())
-		assert.Equal(t, "/movie/456/seen", section.Find(".section__title a[hx-post]").AttrOr("hx-post", ""))
+		assert.Equal(t, "/movie/456/seen", section.Find(".section__title button[hx-post]").AttrOr("hx-post", ""))
 	})
 
 	t.Run("a movie never watched links to adding a Watch", func(t *testing.T) {

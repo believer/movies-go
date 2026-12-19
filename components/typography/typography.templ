@@ -1,7 +1,5 @@
 package typography
 
-import "believer/movies/components/link"
-
 type H1Props struct {
 	Subtitle string
 }
@@ -12,15 +10,9 @@ templ H1(props ...H1Props) {
 		{{ p = props[0] }}
 	}
 	<header class="page-header">
-		@link.Link(link.Props{
-			Href: "#",
-			Attrs: templ.Attributes{
-				"aria-label": "Back",
-				"_":          "on click go back",
-			},
-		}) {
+		<button type="button" class="link" aria-label="Back" _="on click go back">
 			..
-		}
+		</button>
 		<span class="page-header__divider">/</span>
 		<div class="title">
 			<h1>

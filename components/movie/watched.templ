@@ -59,13 +59,13 @@ func itemsCount(watchedCount int, nowPlaying bool) int {
 templ addWatch(id int, isUnseen bool, isNowPlaying bool) {
 	@auth.IsAuthenticated() {
 		if !isUnseen || isNowPlaying {
-			<a
-				href="#"
+			<button
+				type="button"
 				hx-post={ fmt.Sprintf("/movie/%d/seen", id) }
 				class="link"
 			>
 				Add new watch
-			</a>
+			</button>
 		}
 	}
 }

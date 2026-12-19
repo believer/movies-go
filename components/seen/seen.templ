@@ -25,11 +25,7 @@ templ toggle(seen bool) {
 
 templ content(props Props) {
 	<div class="seen-popover">
-		if props.Seen {
-			<span>Seen</span>
-		} else {
-			<span>Unseen</span>
-		}
+		<span>{ seenLabel(props.Seen) }</span>
 		@auth.IsAuthenticated() {
 			<a
 				href={ templ.URL(fmt.Sprintf("/movie/new?imdbId=%s&id=%d", props.ImdbId, props.ID)) }
@@ -42,9 +38,17 @@ templ content(props Props) {
 	</div>
 }
 
+func seenLabel(seen bool) string {
+	if seen {
+		return "Seen"
+	}
+	return "Unseen"
+}
+
 templ Seen(props Props) {
 	@popover.Popover(popover.Props{
 		Content: content(props),
 		Toggle:  toggle(props.Seen),
+		Label:   seenLabel(props.Seen),
 	})
 }

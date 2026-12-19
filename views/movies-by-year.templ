@@ -21,6 +21,7 @@ templ MoviesByYear(props MoviesByYearProps) {
 	@section.Section(section.Props{
 		Title: "Movies by year",
 		Action: dropdown.Dropdown(dropdown.Props{
+			Label:   "Year for Movies by year",
 			Name:    "year",
 			Options: props.Years,
 			Route:   "/stats/movies-by-year",

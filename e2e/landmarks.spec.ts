@@ -1,16 +1,8 @@
 import type { Page } from "@playwright/test"
 import { expect, logWatch, test } from "./fixtures"
+import { duplicateIds } from "./ids"
 import { section } from "./section"
 import { interstellar } from "./seed"
-
-/* The ids more than one element on the page has */
-async function duplicateIds(page: Page): Promise<string[]> {
-	return page.evaluate(() => {
-		const ids = [...document.querySelectorAll("[id]")].map((el) => el.id)
-
-		return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))]
-	})
-}
 
 /* An element visually hidden takes a single pixel */
 async function width(page: Page, name: string) {
@@ -130,6 +122,7 @@ test("the feed lists Now playing as one of its items, without repeating ids", as
 		items.filter({ has: page.getByRole("link", { name: "Now watching" }) })
 	).toHaveCount(1)
 	// A list may hold only list items
+	await expect(page.locator("#feed > li").first()).toBeVisible()
 	await expect(page.locator("#feed > :not(li)")).toHaveCount(0)
 	expect(await duplicateIds(page)).toEqual([])
 })

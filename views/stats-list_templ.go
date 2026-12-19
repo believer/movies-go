@@ -241,6 +241,7 @@ func StatsSection(p StatsSectionProps) templ.Component {
 				Title: p.Title,
 				Href:  p.Href,
 				Action: dropdown.Dropdown(dropdown.Props{
+					Label:   "Year for " + p.Title,
 					Name:    "year",
 					Options: p.Years,
 					Route:   p.Route,

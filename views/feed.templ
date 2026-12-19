@@ -71,13 +71,7 @@ templ Feed(props FeedProps) {
 				case "movie":
 					if len(props.GroupedMovies) > 0 {
 						<ol class="feed-list" id="feed">
-							if len(props.NowPlaying) > 0 {
-								<li class="feed-list__now-playing">
-									@NowPlaying(NowPlayingProps{
-										Movies: props.NowPlaying,
-									})
-								</li>
-							}
+							@feedNowPlaying(props.NowPlaying)
 							{{ currentHeader := props.LastHeader }}
 							{{ currentYear := currentHeader[:4] }}
 							for _, k := range props.SortedKeys {
@@ -154,13 +148,7 @@ templ Feed(props FeedProps) {
 						</ol>
 					} else if props.Query == "" && len(props.NowPlaying) > 0 {
 						<ol class="feed-list" id="feed">
-							if len(props.NowPlaying) > 0 {
-								<li class="feed-list__now-playing">
-									@NowPlaying(NowPlayingProps{
-										Movies: props.NowPlaying,
-									})
-								</li>
-							}
+							@feedNowPlaying(props.NowPlaying)
 							<li class="empty-state">No movies seen</li>
 						</ol>
 					} else {
@@ -170,5 +158,13 @@ templ Feed(props FeedProps) {
 					}
 			}
 		</div>
+	}
+}
+
+templ feedNowPlaying(movies types.Movies) {
+	if len(movies) > 0 {
+		<li class="feed-list__now-playing">
+			@NowPlaying(NowPlayingProps{Movies: movies})
+		</li>
 	}
 }

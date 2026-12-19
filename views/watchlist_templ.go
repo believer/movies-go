@@ -50,7 +50,12 @@ func SortWatchlist(route string, currentOrder string) templ.Component {
 			templ_7745c5c3_Var1 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
+		label := "Sort released movies"
+		if route == "/watchlist/unreleased-movies" {
+			label = "Sort unreleased movies"
+		}
 		templ_7745c5c3_Err = dropdown.Dropdown(dropdown.Props{
+			Label:   label,
 			Name:    "sortOrder",
 			Route:   route,
 			Options: []string{"Date added", "Release date"},
@@ -151,7 +156,7 @@ func WatchlistList(p WatchlistListProps) templ.Component {
 							var templ_7745c5c3_Var7 string
 							templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(movie.Title)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/watchlist.templ`, Line: 58, Col: 19}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/watchlist.templ`, Line: 63, Col: 19}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 							if templ_7745c5c3_Err != nil {
@@ -192,7 +197,7 @@ func WatchlistList(p WatchlistListProps) templ.Component {
 									var templ_7745c5c3_Var9 string
 									templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(movie.ISOCreatedDate())
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/watchlist.templ`, Line: 65, Col: 33}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/watchlist.templ`, Line: 70, Col: 33}
 									}
 									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 									if templ_7745c5c3_Err != nil {
@@ -220,7 +225,7 @@ func WatchlistList(p WatchlistListProps) templ.Component {
 									var templ_7745c5c3_Var11 string
 									templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(movie.ISOReleaseDate())
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/watchlist.templ`, Line: 69, Col: 33}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/watchlist.templ`, Line: 74, Col: 33}
 									}
 									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 									if templ_7745c5c3_Err != nil {

@@ -112,7 +112,7 @@ test("a user adds and deletes a rewatch", async ({ page, user: _ }) => {
 	const watched = page.getByRole("heading", { name: /^Watched/ })
 
 	await expect(watched).toHaveText("Watched (1)")
-	await page.getByRole("link", { name: "Add new watch" }).click()
+	await page.getByRole("button", { name: "Add new watch" }).click()
 	await expect(watched).toHaveText("Watched (2)")
 
 	// The rewatch is logged now, so delete the 2017 Watch and check it's gone

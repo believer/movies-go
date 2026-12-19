@@ -7,13 +7,12 @@ templ MovieSearch(movies []tmdb.SearchResult) {
 		<ul>
 			for _, movie := range movies {
 				<li>
-					<a
+					<button type="button"
 						_="on click set the (value of #imdb_id) to @data-id then remove closest <ul/> then set the (value of #search) to ''"
 						data-id={ movie.Id }
-						href="#"
 						class="new-movie-search__card"
 					>
-						<div>
+						<span>
 							<span class="link">
 								{ movie.Title }
 								if movie.ReleaseDate != "" {
@@ -22,11 +21,11 @@ templ MovieSearch(movies []tmdb.SearchResult) {
 									</span>
 								}
 							</span>
-						</div>
+						</span>
 						if movie.Overview != "" {
-							<p class="overview">{ movie.Overview }</p>
+							<span class="overview">{ movie.Overview }</span>
 						}
-					</a>
+					</button>
 				</li>
 			}
 		</ul>

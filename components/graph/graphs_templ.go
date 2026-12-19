@@ -66,6 +66,7 @@ func WithYear(p WithYearProps) templ.Component {
 			Href:  p.SectionHref,
 			Title: p.Title,
 			Action: dropdown.Dropdown(dropdown.Props{
+				Label:   "Year for " + p.Title,
 				Name:    "year",
 				Route:   p.Route,
 				Options: p.Years,

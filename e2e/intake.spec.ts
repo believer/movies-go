@@ -45,7 +45,7 @@ test("a movie found with TMDB search is brought in by its TMDB ID", async ({
 }) => {
 	await page.goto("/movie/new")
 	await page.getByLabel("Search").pressSequentially("fixture garden")
-	await page.getByRole("link", { name: "The Fixture Garden (1962)" }).click()
+	await page.getByRole("button", { name: "The Fixture Garden (1962)" }).click()
 
 	await expect(page.getByLabel("IMDb ID or TMDB ID")).toHaveValue("9000002")
 
