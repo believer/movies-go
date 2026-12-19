@@ -1,11 +1,13 @@
 package app
 
 import (
+	"compress/gzip"
 	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -13,6 +15,7 @@ import (
 	"github.com/gofiber/fiber/v2/middleware/recover"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // A handler's error text can hold SQL, internal paths or secrets. The client
@@ -50,6 +53,48 @@ func TestErrorHandlerKeepsFiberErrors(t *testing.T) {
 
 	assert.Equal(t, fiber.StatusNotFound, resp.StatusCode)
 	assert.Equal(t, "Not Found", string(body))
+}
+
+// A page goes out compressed to a client that accepts it, and as it is to
+// one that doesn't
+func TestCompressesResponses(t *testing.T) {
+	page := strings.Repeat("<li>The Dark Knight</li>", 100)
+	app := newApp()
+	app.Get("/", func(c *fiber.Ctx) error {
+		c.Type("html")
+
+		return c.SendString(page)
+	})
+
+	t.Run("accepts gzip", func(t *testing.T) {
+		req := httptest.NewRequest("GET", "/", nil)
+		req.Header.Set(fiber.HeaderAcceptEncoding, "gzip")
+
+		resp, err := app.Test(req)
+		require.NoError(t, err)
+
+		assert.Equal(t, "gzip", resp.Header.Get(fiber.HeaderContentEncoding))
+		assert.Contains(t, resp.Header.Get(fiber.HeaderVary), fiber.HeaderAcceptEncoding)
+
+		body, err := gzip.NewReader(resp.Body)
+		require.NoError(t, err)
+
+		decoded, err := io.ReadAll(body)
+		require.NoError(t, err)
+
+		assert.Equal(t, page, string(decoded))
+	})
+
+	t.Run("accepts none", func(t *testing.T) {
+		resp, err := app.Test(httptest.NewRequest("GET", "/", nil))
+		require.NoError(t, err)
+
+		body, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+
+		assert.Empty(t, resp.Header.Get(fiber.HeaderContentEncoding))
+		assert.Equal(t, page, string(body))
+	})
 }
 
 func newAuthApp(t *testing.T) *fiber.App {
