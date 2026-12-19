@@ -122,6 +122,32 @@ func TestSeenByUser(t *testing.T) {
 		require.Len(t, watches, 1)
 		assert.Equal(t, types.WatchFriends{{ID: alex, Name: "Alex"}}, watches[0].Friends)
 	})
+
+	t.Run("lists Watches on the same day latest logged first", func(t *testing.T) {
+		tw := setupWatch(t)
+		movieID, _ := strconv.Atoi(tw.movieID)
+
+		// Logged in ID order, so the order of the rows doesn't pass for the
+		// tiebreak
+		watches := make([]int, 3)
+
+		for i := range watches {
+			require.NoError(t, tw.db.Get(&watches[i], `INSERT INTO seen (user_id, movie_id, date) VALUES (2, $1, '2026-02-01') RETURNING id`, movieID))
+		}
+
+		got, err := tw.repo.SeenByUser(tw.movieID, "2")
+
+		require.NoError(t, err)
+
+		ids := []int{}
+
+		for _, w := range got {
+			ids = append(ids, w.ID)
+		}
+
+		user2Watch, _ := strconv.Atoi(tw.user2Watch)
+		assert.Equal(t, []int{watches[2], watches[1], watches[0], user2Watch}, ids)
+	})
 }
 
 func TestGetByIDRatedAt(t *testing.T) {
@@ -383,5 +409,37 @@ INSERT INTO award (imdb_id, name, year, winner, type) VALUES
 		require.Len(t, awards, 3)
 		assert.Equal(t, []string{"Cinematography", "Original Score", "Best Picture"}, []string{awards[0].Category, awards[1].Category, awards[2].Category})
 		assert.Equal(t, []string{"academy-award", "bafta", "academy-award"}, []string{awards[0].Type, awards[1].Type, awards[2].Type})
+	})
+
+	t.Run("orders a category's years, and its nominees by name", func(t *testing.T) {
+		ts := setupStats(t)
+		ts.movie(t, "Limelight")
+		// The later year and the nominees in reverse name order first, so
+		// the order of the rows doesn't pass for the sort
+		ts.exec(t, `
+INSERT INTO award (imdb_id, name, year, person, winner, type) VALUES
+    ('Limelight', 'Original Score', '1973', 'Larry Russell', TRUE, 'academy-award'),
+    ('Limelight', 'Original Score', '1973', 'Charles Chaplin', TRUE, 'academy-award'),
+    ('Limelight', 'Original Score', '1973', 'Raymond Rasch', TRUE, 'academy-award'),
+    ('Limelight', 'Original Score', '1952', 'Charles Chaplin', TRUE, 'academy-award')`)
+
+		// With statistics the planner reads the rows in the table's order, as
+		// its bitmap scan does on production data. Unanalyzed, it scans the
+		// unique index, which holds a category's nominees in name order.
+		ts.exec(t, `ANALYZE award`)
+
+		awards, err := NewMovieRepository(ts.db).GetMovieAwards("Limelight")
+
+		require.NoError(t, err)
+		require.Len(t, awards, 2)
+		assert.Equal(t, []string{"1952", "1973"}, []string{awards[0].Year, awards[1].Year})
+
+		names := []string{}
+
+		for _, n := range awards[1].Nominees {
+			names = append(names, n.Name)
+		}
+
+		assert.Equal(t, []string{"Charles Chaplin", "Larry Russell", "Raymond Rasch"}, names)
 	})
 }

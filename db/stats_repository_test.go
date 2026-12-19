@@ -1156,3 +1156,194 @@ func TestGetMostAwardNominationsAndWins(t *testing.T) {
 		assert.Equal(t, tied[0], wins.ID)
 	})
 }
+
+// tiedMovies adds n movies titled title and returns their IDs, in order.
+// Their IMDb IDs keep them apart.
+func (ts testStats) tiedMovies(t *testing.T, title string, n int) []int {
+	t.Helper()
+
+	ids := make([]int, n)
+
+	for i := range ids {
+		require.NoError(t, ts.db.Get(&ids[i], `INSERT INTO movie (title, imdb_id) VALUES ($1, $1 || $2::text) RETURNING id`, title, i))
+	}
+
+	return ids
+}
+
+// listItemIDs returns the items' IDs, in order.
+func listItemIDs(items []types.ListItem) []string {
+	ids := []string{}
+
+	for _, item := range items {
+		ids = append(ids, item.ID)
+	}
+
+	return ids
+}
+
+// itoas returns the IDs as strings, as a types.ListItem holds them.
+func itoas(ids []int) []string {
+	s := make([]string, len(ids))
+
+	for i, id := range ids {
+		s[i] = strconv.Itoa(id)
+	}
+
+	return s
+}
+
+func TestGetTopAwardedMovies(t *testing.T) {
+	t.Run("lists the movies with the most wins by title, ties by ID", func(t *testing.T) {
+		ts := setupStats(t)
+
+		tied := ts.tiedMovies(t, "Heat", 3)
+		alien := ts.movie(t, "Alien")
+		fewer := ts.movie(t, "Fewer")
+
+		// Awarded and watched in reverse ID order, so the order of the rows
+		// doesn't pass for the tiebreak
+		for _, id := range []int{fewer, alien, tied[2], tied[1], tied[0]} {
+			ts.watch(t, 1, id, "2024-01-01")
+			ts.exec(t, `INSERT INTO award (imdb_id, name, year, winner) SELECT imdb_id, 'Best Picture', '2020', TRUE FROM movie WHERE id = $1`, id)
+
+			if id != fewer {
+				ts.exec(t, `INSERT INTO award (imdb_id, name, year, winner) SELECT imdb_id, 'Editing', '2020', TRUE FROM movie WHERE id = $1`, id)
+			}
+		}
+
+		movies, err := NewStatsRepository(ts.db).GetTopAwardedMovies("1")
+
+		require.NoError(t, err)
+
+		ids := []int{}
+
+		for _, m := range movies {
+			ids = append(ids, m.ID)
+		}
+
+		assert.Equal(t, []int{alien, tied[0], tied[1], tied[2]}, ids)
+	})
+}
+
+func TestGetMostWatchedByJob(t *testing.T) {
+	t.Run("breaks ties by ID", func(t *testing.T) {
+		ts := setupStats(t)
+
+		// More ties than twice the 50 ranked before joining person, all
+		// named alike, so neither the ranking nor the name picks the top 10
+		tied := make([]int, 101)
+
+		for i := range tied {
+			tied[i] = ts.person(t, "Tied", 0)
+		}
+
+		movie := ts.movie(t, "Heat")
+		ts.watch(t, 1, movie, "2024-01-01")
+
+		// Credited in reverse ID order, so the order of the rows doesn't
+		// pass for the tiebreak
+		for i := len(tied) - 1; i >= 0; i-- {
+			ts.cast(t, movie, tied[i])
+		}
+
+		ts.exec(t, `ANALYZE movie_person, person, seen`)
+
+		items, err := NewStatsRepository(ts.db).GetMostWatchedByJob("cast", "1", "All")
+
+		require.NoError(t, err)
+		assert.Equal(t, itoas(tied[:10]), listItemIDs(items))
+	})
+}
+
+func TestGetMostWatchedMovies(t *testing.T) {
+	t.Run("breaks ties by ID", func(t *testing.T) {
+		ts := setupStats(t)
+
+		// More ties than twice the top 20
+		tied := ts.tiedMovies(t, "Tied", 41)
+
+		// Watched in reverse ID order, so the order of the rows doesn't pass
+		// for the tiebreak
+		for i := len(tied) - 1; i >= 0; i-- {
+			ts.watch(t, 1, tied[i], "2024-01-01")
+		}
+
+		ts.exec(t, `ANALYZE movie, seen`)
+
+		items, err := NewStatsRepository(ts.db).GetMostWatchedMovies("1")
+
+		require.NoError(t, err)
+		assert.Equal(t, itoas(tied[:20]), listItemIDs(items))
+	})
+}
+
+func TestGetShortestAndLongestMovie(t *testing.T) {
+	t.Run("returns the shortest movie, then the longest, ties by ID", func(t *testing.T) {
+		ts := setupStats(t)
+
+		short := ts.tiedMovies(t, "Short", 3)
+		long := ts.tiedMovies(t, "Long", 3)
+		middle := ts.movie(t, "Middle")
+		ts.exec(t, `UPDATE movie SET runtime = 90 WHERE title = 'Short'`)
+		ts.exec(t, `UPDATE movie SET runtime = 180 WHERE title = 'Long'`)
+		ts.exec(t, `UPDATE movie SET runtime = 120 WHERE id = $1`, middle)
+
+		// Watched in reverse ID order, so the order of the rows doesn't pass
+		// for the tiebreak. The longest first, so the order they're
+		// selected in doesn't pass for the result's.
+		for _, id := range []int{long[2], long[1], long[0], middle, short[2], short[1], short[0]} {
+			ts.watch(t, 1, id, "2024-01-01")
+		}
+
+		movies, err := NewStatsRepository(ts.db).GetShortestAndLongestMovie("1")
+
+		require.NoError(t, err)
+		assert.Equal(t, []int{short[0], long[0]}, movieIDs(movies))
+	})
+}
+
+func TestCategoryStats(t *testing.T) {
+	ts := setupStats(t)
+	ts.exec(t, `TRUNCATE genre, language, production_company, production_country RESTART IDENTITY CASCADE`)
+
+	movie := ts.movie(t, "Heat")
+	ts.watch(t, 1, movie, "2024-01-01")
+
+	// More ties than twice the top 10 of each, linked to the movie in
+	// reverse ID order, so the order of the rows doesn't pass for the
+	// tiebreak
+	for i := 21; i >= 1; i-- {
+		ts.exec(t, `INSERT INTO genre (id, name) VALUES ($1::int, 'Genre ' || $1::text)`, i)
+		ts.exec(t, `INSERT INTO movie_genre (movie_id, genre_id) VALUES ($1, $2)`, movie, i)
+		ts.exec(t, `INSERT INTO language (id, name, english_name) VALUES ($1::int, 'Language ' || $1::text, 'Language')`, i)
+		ts.exec(t, `INSERT INTO movie_language (movie_id, language_id) VALUES ($1, $2)`, movie, i)
+		ts.exec(t, `INSERT INTO production_company (id, tmdb_id, name) VALUES ($1::int, $1::int, 'Tied')`, i)
+		ts.exec(t, `INSERT INTO movie_company (movie_id, company_id) VALUES ($1, $2)`, movie, i)
+		ts.exec(t, `INSERT INTO production_country (id, name) VALUES (lpad($1::text, 2, '0'), 'Tied')`, i)
+		ts.exec(t, `INSERT INTO movie_country (movie_id, country_id) VALUES ($1, lpad($2::text, 2, '0'))`, movie, i)
+	}
+
+	ts.exec(t, `ANALYZE genre, movie_genre, language, movie_language, production_company, movie_company, production_country, movie_country, seen`)
+
+	first10 := itoas([]int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10})
+	countries := []string{"01", "02", "03", "04", "05", "06", "07", "08", "09", "10"}
+
+	for _, tt := range []struct {
+		name  string
+		stats func(userID, year string) ([]types.ListItem, error)
+		want  []string
+	}{
+		{"genres", NewGenreRepository(ts.db).GetGenreStats, first10},
+		{"languages", NewLanguageRepository(ts.db).GetLanguageStats, first10},
+		{"production companies", NewProductionCompanyRepository(ts.db).GetProductionCompanyStats, first10},
+		{"production countries", NewProductionCountryRepository(ts.db).GetProductionCountryStats, countries},
+	} {
+		t.Run(tt.name+" break ties by ID", func(t *testing.T) {
+			items, err := tt.stats("1", "All")
+
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, listItemIDs(items))
+		})
+	}
+}

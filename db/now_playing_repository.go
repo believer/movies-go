@@ -47,5 +47,6 @@ ORDER BY
         np."position" / m.runtime
     ELSE
         0
-    END DESC
+    END DESC,
+    m.id
 `

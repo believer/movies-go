@@ -87,7 +87,8 @@ const listProductionCompaniesQuery = `
 		FROM
 		    production_company
 		ORDER BY
-		    name ASC OFFSET $1
+		    name ASC,
+		    id OFFSET $1
 		LIMIT 50
 `
 
@@ -137,7 +138,8 @@ FROM ( SELECT DISTINCT ON (movie_id)
 GROUP BY
     pc.id
 ORDER BY
-    count DESC
+    count DESC,
+    pc.id
 LIMIT 10
 	`
 

@@ -71,7 +71,8 @@ ORDER BY
         w.created_at
     ELSE
         m.release_date
-    END ASC
+    END ASC,
+    w.id
 `
 
 const getReleasedQuery = `
@@ -92,7 +93,8 @@ ORDER BY
         m.release_date
     ELSE
         w.created_at
-    END ASC
+    END ASC,
+    w.id
 `
 
 const getTbdQuery = `
@@ -108,6 +110,9 @@ FROM
 WHERE
     user_id = $1
     AND m.release_date IS NULL
+ORDER BY
+    w.created_at ASC,
+    w.id
 `
 
 const deleteFromWatchlistQuery = `

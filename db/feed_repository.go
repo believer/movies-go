@@ -73,7 +73,8 @@ WHERE
 GROUP BY
     p.id
 ORDER BY
-    COUNT DESC
+    COUNT DESC,
+    p.id
 LIMIT 100
 	`, query, job)
 	return persons, err
@@ -129,7 +130,9 @@ FROM
 WHERE
     user_id = $2
 ORDER BY
-    s.date DESC OFFSET $1
+    s.date DESC,
+    -- Of two Watches at one time, the one logged last
+    s.id DESC OFFSET $1
 LIMIT 20
 	`, offset, userID)
 	return movies, err

@@ -2,6 +2,7 @@ package db
 
 import (
 	"believer/movies/db/dbtest"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -34,6 +35,33 @@ func TestGetFeedMovies(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, []int{homecoming, heat}, movieIDs(movies))
 		assert.Len(t, movies[0].AllSeries, 2)
+	})
+
+	t.Run("lists Watches at the same time latest logged first", func(t *testing.T) {
+		ts := setupStats(t)
+
+		// More ties than twice the page of 20. Log the highest movie IDs
+		// first so ordering by movie ID can't stand in for Watch ID.
+		movies := ts.tiedMovies(t, "Tied", 41)
+		slices.Reverse(movies)
+
+		for _, id := range movies {
+			ts.watch(t, 1, id, "2026-01-01")
+		}
+
+		ts.exec(t, `ANALYZE movie, seen`)
+
+		page, err := NewFeedRepository(ts.db).GetFeedMovies("1", 0)
+
+		require.NoError(t, err)
+
+		want := []int{}
+
+		for i := len(movies) - 1; i >= len(movies)-20; i-- {
+			want = append(want, movies[i])
+		}
+
+		assert.Equal(t, want, movieIDs(page))
 	})
 }
 
@@ -69,5 +97,40 @@ func TestSearchMovies(t *testing.T) {
 
 		require.NoError(t, err)
 		assert.Equal(t, []int{homecoming}, movieIDs(movies))
+	})
+}
+
+func TestSearchPersons(t *testing.T) {
+	t.Run("breaks ties by ID", func(t *testing.T) {
+		ts := setupStats(t)
+
+		// More ties than twice the 100 results, all named alike
+		tied := make([]int, 201)
+
+		for i := range tied {
+			tied[i] = ts.person(t, "Tied", 0)
+		}
+
+		movie := ts.movie(t, "Heat")
+
+		// Credited in reverse ID order, so the order of the rows doesn't
+		// pass for the tiebreak
+		for i := len(tied) - 1; i >= 0; i-- {
+			ts.cast(t, movie, tied[i])
+		}
+
+		ts.exec(t, `ANALYZE movie_person, person`)
+
+		persons, err := NewFeedRepository(ts.db).SearchPersons("tied", "cast")
+
+		require.NoError(t, err)
+
+		ids := []int{}
+
+		for _, p := range persons {
+			ids = append(ids, p.ID)
+		}
+
+		assert.Equal(t, tied[:100], ids)
 	})
 }
