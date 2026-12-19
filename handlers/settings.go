@@ -232,7 +232,7 @@ func watchProviders(selectedProviders string) []checkbox.Props {
 
 	companies := []string{
 		"Amazon Video",
-		"Apple TV",
+		"Apple TV Store",
 		"Disney Plus",
 		"HBO Max",
 		"Netflix",

@@ -249,9 +249,9 @@ ORDER BY id`))
 	}, ratings)
 }
 
-// My Watch Providers renamed SVT to SVT Play, so a saved choice still matches
-// TMDB's provider and stays checked in Settings.
-func TestMigrateRenamesSVTProvider(t *testing.T) {
+// My Watch Providers renamed SVT to SVT Play and Apple TV to Apple TV Store,
+// so saved choices still match TMDB's providers and stay checked in Settings.
+func TestMigrateRenamesWatchProviders(t *testing.T) {
 	db := dbtest.Scratch(t)
 	ctx := context.Background()
 
@@ -267,7 +267,10 @@ INSERT INTO "user" (id, username, password_hash, name, watch_providers) VALUES
     (2, 'two', '', 'Two', 'Netflix,SVT,SF Anytime'),
     (3, 'three', '', 'Three', 'Netflix,HBO Max'),
     (4, 'four', '', 'Four', 'SVT Play'),
-    (5, 'five', '', 'Five', '');`)
+    (5, 'five', '', 'Five', ''),
+    (6, 'six', '', 'Six', 'Apple TV'),
+    (7, 'seven', '', 'Seven', 'Netflix,Apple TV,SVT,SF Anytime'),
+    (8, 'eight', '', 'Eight', 'Apple TV Store');`)
 	require.NoError(t, err)
 
 	_, err = Migrate(ctx, db.DB)
@@ -281,6 +284,9 @@ INSERT INTO "user" (id, username, password_hash, name, watch_providers) VALUES
 		"3:Netflix,HBO Max",
 		"4:SVT Play",
 		"5:",
+		"6:Apple TV Store",
+		"7:Netflix,Apple TV Store,SVT Play,SF Anytime",
+		"8:Apple TV Store",
 	}, providers)
 }
 
