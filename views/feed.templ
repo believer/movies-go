@@ -111,23 +111,25 @@ templ movieList(props FeedProps, inFeed bool) {
 				}
 			}}
 			{{ currentHeader = k }}
-			if currentYear != year {
-				<li class="feed-list__year-wrap">
-					<a class="feed-list__year" href={ templ.SafeURL(fmt.Sprintf("/year/%s", year)) }>
-						{ year }
-					</a>
-				</li>
-			}
-			if props.LastHeader != currentHeader {
-				<li class="feed-list__month-wrap">
-					<div class="feed-list__month">
-						if currentHeader != "TBD" {
-							{ currentHeader[8:] }
-						} else {
-							TBD
-						}
-					</div>
-				</li>
+			if inFeed {
+				if currentYear != year {
+					<li class="feed-list__year-wrap">
+						<a class="feed-list__year" href={ templ.SafeURL(fmt.Sprintf("/year/%s", year)) }>
+							{ year }
+						</a>
+					</li>
+				}
+				if props.LastHeader != currentHeader {
+					<li class="feed-list__month-wrap">
+						<div class="feed-list__month">
+							if currentHeader != "TBD" {
+								{ currentHeader[8:] }
+							} else {
+								TBD
+							}
+						</div>
+					</li>
+				}
 			}
 			{{ currentYear = year }}
 			for _, movie := range props.GroupedMovies[k] {

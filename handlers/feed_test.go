@@ -199,6 +199,39 @@ func TestGetFeed(t *testing.T) {
 		assert.Contains(t, doc.Text(), "3 movies")
 	})
 
+	t.Run("search results omit the feed's year and month indicators", func(t *testing.T) {
+		feedRepo := mocks.NewMockFeedQuerier(t)
+		nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
+
+		feedRepo.On("SearchMovies", "in").Return(types.Movies{
+			{
+				ID:          1,
+				Title:       "Inception",
+				ReleaseDate: null.Time{NullTime: sql.NullTime{Time: time.Date(2010, 7, 16, 0, 0, 0, 0, time.UTC), Valid: true}},
+			},
+			{
+				ID:          2,
+				Title:       "Interstellar",
+				ReleaseDate: null.Time{NullTime: sql.NullTime{Time: time.Date(2014, 11, 7, 0, 0, 0, 0, time.UTC), Valid: true}},
+			},
+		}, nil)
+		feedRepo.On("SearchPersons", "in", "").Return(types.Persons{}, nil)
+		nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
+
+		app := setupFeedApp(feedRepo, nowPlayingRepo)
+
+		resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/?search=in", nil))
+		require.NoError(t, err)
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+
+		doc, err := goquery.NewDocumentFromReader(resp.Body)
+		require.NoError(t, err)
+
+		assert.Equal(t, 0, doc.Find(".feed-list__year-wrap").Length())
+		assert.Equal(t, 0, doc.Find(".feed-list__month-wrap").Length())
+		assert.Equal(t, 2, doc.Find(".feed-list__card").Length())
+	})
+
 	t.Run("shows TMDB results to add when the diary has no movie match", func(t *testing.T) {
 		feedRepo := mocks.NewMockFeedQuerier(t)
 		nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
@@ -431,6 +464,7 @@ func TestGetFeed(t *testing.T) {
 				doc, err := goquery.NewDocumentFromReader(resp.Body)
 				require.NoError(t, err)
 
+				assert.Equal(t, "2022", strings.TrimSpace(doc.Find(".feed-list__year").Text()))
 				assert.Equal(t, tc.month, strings.TrimSpace(doc.Find(".feed-list__month").Text()))
 
 				watched := doc.Find(".feed-list__card time")
