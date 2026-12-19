@@ -16,7 +16,7 @@ test("a user adds a movie to the Watchlist, and a Watch removes it", async ({
 	await page.goto("/movie/new")
 	await page.getByLabel("IMDb ID or TMDB ID").fill("tt0211915")
 	await page.getByLabel("Add to watchlist").check()
-	await page.getByRole("button", { name: "Add" }).click()
+	await page.getByRole("button", { name: "Add", exact: true }).click()
 
 	await expect(
 		page.getByRole("heading", { name: "Amélie", level: 1 })
@@ -32,7 +32,7 @@ test("a user adds a movie to the Watchlist, and a Watch removes it", async ({
 	await page.getByRole("link", { name: "Amélie" }).click()
 	await page.getByRole("link", { name: "Add watch" }).click()
 	await page.getByLabel("Rating").fill("9")
-	await page.getByRole("button", { name: "Add" }).click()
+	await page.getByRole("button", { name: "Add", exact: true }).click()
 
 	await expect(page.getByRole("heading", { name: /^Watched/ })).toHaveText(
 		"Watched (1)"

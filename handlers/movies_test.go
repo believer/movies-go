@@ -95,21 +95,45 @@ func TestGetMovieOthersSeenByID(t *testing.T) {
 }
 
 func TestGetByImdbId(t *testing.T) {
-	t.Run("returns existing movie", func(t *testing.T) {
-		repo := mocks.NewMockMovieQuerier(t)
-		mockMovie := types.Movie{ID: 456, Title: "Inception"}
-		repo.On("GetMovieByImdbID", "tt1375666").Return(mockMovie, nil)
+	for _, tc := range []struct {
+		name   string
+		query  string
+		wantID string
+	}{
+		{"the form's parameter name", "imdb_id=tt1375666", "tt1375666"},
+		{"a TMDB ID", "imdb_id=27205", "27205"},
+		{"a pasted IMDb URL", "imdb_id=https%3A%2F%2Fwww.imdb.com%2Ftitle%2Ftt1375666%2F", "tt1375666"},
+	} {
+		t.Run("returns existing movie by "+tc.name, func(t *testing.T) {
+			repo := mocks.NewMockMovieQuerier(t)
+			mockMovie := types.Movie{ID: 456, Title: "Inception"}
+			repo.On("GetMovieByImdbID", tc.wantID).Return(mockMovie, nil)
 
+			app := setupMovieApp(NewMovieHandler(repo, nil, nil))
+
+			req := httptest.NewRequest(http.MethodGet, "/movie/imdb?"+tc.query, nil)
+			resp, err := app.Test(req)
+
+			require.NoError(t, err)
+			assert.Equal(t, http.StatusOK, resp.StatusCode)
+			doc, err := goquery.NewDocumentFromReader(resp.Body)
+			require.NoError(t, err)
+			assert.Equal(t, "add a new watch", strings.TrimSpace(doc.Find(`button[hx-post="/movie/456/seen"]`).Text()))
+		})
+	}
+
+	t.Run("answers nothing for an invalid ID", func(t *testing.T) {
+		repo := mocks.NewMockMovieQuerier(t)
 		app := setupMovieApp(NewMovieHandler(repo, nil, nil))
 
-		req := httptest.NewRequest(http.MethodGet, "/movie/imdb?imdbId=tt1375666", nil)
+		req := httptest.NewRequest(http.MethodGet, "/movie/imdb?imdb_id=nope", nil)
 		resp, err := app.Test(req)
 
 		require.NoError(t, err)
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
-		doc, err := goquery.NewDocumentFromReader(resp.Body)
+		body, err := io.ReadAll(resp.Body)
 		require.NoError(t, err)
-		assert.Equal(t, "add a new watch", strings.TrimSpace(doc.Find(`button[hx-post="/movie/456/seen"]`).Text()))
+		assert.Empty(t, body)
 	})
 }
 

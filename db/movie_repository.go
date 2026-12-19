@@ -5,6 +5,7 @@ import (
 	"believer/movies/components/movie"
 	"believer/movies/types"
 	"database/sql"
+	"strconv"
 	"time"
 
 	"github.com/jmoiron/sqlx"
@@ -506,9 +507,18 @@ WHERE
 	return movie, err
 }
 
+// GetMovieByImdbID returns the movie with the IMDb ID, or the TMDB ID when
+// it's all digits.
 func (r *MovieRepository) GetMovieByImdbID(imdbID string) (types.Movie, error) {
 	var movie types.Movie
-	err := r.db.Get(&movie, "SELECT title, id FROM movie WHERE imdb_id = $1", imdbID)
+	var err error
+
+	if tmdbID, parseErr := strconv.Atoi(imdbID); parseErr == nil {
+		err = r.db.Get(&movie, "SELECT title, id FROM movie WHERE tmdb_id = $1", tmdbID)
+	} else {
+		err = r.db.Get(&movie, "SELECT title, id FROM movie WHERE imdb_id = $1", imdbID)
+	}
+
 	return movie, err
 }
 

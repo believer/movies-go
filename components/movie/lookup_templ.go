@@ -15,6 +15,9 @@ type LookupProps struct {
 	// ImdbID is a movie already picked: the search is left out, and the ID
 	// can't be changed
 	ImdbID string
+	// LogWatch offers to log a Watch of a movie already in the library as an
+	// ID is typed. Only a form that logs a Watch sets it.
+	LogWatch bool
 }
 
 // Lookup finds the movie a form is about: a search by title whose results
@@ -82,9 +85,11 @@ func Lookup(p LookupProps) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<div class=\"search-results\"></div>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
+				if p.LogWatch {
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<div class=\"search-results\"></div>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
 				}
 				return nil
 			})
@@ -93,7 +98,7 @@ func Lookup(p LookupProps) templ.Component {
 				Label:    "IMDb ID or TMDB ID",
 				HelpText: "Picking a search result fills it in. Or paste one, such as https://www.imdb.com/title/tt0111161/ or tt0111161.",
 				Required: true,
-				Attrs:    idLookup,
+				Attrs:    idLookup(p.LogWatch),
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var3), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -114,12 +119,19 @@ func Lookup(p LookupProps) templ.Component {
 	})
 }
 
-// idLookup shows the movie an ID belongs to as it's typed
-var idLookup = templ.Attributes{
-	"hx-get":      "/movie/imdb",
-	"hx-trigger":  "input changed",
-	"hx-target":   "next .search-results",
-	"hx-validate": "true",
+// idLookup shows the movie an ID belongs to as it's typed, when the form
+// logs a Watch
+func idLookup(logWatch bool) templ.Attributes {
+	if !logWatch {
+		return nil
+	}
+
+	return templ.Attributes{
+		"hx-get":      "/movie/imdb",
+		"hx-trigger":  "input changed",
+		"hx-target":   "next .search-results",
+		"hx-validate": "true",
+	}
 }
 
 var _ = templruntime.GeneratedTemplate

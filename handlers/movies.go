@@ -317,7 +317,11 @@ func (h *MovieHandler) PostMovieNew(c *fiber.Ctx) error {
 
 func (h *MovieHandler) GetByImdbId(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	imdbId := req.Query("imdbId")
+	imdbId, err := ParseID(req.Query("imdb_id"))
+
+	if err != nil {
+		return c.SendString("")
+	}
 
 	movieData, err := h.repo.GetMovieByImdbID(imdbId)
 
