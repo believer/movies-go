@@ -137,17 +137,24 @@ func TestDeleteMovieReview(t *testing.T) {
 	})
 }
 
+// sendReview sends a logged-in request with the form body
+func sendReview(t *testing.T, app *fiber.App, method string, path string, body string) *http.Response {
+	t.Helper()
+
+	req := httptest.NewRequest(method, path, bytes.NewBufferString(body))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
+	resp, err := app.Test(req)
+	assert.NoError(t, err)
+
+	return resp
+}
+
 func TestReviewOfAnotherUser(t *testing.T) {
 	send := func(t *testing.T, app *fiber.App, method string, path string, body string) int {
 		t.Helper()
 
-		req := httptest.NewRequest(method, path, bytes.NewBufferString(body))
-		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-		req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
-		resp, err := app.Test(req)
-		assert.NoError(t, err)
-
-		return resp.StatusCode
+		return sendReview(t, app, method, path, body).StatusCode
 	}
 
 	t.Run("edit form returns 404", func(t *testing.T) {
@@ -182,13 +189,7 @@ func TestReviewContent(t *testing.T) {
 	send := func(t *testing.T, app *fiber.App, method string, path string, review string) *http.Response {
 		t.Helper()
 
-		req := httptest.NewRequest(method, path, bytes.NewBufferString(url.Values{"review": {review}}.Encode()))
-		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-		req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
-		resp, err := app.Test(req)
-		assert.NoError(t, err)
-
-		return resp
+		return sendReview(t, app, method, path, url.Values{"review": {review}}.Encode())
 	}
 
 	// The mock fails the test if the handler writes anything

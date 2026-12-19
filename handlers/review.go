@@ -19,6 +19,12 @@ func NewReviewHandler(repo db.ReviewQuerier) *ReviewHandler {
 	return &ReviewHandler{repo}
 }
 
+// blankReview reports whether a review's text is empty or only whitespace,
+// which is no Review
+func blankReview(content string) bool {
+	return strings.TrimSpace(content) == ""
+}
+
 func (h *ReviewHandler) AddMovieReview(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	movieID := req.Query("movieId")
@@ -40,7 +46,7 @@ func (h *ReviewHandler) InsertMovieReview(c *fiber.Ctx) error {
 		return err
 	}
 
-	if strings.TrimSpace(data.Review) == "" {
+	if blankReview(data.Review) {
 		return formError(c, fiber.StatusUnprocessableEntity, "#"+review.ErrorID, "The review is empty")
 	}
 
@@ -89,12 +95,13 @@ func (h *ReviewHandler) UpdateMovieReview(c *fiber.Ctx) error {
 		return err
 	}
 
-	// Editing a Review down to nothing deletes it
-	if strings.TrimSpace(data.Review) == "" {
+	// Editing a Review down to nothing deletes it, and the whole section
+	// goes back to Add review, as for the Delete button
+	if blankReview(data.Review) {
 		c.Set("HX-Retarget", "closest section")
 		c.Set("HX-Reswap", "outerHTML")
 
-		return h.DeleteMovieReview(c)
+		return h.deleteReview(c, id, req.UserID(), movieID)
 	}
 
 	reviewData, err := h.repo.UpdateReview(id, req.UserID(), data.Review, data.IsPrivateReview)
@@ -115,10 +122,14 @@ func (h *ReviewHandler) UpdateMovieReview(c *fiber.Ctx) error {
 
 func (h *ReviewHandler) DeleteMovieReview(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	id := req.Params("id")
-	movieID := req.QueryInt("movieId")
 
-	err := h.repo.DeleteReview(id, req.UserID())
+	return h.deleteReview(c, req.Params("id"), req.UserID(), req.QueryInt("movieId"))
+}
+
+// deleteReview deletes the user's Review and renders the movie's Review
+// section without it, for the handlers that delete one
+func (h *ReviewHandler) deleteReview(c *fiber.Ctx, id string, userID string, movieID int) error {
+	err := h.repo.DeleteReview(id, userID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return c.SendStatus(fiber.StatusNotFound)
 	}
@@ -127,7 +138,7 @@ func (h *ReviewHandler) DeleteMovieReview(c *fiber.Ctx) error {
 		return err
 	}
 
-	if userID := req.UserID(); userID != "" {
+	if userID != "" {
 		InvalidateStatsCache(userID)
 	}
 

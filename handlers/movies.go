@@ -261,7 +261,7 @@ func (h *MovieHandler) PostMovieNew(c *fiber.Ctx) error {
 			}
 		}
 
-		if strings.TrimSpace(data.Review) != "" {
+		if !blankReview(data.Review) {
 			watch.Review = &intake.Review{Content: data.Review, Private: data.IsPrivateReview}
 		}
 
