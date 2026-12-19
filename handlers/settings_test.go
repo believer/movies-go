@@ -5,7 +5,6 @@ import (
 	"believer/movies/db/mocks"
 	"believer/movies/timezone"
 	"believer/movies/types"
-	"bytes"
 	"database/sql"
 	"io"
 	"net/http"
@@ -133,23 +132,19 @@ func TestSettings(t *testing.T) {
 }
 
 func TestSettingsWatchProviders(t *testing.T) {
-	t.Run("authorized", func(t *testing.T) {
+	// The form swaps itself for the answer, so the answer is the form alone:
+	// with the rest of Settings, every form on the page took its place (#385)
+	t.Run("saves and answers with the providers form alone", func(t *testing.T) {
 		st := setupSettingsApp(t)
 		st.repo.On("UpdateWatchProviders", "user-123", "Netflix,HBO Max").Return(nil)
-		st.admins.On("IsAdmin", "user-123").Return(false, nil)
-		st.friends.On("GetFriends", "user-123").Return([]types.Friend{}, nil)
 
-		form := url.Values{}
-		form.Add("providers", "Netflix")
-		form.Add("providers", "HBO Max")
-
-		req := httptest.NewRequest(http.MethodPut, "/settings/watch-providers", bytes.NewBufferString(form.Encode()))
-		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-		req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
-
-		resp, err := st.app.Test(req)
-		assert.NoError(t, err)
+		resp, body := st.request(t, http.MethodPut, "/settings/watch-providers", url.Values{"providers": {"Netflix", "HBO Max"}})
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.True(t, strings.HasPrefix(body, "<form"), body)
+		assert.Equal(t, 1, strings.Count(body, "<form"))
+		assert.Contains(t, body, `id="netflix" checked="true" value="Netflix"`)
+		assert.Contains(t, body, `id="viaplay" value="Viaplay"`)
+		assert.NotContains(t, body, `id="friends"`)
 	})
 }
 

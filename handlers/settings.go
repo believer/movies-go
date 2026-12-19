@@ -72,7 +72,7 @@ func (h *SettingsHandler) SettingsWatchProviders(c *fiber.Ctx) error {
 		return err
 	}
 
-	return h.render(c, userId, selectedProviders)
+	return Render(c, views.SettingsWatchProviders(watchProviders(selectedProviders)))
 }
 
 func (h *SettingsHandler) render(c *fiber.Ctx, userID string, selectedProviders string) error {
