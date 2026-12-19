@@ -12,13 +12,25 @@ export async function search(page: Page, query: string) {
 		name: "Find a movie, actor, director",
 	})
 
-	// Listen before searching, so a fast swap isn't missed
+	// Unlike admin-series.spec.ts, which takes the first swap on the page,
+	// this listens on the box, so the next page's swap doesn't count, and
+	// matches the query, since an earlier search's keyup request can still
+	// land. The listener is in place before searching, so a fast swap isn't
+	// missed.
 	await searchbox.evaluate((input: Searchbox, query) => {
-		input.swapped = new Promise((resolve) => {
+		input.swapped = new Promise((resolve, reject) => {
 			const done = (event: Event) => {
-				const url = (event as CustomEvent).detail.ctx.response?.raw?.url
+				// htmx 4's request context, which its docs don't describe
+				const url = (event as CustomEvent).detail?.ctx?.response?.raw?.url
 
-				if (url && new URL(url).searchParams.get("search") === query) {
+				if (typeof url !== "string") {
+					input.removeEventListener("htmx:after:swap", done)
+					reject(
+						new Error(
+							"htmx:after:swap has no detail.ctx.response.raw.url: update e2e/search.ts for this htmx"
+						)
+					)
+				} else if (new URL(url).searchParams.get("search") === query) {
 					input.removeEventListener("htmx:after:swap", done)
 					resolve()
 				}
