@@ -71,6 +71,29 @@ test("plain search finds movies and people together", async ({ page }) => {
 	).toBeVisible()
 })
 
+test("a filter uses the same result layout as a plain search", async ({
+	page,
+}) => {
+	await page.goto("/")
+	await search(page, "cast:paul")
+
+	await expect(
+		page.getByRole("heading", { name: "People (1)", level: 2 })
+	).toBeVisible()
+	await expect(
+		page.getByRole("link", { name: "Paul Rudd", exact: true })
+	).toBeVisible()
+
+	await search(page, "movie:batman beg")
+
+	await expect(
+		page.getByRole("heading", { name: "Movies (1)", level: 2 })
+	).toBeVisible()
+	await expect(
+		page.getByRole("link", { name: "Batman Begins", exact: true })
+	).toBeVisible()
+})
+
 test("plain search finds a person without a prefix", async ({ page }) => {
 	await page.goto("/")
 	await search(page, "spielberg")

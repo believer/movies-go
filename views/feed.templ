@@ -51,7 +51,7 @@ templ Feed(props FeedProps) {
 			</search>
 			if props.Query == "" {
 				if len(props.GroupedMovies) > 0 {
-					@movieList(props, true, false)
+					@movieList(props, true)
 				} else if len(props.NowPlaying) > 0 {
 					<ol class="feed-list" id="feed">
 						@feedNowPlaying(props.NowPlaying)
@@ -63,57 +63,40 @@ templ Feed(props FeedProps) {
 					}
 				}
 			} else {
-				switch props.QueryType {
-					case "all":
-						<div id="feed" class="feed-search__results">
-							if len(props.GroupedMovies) > 0 {
-								@section.Section(section.Props{Title: "Movies", NumberOfItems: props.MovieCount}) {
-									@movieList(props, false, true)
-								}
-							}
-							if len(props.Persons) > 0 {
-								@section.Section(section.Props{Title: "People", NumberOfItems: len(props.Persons)}) {
-									@personList(props.Persons)
-								}
-							}
-							if len(props.TMDBSearch) > 0 {
-								@section.Section(section.Props{Title: "Add from TMDB"}) {
-									@tmdbResults(props.TMDBSearch)
-								}
-							}
-							if len(props.GroupedMovies) == 0 && len(props.Persons) == 0 && len(props.TMDBSearch) == 0 {
-								@emptystate.EmptyState() {
-									No results found
-								}
-							}
-						</div>
-					case "person":
-						<div id="feed" class="feed-search__results">
-							if len(props.Persons) > 0 {
-								@personList(props.Persons)
+				<div id="feed" class="feed-search__results">
+					if len(props.GroupedMovies) > 0 {
+						@section.Section(section.Props{Title: "Movies", NumberOfItems: props.MovieCount}) {
+							@movieList(props, false)
+						}
+					}
+					if len(props.Persons) > 0 {
+						@section.Section(section.Props{Title: "People", NumberOfItems: len(props.Persons)}) {
+							@personList(props.Persons)
+						}
+					}
+					if len(props.TMDBSearch) > 0 {
+						@section.Section(section.Props{Title: "Add from TMDB"}) {
+							@tmdbResults(props.TMDBSearch)
+						}
+					}
+					if len(props.GroupedMovies) == 0 && len(props.Persons) == 0 && len(props.TMDBSearch) == 0 {
+						@emptystate.EmptyState() {
+							if props.QueryType == "movie" {
+								No movies found
+							} else if props.QueryType == "person" {
+								No persons found
 							} else {
-								@emptystate.EmptyState() {
-									No persons found
-								}
+								No results found
 							}
-						</div>
-					default:
-						<div id="feed" class="feed-search__results">
-							if len(props.GroupedMovies) > 0 {
-								@movieList(props, false, false)
-							} else {
-								@emptystate.EmptyState() {
-									No movies found
-								}
-							}
-						</div>
-				}
+						}
+					}
+				</div>
 			}
 		</div>
 	}
 }
 
-templ movieList(props FeedProps, inFeed bool, nested bool) {
+templ movieList(props FeedProps, inFeed bool) {
 	<ol class="feed-list" if inFeed { id="feed" }>
 		if inFeed {
 			@feedNowPlaying(props.NowPlaying)
@@ -150,18 +133,18 @@ templ movieList(props FeedProps, inFeed bool, nested bool) {
 			for _, movie := range props.GroupedMovies[k] {
 				<li class="feed-list__card">
 					<header>
-						if nested {
-							<h3>
-								<a href={ movie.LinkTo() }>
-									{ movie.Title }
-								</a>
-							</h3>
-						} else {
+						if inFeed {
 							<h2>
 								<a href={ movie.LinkTo() }>
 									{ movie.Title }
 								</a>
 							</h2>
+						} else {
+							<h3>
+								<a href={ movie.LinkTo() }>
+									{ movie.Title }
+								</a>
+							</h3>
 						}
 						<div class="subtitle">
 							if movie.WatchedAt.Valid {
