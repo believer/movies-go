@@ -3,6 +3,7 @@ package router
 import (
 	"believer/movies/db"
 	h "believer/movies/handlers"
+	"believer/movies/services/importer"
 	"believer/movies/services/intake"
 	"believer/movies/services/tmdb"
 
@@ -222,7 +223,8 @@ func SetupRoutes(app *fiber.App) {
 
 	settingsRepo := db.NewSettingsRepository(db.Client)
 	friendRepo := db.NewFriendRepository(db.Client)
-	settingsHandler := h.NewSettingsHandler(settingsRepo, adminRepo, friendRepo)
+	importService := importer.New(db.Client, movieIntake, tmdb.New(""))
+	settingsHandler := h.NewSettingsHandler(settingsRepo, adminRepo, friendRepo, importService)
 
 	h.SettingsRoutes(settingsGroup, settingsHandler)
 

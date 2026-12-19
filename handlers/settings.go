@@ -18,10 +18,11 @@ type SettingsHandler struct {
 	repo    db.SettingsQuerier
 	admins  db.AdminQuerier
 	friends db.FriendQuerier
+	imports ImportService
 }
 
-func NewSettingsHandler(repo db.SettingsQuerier, admins db.AdminQuerier, friends db.FriendQuerier) *SettingsHandler {
-	return &SettingsHandler{repo, admins, friends}
+func NewSettingsHandler(repo db.SettingsQuerier, admins db.AdminQuerier, friends db.FriendQuerier, imports ImportService) *SettingsHandler {
+	return &SettingsHandler{repo, admins, friends, imports}
 }
 
 // SettingsRoutes adds the settings routes to the settings group, so the
@@ -34,6 +35,8 @@ func SettingsRoutes(r fiber.Router, h *SettingsHandler) {
 	r.Put("/friends/:id", h.RenameFriend)
 	r.Delete("/friends/:id", h.DeleteFriend)
 	r.Delete("/friends/:id/link", h.UnlinkFriend)
+	r.Post("/import", h.Import)
+	r.Post("/import/:id/step", h.ImportStep)
 }
 
 func (h *SettingsHandler) Settings(c *fiber.Ctx) error {
@@ -85,8 +88,15 @@ func (h *SettingsHandler) render(c *fiber.Ctx, userID string, selectedProviders 
 		return err
 	}
 
+	job, err := h.imports.Latest(userID)
+
+	if err != nil {
+		return err
+	}
+
 	return Render(c, views.Settings(views.SettingsProps{
 		Friends:   friends,
+		Import:    job,
 		IsAdmin:   isAdmin,
 		Providers: watchProviders(selectedProviders),
 	}))

@@ -41,6 +41,9 @@ func newApp() *fiber.App {
 	app := fiber.New(fiber.Config{
 		DisableStartupMessage: true,
 		ErrorHandler:          handleError,
+		// Uploaded diary exports fit well under this; the import handler
+		// checks the file itself too
+		BodyLimit: 32 * 1024 * 1024,
 	})
 
 	// Compress responses for clients that accept it: pages, htmx partials,

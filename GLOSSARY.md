@@ -8,6 +8,10 @@ A personal movie diary: which movies were watched, when, with whom, and what the
 Bringing a movie into the diary from TMDB, or refreshing it, with its cast, crew, genres, languages, countries, production companies and awards.
 _Avoid_: add movie, import, api
 
+**Diary import**:
+Bringing a user's Watches, Ratings and Reviews in from an IMDb ratings CSV or a Letterboxd export zip.
+_Avoid_: using import for movie intake; call that movie intake
+
 **Watch**:
 A single viewing of a movie by a user on a date, possibly with friends.
 _Avoid_: seen, view

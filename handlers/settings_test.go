@@ -23,6 +23,7 @@ type settingsTest struct {
 	repo    *mocks.MockSettingsQuerier
 	admins  *mocks.MockAdminQuerier
 	friends *mocks.MockFriendQuerier
+	imports *fakeImportService
 }
 
 func setupSettingsApp(t *testing.T) settingsTest {
@@ -32,6 +33,7 @@ func setupSettingsApp(t *testing.T) settingsTest {
 		repo:    mocks.NewMockSettingsQuerier(t),
 		admins:  mocks.NewMockAdminQuerier(t),
 		friends: mocks.NewMockFriendQuerier(t),
+		imports: &fakeImportService{},
 	}
 
 	st.app = fiber.New()
@@ -42,7 +44,7 @@ func setupSettingsApp(t *testing.T) settingsTest {
 		return c.Next()
 	})
 
-	SettingsRoutes(st.app.Group("/settings"), NewSettingsHandler(st.repo, st.admins, st.friends))
+	SettingsRoutes(st.app.Group("/settings"), NewSettingsHandler(st.repo, st.admins, st.friends, st.imports))
 
 	return st
 }

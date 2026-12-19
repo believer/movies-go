@@ -63,6 +63,21 @@ func TestLogWatch(t *testing.T) {
 		assert.Equal(t, "2026-10-20 19:45", date)
 	})
 
+	t.Run("logs an imported watch without refreshing an existing movie", func(t *testing.T) {
+		in, fake, db := setup(t)
+		seedUsers(t, db)
+
+		var movieID int
+		require.NoError(t, db.Get(&movieID, `INSERT INTO movie (title, imdb_id) VALUES ('Inception', 'tt1375666') RETURNING id`))
+
+		id, err := in.LogImportedWatch("1", ByExternalID("tt1375666"), MovieOptions{}, Watch{WatchedAt: watchedAt, Rating: 8})
+		require.NoError(t, err)
+		assert.Equal(t, movieID, id)
+		assert.Empty(t, fake.Calls())
+		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM seen WHERE movie_id = $1 AND user_id = 1`, id))
+		assert.Equal(t, 8, count(t, db, `SELECT rating FROM rating WHERE movie_id = $1 AND user_id = 1`, id))
+	})
+
 	t.Run("removes the movie from watchlist and now playing", func(t *testing.T) {
 		in, _, db := setup(t)
 		seedUsers(t, db)

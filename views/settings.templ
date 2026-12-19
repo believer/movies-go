@@ -9,12 +9,14 @@ import "believer/movies/components/form"
 import "believer/movies/components/button"
 import "believer/movies/components/empty-state"
 import "believer/movies/components/list"
+import "believer/movies/services/importer"
 import "believer/movies/types"
 import "fmt"
 import "strconv"
 
 type SettingsProps struct {
 	Friends   []types.Friend
+	Import    *importer.Job
 	IsAdmin   bool
 	Providers []checkbox.Props
 }
@@ -244,6 +246,7 @@ templ Settings(props SettingsProps) {
 				}
 			}
 			@SettingsFriends(props.Friends)
+			@SettingsImport(props.Import)
 			if props.IsAdmin {
 				@section.Section(section.Props{Title: "Admin"}) {
 					@link.Link(link.Props{Href: "/admin"}) {
