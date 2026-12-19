@@ -38,8 +38,6 @@ var queryRules = []queryRule{
 			"StatsRepository.GetMostWatchedByJob",
 			"StatsRepository.GetMostWatchedMovies",
 			"StatsRepository.GetShortestAndLongestMovie",
-			"StatsRepository.GetMostAwardNominations",
-			"StatsRepository.GetMostAwardWins",
 			"genreStatsQuery",
 			"languageStatsQuery",
 			"listProductionCompaniesQuery",

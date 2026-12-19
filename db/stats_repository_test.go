@@ -1039,3 +1039,119 @@ func TestGetRatingsForYear(t *testing.T) {
 	assert.Equal(t, []int{thief, heat, ronin}, movieIDs(movies))
 	assertUTC(t, "2025-03-01 20:00", movies[1].WatchedAt.Time)
 }
+
+func TestGetTotalWatchedByJobAndYear(t *testing.T) {
+	ts := setupStats(t)
+
+	heat := ts.movie(t, "Heat")
+	ronin := ts.movie(t, "Ronin")
+	alien := ts.movie(t, "Alien")
+	theirs := ts.movie(t, "Theirs")
+	pacino := ts.person(t, "Al Pacino", 0)
+	deNiro := ts.person(t, "Robert De Niro", 0)
+	ts.cast(t, heat, pacino, deNiro)
+	ts.cast(t, ronin, deNiro)
+	ts.cast(t, alien, ts.person(t, "Sigourney Weaver", 0))
+	ts.cast(t, theirs, ts.person(t, "Someone Else", 0))
+	ts.director(t, "Michael Mann", heat)
+
+	// Heat twice and De Niro in two movies, so counting Watches or credits
+	// counts them again
+	ts.watch(t, 1, heat, "2024-01-01")
+	ts.watch(t, 1, heat, "2024-06-01")
+	ts.watch(t, 1, ronin, "2024-03-01")
+	ts.watch(t, 1, alien, "2023-01-01")
+	ts.watch(t, 2, theirs, "2024-01-01")
+
+	for _, tt := range []struct {
+		year string
+		want int
+	}{
+		{"2024", 2},
+		{"All", 3},
+	} {
+		items, err := NewStatsRepository(ts.db).GetTotalWatchedByJobAndYear("1", "cast", tt.year)
+
+		require.NoError(t, err)
+		require.Len(t, items, 1)
+		assert.Equal(t, tt.want, items[0].Count, tt.year)
+	}
+}
+
+// awardPersonStats returns user 1's most nominated and most winning person.
+func (ts testStats) awardPersonStats(t *testing.T) (types.AwardPersonStat, types.AwardPersonStat) {
+	t.Helper()
+
+	repo := NewStatsRepository(ts.db)
+	nominations, err := repo.GetMostAwardNominations("1")
+	require.NoError(t, err)
+	wins, err := repo.GetMostAwardWins("1")
+	require.NoError(t, err)
+
+	return nominations, wins
+}
+
+// award gives a person a winning award for a movie under the spelling name.
+func (ts testStats) award(t *testing.T, movie string, category string, name string, personID int) {
+	t.Helper()
+	ts.exec(t, `INSERT INTO award (imdb_id, name, year, person, person_id, winner) VALUES ($1, $2, '2020', $3, $4, TRUE)`, movie, category, name, personID)
+}
+
+func TestGetMostAwardNominationsAndWins(t *testing.T) {
+	t.Run("counts a person's awards under every spelling of their name", func(t *testing.T) {
+		ts := setupStats(t)
+
+		dune := ts.movie(t, "Dune")
+		ts.watch(t, 1, dune, "2024-01-01")
+		hoytema := ts.person(t, "Hoyte van Hoytema", 0)
+		deakins := ts.person(t, "Roger Deakins", 0)
+		ts.cast(t, dune, hoytema, deakins)
+
+		// Four for van Hoytema under two spellings, neither of them his name
+		// in person, and three for Deakins: counted per spelling, Deakins wins
+		ts.award(t, "Dune", "A", "Hoyte Van Hoytema", hoytema)
+		ts.award(t, "Dune", "B", "Hoyte Van Hoytema", hoytema)
+		ts.award(t, "Dune", "C", "H. van Hoytema", hoytema)
+		ts.award(t, "Dune", "D", "H. van Hoytema", hoytema)
+
+		for _, category := range []string{"A", "B", "C"} {
+			ts.award(t, "Dune", category, "Roger Deakins", deakins)
+		}
+
+		nominations, wins := ts.awardPersonStats(t)
+
+		want := types.AwardPersonStat{Count: 4, ID: hoytema, Name: "Hoyte van Hoytema"}
+		assert.Equal(t, want, nominations)
+		assert.Equal(t, want, wins)
+	})
+
+	t.Run("breaks ties by ID", func(t *testing.T) {
+		ts := setupStats(t)
+
+		dune := ts.movie(t, "Dune")
+		ts.watch(t, 1, dune, "2024-01-01")
+
+		tied := make([]int, 20)
+
+		for i := range tied {
+			tied[i] = ts.person(t, fmt.Sprintf("Tied %d", i), 0)
+			ts.cast(t, dune, tied[i])
+		}
+
+		// Awarded in reverse ID order, so the order of the rows doesn't pass
+		// for the tiebreak
+		for i := len(tied) - 1; i >= 0; i-- {
+			ts.award(t, "Dune", "Best", fmt.Sprintf("Tied %d", i), tied[i])
+		}
+
+		// With statistics the planner groups by hashing, as it does on
+		// production data. Unanalyzed, it groups by sorting on the ID, and
+		// a handful of hashed IDs can still come out in order.
+		ts.exec(t, `ANALYZE award, movie_person, person, seen`)
+
+		nominations, wins := ts.awardPersonStats(t)
+
+		assert.Equal(t, tied[0], nominations.ID)
+		assert.Equal(t, tied[0], wins.ID)
+	})
+}
