@@ -42,7 +42,9 @@ test("feed and a movie from it", async ({ page }) => {
 test("stats", async ({ page }) => {
 	await page.goto("/stats")
 
-	await expect(page.getByRole("heading", { name: "Stats" })).toBeVisible()
+	await expect(
+		page.getByRole("heading", { name: "Stats", level: 2 })
+	).toBeVisible()
 	await expect(
 		page.getByRole("heading", { name: "Most watched movies" })
 	).toBeVisible()
