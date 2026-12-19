@@ -1113,6 +1113,8 @@ func TestGetMostAwardNominationsAndWins(t *testing.T) {
 		ts.award(t, "Dune", "B", "Hoyte Van Hoytema", hoytema)
 		ts.award(t, "Dune", "C", "H. van Hoytema", hoytema)
 		ts.award(t, "Dune", "D", "H. van Hoytema", hoytema)
+		ts.exec(t, `INSERT INTO award (imdb_id, name, year, person, person_id, winner)
+			VALUES ('Dune', 'E', '2020', 'H. van Hoytema', $1, FALSE)`, hoytema)
 
 		for _, category := range []string{"A", "B", "C"} {
 			ts.award(t, "Dune", category, "Roger Deakins", deakins)
@@ -1120,9 +1122,8 @@ func TestGetMostAwardNominationsAndWins(t *testing.T) {
 
 		nominations, wins := ts.awardPersonStats(t)
 
-		want := types.AwardPersonStat{Count: 4, ID: hoytema, Name: "Hoyte van Hoytema"}
-		assert.Equal(t, want, nominations)
-		assert.Equal(t, want, wins)
+		assert.Equal(t, types.AwardPersonStat{Count: 5, ID: hoytema, Name: "Hoyte van Hoytema"}, nominations)
+		assert.Equal(t, types.AwardPersonStat{Count: 4, ID: hoytema, Name: "Hoyte van Hoytema"}, wins)
 	})
 
 	t.Run("breaks ties by ID", func(t *testing.T) {
