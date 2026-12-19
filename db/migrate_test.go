@@ -249,6 +249,48 @@ ORDER BY id`))
 	}, ratings)
 }
 
+// The watch provider SVT is SVT Play on TMDB (#383), so a saved choice still
+// matches and stays checked in Settings. Apple TV, which only ever matched
+// the subscription, stays Apple TV: Apple TV Store is a choice of its own.
+func TestMigrateRenamesSVTProvider(t *testing.T) {
+	db := dbtest.Scratch(t)
+	ctx := context.Background()
+
+	provider, err := newProvider(db.DB)
+	require.NoError(t, err)
+
+	_, err = provider.UpTo(ctx, 19)
+	require.NoError(t, err)
+
+	_, err = db.Exec(`
+INSERT INTO "user" (id, username, password_hash, name, watch_providers) VALUES
+    (1, 'one', '', 'One', 'SVT'),
+    (2, 'two', '', 'Two', 'Netflix,SVT,SF Anytime'),
+    (3, 'three', '', 'Three', 'Netflix,HBO Max'),
+    (4, 'four', '', 'Four', 'SVT Play'),
+    (5, 'five', '', 'Five', ''),
+    (6, 'six', '', 'Six', 'Apple TV'),
+    (7, 'seven', '', 'Seven', 'Netflix,Apple TV,SVT,SF Anytime'),
+    (8, 'eight', '', 'Eight', 'Apple TV Store');`)
+	require.NoError(t, err)
+
+	_, err = Migrate(ctx, db.DB)
+	require.NoError(t, err)
+
+	var providers []string
+	require.NoError(t, db.Select(&providers, `SELECT id || ':' || watch_providers FROM "user" ORDER BY id`))
+	assert.Equal(t, []string{
+		"1:SVT Play",
+		"2:Netflix,SVT Play,SF Anytime",
+		"3:Netflix,HBO Max",
+		"4:SVT Play",
+		"5:",
+		"6:Apple TV",
+		"7:Netflix,Apple TV,SVT Play,SF Anytime",
+		"8:Apple TV Store",
+	}, providers)
+}
+
 // db/schema.sql, which tests and E2E load, records every migration, so the
 // app starting against it has nothing to apply.
 func TestMigrateSchemaFileIsUpToDate(t *testing.T) {

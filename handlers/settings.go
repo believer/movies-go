@@ -233,18 +233,19 @@ func watchProviders(selectedProviders string) []checkbox.Props {
 	companies := []string{
 		"Amazon Video",
 		"Apple TV",
+		"Apple TV Store",
 		"Disney Plus",
 		"HBO Max",
 		"Netflix",
 		"SF Anytime",
-		"SVT",
+		"SVT Play",
 		"TV4 Play",
 		"Viaplay",
 	}
 
 	for _, c := range companies {
 		providers = append(providers, checkbox.Props{
-			Checked: strings.Contains(selectedProviders, c),
+			Checked: hasProvider(selectedProviders, c),
 			ID:      strings.ToLower(slug.Make(c)),
 			Label:   c,
 			Name:    "providers",
