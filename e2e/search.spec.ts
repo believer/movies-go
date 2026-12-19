@@ -20,6 +20,18 @@ test("search finds movies by title", async ({ page }) => {
 	).toHaveCount(0)
 })
 
+test("search results omit the feed's year indicators", async ({ page }) => {
+	await page.goto("/")
+	await search(page, "dark knig")
+
+	await expect(
+		page.getByRole("link", { name: "The Dark Knight", exact: true })
+	).toBeVisible()
+	await expect(
+		page.getByRole("link", { name: "2008", exact: true })
+	).toHaveCount(0)
+})
+
 test("search finds movies by their latest Rating", async ({ page }) => {
 	await page.goto("/")
 
