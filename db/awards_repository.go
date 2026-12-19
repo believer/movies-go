@@ -69,11 +69,9 @@ GROUP BY
     m.id,
     w.movie_id
 HAVING
-    count(DISTINCT CASE WHEN a.name IN ('Best Film', 'Best Screenplay', 'Editing', 'Adapted Screenplay') THEN
-            a.name
-        ELSE
-            a.id::text
-        END) = $2
+    -- Nominees sharing a nomination count once, as on the movie's page,
+    -- which lists a category's win and nominations apart
+    count(DISTINCT (a.name, a.year, a.detail, a.winner)) = $2
 ORDER BY
     m.release_date DESC,
     m.id`

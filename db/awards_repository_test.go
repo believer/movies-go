@@ -1,6 +1,7 @@
 package db
 
 import (
+	"believer/movies/types"
 	"fmt"
 	"testing"
 
@@ -33,5 +34,50 @@ INSERT INTO award (imdb_id, name, year, person, person_id, winner, type) VALUES
 		require.Equal(t, "Best Picture", picture.Category)
 		require.Len(t, picture.Nominees, 1)
 		assert.Equal(t, fmt.Sprintf("/movie/heat-%d", heat), picture.Nominees[0].LinkToMovie())
+	})
+}
+
+func TestGetByNominations(t *testing.T) {
+	t.Run("counts as many nominations as the movie's page", func(t *testing.T) {
+		ts := setupStats(t)
+		gwtw := ts.movie(t, "Gone with the Wind")
+		ts.exec(t, `
+INSERT INTO award (imdb_id, name, year, person, detail, winner, type) VALUES
+    -- Three producers share one nomination, in a category the hard-coded
+    -- list doesn't hold
+    ('Gone with the Wind', 'Best Picture', '1940', 'Producer A', NULL, TRUE, 'academy-award'),
+    ('Gone with the Wind', 'Best Picture', '1940', 'Producer B', NULL, TRUE, 'academy-award'),
+    ('Gone with the Wind', 'Best Picture', '1940', 'Producer C', NULL, TRUE, 'academy-award'),
+    -- Two writers share one, in a category the list holds
+    ('Gone with the Wind', 'Adapted Screenplay', '1940', 'Writer A', NULL, FALSE, 'academy-award'),
+    ('Gone with the Wind', 'Adapted Screenplay', '1940', 'Writer B', NULL, FALSE, 'academy-award'),
+    -- Two in one category, told apart by their detail, are two, which the
+    -- list counts as one
+    ('Gone with the Wind', 'Editing', '1940', 'Editor', 'Part One', FALSE, 'academy-award'),
+    ('Gone with the Wind', 'Editing', '1940', 'Editor', 'Part Two', FALSE, 'academy-award'),
+    -- A win and a loss in one category are two rows on the page
+    ('Gone with the Wind', 'Supporting Actress', '1940', 'Hattie McDaniel', NULL, TRUE, 'academy-award'),
+    ('Gone with the Wind', 'Supporting Actress', '1940', 'Olivia de Havilland', NULL, FALSE, 'academy-award'),
+    ('Gone with the Wind', 'Best Picture', '1940', NULL, NULL, FALSE, 'bafta')`)
+
+		awards, err := NewMovieRepository(ts.db).GetMovieAwards("Gone with the Wind")
+		require.NoError(t, err)
+		groups := types.GroupByCeremony(awards)
+		require.NotEmpty(t, groups)
+		require.Equal(t, "academy-award", groups[0].Ceremony.Type)
+		require.Len(t, groups[0].Awards, 6)
+
+		repo := NewAwardsRepository(ts.db)
+
+		for count := 1; count <= 10; count++ {
+			movies, err := repo.GetByNominations("1", count, "academy-award")
+			require.NoError(t, err)
+
+			if count == 6 {
+				assert.Equal(t, []int{gwtw}, movieIDs(movies))
+			} else {
+				assert.Empty(t, movies, count)
+			}
+		}
 	})
 }

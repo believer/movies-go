@@ -235,7 +235,8 @@ func (r *StatsRepository) GetTotalWatchedByJobAndYear(userID string, job string,
 	var items []types.ListItem
 	err := r.db.Select(&items, `
 SELECT
-    COUNT(*) AS count
+    -- A rewatch, or a person in several of the movies, counts them once
+    COUNT(DISTINCT mp.person_id) AS count
 FROM
     seen s
     INNER JOIN movie_person mp ON mp.movie_id = s.movie_id
@@ -357,10 +358,12 @@ WITH seen_movies AS (
 )
 SELECT
     count(*) AS COUNT,
-    a.person,
-    a.person_id
+    -- From person, since an award's spelling of the name varies
+    p.name AS person,
+    p.id AS person_id
 FROM
     award a
+    INNER JOIN person p ON p.id = a.person_id
 WHERE
     EXISTS (
         SELECT
@@ -375,10 +378,10 @@ WHERE
                 FROM
                     seen_movies))
     GROUP BY
-        a.person_id,
-        person
+        p.id
     ORDER BY
-        COUNT DESC
+        COUNT DESC,
+        p.id
     LIMIT 1
 	`, userID)
 	return stat, err
@@ -397,12 +400,14 @@ WITH seen_movies AS (
 )
 SELECT
     count(*) AS COUNT,
-    a.person,
-    a.person_id
+    -- From person, since an award's spelling of the name varies
+    p.name AS person,
+    p.id AS person_id
 FROM
     award a
+    INNER JOIN person p ON p.id = a.person_id
 WHERE
-    winner = TRUE
+    a.winner = TRUE
     AND EXISTS (
         SELECT
             1
@@ -416,10 +421,10 @@ WHERE
                 FROM
                     seen_movies))
     GROUP BY
-        a.person_id,
-        person
+        p.id
     ORDER BY
-        COUNT DESC
+        COUNT DESC,
+        p.id
     LIMIT 1
 	`, userID)
 	return stat, err
