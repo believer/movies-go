@@ -106,7 +106,7 @@ func Lookup(p LookupProps) templ.Component {
 		} else {
 			templ_7745c5c3_Err = input.Text(input.TextProps{
 				Name:     "imdb_id",
-				Label:    "IMDb ID",
+				Label:    "IMDb ID or TMDB ID",
 				Value:    p.ImdbID,
 				Required: true,
 				Attrs:    templ.Attributes{"readonly": true},

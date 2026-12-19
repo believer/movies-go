@@ -9,7 +9,7 @@ type Searchbox = HTMLInputElement & { swapped?: Promise<void> }
  * for this query, whichever trigger sent it. */
 export async function search(page: Page, query: string) {
 	const searchbox = page.getByRole("searchbox", {
-		name: "Find a movie, actor, director",
+		name: "Find a movie or person",
 	})
 
 	// Unlike admin-series.spec.ts, which takes the first swap on the page,

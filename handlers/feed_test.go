@@ -3,9 +3,12 @@ package handlers
 import (
 	"believer/movies/db/mocks"
 	"believer/movies/null"
+	"believer/movies/services/tmdb"
 	"believer/movies/timezone"
 	"believer/movies/types"
 	"database/sql"
+	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -20,17 +23,33 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+type fakeMovieSearcher struct {
+	results []tmdb.SearchResult
+	err     error
+	queries []string
+}
+
+func (f *fakeMovieSearcher) Search(query string) (tmdb.SearchMovieResponse, error) {
+	f.queries = append(f.queries, query)
+
+	return tmdb.SearchMovieResponse{Results: f.results}, f.err
+}
+
 func setupFeedApp(feedRepo *mocks.MockFeedQuerier, nowPlayingRepo *mocks.MockNowPlayingQuerier) *fiber.App {
+	return setupFeedAppAs(feedRepo, nowPlayingRepo, &fakeMovieSearcher{}, false)
+}
+
+func setupFeedAppAs(feedRepo *mocks.MockFeedQuerier, nowPlayingRepo *mocks.MockNowPlayingQuerier, searcher MovieSearcher, authenticated bool) *fiber.App {
 	app := fiber.New()
 
 	app.Use(func(c *fiber.Ctx) error {
 		c.Locals("UserId", "user-123")
-		c.Locals("IsAuthenticated", false)
+		c.Locals("IsAuthenticated", authenticated)
 		c.Locals(timezone.Key, timezone.Parse(c.Cookies(timezone.Cookie)))
 		return c.Next()
 	})
 
-	h := NewFeedHandler(feedRepo, nowPlayingRepo)
+	h := NewFeedHandler(feedRepo, nowPlayingRepo, searcher)
 	app.Get("/", h.GetFeed)
 
 	return app
@@ -130,6 +149,7 @@ func TestGetFeed(t *testing.T) {
 		mockNowPlaying := types.Movies{}
 
 		feedRepo.On("SearchMovies", "Inception").Return(mockMovies, nil)
+		feedRepo.On("SearchPersons", "Inception", "").Return(types.Persons{}, nil)
 		nowPlayingRepo.On("GetNowPlaying", "user-123").Return(mockNowPlaying, nil)
 
 		app := setupFeedApp(feedRepo, nowPlayingRepo)
@@ -145,6 +165,7 @@ func TestGetFeed(t *testing.T) {
 		nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
 
 		feedRepo.On("SearchMovies", "Fast & Furious #7").Return(types.Movies{}, nil)
+		feedRepo.On("SearchPersons", "Fast & Furious #7", "").Return(types.Persons{}, nil)
 		nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
 
 		app := setupFeedApp(feedRepo, nowPlayingRepo)
@@ -153,6 +174,226 @@ func TestGetFeed(t *testing.T) {
 		resp, err := app.Test(req)
 		require.NoError(t, err)
 		assert.Equal(t, "/?search=Fast+%26+Furious+%237", resp.Header.Get("HX-Push-Url"))
+	})
+
+	t.Run("plain search finds movies and people together", func(t *testing.T) {
+		feedRepo := mocks.NewMockFeedQuerier(t)
+		nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
+
+		feedRepo.On("SearchMovies", "nolan").Return(types.Movies{{ID: 1, Title: "Inception"}}, nil)
+		feedRepo.On("SearchPersons", "nolan", "").Return(types.Persons{{ID: 3, Name: "Christopher Nolan", NumberOfMovies: 3}}, nil)
+		nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
+
+		app := setupFeedApp(feedRepo, nowPlayingRepo)
+
+		resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/?search=nolan", nil))
+		require.NoError(t, err)
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+
+		doc, err := goquery.NewDocumentFromReader(resp.Body)
+		require.NoError(t, err)
+
+		assert.Equal(t, 1, doc.Find(`a[href="/movie/inception-1"]`).Length())
+		assert.Equal(t, 1, doc.Find(`a[href="/person/christopher-nolan-3"]`).Length())
+		assert.Contains(t, doc.Text(), "Christopher Nolan")
+		assert.Contains(t, doc.Text(), "3 movies")
+	})
+
+	t.Run("shows TMDB results to add when the diary has no movie match", func(t *testing.T) {
+		feedRepo := mocks.NewMockFeedQuerier(t)
+		nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
+		searcher := &fakeMovieSearcher{results: []tmdb.SearchResult{
+			{Id: 9000002, Title: "The Fixture Garden", ReleaseDate: "1962-05-20", Overview: "A gardener plants the same seeds every spring."},
+		}}
+
+		feedRepo.On("SearchMovies", "fixture garden").Return(types.Movies{}, nil)
+		feedRepo.On("SearchPersons", "fixture garden", "").Return(types.Persons{}, nil)
+		nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
+
+		app := setupFeedAppAs(feedRepo, nowPlayingRepo, searcher, true)
+
+		resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/?search="+url.QueryEscape("fixture garden"), nil))
+		require.NoError(t, err)
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+
+		doc, err := goquery.NewDocumentFromReader(resp.Body)
+		require.NoError(t, err)
+
+		link := doc.Find(`a[href="/movie/new?imdbId=9000002"]`)
+		require.Equal(t, 1, link.Length())
+		assert.Contains(t, link.Text(), "The Fixture Garden")
+		assert.Contains(t, link.Text(), "(1962)")
+		assert.Contains(t, doc.Text(), "Add from TMDB")
+		assert.NotContains(t, doc.Text(), "No results found")
+		assert.Equal(t, []string{"fixture garden"}, searcher.queries)
+	})
+
+	t.Run("shows at most five TMDB results", func(t *testing.T) {
+		feedRepo := mocks.NewMockFeedQuerier(t)
+		nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
+		results := make([]tmdb.SearchResult, 6)
+
+		for i := range results {
+			results[i] = tmdb.SearchResult{Id: 9000010 + i, Title: fmt.Sprintf("Fixture %d", i), ReleaseDate: "2000-01-01"}
+		}
+
+		searcher := &fakeMovieSearcher{results: results}
+		feedRepo.On("SearchMovies", "fixture").Return(types.Movies{}, nil)
+		feedRepo.On("SearchPersons", "fixture", "").Return(types.Persons{}, nil)
+		nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
+
+		app := setupFeedAppAs(feedRepo, nowPlayingRepo, searcher, true)
+
+		resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/?search=fixture", nil))
+		require.NoError(t, err)
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+
+		doc, err := goquery.NewDocumentFromReader(resp.Body)
+		require.NoError(t, err)
+
+		assert.Equal(t, 5, doc.Find(`a[href^="/movie/new?imdbId="]`).Length())
+		assert.Equal(t, 0, doc.Find(`a[href="/movie/new?imdbId=9000015"]`).Length())
+	})
+
+	t.Run("doesn't search TMDB when the diary has a movie match", func(t *testing.T) {
+		feedRepo := mocks.NewMockFeedQuerier(t)
+		nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
+		searcher := &fakeMovieSearcher{results: []tmdb.SearchResult{{Id: 9000002, Title: "The Fixture Garden"}}}
+
+		feedRepo.On("SearchMovies", "inception").Return(types.Movies{{ID: 3, Title: "Inception"}}, nil)
+		feedRepo.On("SearchPersons", "inception", "").Return(types.Persons{}, nil)
+		nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
+
+		app := setupFeedAppAs(feedRepo, nowPlayingRepo, searcher, true)
+
+		resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/?search=inception", nil))
+		require.NoError(t, err)
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+
+		body, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+
+		assert.Empty(t, searcher.queries)
+		assert.NotContains(t, string(body), "Add from TMDB")
+		assert.NotContains(t, string(body), "/movie/new?imdbId=")
+	})
+
+	t.Run("signed out search doesn't offer TMDB results", func(t *testing.T) {
+		feedRepo := mocks.NewMockFeedQuerier(t)
+		nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
+		searcher := &fakeMovieSearcher{results: []tmdb.SearchResult{{Id: 9000002, Title: "The Fixture Garden"}}}
+
+		feedRepo.On("SearchMovies", "fixture").Return(types.Movies{}, nil)
+		feedRepo.On("SearchPersons", "fixture", "").Return(types.Persons{}, nil)
+		nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
+
+		app := setupFeedAppAs(feedRepo, nowPlayingRepo, searcher, false)
+
+		resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/?search=fixture", nil))
+		require.NoError(t, err)
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+
+		body, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+
+		assert.Empty(t, searcher.queries)
+		assert.NotContains(t, string(body), "Add from TMDB")
+		assert.Contains(t, string(body), "No results found")
+		assert.NotContains(t, string(body), "No movies seen")
+	})
+
+	t.Run("a failed TMDB search shows no results", func(t *testing.T) {
+		feedRepo := mocks.NewMockFeedQuerier(t)
+		nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
+		searcher := &fakeMovieSearcher{err: errors.New("TMDB is down")}
+
+		feedRepo.On("SearchMovies", "fixture").Return(types.Movies{}, nil)
+		feedRepo.On("SearchPersons", "fixture", "").Return(types.Persons{}, nil)
+		nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
+
+		app := setupFeedAppAs(feedRepo, nowPlayingRepo, searcher, true)
+
+		resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/?search=fixture", nil))
+		require.NoError(t, err)
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+
+		body, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+
+		assert.Contains(t, string(body), "No results found")
+	})
+
+	t.Run("a specifier searches only its own kind", func(t *testing.T) {
+		tests := []struct {
+			query   string
+			setup   func(feedRepo *mocks.MockFeedQuerier)
+			body    string
+			notBody string
+		}{
+			{
+				query: "movie:batman",
+				setup: func(feedRepo *mocks.MockFeedQuerier) {
+					feedRepo.On("SearchMovies", "batman").Return(types.Movies{}, nil)
+				},
+				body:    "No movies found",
+				notBody: "No movies seen",
+			},
+			{
+				query: "actor:paul",
+				setup: func(feedRepo *mocks.MockFeedQuerier) {
+					feedRepo.On("SearchPersons", "paul", "cast").Return(types.Persons{{ID: 13, Name: "Paul Rudd", NumberOfMovies: 1}}, nil)
+				},
+				body: `href="/person/paul-rudd-13"`,
+			},
+			{
+				query: "rating:9",
+				setup: func(feedRepo *mocks.MockFeedQuerier) {
+					feedRepo.On("SearchMoviesByRating", "9", "user-123").Return(types.Movies{{ID: 4, Title: "Interstellar"}}, nil)
+				},
+				body: `href="/movie/interstellar-4"`,
+			},
+		}
+
+		for _, tc := range tests {
+			t.Run(tc.query, func(t *testing.T) {
+				feedRepo := mocks.NewMockFeedQuerier(t)
+				nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
+				searcher := &fakeMovieSearcher{results: []tmdb.SearchResult{{Id: 9000002, Title: "The Fixture Garden"}}}
+
+				tc.setup(feedRepo)
+				nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
+
+				app := setupFeedAppAs(feedRepo, nowPlayingRepo, searcher, true)
+
+				resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/?search="+url.QueryEscape(tc.query), nil))
+				require.NoError(t, err)
+				require.Equal(t, http.StatusOK, resp.StatusCode)
+
+				body, err := io.ReadAll(resp.Body)
+				require.NoError(t, err)
+
+				assert.Contains(t, string(body), tc.body)
+				if tc.notBody != "" {
+					assert.NotContains(t, string(body), tc.notBody)
+				}
+				assert.Empty(t, searcher.queries)
+			})
+		}
+	})
+
+	t.Run("a colon in a title is part of the plain query", func(t *testing.T) {
+		feedRepo := mocks.NewMockFeedQuerier(t)
+		nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
+
+		feedRepo.On("SearchMovies", "Spider-Man: Homecoming").Return(types.Movies{}, nil)
+		feedRepo.On("SearchPersons", "Spider-Man: Homecoming", "").Return(types.Persons{}, nil)
+		nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
+
+		app := setupFeedApp(feedRepo, nowPlayingRepo)
+
+		resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/?search="+url.QueryEscape("Spider-Man: Homecoming"), nil))
+		require.NoError(t, err)
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
 	})
 
 	// April 30 at 23:30 in UTC is May 1 in Stockholm, and still April 30 in

@@ -7,6 +7,40 @@
   margin-inline: auto;
 }
 
+.feed-search__header {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--spacing-2);
+}
+
+.feed-search__filters {
+  font-size: var(--text-xs);
+  color: var(--color-content-secondary);
+
+  code {
+    font-family:
+      Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  }
+}
+
+.feed-search__results {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--spacing-8);
+}
+
+.feed-search__tmdb {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--spacing-4);
+
+  li {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--spacing-1);
+  }
+}
+
 .feed-list {
   position: relative;
   font-size: var(--text-sm);
@@ -107,11 +141,12 @@
       flex-direction: column;
       row-gap: var(--spacing-1);
 
-      h2 {
+      :is(h2, h3) {
         overflow: hidden;
         text-overflow: ellipsis;
         font-size: 1rem;
         font-weight: 500;
+        color: var(--color-content-primary);
         white-space: nowrap;
       }
 
