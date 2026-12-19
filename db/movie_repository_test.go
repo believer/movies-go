@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/lib/pq"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -353,7 +354,10 @@ func TestRatingRange(t *testing.T) {
 
 	for _, rating := range []int{0, 11} {
 		_, err := ts.db.Exec(`INSERT INTO rating (user_id, movie_id, rating) VALUES (1, $1, $2)`, movieID, rating)
-		assert.Error(t, err, "rating %d", rating)
+
+		var pqErr *pq.Error
+		require.ErrorAs(t, err, &pqErr, "rating %d", rating)
+		assert.Equal(t, "rating_range", pqErr.Constraint, "rating %d", rating)
 	}
 
 	for _, rating := range []int{1, 10} {

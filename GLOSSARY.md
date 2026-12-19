@@ -30,7 +30,7 @@ _Avoid_: notification, invite
 Where a user's link requests and suggested watches wait for them.
 
 **Rating**:
-A user's score for a movie. A user can rate a movie again, and the latest rating is the one that counts.
+A user's score for a movie, from 1 to 10. A user can rate a movie again, and the latest rating is the one that counts.
 
 **Review**:
 A user's written opinion of a movie, public or private. One per user and movie.

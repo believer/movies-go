@@ -28,7 +28,9 @@ type Props struct {
 }
 
 // Form is a form inside a section: its fields, then any error and the submit
-// button. The submit button shows that it's sending while the request runs.
+// button. An inline form puts the error last, after the button, so the
+// button stays beside the fields. The submit button shows that it's sending
+// while the request runs.
 templ Form(p Props) {
 	{{ p.Attrs = withDefaults(p) }}
 	if p.Search {
