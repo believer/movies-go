@@ -73,54 +73,60 @@ templ Html(props ...Props) {
 				}
 			</script>
 		</head>
-		<nav>
-			<section>
-				@link.Link(link.Props{Href: "/"}) {
-					Home
-				}
-				@link.Link(link.Props{Href: "/stats"}) {
-					Stats
-				}
-				@link.Link(link.Props{Href: "/watchlist"}) {
-					Watchlist
-				}
-				@link.Link(link.Props{Href: "/list"}) {
-					Lists
-				}
-			</section>
-			@auth.IsAuthenticated() {
+		<body hx-boost="true" hx-ext="head-support">
+			<a class="skip-link visually-hidden" href="#main">Skip to content</a>
+			<nav>
 				<section>
-					<div class="inbox-count" hx-get="/inbox/count" hx-trigger="load, inbox-answered from:body" hx-swap="innerHTML"></div>
-					if p.DisplayAdd {
-						@link.Link(link.Props{
-							Class: "link--button link--new",
-							Href:  "/movie/new",
-							Attrs: templ.Attributes{
-								"aria-label": "Add movie",
-							},
-						}) {
-							@icon.Icon(icon.Props{Name: icon.Plus})
-						}
+					@link.Link(link.Props{Href: "/"}) {
+						Home
 					}
-					@link.Link(link.Props{
-						Class: "link--button",
-						Href:  "/settings",
-						Attrs: templ.Attributes{
-							"aria-label": "Settings",
-						},
-					}) {
-						@icon.Icon(icon.Props{Name: icon.Cog})
+					@link.Link(link.Props{Href: "/stats"}) {
+						Stats
+					}
+					@link.Link(link.Props{Href: "/watchlist"}) {
+						Watchlist
+					}
+					@link.Link(link.Props{Href: "/list"}) {
+						Lists
 					}
 				</section>
-			}
-			@auth.IsNotAuthenticated() {
-				@link.Link(link.Props{Href: "/login"}) {
-					Login
+				@auth.IsAuthenticated() {
+					<section>
+						<div class="inbox-count" hx-get="/inbox/count" hx-trigger="load, inbox-answered from:body" hx-swap="innerHTML"></div>
+						if p.DisplayAdd {
+							@link.Link(link.Props{
+								Class: "link--button link--new",
+								Href:  "/movie/new",
+								Attrs: templ.Attributes{
+									"aria-label": "Add movie",
+								},
+							}) {
+								@icon.Icon(icon.Props{Name: icon.Plus})
+							}
+						}
+						@link.Link(link.Props{
+							Class: "link--button",
+							Href:  "/settings",
+							Attrs: templ.Attributes{
+								"aria-label": "Settings",
+							},
+						}) {
+							@icon.Icon(icon.Props{Name: icon.Cog})
+						}
+					</section>
 				}
-			}
-		</nav>
-		<body hx-boost="true" hx-ext="head-support">
-			{ children... }
+				@auth.IsNotAuthenticated() {
+					@link.Link(link.Props{Href: "/login"}) {
+						Login
+					}
+				}
+			</nav>
+			<main id="main">
+				if p.HiddenHeading != "" {
+					<h1 class="visually-hidden">{ p.HiddenHeading }</h1>
+				}
+				{ children... }
+			</main>
 		</body>
 	</html>
 }

@@ -6,7 +6,7 @@ import "believer/movies/components/layout"
 import "believer/movies/components/link"
 
 templ Login() {
-	@layout.Html(layout.Props{Title: "Login"}) {
+	@layout.Html(layout.Props{Title: "Login", HiddenHeading: "Login"}) {
 		@form.Form(form.Props{
 			Attrs: templ.Attributes{
 				"hx-post":        "/login",

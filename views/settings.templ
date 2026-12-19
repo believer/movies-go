@@ -179,7 +179,7 @@ templ SettingsFriends(friends []types.Friend) {
 }
 
 templ Settings(props SettingsProps) {
-	@layout.Html(layout.Props{Title: "Settings"}) {
+	@layout.Html(layout.Props{Title: "Settings", HiddenHeading: "Settings"}) {
 		<script type="text/hyperscript">
 			behavior Theme(theme)
 			  on load

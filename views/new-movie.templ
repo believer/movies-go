@@ -36,7 +36,7 @@ func (p NewMovieProps) friends() pq.StringArray {
 }
 
 templ NewMovie(props NewMovieProps) {
-	@layout.Html(layout.Props{Title: "Add movie"}) {
+	@layout.Html(layout.Props{Title: "Add movie", HiddenHeading: "Add movie"}) {
 		@form.Form(form.Props{
 			Attrs:   templ.Attributes{"hx-post": "/movie/new"},
 			Submit:  "Add",

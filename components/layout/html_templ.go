@@ -157,7 +157,7 @@ func Html(props ...Props) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<script>\n\t\t\t\t// Names the browser's time zone in timezone.Cookie, for the server\n\t\t\t\t// to show times in. Until then, on its first page, they're in\n\t\t\t\t// timezone.Default.\n\t\t\t\tdocument.cookie = `tz=${Intl.DateTimeFormat().resolvedOptions().timeZone}; path=/; max-age=31536000; samesite=lax`;\n\t\t\t</script><script>\n\t\t\t\tconst mode = localStorage.getItem(\"mode\");\n\n\t\t\t\tif (mode !== null) {\n\t\t\t\t\tdocument\n\t\t\t\t\t\t.querySelector(\"html\")\n\t\t\t\t\t\t.style.setProperty(\"color-scheme\", mode);\n\t\t\t\t}\n\t\t\t</script></head><nav><section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<script>\n\t\t\t\t// Names the browser's time zone in timezone.Cookie, for the server\n\t\t\t\t// to show times in. Until then, on its first page, they're in\n\t\t\t\t// timezone.Default.\n\t\t\t\tdocument.cookie = `tz=${Intl.DateTimeFormat().resolvedOptions().timeZone}; path=/; max-age=31536000; samesite=lax`;\n\t\t\t</script><script>\n\t\t\t\tconst mode = localStorage.getItem(\"mode\");\n\n\t\t\t\tif (mode !== null) {\n\t\t\t\t\tdocument\n\t\t\t\t\t\t.querySelector(\"html\")\n\t\t\t\t\t\t.style.setProperty(\"color-scheme\", mode);\n\t\t\t\t}\n\t\t\t</script></head><body hx-boost=\"true\" hx-ext=\"head-support\"><a class=\"skip-link visually-hidden\" href=\"#main\">Skip to content</a><nav><section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -377,15 +377,34 @@ func Html(props ...Props) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</nav><body hx-boost=\"true\" hx-ext=\"head-support\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</nav><main id=\"main\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
+		}
+		if p.HiddenHeading != "" {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<h1 class=\"visually-hidden\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var17 string
+			templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(p.HiddenHeading)
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `components/layout/html.templ`, Line: 126, Col: 50}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "</h1>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
 		}
 		templ_7745c5c3_Err = templ_7745c5c3_Var1.Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "</body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "</main></body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -19,7 +19,7 @@ type UpdateWatchedProps struct {
 }
 
 templ UpdateWatched(props UpdateWatchedProps) {
-	@layout.Html(layout.Props{Title: "Update watch"}) {
+	@layout.Html(layout.Props{Title: "Update watch", HiddenHeading: "Update watch"}) {
 		@form.Form(form.Props{
 			Attrs:   templ.Attributes{"hx-put": fmt.Sprintf("/movie/%d/seen/%s/edit", props.MovieId, props.SeenId)},
 			Submit:  "Update watch",

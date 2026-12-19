@@ -3,11 +3,14 @@ package layout
 import (
 	"believer/movies/components/componenttest"
 	"believer/movies/timezone"
+	"bytes"
+	"context"
 	"strings"
 	"testing"
 
 	"github.com/PuerkitoBio/goquery"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func meta(doc *goquery.Document, selector string) string {
@@ -60,6 +63,37 @@ func TestHtml(t *testing.T) {
 		assert.Contains(t, scripts, "document.cookie = `"+timezone.Cookie+"=${Intl.DateTimeFormat().resolvedOptions().timeZone};")
 	})
 
+	t.Run("puts the navigation in the body, after a skip link to the page's main content", func(t *testing.T) {
+		var buf bytes.Buffer
+		require.NoError(t, Html().Render(context.Background(), &buf))
+		html := buf.String()
+
+		// The parser would move a <nav> before <body> into it, so check the
+		// markup as written
+		assert.Less(t, strings.Index(html, "<body"), strings.Index(html, "<nav"))
+
+		doc := componenttest.Render(t, Html(), componenttest.Text("Dreams within dreams"))
+
+		skip := doc.Find("body > a.skip-link")
+		assert.Equal(t, "Skip to content", strings.TrimSpace(skip.Text()))
+		assert.Equal(t, "#main", skip.AttrOr("href", ""))
+		assert.Equal(t, 1, doc.Find("body > nav").Length())
+		assert.Equal(t, "Dreams within dreams", doc.Find("body > main#main").Text())
+	})
+
+	t.Run("a visually hidden h1 for a page whose design has none", func(t *testing.T) {
+		doc := componenttest.Render(t, Html(Props{Title: "Stats", HiddenHeading: "Stats"}))
+
+		assert.Equal(t, "Stats", doc.Find("main > h1.visually-hidden").Text())
+	})
+
+	t.Run("and none without one", func(t *testing.T) {
+		doc := componenttest.Render(t, Html(Props{Title: "Not found"}))
+
+		assert.Zero(t, doc.Find("h1").Length())
+		assert.Equal(t, 1, doc.Find("main").Length())
+	})
+
 	t.Run("analytics only with a website ID", func(t *testing.T) {
 		const analytics = `script[src="https://analytics.willcodefor.beer/script.js"]`
 
@@ -78,6 +112,8 @@ func TestLayout(t *testing.T) {
 	)
 
 	assert.Equal(t, "Inception", doc.Find("title").Text())
+
+	assert.Equal(t, 1, doc.Find("main").Length())
 
 	page := doc.Find("body main section.layout")
 	assert.Equal(t, "Inception", strings.TrimSpace(page.Find("h1").Text()))
