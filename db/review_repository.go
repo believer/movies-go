@@ -2,10 +2,15 @@ package db
 
 import (
 	"believer/movies/types"
+	"errors"
 	"strconv"
 
 	"github.com/jmoiron/sqlx"
 )
+
+// ErrReviewExists is returned when the user has already reviewed the movie.
+// A Review is one per user and movie.
+var ErrReviewExists = errors.New("review exists")
 
 type ReviewQuerier interface {
 	GetReviewByID(id string, userID string) (types.Review, error)
@@ -40,6 +45,8 @@ WHERE
 	return review, err
 }
 
+// InsertReview adds the user's Review of the movie, or returns
+// ErrReviewExists when they have one.
 func (r *ReviewRepository) InsertReview(content string, private bool, userID string, movieID int) (types.Review, error) {
 	var id int
 	err := r.db.Get(&id, `
@@ -48,6 +55,10 @@ INSERT INTO review (content, private, user_id, movie_id)
 RETURNING
     id
 	`, content, private, userID, movieID)
+	if isPQError(err, uniqueViolation) {
+		return types.Review{}, ErrReviewExists
+	}
+
 	if err != nil {
 		return types.Review{}, err
 	}

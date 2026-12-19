@@ -89,4 +89,7 @@ func TestAddReview(t *testing.T) {
 	assert.Empty(t, f.Find(`textarea[name="review"]`).Text())
 	assert.False(t, f.Find(`input[name="review_private"]`).Is("[checked]"))
 	assert.Zero(t, f.Find("[hx-delete]").Length())
+
+	// A rejected Review's message
+	assert.Equal(t, 1, f.Find("#review-error[role='alert']").Length())
 }

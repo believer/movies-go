@@ -95,6 +95,10 @@ templ deleteReview(props types.Review, id int) {
 	}
 }
 
+// ErrorID is where the form that adds a Review puts a rejected Review's
+// message
+const ErrorID = "review-error"
+
 templ AddReview(id string) {
 	@section.Section(section.Props{Title: "Review"}) {
 		@form.Form(form.Props{
@@ -103,7 +107,8 @@ templ AddReview(id string) {
 				"hx-target": "closest section",
 				"hx-swap":   "outerHTML",
 			},
-			Submit: "Add review",
+			Submit:  "Add review",
+			ErrorID: ErrorID,
 		}) {
 			@textarea.Textarea(textarea.Props{
 				Name:  "review",
