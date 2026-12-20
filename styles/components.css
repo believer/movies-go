@@ -45,7 +45,7 @@
       padding: var(--spacing-4);
       background-color: var(--color-background-secondary);
       border-radius: var(--rounded-sm);
-      transition: background-color 150ms ease-in-out;
+      transition: background-color var(--duration-fast) var(--ease);
 
       &:hover {
         background-color: lch(

@@ -19,7 +19,7 @@ nav {
   padding-inline: var(--spacing-5);
 
   .link {
-    font-size: 1rem;
+    font-size: var(--text-base);
   }
 
   section {

@@ -5,5 +5,5 @@
   text-align: center;
   list-style: none;
   border: 1px dashed var(--color-border-primary);
-  border-radius: var(--spacing-1);
+  border-radius: var(--rounded-sm);
 }

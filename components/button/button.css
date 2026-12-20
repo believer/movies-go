@@ -42,12 +42,12 @@
       padding-block: var(--spacing-2);
       padding-inline: var(--spacing-6);
       border-radius: inherit;
-      transition: background-color 150ms ease-in-out;
+      transition: background-color var(--duration-fast) var(--ease);
     }
 
     .loading {
       display: none;
-      transition: opacity 300ms ease-in-out;
+      transition: opacity var(--duration-medium) var(--ease);
     }
   }
 }
@@ -57,7 +57,7 @@
     --background: transparent;
     --color: var(--color-content-secondary);
 
-    transition: color 150ms ease-in-out;
+    transition: color var(--duration-fast) var(--ease);
 
     .state {
       padding: 0;

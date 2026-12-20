@@ -54,10 +54,7 @@
     line-height: 2.25rem;
     color: transparent;
     -webkit-text-stroke-width: 2px;
-    -webkit-text-stroke-color: light-dark(
-      rgb(163 163 163 / 100%),
-      rgb(82 82 82 / 100%)
-    );
+    -webkit-text-stroke-color: var(--color-content-tertiary);
     background-color: var(--color-background-primary);
 
     @media (min-width: 1024px) {
@@ -117,7 +114,6 @@
     &:has(:focus-visible) {
       outline: 1px dashed var(--color-content-secondary);
       outline-offset: var(--spacing-1);
-      border-radius: var(--border-radius, 1px);
     }
 
     header {
@@ -128,7 +124,7 @@
       :is(h2, h3) {
         overflow: hidden;
         text-overflow: ellipsis;
-        font-size: 1rem;
+        font-size: var(--text-base);
         font-weight: 500;
         color: var(--color-content-primary);
         white-space: nowrap;

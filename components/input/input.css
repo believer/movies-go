@@ -16,11 +16,11 @@
   }
 
   input:not([type="checkbox"]) {
-    height: 44px;
+    height: var(--control-height);
     padding-block: var(--spacing-2);
     padding-inline: var(--spacing-4);
     border: 1px solid var(--color-border-primary);
-    border-radius: var(--border-radius, var(--spacing-1));
+    border-radius: var(--border-radius, var(--rounded-sm));
 
     &:placeholder-shown {
       color: var(--color-content-secondary);
@@ -34,11 +34,11 @@
 
   select:not([multiple]) {
     width: 100%;
-    height: 44px;
+    height: var(--control-height);
     padding-inline: var(--spacing-4) calc(var(--spacing-8) + var(--spacing-2));
     appearance: none;
     border: 1px solid var(--color-border-primary);
-    border-radius: var(--border-radius, var(--spacing-1));
+    border-radius: var(--border-radius, var(--rounded-sm));
   }
 
   textarea {
@@ -65,11 +65,11 @@
 
 .input-inline-number {
   width: 8ch;
-  height: 36px;
+  height: var(--control-height-sm);
   padding-inline: var(--spacing-2);
   font-variant-numeric: tabular-nums;
   border: 1px solid var(--color-border-primary);
-  border-radius: var(--border-radius, var(--spacing-1));
+  border-radius: var(--border-radius, var(--rounded-sm));
 
   /* Hide up/down arrows, as in .input */
   &::-webkit-inner-spin-button {
@@ -80,8 +80,8 @@
 .input-inline-text {
   flex: 1;
   min-width: 0;
-  height: 36px;
+  height: var(--control-height-sm);
   padding-inline: var(--spacing-2);
   border: 1px solid var(--color-border-primary);
-  border-radius: var(--border-radius, var(--spacing-1));
+  border-radius: var(--border-radius, var(--rounded-sm));
 }

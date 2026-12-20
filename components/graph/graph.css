@@ -4,8 +4,8 @@
     stroke: var(--color-content-tertiary);
     transform: scaleY(1);
     transform-origin: center 180px;
-    transition: transform 1s;
-    transition-delay: 200ms;
+    transition: transform var(--duration-slow);
+    transition-delay: var(--duration-fast);
 
     &.active {
       fill: var(--color-background-tertiary);
@@ -21,10 +21,10 @@
     font-variant-numeric: tabular-nums;
     opacity: 0;
     fill: var(--color-content-secondary);
-    transition: opacity 150ms ease-in-out;
+    transition: opacity var(--duration-fast) var(--ease);
 
     &.active {
-      opacity: 100;
+      opacity: 1;
     }
   }
 }

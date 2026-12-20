@@ -16,8 +16,8 @@
   );
   border-radius: var(--rounded-sm);
   transition:
-    color 150ms ease-in-out,
-    background-color 150ms ease-in-out;
+    color var(--duration-fast) var(--ease),
+    background-color var(--duration-fast) var(--ease);
 
   svg {
     display: inline;
@@ -44,7 +44,7 @@
   background-color: var(--color-background-primary);
   border: 1px solid var(--color-border-primary);
   border-radius: var(--rounded-sm);
-  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 30%);
+  box-shadow: var(--shadow-overlay);
 
   &:popover-open {
     display: flex;
@@ -59,7 +59,7 @@
   text-decoration: none;
   cursor: pointer;
   border-radius: var(--rounded-sm);
-  transition: background-color 150ms ease-in-out;
+  transition: background-color var(--duration-fast) var(--ease);
 
   &:hover {
     background-color: var(--color-background-secondary);

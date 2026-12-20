@@ -16,7 +16,7 @@
   color: var(--color-background-primary);
   text-align: center;
   background: var(--color-content-highlight);
-  border-radius: var(--spacing-max);
+  border-radius: var(--rounded-full);
   translate: 25% -25%;
 }
 

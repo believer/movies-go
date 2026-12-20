@@ -16,7 +16,6 @@
   :focus-visible {
     outline: 1px dashed var(--color-content-secondary);
     outline-offset: var(--spacing-1);
-    border-radius: var(--border-radius, 1px);
   }
 
   :where(html) {
