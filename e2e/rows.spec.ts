@@ -141,7 +141,7 @@ test("a Watch: a date and its menu, on the date's line", async ({
 
 			return { y, height }
 		})
-	// Its padding is even all round, so its middle is the icon's
+	// Its padding is even above and below, so its middle is the icon's
 	const menu = await row
 		.getByRole("button", { name: "Options for the Watch on March 1, 2024" })
 		.boundingBox()
