@@ -52,6 +52,43 @@ test("a stats select still picks its year", async ({ page }) => {
 	).toHaveValue("2021")
 })
 
+test("picking a stats year doesn't focus its select again (#409)", async ({
+	page,
+}) => {
+	// Focusing a select opens its picker on a phone, but not in Chromium,
+	// so count the calls instead
+	await page.addInitScript(() => {
+		const focus = HTMLElement.prototype.focus
+		const w = window as unknown as { selectFocuses: number }
+
+		w.selectFocuses = 0
+		HTMLElement.prototype.focus = function (options) {
+			if (this instanceof HTMLSelectElement) w.selectFocuses++
+			focus.call(this, options)
+		}
+	})
+	await page.goto("/stats")
+
+	// Focused, as a select is when someone picks from it
+	const select = page.getByRole("combobox", {
+		name: "Year for Seen by weekday",
+	})
+	await select.focus()
+	await page.evaluate(() => {
+		;(window as unknown as { selectFocuses: number }).selectFocuses = 0
+	})
+	await select.selectOption("2021")
+
+	await expect(
+		page.getByRole("combobox", { name: "Year for Seen 2021 by weekday" })
+	).toHaveValue("2021")
+	expect(
+		await page.evaluate(
+			() => (window as unknown as { selectFocuses: number }).selectFocuses
+		)
+	).toBe(0)
+})
+
 test("the Watchlist names each sort control and gives it its own id", async ({
 	page,
 	user,
