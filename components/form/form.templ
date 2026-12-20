@@ -25,6 +25,9 @@ type Props struct {
 	// Inline puts the fields and a secondary submit button on one line, for
 	// a form in a list row
 	Inline bool
+	// Row puts the submit button beside the fields, lined up with them, for
+	// a short form in a section. A narrow section stacks two or more fields.
+	Row bool
 }
 
 // Form is a form inside a section: its fields, then any error and the submit
@@ -62,7 +65,7 @@ templ form(p Props) {
 		</form>
 	} else {
 		<form
-			class={ "form", templ.KV("form--section", !p.Page) }
+			class={ "form", templ.KV("form--section", !p.Page), templ.KV("form--row", p.Row) }
 			{ p.Attrs... }
 		>
 			{ children... }
