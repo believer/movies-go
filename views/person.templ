@@ -7,6 +7,7 @@ import (
 	"believer/movies/components/section"
 	"believer/movies/components/seen"
 	"believer/movies/components/separator"
+	"believer/movies/format"
 	"believer/movies/types"
 	"fmt"
 )
@@ -77,7 +78,7 @@ type PersonProps struct {
 templ Person(props PersonProps) {
 	@layout.Layout(layout.Props{Title: props.Person.Name}) {
 		<div>
-			{ props.TotalCredits } credits
+			{ format.Plural(format.Credits, props.TotalCredits) }
 		</div>
 		@credit("Cast", props.Person.Cast)
 		@credit("Director", props.Person.Director)

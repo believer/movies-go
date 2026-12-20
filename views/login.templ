@@ -6,7 +6,7 @@ import "believer/movies/components/layout"
 import "believer/movies/components/link"
 
 templ Login() {
-	@layout.Html(layout.Props{Title: "Login", HiddenHeading: "Login"}) {
+	@layout.Html(layout.Props{Title: "Log in", HiddenHeading: "Log in"}) {
 		@form.Form(form.Props{
 			Attrs: templ.Attributes{
 				"hx-post":        "/login",
@@ -14,7 +14,7 @@ templ Login() {
 				"hx-target":      "closest body",
 				"hx-replace-url": "/",
 			},
-			Submit:  "Login",
+			Submit:  "Log in",
 			Actions: authLink("/signup", "Sign up"),
 			ErrorID: "error",
 			Page:    true,

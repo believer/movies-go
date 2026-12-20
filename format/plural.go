@@ -12,6 +12,7 @@ import (
 var registerMessagesOnce sync.Once
 
 const (
+	Credits     = "%d credit"
 	Days        = "%d day"
 	Movies      = "%d movie"
 	Nominations = "%d nomination"
@@ -20,6 +21,7 @@ const (
 )
 
 func initMessages() {
+	register(Credits, "%d credit", "%d credits")
 	register(Days, "%d day", "%d days")
 	register(Movies, "%d movie", "%d movies")
 	register(Nominations, "%d nomination", "%d nominations")

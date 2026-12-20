@@ -17,10 +17,10 @@ templ NowPlaying(p NowPlayingProps) {
 		>
 			<h2>
 				@auth.IsAuthenticated() {
-					<a class="link" href="/now-playing/manage">Now watching</a>
+					<a class="link" href="/now-playing/manage">Now playing</a>
 				}
 				@auth.IsNotAuthenticated() {
-					Now watching
+					Now playing
 				}
 			</h2>
 			<ol>

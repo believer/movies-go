@@ -72,7 +72,7 @@ func Login() templ.Component {
 					"hx-target":      "closest body",
 					"hx-replace-url": "/",
 				},
-				Submit:  "Login",
+				Submit:  "Log in",
 				Actions: authLink("/signup", "Sign up"),
 				ErrorID: "error",
 				Page:    true,
@@ -82,7 +82,7 @@ func Login() templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = layout.Html(layout.Props{Title: "Login", HiddenHeading: "Login"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = layout.Html(layout.Props{Title: "Log in", HiddenHeading: "Log in"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

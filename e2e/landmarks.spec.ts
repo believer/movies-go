@@ -14,7 +14,7 @@ async function width(page: Page, name: string) {
 for (const { path, heading } of [
 	{ path: "/", heading: "Movies" },
 	{ path: "/stats", heading: "Stats" },
-	{ path: "/login", heading: "Login" },
+	{ path: "/login", heading: "Log in" },
 	{ path: "/signup", heading: "Sign up" },
 	{ path: "/movie/parasite-11", heading: "Parasite" },
 ]) {
@@ -103,14 +103,14 @@ test("the feed lists Now playing as one of its items, without repeating ids", as
 }) => {
 	await page.goto("/now-playing/manage")
 
-	const add = section(page, "Add Movie to Now Watching")
+	const add = section(page, "Add a movie")
 
 	for (const [i, imdbId] of ["tt0107290", interstellar.imdbId].entries()) {
 		await add.getByLabel("IMDb ID or TMDB ID").fill(imdbId)
 		await add.getByRole("spinbutton").fill("30")
-		await add.getByRole("button", { name: "Add Movie" }).click()
+		await add.getByRole("button", { name: "Add movie" }).click()
 		await expect(
-			page.getByRole("heading", { name: `Currently Watching (${i + 1})` })
+			page.getByRole("heading", { name: `Currently watching (${i + 1})` })
 		).toBeVisible()
 	}
 
@@ -120,7 +120,7 @@ test("the feed lists Now playing as one of its items, without repeating ids", as
 	const items = page.locator("#feed > li")
 
 	await expect(
-		items.filter({ has: page.getByRole("link", { name: "Now watching" }) })
+		items.filter({ has: page.getByRole("link", { name: "Now playing" }) })
 	).toHaveCount(1)
 	// A list may hold only list items
 	await expect(page.locator("#feed > li").first()).toBeVisible()
