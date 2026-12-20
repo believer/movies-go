@@ -1,0 +1,39 @@
+/* The feed's movies in progress, each a card that links to its movie */
+.now-playing {
+  h2,
+  h3 {
+    font-weight: var(--font-medium);
+  }
+
+  > * + * {
+    margin-top: var(--spacing-4);
+  }
+
+  ol {
+    > * + * {
+      margin-top: var(--spacing-4);
+    }
+  }
+
+  li {
+    position: relative;
+    padding: var(--spacing-4);
+    background-color: var(--color-background-secondary);
+    border-radius: var(--rounded-sm);
+    transition: background-color var(--duration-fast) var(--ease);
+
+    &:hover {
+      background-color: var(--color-background-tertiary);
+    }
+
+    a::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+    }
+
+    > * + * {
+      margin-top: var(--spacing-2);
+    }
+  }
+}
