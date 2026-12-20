@@ -8,12 +8,14 @@
     background-color: var(--background);
     border-radius: var(--rounded-sm);
 
+    /* Tinted with the text color, which contrasts with any background,
+     * so the states show on dark buttons as well as light ones */
     &:hover .state {
-      background-color: rgb(0 0 0 / 10%);
+      background-color: color-mix(in srgb, var(--color) 10%, transparent);
     }
 
     &:active .state {
-      background-color: rgb(0 0 0 / 30%);
+      background-color: color-mix(in srgb, var(--color) 30%, transparent);
     }
 
     &.htmx-request .content {
@@ -29,13 +31,17 @@
       }
     }
 
+    /* Fills the button, so its tint covers a button stretched taller than
+     * its content, corners included */
     .state {
       display: flex;
       column-gap: var(--spacing-2);
       align-items: center;
       justify-content: center;
+      height: 100%;
       padding-block: var(--spacing-2);
       padding-inline: var(--spacing-6);
+      border-radius: inherit;
       transition: background-color 150ms ease-in-out;
     }
 
@@ -59,6 +65,12 @@
 
     &:hover {
       color: var(--color-content-primary);
+    }
+
+    /* Its text alone shows the state, as a tint would box it in */
+    &:hover .state,
+    &:active .state {
+      background-color: transparent;
     }
   }
 }
