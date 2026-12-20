@@ -31,45 +31,6 @@
     height: 0.35em;
   }
 
-  .now-playing {
-    h2,
-    h3 {
-      font-weight: var(--font-medium);
-    }
-
-    > * + * {
-      margin-top: var(--spacing-4);
-    }
-
-    ol {
-      > * + * {
-        margin-top: var(--spacing-4);
-      }
-    }
-
-    li {
-      position: relative;
-      padding: var(--spacing-4);
-      background-color: var(--color-background-secondary);
-      border-radius: var(--rounded-sm);
-      transition: background-color var(--duration-fast) var(--ease);
-
-      &:hover {
-        background-color: var(--color-background-tertiary);
-      }
-
-      a::after {
-        position: absolute;
-        inset: 0;
-        content: "";
-      }
-
-      > * + * {
-        margin-top: var(--spacing-2);
-      }
-    }
-  }
-
   .position {
     display: flex;
     column-gap: var(--spacing-2);
