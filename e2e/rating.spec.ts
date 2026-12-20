@@ -16,6 +16,7 @@ test("a user rates a watched movie and changes the Rating", async ({
 
 	await expect(rating).toHaveText("4")
 
+	await page.getByRole("button", { name: "Options for this rating" }).click()
 	await page.getByRole("button", { name: "Edit", exact: true }).click()
 	await expect(page.getByRole("spinbutton")).toHaveValue("4")
 	await page.getByRole("spinbutton").fill("2")
@@ -73,6 +74,7 @@ test("deleting a Rating refreshes Global rating", async ({ page, user }) => {
 	await page.getByRole("button", { name: "Save rating" }).click()
 	await expect(page.getByLabel("My rating").getByRole("link")).toHaveText("4")
 
+	await page.getByRole("button", { name: "Options for this rating" }).click()
 	await page
 		.getByLabel("My rating")
 		.getByRole("button", { name: "Delete" })

@@ -36,6 +36,7 @@ test("a logged-in user's pages have one main landmark and one h1", async ({
 	await logWatch(user, interstellar, "2018-06-01 20:00")
 
 	await page.goto(interstellar.path)
+	await page.getByRole("button", { name: /^Options for the Watch on/ }).click()
 	await page.getByRole("link", { name: "Edit" }).click()
 	await expect(page.getByLabel("Watched at")).toBeVisible()
 	const editWatch = page.url()

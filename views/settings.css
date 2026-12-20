@@ -26,6 +26,10 @@
   .form-inline {
     grid-area: name;
   }
+
+  .menu__toggle {
+    grid-area: more;
+  }
 }
 
 /* The name reads as the row's text and shows it's a field on hover and
@@ -56,66 +60,6 @@
   font-size: var(--text-sm);
   color: var(--color-content-secondary);
   overflow-wrap: anywhere;
-}
-
-/* Its padding sits out in the margin, so the icon lines up with the
- * section's end */
-.settings-friend__more {
-  display: grid;
-  grid-area: more;
-  place-items: center;
-  padding: var(--spacing-1);
-  margin-inline-end: calc(-1 * var(--spacing-1));
-  color: var(--color-content-tertiary);
-  cursor: pointer;
-  border-radius: var(--rounded-sm);
-  transition:
-    color 150ms ease-in-out,
-    background-color 150ms ease-in-out;
-
-  &:hover,
-  &:has(+ :popover-open) {
-    color: var(--color-content-primary);
-    background-color: var(--color-background-secondary);
-  }
-}
-
-/* Under the button that opens it, lined up with its right edge */
-.settings-friend__menu {
-  min-width: 10rem;
-  padding: var(--spacing-1);
-  margin: var(--spacing-1) 0;
-  position-area: bottom span-left;
-  color: var(--color-content-primary);
-  background-color: var(--color-background-primary);
-  border: 1px solid var(--color-border-primary);
-  border-radius: var(--rounded-sm);
-  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 30%);
-
-  &:popover-open {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .button {
-    --color: var(--color-content-primary);
-
-    border-radius: var(--rounded-sm);
-
-    .state {
-      justify-content: flex-start;
-      padding: var(--spacing-2) var(--spacing-3);
-    }
-
-    &:hover {
-      background-color: var(--color-background-secondary);
-    }
-  }
-
-  /* Deleting, always last, is the destructive one */
-  .button:last-child {
-    --color: var(--color-content-negative);
-  }
 }
 
 /* Linking is rare, so its form waits behind its summary */

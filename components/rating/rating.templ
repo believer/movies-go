@@ -7,6 +7,7 @@ import (
 	"believer/movies/components/input"
 	"believer/movies/components/link"
 	"believer/movies/components/list"
+	"believer/movies/components/menu"
 	"believer/movies/format"
 	"believer/movies/timezone"
 	"fmt"
@@ -37,27 +38,28 @@ templ GetRating(props Props) {
 			</time>
 		}
 		@auth.IsAuthenticated() {
-			@button.Button(button.Props{
-				Rank: button.Secondary,
-				Attrs: templ.Attributes{
-					"hx-swap":   "outerHTML",
-					"hx-target": "#rating-value",
-					"hx-get":    fmt.Sprintf("/movie/%d/rating/edit?rating=%d", props.MovieId, props.Rating),
-				},
-			}) {
-				Edit
-			}
-			@button.Button(button.Props{
-				Rank: button.Secondary,
-				Attrs: templ.Attributes{
-					"hx-swap":            "outerHTML",
-					"hx-target":          "#rating",
-					"hx-delete":          fmt.Sprintf("/movie/%d/rating", props.MovieId),
-					"hx-confirm":         "Delete rating?",
-					"hx-on::after:request": templ.JSUnsafeFuncCall("document.body.dispatchEvent(new Event('update-rating'))"),
-				},
-			}) {
-				Delete
+			@menu.Menu(menu.Props{ID: "rating-menu", Label: "Options for this rating"}) {
+				@menu.Item(menu.ItemProps{
+					Attrs: templ.Attributes{
+						"hx-swap":   "outerHTML",
+						"hx-target": "#rating-value",
+						"hx-get":    fmt.Sprintf("/movie/%d/rating/edit?rating=%d", props.MovieId, props.Rating),
+					},
+				}) {
+					Edit
+				}
+				@menu.Item(menu.ItemProps{
+					Attrs: templ.Attributes{
+						"hx-swap":              "outerHTML",
+						"hx-target":            "#rating",
+						"hx-delete":            fmt.Sprintf("/movie/%d/rating", props.MovieId),
+						"hx-confirm":           "Delete rating?",
+						"hx-on::after:request": templ.JSUnsafeFuncCall("document.body.dispatchEvent(new Event('update-rating'))"),
+					},
+					Destructive: true,
+				}) {
+					Delete
+				}
 			}
 		}
 	</div>

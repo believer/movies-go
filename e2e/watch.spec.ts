@@ -83,6 +83,9 @@ for (const { season, loggedAt, shown } of [
 
 		await page.goto(interstellar.path)
 		await expect(page.getByTitle(shown)).toBeVisible()
+		await page
+			.getByRole("button", { name: /^Options for the Watch on/ })
+			.click()
 		await page.getByRole("link", { name: "Edit" }).click()
 
 		await expect(page.getByLabel("Watched at")).toHaveValue(
@@ -119,6 +122,7 @@ test("a user adds and deletes a rewatch", async ({ page, user: _ }) => {
 	const first = page
 		.getByRole("listitem")
 		.filter({ hasText: "February 3, 2017" })
+	await first.getByRole("button", { name: /^Options for the Watch on/ }).click()
 	await first.getByRole("button", { name: "Delete" }).click()
 
 	await expect(watched).toHaveText("Watched (1)")

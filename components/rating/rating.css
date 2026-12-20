@@ -3,3 +3,8 @@
   flex-direction: row;
   column-gap: var(--spacing-4);
 }
+
+/* The Rating is on the left of the page, so its menu opens rightwards */
+.rating .menu {
+  position-area: bottom span-right;
+}

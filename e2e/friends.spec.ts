@@ -76,6 +76,7 @@ test("a Watch adds Friends by name", async ({ page, user }) => {
 	await logWatch(user, interstellar, "2018-06-01 20:00")
 
 	await page.goto(interstellar.path)
+	await page.getByRole("button", { name: /^Options for the Watch on/ }).click()
 	await page.getByRole("link", { name: "Edit" }).click()
 
 	// The field waits behind a chip, and a fresh user has no Friends to pick
@@ -188,6 +189,7 @@ test("a Watch links a linked Friend to their Profile, which only the user sees",
 	await logWatch(user, interstellar, "2018-06-01 20:00")
 
 	await page.goto(interstellar.path)
+	await page.getByRole("button", { name: /^Options for the Watch on/ }).click()
 	await page.getByRole("link", { name: "Edit" }).click()
 	await page
 		.getByRole("group", { name: "Friend", exact: true })
@@ -220,6 +222,7 @@ test("a Watch with a linked Friend waits in their Inbox, to add to their own dia
 
 	await logWatch(user, antMan, "2018-08-10 20:00")
 	await page.goto(antMan.path)
+	await page.getByRole("button", { name: /^Options for the Watch on/ }).click()
 	await page.getByRole("link", { name: "Edit" }).click()
 	await page
 		.getByRole("group", { name: "Friend", exact: true })

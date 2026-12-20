@@ -115,10 +115,14 @@ func TestWatched(t *testing.T) {
 		assert.Equal(t, "/movie/456/seen", add.AttrOr("hx-post", ""))
 		assert.Equal(t, "Add new watch", text(add))
 
+		// Editing and deleting a Watch wait in its menu
 		second := section.Find("ol > li").Last()
-		assert.Equal(t, "/movie/456/seen/2/edit", second.Find(`a:contains("Edit")`).AttrOr("href", ""))
+		menu := second.Find(".menu[popover]")
+		require.Equal(t, 1, menu.Length())
+		assert.Equal(t, "Options for the Watch on "+text(second.Find("time")), second.Find(".menu__toggle").AttrOr("aria-label", ""))
+		assert.Equal(t, "/movie/456/seen/2/edit", menu.Find(`a.menu__item:contains("Edit")`).AttrOr("href", ""))
 
-		del := second.Find("button[hx-delete]")
+		del := menu.Find("button.menu__item--destructive[hx-delete]")
 		assert.Equal(t, "/movie/456/seen/2", del.AttrOr("hx-delete", ""))
 		assert.Equal(t, "Delete this watch date?", del.AttrOr("hx-confirm", ""))
 	})
