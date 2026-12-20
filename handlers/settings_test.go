@@ -125,10 +125,30 @@ func TestSettings(t *testing.T) {
 			assert.Contains(t, body, "Asked kim")
 			assert.Contains(t, body, `hx-confirm="Unlink Sam from sam?"`)
 			assert.Contains(t, body, `<option value="7">Alex</option>`)
+
+			// With Friends, the form for a new one waits behind the
+			// section's Add
+			assert.Contains(t, body, `<div id="friends-add" hidden>`)
+			assert.Contains(t, body, `aria-controls="friends-add" aria-expanded="false"`)
 			assert.NotContains(t, body, `<option value="8">`)
 			assert.NotContains(t, body, `<option value="9">`)
 		})
 	}
+}
+
+// Without Friends, adding one is all there is to do, so the form shows and
+// there's nothing to open it with
+func TestSettingsWithoutFriends(t *testing.T) {
+	st := setupSettingsApp(t)
+	st.repo.On("GetWatchProviders", "user-123").Return("", nil)
+	st.admins.On("IsAdmin", "user-123").Return(false, nil)
+	st.friends.On("GetFriends", "user-123").Return([]types.Friend{}, nil)
+
+	_, body := st.request(t, http.MethodGet, "/settings", nil)
+
+	assert.Contains(t, body, "No friends yet")
+	assert.Contains(t, body, `<div id="friends-add">`)
+	assert.NotContains(t, body, `aria-controls="friends-add"`)
 }
 
 func TestSettingsWatchProviders(t *testing.T) {
@@ -162,6 +182,10 @@ func TestSettingsAddFriend(t *testing.T) {
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 		assert.Contains(t, body, `id="friends"`)
 		assert.Contains(t, body, `value="Robin"`)
+
+		// The form stays open, to add another
+		assert.Contains(t, body, `<div id="friends-add">`)
+		assert.Contains(t, body, `aria-expanded="true"`)
 	})
 
 	t.Run("rejects a taken name", func(t *testing.T) {
@@ -193,6 +217,10 @@ func TestSettingsRenameFriend(t *testing.T) {
 		resp, body := st.request(t, http.MethodPut, "/settings/friends/5", url.Values{"name": {"Robyn "}})
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 		assert.Contains(t, body, `value="Robyn"`)
+
+		// Any other change closes the form for a new Friend
+		assert.Contains(t, body, `<div id="friends-add" hidden>`)
+		assert.Contains(t, body, `aria-expanded="false"`)
 	})
 
 	t.Run("rejects a taken name", func(t *testing.T) {

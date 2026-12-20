@@ -95,6 +95,40 @@ func friendUnlinkConfirm(f types.Friend) string {
 	return fmt.Sprintf("Unlink %s from %s?", f.Name, f.Username)
 }
 
+// friendsAddScript shows or hides the form for a new Friend, and puts the
+// cursor in its field when it shows
+const friendsAddScript = `
+	on click
+		set form to #friends-add
+		toggle @hidden on form
+		set @aria-expanded to (not form.hidden) as String
+		if not form.hidden call (first <input/> in form).focus() end
+	end`
+
+// friendsAddToggle is the section's Add, which shows the form for a new
+// Friend. Without Friends the form always shows, so there's none.
+func friendsAddToggle(friends []types.Friend, open bool) templ.Component {
+	if len(friends) == 0 {
+		return nil
+	}
+
+	return friendsAdd(open)
+}
+
+templ friendsAdd(open bool) {
+	@button.Button(button.Props{
+		Rank: button.Secondary,
+		Type: button.TypeButton,
+		Attrs: templ.Attributes{
+			"aria-controls": "friends-add",
+			"aria-expanded": strconv.FormatBool(open),
+			"_":             friendsAddScript,
+		},
+	}) {
+		Add
+	}
+}
+
 // friendMenu holds a Friend's less frequent changes: taking back a link,
 // and deleting them
 templ friendMenu(f types.Friend) {
@@ -160,10 +194,13 @@ templ SettingsWatchProviders(providers multiselect.MultiSelectProps) {
 }
 
 // SettingsFriends is the user's Friends, to add, rename, delete and link to
-// their accounts. Each change answers with it, read again.
-templ SettingsFriends(friends []types.Friend) {
+// their accounts. Each change answers with it, read again. The form for a
+// new Friend waits behind the section's Add, unless there are none yet, or
+// one was just added: it stays open for the next.
+templ SettingsFriends(friends []types.Friend, adding bool) {
+	{{ open := adding || len(friends) == 0 }}
 	<div id="friends">
-		@section.Section(section.Props{Title: "Friends", NumberOfItems: len(friends)}) {
+		@section.Section(section.Props{Title: "Friends", NumberOfItems: len(friends), Action: friendsAddToggle(friends, open)}) {
 			if len(friends) == 0 {
 				@emptystate.EmptyState() {
 					No friends yet
@@ -204,19 +241,21 @@ templ SettingsFriends(friends []types.Friend) {
 				}
 			}
 			@form.Error("friends-rename-error")
-			@form.Form(form.Props{
-				Attrs:   friendsChange("post", "/settings/friends", ""),
-				Submit:  "Add friend",
-				ErrorID: "friends-add-error",
-				Row:     true,
-			}) {
-				@input.Text(input.TextProps{
-					Name:     "name",
-					Label:    "New friend",
-					Required: true,
-					ErrorID:  "friends-add-error",
-				})
-			}
+			<div id="friends-add" hidden?={ !open }>
+				@form.Form(form.Props{
+					Attrs:   friendsChange("post", "/settings/friends", ""),
+					Submit:  "Add friend",
+					ErrorID: "friends-add-error",
+					Row:     true,
+				}) {
+					@input.Text(input.TextProps{
+						Name:     "name",
+						Label:    "New friend",
+						Required: true,
+						ErrorID:  "friends-add-error",
+					})
+				}
+			</div>
 			{{ unlinked := unlinkedFriends(friends) }}
 			if len(unlinked) > 0 {
 				<details class="settings-friends__link">
@@ -288,7 +327,7 @@ templ Settings(props SettingsProps) {
 				@SettingsWatchProviders(props.Providers)
 			</div>
 		}
-		@SettingsFriends(props.Friends)
+		@SettingsFriends(props.Friends, false)
 		@SettingsImport(props.Import)
 		@section.Section(section.Props{Title: "Account"}) {
 			<div class="settings-account">

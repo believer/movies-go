@@ -14,9 +14,17 @@ test("a user adds, renames and deletes a Friend", async ({ page, user: _ }) => {
 	await page.goto("/settings")
 	await expect(page.getByText("No friends yet")).toBeVisible()
 
+	// Without Friends the form shows, with nothing to open it
+	const add = page.getByRole("button", { name: "Add", exact: true })
+	await expect(add).toHaveCount(0)
+
 	await page.getByLabel("New friend").fill("Robin")
 	await page.getByRole("button", { name: "Add friend" }).click()
 	await expect(page.getByLabel("Name of Robin")).toHaveValue("Robin")
+
+	// It stays open for the next Friend
+	await expect(page.getByLabel("New friend")).toBeVisible()
+	await expect(add).toHaveAttribute("aria-expanded", "true")
 
 	// The Watch form offers the Friend, and not the seed users' Friends
 	await page.goto("/movie/new")
@@ -38,6 +46,13 @@ test("a user adds, renames and deletes a Friend", async ({ page, user: _ }) => {
 	await rename.click()
 	await expect(page.getByLabel("Name of Robyn")).toHaveValue("Robyn")
 	await expect(rename).toBeHidden()
+
+	// With Friends, the form waits behind the section's Add
+	await expect(page.getByLabel("New friend")).toBeHidden()
+	await expect(add).toHaveAttribute("aria-expanded", "false")
+	await add.click()
+	await expect(add).toHaveAttribute("aria-expanded", "true")
+	await expect(page.getByLabel("New friend")).toBeFocused()
 
 	// Names are unique in any case
 	await page.getByLabel("New friend").fill("robyn")

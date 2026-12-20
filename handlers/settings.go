@@ -118,14 +118,15 @@ func friendError(c *fiber.Ctx, target string, name string, err error) error {
 }
 
 // renderFriends answers a change with the user's Friends, read again.
-func (h *SettingsHandler) renderFriends(c *fiber.Ctx, userID string) error {
+// Adding keeps the form for a new Friend open, for the next one.
+func (h *SettingsHandler) renderFriends(c *fiber.Ctx, userID string, adding bool) error {
 	friends, err := h.friends.GetFriends(userID)
 
 	if err != nil {
 		return err
 	}
 
-	return Render(c, views.SettingsFriends(friends))
+	return Render(c, views.SettingsFriends(friends, adding))
 }
 
 func (h *SettingsHandler) AddFriend(c *fiber.Ctx) error {
@@ -142,7 +143,7 @@ func (h *SettingsHandler) AddFriend(c *fiber.Ctx) error {
 		return friendError(c, target, name, err)
 	}
 
-	return h.renderFriends(c, userID)
+	return h.renderFriends(c, userID, true)
 }
 
 func (h *SettingsHandler) RenameFriend(c *fiber.Ctx) error {
@@ -166,7 +167,7 @@ func (h *SettingsHandler) RenameFriend(c *fiber.Ctx) error {
 		return friendError(c, target, name, err)
 	}
 
-	return h.renderFriends(c, userID)
+	return h.renderFriends(c, userID, false)
 }
 
 // LinkFriend asks an account to link with one of the user's Friends. The
@@ -191,7 +192,7 @@ func (h *SettingsHandler) LinkFriend(c *fiber.Ctx) error {
 		return friendError(c, target, username, err)
 	}
 
-	return h.renderFriends(c, userID)
+	return h.renderFriends(c, userID, false)
 }
 
 // UnlinkFriend takes back a request, or unlinks a Friend on both sides.
@@ -208,7 +209,7 @@ func (h *SettingsHandler) UnlinkFriend(c *fiber.Ctx) error {
 		return friendError(c, "#friends-rename-error", "", err)
 	}
 
-	return h.renderFriends(c, userID)
+	return h.renderFriends(c, userID, false)
 }
 
 func (h *SettingsHandler) DeleteFriend(c *fiber.Ctx) error {
@@ -224,7 +225,7 @@ func (h *SettingsHandler) DeleteFriend(c *fiber.Ctx) error {
 		return friendError(c, "#friends-rename-error", "", err)
 	}
 
-	return h.renderFriends(c, userID)
+	return h.renderFriends(c, userID, false)
 }
 
 // watchProviders are the providers to pick from, as TMDB and JustWatch name
