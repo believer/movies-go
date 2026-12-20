@@ -72,6 +72,32 @@ test("a short form's button shows its hover in dark mode", async ({
 			})
 		)
 		.toBe(true)
+
+	/* Stretched as tall as the field, the button's state layer fills it */
+	const layer = await button.evaluate((el) => {
+		const outer = el.getBoundingClientRect()
+		const inner = el.firstElementChild!.getBoundingClientRect()
+		return { outer: outer.height, inner: inner.height }
+	})
+	expect(layer.inner).toBe(layer.outer)
+})
+
+/* A secondary button is text alone: its hover brightens the text, without
+ * a tint boxed tight around it */
+test("a secondary button's hover tints nothing", async ({ page, user: _ }) => {
+	await page.emulateMedia({ colorScheme: "dark" })
+	await page.goto("/settings")
+
+	const button = page.getByRole("button", { name: "Log out" })
+	await button.hover()
+
+	// --color-content-primary, once the hover's transitions finish
+	await expect(button).toHaveCSS("color", "oklch(0.87 0 0)")
+	expect(
+		await button.evaluate(
+			(el) => getComputedStyle(el.firstElementChild!).backgroundColor
+		)
+	).toBe("rgba(0, 0, 0, 0)")
 })
 
 /* Each pick sends every picked provider, so a quick second pick replaces the

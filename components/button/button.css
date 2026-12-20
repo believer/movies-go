@@ -31,13 +31,17 @@
       }
     }
 
+    /* Fills the button, so its tint covers a button stretched taller than
+     * its content, corners included */
     .state {
       display: flex;
       column-gap: var(--spacing-2);
       align-items: center;
       justify-content: center;
+      height: 100%;
       padding-block: var(--spacing-2);
       padding-inline: var(--spacing-6);
+      border-radius: inherit;
       transition: background-color 150ms ease-in-out;
     }
 
@@ -61,6 +65,12 @@
 
     &:hover {
       color: var(--color-content-primary);
+    }
+
+    /* Its text alone shows the state, as a tint would box it in */
+    &:hover .state,
+    &:active .state {
+      background-color: transparent;
     }
   }
 }
