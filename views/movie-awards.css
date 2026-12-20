@@ -17,3 +17,10 @@
     font-weight: var(--font-bold);
   }
 }
+
+/* Spaced as a section, not as the awards section around it. A nominee's
+ * result and year are set apart from each other. */
+.movie-awards__category {
+  --gap: var(--spacing-4);
+  --trailing-gap: var(--spacing-4);
+}

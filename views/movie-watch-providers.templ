@@ -77,7 +77,7 @@ templ WatchProviders(props WatchProvidersProps) {
 
 templ providers(p []tmdb.Provider, title string) {
 	if len(p) > 0 {
-		<section class="section" style="--gap: var(--spacing-4); --trailing-gap: var(--spacing-4);">
+		<section class="section">
 			<h3>{ title }</h3>
 			@list.Ol() {
 				for _, p := range p {

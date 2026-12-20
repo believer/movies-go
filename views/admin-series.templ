@@ -158,7 +158,7 @@ templ AdminSeriesManage(s types.AdminSeries) {
 			} else {
 				@list.Ol() {
 					for _, movie := range s.Movies {
-						@list.Li(list.LiProps{Class: "admin-series__movie"}) {
+						@list.Li(list.LiProps{Class: "wraps"}) {
 							@link.Link(link.Props{Href: movie.LinkTo()}) {
 								{ movie.Title }
 							}

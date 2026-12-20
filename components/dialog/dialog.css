@@ -1,6 +1,6 @@
 .dialog {
   width: 32rem;
-  max-width: calc(100vw - 2 * var(--spacing-5));
+  max-width: calc(100vw - 2 * var(--page-gutter));
   padding: var(--spacing-6);
   margin: auto;
   color: var(--color-content-primary);

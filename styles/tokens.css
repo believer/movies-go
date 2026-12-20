@@ -33,6 +33,10 @@
    * links by it, so the underline meets the separator. */
   --underline-offset: var(--spacing-1);
 
+  /* Page. Its content's width, and the room beside it on a phone. */
+  --page-width: 36rem;
+  --page-gutter: var(--spacing-5);
+
   /* Radius */
   --rounded-sm: 4px;
   --rounded-md: 8px;

@@ -239,6 +239,18 @@ test("a Watch with a linked Friend waits in their Inbox, to add to their own dia
 	await expect(suggestion).toContainText(
 		`${user.username} watched it with you on`
 	)
+
+	// On a phone, its actions go under the movie, so who watched it and
+	// when keeps the row's width
+	await otherPage.setViewportSize({ width: 375, height: 800 })
+	const movie = await suggestion
+		.getByRole("link", { name: "Ant-Man" })
+		.boundingBox()
+	const dismiss = await suggestion
+		.getByRole("button", { name: "Dismiss" })
+		.boundingBox()
+	expect(dismiss!.y).toBeGreaterThan(movie!.y + movie!.height)
+
 	await suggestion.getByRole("link", { name: "Add to my diary" }).click()
 
 	// The form has the movie, date and Friend filled in
