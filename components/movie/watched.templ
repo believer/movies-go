@@ -6,6 +6,7 @@ import (
 	"believer/movies/components/icon"
 	"believer/movies/components/link"
 	"believer/movies/components/list"
+	"believer/movies/components/menu"
 	"believer/movies/components/section"
 	"believer/movies/components/separator"
 	"believer/movies/format"
@@ -130,22 +131,24 @@ templ Watched(props WatchedProps) {
 						@auth.IsAuthenticated() {
 							@separator.Separator()
 							<div class="trailing">
-								<a
-									class="button secondary"
-									href={ templ.SafeURL(fmt.Sprintf("/movie/%d/seen/%d/edit", props.ID, w.ID)) }
-								>
-									Edit
-								</a>
-								@button.Button(button.Props{
-									Rank: button.Secondary,
-									Attrs: templ.Attributes{
-										"hx-confirm": "Delete this watch date?",
-										"hx-delete":  fmt.Sprintf("/movie/%d/seen/%d", props.ID, w.ID),
-										"hx-swap":    "outerHTML",
-										"hx-target":  "closest section",
-									},
+								@menu.Menu(menu.Props{
+									ID:    fmt.Sprintf("watch-menu-%d", w.ID),
+									Label: "Options for the Watch on " + format.Date(date),
 								}) {
-									Delete
+									@menu.Item(menu.ItemProps{Href: fmt.Sprintf("/movie/%d/seen/%d/edit", props.ID, w.ID)}) {
+										Edit
+									}
+									@menu.Item(menu.ItemProps{
+										Attrs: templ.Attributes{
+											"hx-confirm": "Delete this watch date?",
+											"hx-delete":  fmt.Sprintf("/movie/%d/seen/%d", props.ID, w.ID),
+											"hx-swap":    "outerHTML",
+											"hx-target":  "closest section",
+										},
+										Destructive: true,
+									}) {
+										Delete
+									}
 								}
 							</div>
 						}

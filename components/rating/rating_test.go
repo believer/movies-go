@@ -37,11 +37,16 @@ func TestRating(t *testing.T) {
 	t.Run("a logged-in user edits or deletes it", func(t *testing.T) {
 		doc := componenttest.Render(t, Rating(rated), componenttest.LoggedIn())
 
-		edit := doc.Find("button[hx-get]")
+		// Both wait in a menu beside the Rating
+		assert.Equal(t, "Options for this rating", doc.Find("#rating-value .menu__toggle").AttrOr("aria-label", ""))
+		menu := doc.Find("#rating-value .menu[popover]")
+		require.Equal(t, 1, menu.Length())
+
+		edit := menu.Find("button.menu__item[hx-get]")
 		assert.Equal(t, "/movie/456/rating/edit?rating=8", edit.AttrOr("hx-get", ""))
 		assert.Equal(t, "#rating-value", edit.AttrOr("hx-target", ""))
 
-		del := doc.Find("button[hx-delete]")
+		del := menu.Find("button.menu__item--destructive[hx-delete]")
 		assert.Equal(t, "/movie/456/rating", del.AttrOr("hx-delete", ""))
 		assert.Equal(t, "#rating", del.AttrOr("hx-target", ""))
 		assert.Equal(t, "Delete rating?", del.AttrOr("hx-confirm", ""))

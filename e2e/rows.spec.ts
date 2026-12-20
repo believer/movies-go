@@ -117,13 +117,34 @@ for (const { title, row } of [
 	})
 }
 
-test("a Watch: a date and its buttons", async ({ page, user }) => {
+/* The menu's icon fills a line of its own, centered on the date's: a line's
+ * middle is its text's, as its leading is split evenly above and below */
+test("a Watch: a date and its menu, on the date's line", async ({
+	page,
+	user,
+}) => {
 	await logWatch(user, inception, "2024-03-01")
 	await page.goto(inception.path)
 
-	await expectRestsOnSeparator(section(page, "Watched").getByRole("listitem"), [
-		{ text: "March 1, 2024", link: false },
-		{ text: "Edit", link: false },
-		{ text: "Delete", link: false },
-	])
+	const row = section(page, "Watched").getByRole("listitem")
+
+	await expectRestsOnSeparator(row, [{ text: "March 1, 2024", link: false }])
+
+	const middle = (box: { y: number; height: number } | null) =>
+		box ? box.y + box.height / 2 : Number.NaN
+	const date = await row
+		.getByText("March 1, 2024", { exact: true })
+		.evaluate((element) => {
+			const range = document.createRange()
+			range.selectNodeContents(element)
+			const { y, height } = range.getBoundingClientRect()
+
+			return { y, height }
+		})
+	// Its padding is even all round, so its middle is the icon's
+	const menu = await row
+		.getByRole("button", { name: "Options for the Watch on March 1, 2024" })
+		.boundingBox()
+
+	expect(middle(menu)).toBeCloseTo(middle(date), 0)
 })
