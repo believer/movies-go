@@ -23,15 +23,13 @@ templ SettingsImport(job *importer.Job) {
 			ErrorID: "import-error",
 			Row:     true,
 		}) {
-			<div class="input">
-				@input.Label("import-source", "Import from")
-				<div class="select">
-					<select id="import-source" name="source" required>
-						<option value="letterboxd">Letterboxd</option>
-						<option value="imdb">IMDb</option>
-					</select>
-				</div>
-			</div>
+			@input.Select(input.SelectProps{
+				ID:       "import-source",
+				Name:     "source",
+				Label:    "Import from",
+				Required: true,
+				Options:  []input.Option{{Value: "letterboxd", Label: "Letterboxd"}, {Value: "imdb", Label: "IMDb"}},
+			})
 			<div class="input">
 				@input.Label("import-file", "CSV file")
 				<input id="import-file" type="file" name="file" accept=".zip,.csv" required/>

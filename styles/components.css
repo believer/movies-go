@@ -24,6 +24,13 @@
     }
   }
 
+  /* For a small select, such as a section's filter */
+  .select--compact::after {
+    right: var(--spacing-3);
+    width: 0.35em;
+    height: 0.35em;
+  }
+
   .now-playing {
     h2,
     h3 {
@@ -48,9 +55,7 @@
       transition: background-color var(--duration-fast) var(--ease);
 
       &:hover {
-        background-color: lch(
-          from var(--color-background-tertiary) calc(l - 5) c h
-        );
+        background-color: var(--color-background-tertiary);
       }
 
       a::after {

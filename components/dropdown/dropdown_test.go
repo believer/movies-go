@@ -45,3 +45,10 @@ func TestDropdown(t *testing.T) {
 		assert.Equal(t, "2024", selected.AttrOr("value", ""))
 	})
 }
+
+func TestDropdownChevron(t *testing.T) {
+	doc := componenttest.Render(t, Dropdown(Props{Name: "year", Route: "/stats/ratings", Options: []string{"All"}}))
+
+	// Wrapped, for its chevron, which a select can't hold
+	assert.Equal(t, 1, doc.Find(".select.select--compact > select.dropdown").Length())
+}

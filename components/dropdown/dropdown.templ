@@ -17,6 +17,7 @@ templ Dropdown(props Props) {
 		{{ id = props.Name + "-" + strings.ReplaceAll(strings.TrimPrefix(props.Route, "/"), "/", "-") }}
 		<label class="visually-hidden" for={ id }>{ props.Label }</label>
 	}
+	<div class="select select--compact">
 	<select
 		class="dropdown"
 		id={ id }
@@ -41,4 +42,5 @@ templ Dropdown(props Props) {
 			</option>
 		}
 	</select>
+	</div>
 }

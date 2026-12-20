@@ -256,3 +256,41 @@ func TestInlineNumber(t *testing.T) {
 		}
 	})
 }
+
+func TestSelect(t *testing.T) {
+	doc := componenttest.Render(t, Select(SelectProps{
+		Name:     "source",
+		Label:    "Import from",
+		Required: true,
+		Options:  []Option{{Value: "letterboxd", Label: "Letterboxd"}, {Value: "imdb", Label: "IMDb"}},
+		Value:    "imdb",
+	}))
+
+	assert.Equal(t, "source", doc.Find(".input > label").AttrOr("for", ""))
+
+	// Wrapped, for its chevron
+	sel := doc.Find(".input > .select > select")
+	require.Equal(t, 1, sel.Length())
+	assert.Equal(t, "source", sel.AttrOr("id", ""))
+	assert.Equal(t, "source", sel.AttrOr("name", ""))
+	assert.True(t, sel.Is("[required]"))
+
+	var values, labels []string
+
+	sel.Find("option").Each(func(_ int, o *goquery.Selection) {
+		values = append(values, o.AttrOr("value", ""))
+		labels = append(labels, o.Text())
+	})
+
+	assert.Equal(t, []string{"letterboxd", "imdb"}, values)
+	assert.Equal(t, []string{"Letterboxd", "IMDb"}, labels)
+	assert.Equal(t, "imdb", sel.Find("option[selected]").AttrOr("value", ""))
+
+	t.Run("an id of its own", func(t *testing.T) {
+		doc := componenttest.Render(t, Select(SelectProps{ID: "import-source", Name: "source", Label: "Import from"}))
+
+		assert.Equal(t, "import-source", doc.Find("label").AttrOr("for", ""))
+		assert.Equal(t, "import-source", doc.Find("select").AttrOr("id", ""))
+		assert.Equal(t, "source", doc.Find("select").AttrOr("name", ""))
+	})
+}
