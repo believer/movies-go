@@ -23,7 +23,7 @@ templ Dropdown(props Props) {
 		id={ id }
 		name={ props.Name }
 		hx-get={ props.Route }
-		hx-swap="outerHTML"
+		hx-swap="outerMorph"
 		hx-target="closest section"
 		{ props.Attrs... }
 	>
