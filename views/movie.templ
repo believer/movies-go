@@ -177,10 +177,5 @@ templ Movie(props MovieProps) {
 
 templ MovieExists(movie types.Movie) {
 	<strong>{ movie.Title }</strong> exists in your library. Would you like to 
-	<button type="button" class="link" hx-post={ fmt.Sprintf("/movie/%d/seen", movie.ID) }
-		style="--font-size: var(--text-xs)"
-	>
-		add a new watch
-	</button>
-	?
+	<button type="button" class="link" hx-post={ fmt.Sprintf("/movie/%d/seen", movie.ID) }>add a new watch</button>?
 }

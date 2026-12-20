@@ -100,8 +100,9 @@ templ NowPlayingManageItem(m types.Movie) {
 
 templ deleteNowPlaying(m types.Movie) {
 	@button.Button(button.Props{
-		Rank: button.Secondary,
-		Type: button.TypeButton,
+		Rank:        button.Secondary,
+		Type:        button.TypeButton,
+		Destructive: true,
 		Attrs: templ.Attributes{
 			"hx-target":            "closest li",
 			"hx-swap":              "outerHTML",

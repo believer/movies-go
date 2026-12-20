@@ -74,3 +74,34 @@
     }
   }
 }
+
+/* Filled in a soft background, quieter than a primary button */
+@scope (.button.quiet) {
+  :scope {
+    --background: var(--color-background-secondary);
+    --color: var(--color-content-primary);
+
+    .state {
+      padding-inline: var(--spacing-4);
+    }
+  }
+}
+
+@scope (.button.destructive) {
+  :scope {
+    --color: var(--color-content-negative);
+
+    /* Stays red on hover, where a secondary button's text turns primary */
+    &:hover {
+      color: var(--color);
+    }
+  }
+}
+
+/* Filled in red, with the page's background for its text */
+@scope (.button.destructive:not(.secondary, .quiet)) {
+  :scope {
+    --background: var(--color-content-negative);
+    --color: var(--color-background-primary);
+  }
+}

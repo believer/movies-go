@@ -159,20 +159,12 @@
     display: contents;
   }
 
-  /* Quieter than a page's main button: a short form in a section is one
-   * of several on its page. Wide enough for most labels, so the buttons of
-   * forms after one another line up. */
+  /* Wide enough for most labels, so the buttons of forms after one
+   * another line up */
   footer > .button {
-    --background: var(--color-background-secondary);
-    --color: var(--color-content-primary);
-
     grid-row: 2;
     grid-column: -2;
     min-width: 8rem;
-
-    .state {
-      padding-inline: var(--spacing-4);
-    }
   }
 
   footer > .form__error {

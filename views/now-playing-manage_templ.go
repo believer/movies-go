@@ -398,8 +398,9 @@ func deleteNowPlaying(m types.Movie) templ.Component {
 			return nil
 		})
 		templ_7745c5c3_Err = button.Button(button.Props{
-			Rank: button.Secondary,
-			Type: button.TypeButton,
+			Rank:        button.Secondary,
+			Type:        button.TypeButton,
+			Destructive: true,
 			Attrs: templ.Attributes{
 				"hx-target":            "closest li",
 				"hx-swap":              "outerHTML",

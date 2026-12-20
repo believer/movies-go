@@ -133,7 +133,8 @@ func TestForm(t *testing.T) {
 		assert.True(t, f.HasClass("form--section"))
 		assert.True(t, f.HasClass("form--row"))
 		assert.Equal(t, 1, f.Find(`footer > #friend-error + button[type="submit"]`).Length())
-		assert.False(t, f.Find(`button[type="submit"]`).HasClass("secondary"))
+		// Quieter than a page's main button: one of several on its page
+		assert.True(t, f.Find(`button[type="submit"]`).HasClass("quiet"))
 	})
 
 	t.Run("a form isn't a row unless asked", func(t *testing.T) {
