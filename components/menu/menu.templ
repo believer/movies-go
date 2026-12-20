@@ -1,0 +1,52 @@
+package menu
+
+import "believer/movies/components/icon"
+
+type Props struct {
+	// ID names the menu, unique on its page, such as "friend-menu-5". Given
+	// rather than counted, a page renders the same every time, and a morph
+	// keeps it.
+	ID string
+	// Label names the button that opens it, such as "Options for Robin"
+	Label string
+}
+
+// Menu is a ⋯ button that opens a row's less frequent actions, its
+// children, under it. Picking one closes it.
+templ Menu(p Props) {
+	<button type="button" class="menu__toggle" popovertarget={ p.ID } aria-label={ p.Label }>
+		@icon.Icon(icon.Props{Name: icon.Ellipsis})
+	</button>
+	<div id={ p.ID } popover class="menu" _="on click from .menu__item call me.hidePopover()">
+		{ children... }
+	</div>
+}
+
+type ItemProps struct {
+	// Href makes it a link to a page. Without it, it's a button sending
+	// the request in Attrs.
+	Href  string
+	Attrs templ.Attributes
+	// Destructive marks an action that deletes or undoes something
+	Destructive bool
+}
+
+templ Item(p ItemProps) {
+	if p.Href != "" {
+		<a
+			class={ "menu__item", templ.KV("menu__item--destructive", p.Destructive) }
+			href={ templ.SafeURL(p.Href) }
+			{ p.Attrs... }
+		>
+			{ children... }
+		</a>
+	} else {
+		<button
+			type="button"
+			class={ "menu__item", templ.KV("menu__item--destructive", p.Destructive) }
+			{ p.Attrs... }
+		>
+			{ children... }
+		</button>
+	}
+}

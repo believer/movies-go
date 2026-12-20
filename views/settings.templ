@@ -6,7 +6,7 @@ import "believer/movies/components/input"
 import "believer/movies/components/link"
 import "believer/movies/components/multi-select"
 import "believer/movies/components/form"
-import "believer/movies/components/icon"
+import "believer/movies/components/menu"
 import "believer/movies/components/button"
 import "believer/movies/components/empty-state"
 import "believer/movies/components/list"
@@ -57,19 +57,6 @@ func friendRename(f types.Friend) templ.Attributes {
 		end`
 
 	return attrs
-}
-
-// friendMenuAction is a change in a Friend's menu, which closes the menu.
-func friendMenuAction(f types.Friend, method string, url string, confirm string) templ.Attributes {
-	attrs := friendsChange(method, url, confirm)
-	attrs["popovertarget"] = friendMenuID(f)
-	attrs["popovertargetaction"] = "hide"
-
-	return attrs
-}
-
-func friendMenuID(f types.Friend) string {
-	return fmt.Sprintf("friend-menu-%d", f.ID)
 }
 
 // friendDeleteConfirm asks before deleting a Friend, saying how many Watches
@@ -132,20 +119,10 @@ templ friendsAdd(open bool) {
 // friendMenu holds a Friend's less frequent changes: taking back a link,
 // and deleting them
 templ friendMenu(f types.Friend) {
-	<button
-		type="button"
-		class="settings-friend__more"
-		popovertarget={ friendMenuID(f) }
-		aria-label={ fmt.Sprintf("Options for %s", f.Name) }
-	>
-		@icon.Icon(icon.Props{Name: icon.Ellipsis})
-	</button>
-	<div id={ friendMenuID(f) } popover class="settings-friend__menu">
+	@menu.Menu(menu.Props{ID: fmt.Sprintf("friend-menu-%d", f.ID), Label: fmt.Sprintf("Options for %s", f.Name)}) {
 		if f.Username != "" {
-			@button.Button(button.Props{
-				Rank:  button.Secondary,
-				Type:  button.TypeButton,
-				Attrs: friendMenuAction(f, "delete", fmt.Sprintf("/settings/friends/%d/link", f.ID), friendUnlinkConfirm(f)),
+			@menu.Item(menu.ItemProps{
+				Attrs: friendsChange("delete", fmt.Sprintf("/settings/friends/%d/link", f.ID), friendUnlinkConfirm(f)),
 			}) {
 				if f.Linked {
 					Unlink
@@ -154,14 +131,13 @@ templ friendMenu(f types.Friend) {
 				}
 			}
 		}
-		@button.Button(button.Props{
-			Rank:  button.Secondary,
-			Type:  button.TypeButton,
-			Attrs: friendMenuAction(f, "delete", fmt.Sprintf("/settings/friends/%d", f.ID), friendDeleteConfirm(f)),
+		@menu.Item(menu.ItemProps{
+			Attrs:       friendsChange("delete", fmt.Sprintf("/settings/friends/%d", f.ID), friendDeleteConfirm(f)),
+			Destructive: true,
 		}) {
 			Delete
 		}
-	</div>
+	}
 }
 
 // unlinkedFriends are the Friends neither linked nor asked to be.

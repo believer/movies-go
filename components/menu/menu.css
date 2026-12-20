@@ -1,0 +1,65 @@
+/* A line of text, as tall as the text beside it, so it shares its baseline
+ * in a row of text: the icon fills the line, which keeps its strut. Its
+ * padding sits out in the margin, so it doesn't make the row taller and the
+ * icon lines up with the row's end. */
+.menu__toggle {
+  display: block;
+  padding: var(--spacing-1);
+  margin: calc(-1 * var(--spacing-1));
+  color: var(--color-content-tertiary);
+  cursor: pointer;
+  border-radius: var(--rounded-sm);
+  transition:
+    color 150ms ease-in-out,
+    background-color 150ms ease-in-out;
+
+  svg {
+    display: inline;
+    width: 1lh;
+    height: 1lh;
+    vertical-align: top;
+  }
+
+  &:hover,
+  &:has(+ :popover-open) {
+    color: var(--color-content-primary);
+    background-color: var(--color-background-secondary);
+  }
+}
+
+/* Under the button that opens it, lined up with its right edge */
+.menu {
+  min-width: 10rem;
+  padding: var(--spacing-1);
+  margin: var(--spacing-1) 0;
+  position-area: bottom span-left;
+  font-size: var(--text-sm);
+  color: var(--color-content-primary);
+  background-color: var(--color-background-primary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--rounded-sm);
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 30%);
+
+  &:popover-open {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.menu__item {
+  padding: var(--spacing-2) var(--spacing-3);
+  color: var(--color-content-primary);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: var(--rounded-sm);
+  transition: background-color 150ms ease-in-out;
+
+  &:hover {
+    background-color: var(--color-background-secondary);
+  }
+}
+
+.menu__item--destructive {
+  color: var(--color-content-negative);
+}
