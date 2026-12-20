@@ -8,11 +8,11 @@
   color: var(--color-content-primary);
   text-align: left;
   background-color: var(--color-background-secondary);
-  border-radius: var(--spacing-1);
+  border-radius: var(--rounded-sm);
   opacity: 0;
   transition:
-    opacity 500ms,
-    translate 400ms;
+    opacity var(--duration-medium) var(--ease),
+    translate var(--duration-medium) var(--ease);
 
   &:popover-open {
     opacity: 1;
@@ -28,5 +28,5 @@
 .popover-button {
   cursor: pointer;
   /* Used for round focus styling */
-  border-radius: var(--spacing-max);
+  border-radius: var(--rounded-full);
 }

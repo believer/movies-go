@@ -41,7 +41,7 @@
   color: var(--color-content-primary);
   background: transparent;
   border-color: transparent;
-  transition: border-color 150ms ease-in-out;
+  transition: border-color var(--duration-fast) var(--ease);
 
   &:hover,
   &:focus {
@@ -73,7 +73,7 @@
     color: var(--color-content-secondary);
     cursor: pointer;
     list-style: none;
-    transition: color 150ms ease-in-out;
+    transition: color var(--duration-fast) var(--ease);
 
     &::-webkit-details-marker {
       display: none;
@@ -86,7 +86,7 @@
       border-right: 1px solid currentcolor;
       border-bottom: 1px solid currentcolor;
       rotate: -45deg;
-      transition: rotate 150ms ease-in-out;
+      transition: rotate var(--duration-fast) var(--ease);
     }
 
     &:hover {

@@ -28,14 +28,14 @@
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 30px;
+  min-height: var(--control-height-xs);
   padding-inline: calc(var(--padding) + var(--check) / 2);
   font-size: var(--text-sm);
   color: var(--color-content-secondary);
   cursor: pointer;
   user-select: none;
   border: 1px solid var(--color-border-primary);
-  border-radius: var(--spacing-max);
+  border-radius: var(--rounded-full);
 
   /* Not by color alone. Empty alt text, so the checkbox's name stays the
    * option's. */
@@ -46,14 +46,12 @@
     opacity: 0;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    transition-duration: 150ms;
-    transition-property: padding, color, background-color, border-color, scale;
+  transition-duration: var(--duration-fast);
+  transition-property: padding, color, background-color, border-color, scale;
 
-    &::before {
-      transition-duration: 150ms;
-      transition-property: width, opacity;
-    }
+  &::before {
+    transition-duration: var(--duration-fast);
+    transition-property: width, opacity;
   }
 
   /* The chip shows the state. The checkbox, unseen, covers it to take the

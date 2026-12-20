@@ -1,6 +1,6 @@
 .separator {
   flex: 1;
-  border-color: var(--color-content-quarternary);
+  border-color: var(--color-content-quaternary);
   border-style: var(--decoration);
 
   &.separator--highlight {

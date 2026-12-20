@@ -28,13 +28,165 @@
   --spacing-6: 24px;
   --spacing-7: 28px;
   --spacing-8: 32px;
-  --spacing-max: calc(infinity * 1px);
 
   /* How far below the baseline a link's underline is drawn. List rows raise
    * links by it, so the underline meets the separator. */
   --underline-offset: var(--spacing-1);
 
+  /* Radius */
   --rounded-sm: 4px;
+  --rounded-md: 8px;
+  --rounded-full: calc(infinity * 1px);
+
+  /* Controls. A field, select or button that stands alone, one inside a
+   * list row, and a chip. */
+  --control-height: 44px;
+  --control-height-sm: 36px;
+  --control-height-xs: 30px;
+
+  /* Motion. Fast for hover and press, medium for opening and closing, slow
+   * for a chart growing in. Reduced motion turns them all off, below. */
+  --duration-fast: 150ms;
+  --duration-medium: 300ms;
+  --duration-slow: 1s;
+  --ease: ease-in-out;
+
+  /* A spring that overshoots and settles, as a round button's backdrop
+   * grows on hover. Its curve is drawn for its duration. */
+  --duration-spring: 1023ms;
+  --ease-spring: linear(
+    0,
+    -0.0111,
+    0.00912,
+    0.0409,
+    0.0857,
+    0.14,
+    0.202,
+    0.271,
+    0.34,
+    0.412,
+    0.486,
+    0.561,
+    0.636,
+    0.709,
+    0.78,
+    0.849,
+    0.913,
+    0.972,
+    1.03,
+    1.08,
+    1.12,
+    1.16,
+    1.19,
+    1.22,
+    1.24,
+    1.25,
+    1.26,
+    1.27,
+    1.27,
+    1.27,
+    1.26,
+    1.25,
+    1.24,
+    1.22,
+    1.2,
+    1.19,
+    1.17,
+    1.14,
+    1.12,
+    1.1,
+    1.08,
+    1.06,
+    1.04,
+    1.02,
+    1.01,
+    0.993,
+    0.979,
+    0.966,
+    0.956,
+    0.947,
+    0.939,
+    0.933,
+    0.929,
+    0.926,
+    0.924,
+    0.924,
+    0.925,
+    0.927,
+    0.93,
+    0.934,
+    0.938,
+    0.943,
+    0.948,
+    0.954,
+    0.959,
+    0.965,
+    0.971,
+    0.977,
+    0.982,
+    0.988,
+    0.993,
+    0.998,
+    1,
+    1.01,
+    1.01,
+    1.01,
+    1.01,
+    1.02,
+    1.02,
+    1.02,
+    1.02,
+    1.02,
+    1.02,
+    1.02,
+    1.02,
+    1.02,
+    1.02,
+    1.02,
+    1.02,
+    1.01,
+    1.01,
+    1.01,
+    1.01,
+    1.01,
+    1.01,
+    1,
+    1,
+    1,
+    1,
+    0.999,
+    0.998,
+    0.997,
+    0.997,
+    0.996,
+    0.995,
+    0.995,
+    0.994,
+    0.994,
+    0.994,
+    0.994,
+    0.994,
+    0.994,
+    0.995,
+    0.995,
+    0.995,
+    0.996,
+    0.996,
+    0.996,
+    0.997,
+    0.997,
+    0.998,
+    0.998,
+    0.999,
+    0.999,
+    1
+  );
+
+  /* Elevation. A menu or popover floats just above the page, a dialog
+   * well above it, over a dimmed backdrop. */
+  --shadow-overlay: 0 8px 24px -8px rgb(0 0 0 / 30%);
+  --shadow-dialog: 0 20px 25px -5px rgb(0 0 0 / 30%);
+  --color-backdrop: rgb(0 0 0 / 50%);
 
   /* Font */
   --text-xs: 0.75rem;
@@ -78,7 +230,7 @@
     var(--color-neutral-400),
     var(--color-neutral-600)
   );
-  --color-content-quarternary: light-dark(
+  --color-content-quaternary: light-dark(
     var(--color-neutral-300),
     var(--color-neutral-700)
   );
@@ -90,4 +242,13 @@
     var(--color-red-500),
     var(--color-red-500)
   );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0s;
+    --duration-medium: 0s;
+    --duration-slow: 0s;
+    --duration-spring: 0s;
+  }
 }

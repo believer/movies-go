@@ -65,7 +65,7 @@ func Feed(props FeedProps) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"feed-search\"><search><div class=\"input\"><input aria-label=\"Find a movie or person\" type=\"search\" name=\"search\" placeholder=\"Find a movie or person\" hx-get=\"/\" hx-select=\"#feed\" hx-trigger=\"keyup changed delay:500ms, search\" hx-swap=\"outerHTML\" hx-target=\"#feed\" minlength=\"3\" hx-validate=\"true\" style=\"--border-radius: var(--spacing-max);\" value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"feed-search\"><search><div class=\"input\"><input aria-label=\"Find a movie or person\" type=\"search\" name=\"search\" placeholder=\"Find a movie or person\" hx-get=\"/\" hx-select=\"#feed\" hx-trigger=\"keyup changed delay:500ms, search\" hx-swap=\"outerHTML\" hx-target=\"#feed\" minlength=\"3\" hx-validate=\"true\" style=\"--border-radius: var(--rounded-full);\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
