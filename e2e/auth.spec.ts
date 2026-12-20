@@ -7,16 +7,16 @@ test("a user logs in with the login form", async ({ page }) => {
 	await page.goto("/login")
 	await page.getByLabel("Username").fill(user.username)
 	await page.getByLabel("Password").fill("wrong password")
-	await page.getByRole("button", { name: "Login" }).click()
+	await page.getByRole("button", { name: "Log in" }).click()
 
 	await expect(page.getByText("Invalid username or password")).toBeVisible()
 
 	await page.getByLabel("Password").fill(user.password)
-	await page.getByRole("button", { name: "Login" }).click()
+	await page.getByRole("button", { name: "Log in" }).click()
 
 	await expect(page).toHaveURL(/\/$/)
 	await expect(page.getByRole("link", { name: "Settings" })).toBeVisible()
-	await expect(page.getByRole("link", { name: "Login" })).toHaveCount(0)
+	await expect(page.getByRole("link", { name: "Log in" })).toHaveCount(0)
 })
 
 test("someone signs up from the login page and is logged in", async ({
@@ -33,7 +33,7 @@ test("someone signs up from the login page and is logged in", async ({
 
 	await expect(page).toHaveURL(/\/$/)
 	await expect(page.getByRole("link", { name: "Settings" })).toBeVisible()
-	await expect(page.getByRole("link", { name: "Login" })).toHaveCount(0)
+	await expect(page.getByRole("link", { name: "Log in" })).toHaveCount(0)
 })
 
 test("signing up with a username that's taken", async ({ page }) => {
@@ -77,7 +77,7 @@ test("an invalid token cookie shows the page logged out and is cleared", async (
 	const response = await page.goto("/movie/batman-begins-1")
 
 	expect(response?.status()).toBe(200)
-	await expect(page.getByRole("link", { name: "Login" })).toBeVisible()
+	await expect(page.getByRole("link", { name: "Log in" })).toBeVisible()
 	await expect(page.getByRole("link", { name: "Settings" })).toHaveCount(0)
 	expect(
 		(await context.cookies()).filter(({ name }) => name === "token")

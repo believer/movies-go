@@ -28,7 +28,7 @@ type WatchProvidersProps struct {
 }
 
 templ WatchProviders(props WatchProvidersProps) {
-	@section.Section(section.Props{Title: "Watch Providers"}) {
+	@section.Section(section.Props{Title: "Watch providers"}) {
 		if props.MyProviders.Any() {
 			<div class="watch-providers">
 				@providers(props.MyProviders.Ads, "Ads")

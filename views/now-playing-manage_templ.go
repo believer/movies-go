@@ -112,7 +112,7 @@ func NowPlayingManage(props NowPlayingManageProps) templ.Component {
 				}
 				return nil
 			})
-			templ_7745c5c3_Err = section.Section(section.Props{Title: "Currently Watching", NumberOfItems: len(props.Movies)}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var3), templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = section.Section(section.Props{Title: "Currently watching", NumberOfItems: len(props.Movies)}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var3), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -161,7 +161,7 @@ func NowPlayingManage(props NowPlayingManageProps) templ.Component {
 				})
 				templ_7745c5c3_Err = form.Form(form.Props{
 					Attrs:   templ.Attributes{"hx-post": "/now-playing/manage"},
-					Submit:  "Add Movie",
+					Submit:  "Add movie",
 					ErrorID: "error",
 				}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var6), templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
@@ -169,13 +169,13 @@ func NowPlayingManage(props NowPlayingManageProps) templ.Component {
 				}
 				return nil
 			})
-			templ_7745c5c3_Err = section.Section(section.Props{Title: "Add Movie to Now Watching"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var5), templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = section.Section(section.Props{Title: "Add a movie"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var5), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = layout.Layout(layout.Props{Title: "Manage Now Watching"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = layout.Layout(layout.Props{Title: "Manage now playing"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -342,7 +342,7 @@ func NowPlayingManageItem(m types.Movie) templ.Component {
 					"hx-swap":   "outerHTML",
 					"_":         fmt.Sprintf("on submit call #edit-dialog-%d.close()", m.ID),
 				},
-				Submit:  "Save Changes",
+				Submit:  "Save changes",
 				Actions: deleteNowPlaying(m),
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var15), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
@@ -391,7 +391,7 @@ func deleteNowPlaying(m types.Movie) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "Delete Watch")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "Remove")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -406,7 +406,7 @@ func deleteNowPlaying(m types.Movie) templ.Component {
 				"hx-swap":              "outerHTML",
 				"hx-on::after:request": templ.JSUnsafeFuncCall("document.body.dispatchEvent(new Event('update-now-playing'))"),
 				"hx-delete":            fmt.Sprintf("/now-playing/%d", m.ID),
-				"hx-confirm":           fmt.Sprintf("Delete %s from now playing?", m.Title),
+				"hx-confirm":           fmt.Sprintf("Remove %s from now playing?", m.Title),
 				"_":                    fmt.Sprintf("on click call #edit-dialog-%d.close()", m.ID),
 			},
 		}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var17), templ_7745c5c3_Buffer)

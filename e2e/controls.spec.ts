@@ -79,9 +79,9 @@ test("Now playing's edit dialogs each label their own position", async ({
 		await page
 			.getByRole("spinbutton", { name: "Position (minutes)" })
 			.fill(String(30 + i))
-		await page.getByRole("button", { name: "Add Movie" }).click()
+		await page.getByRole("button", { name: "Add movie" }).click()
 		await expect(
-			page.getByRole("heading", { name: `Currently Watching (${i + 1})` })
+			page.getByRole("heading", { name: `Currently watching (${i + 1})` })
 		).toBeVisible()
 	}
 
@@ -116,7 +116,7 @@ test("logging out is a button", async ({ page, user: _ }) => {
 	await expect(logout).toHaveCount(1)
 	await logout.click()
 
-	await expect(page.getByRole("link", { name: "Login" })).toBeVisible()
+	await expect(page.getByRole("link", { name: "Log in" })).toBeVisible()
 })
 
 test("Back is a button that goes back", async ({ page }) => {

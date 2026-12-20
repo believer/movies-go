@@ -18,9 +18,9 @@ type NowPlayingManageProps struct {
 }
 
 templ NowPlayingManage(props NowPlayingManageProps) {
-	@layout.Layout(layout.Props{Title: "Manage Now Watching"}) {
+	@layout.Layout(layout.Props{Title: "Manage now playing"}) {
 		<div hx-get="/now-playing/manage" hx-trigger="update-now-playing from:body" id="now-playing" hx-swap="outerHTML" hx-select="#now-playing">
-			@section.Section(section.Props{Title: "Currently Watching", NumberOfItems: len(props.Movies)}) {
+			@section.Section(section.Props{Title: "Currently watching", NumberOfItems: len(props.Movies)}) {
 				if len(props.Movies) == 0 {
 					@emptystate.EmptyState() {
 						No movies currently being watched.
@@ -34,10 +34,10 @@ templ NowPlayingManage(props NowPlayingManageProps) {
 				}
 			}
 		</div>
-		@section.Section(section.Props{Title: "Add Movie to Now Watching"}) {
+		@section.Section(section.Props{Title: "Add a movie"}) {
 			@form.Form(form.Props{
 				Attrs:   templ.Attributes{"hx-post": "/now-playing/manage"},
-				Submit:  "Add Movie",
+				Submit:  "Add movie",
 				ErrorID: "error",
 			}) {
 				@movie.Lookup(movie.LookupProps{})
@@ -80,7 +80,7 @@ templ NowPlayingManageItem(m types.Movie) {
 					"hx-swap":   "outerHTML",
 					"_":         fmt.Sprintf("on submit call #edit-dialog-%d.close()", m.ID),
 				},
-				Submit:  "Save Changes",
+				Submit:  "Save changes",
 				Actions: deleteNowPlaying(m),
 			}) {
 				@input.Number(input.NumberProps{
@@ -108,10 +108,10 @@ templ deleteNowPlaying(m types.Movie) {
 			"hx-swap":              "outerHTML",
 			"hx-on::after:request": templ.JSUnsafeFuncCall("document.body.dispatchEvent(new Event('update-now-playing'))"),
 			"hx-delete":            fmt.Sprintf("/now-playing/%d", m.ID),
-			"hx-confirm":           fmt.Sprintf("Delete %s from now playing?", m.Title),
+			"hx-confirm":           fmt.Sprintf("Remove %s from now playing?", m.Title),
 			"_":                    fmt.Sprintf("on click call #edit-dialog-%d.close()", m.ID),
 		},
 	}) {
-		Delete Watch
+		Remove
 	}
 }

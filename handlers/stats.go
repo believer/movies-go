@@ -436,7 +436,7 @@ func (h *StatsHandler) GetBestOfTheYear(c *fiber.Ctx) error {
 
 	return Render(c, views.StatsSection(views.StatsSectionProps{
 		Data:  movies,
-		Title: "Best of the Year",
+		Title: "Best of the year",
 		Route: "/stats/best-of-the-year",
 		Root:  "movie",
 		Year:  year,
