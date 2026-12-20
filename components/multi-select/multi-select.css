@@ -19,18 +19,42 @@
 }
 
 .multi-select__option {
+  /* The check mark and the gap after it. A picked chip gives up the half of
+   * its padding on each side that makes room for them, so it stays as wide
+   * and the chips after it stay put. */
+  --padding: var(--spacing-2);
+  --check: calc(1em + var(--spacing-1));
+
   position: relative;
   display: flex;
-  column-gap: var(--spacing-1);
   align-items: center;
-  min-height: 36px;
-  padding-inline: var(--spacing-3);
+  min-height: 30px;
+  padding-inline: calc(var(--padding) + var(--check) / 2);
   font-size: var(--text-sm);
   color: var(--color-content-secondary);
   cursor: pointer;
   user-select: none;
   border: 1px solid var(--color-border-primary);
   border-radius: var(--spacing-max);
+
+  /* Not by color alone. Empty alt text, so the checkbox's name stays the
+   * option's. */
+  &::before {
+    width: 0;
+    overflow: hidden;
+    content: "✓" / "";
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition-duration: 150ms;
+    transition-property: padding, color, background-color, border-color, scale;
+
+    &::before {
+      transition-duration: 150ms;
+      transition-property: width, opacity;
+    }
+  }
 
   /* The chip shows the state. The checkbox, unseen, covers it to take the
    * tap, and stays in the form and the accessibility tree. */
@@ -43,20 +67,31 @@
     opacity: 0;
   }
 
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-content-primary);
+      border-color: var(--color-content-tertiary);
+    }
+  }
+
+  &:active {
+    scale: 0.96;
+  }
+
   &:has(:focus-visible) {
     outline: 1px dashed var(--color-content-secondary);
     outline-offset: var(--spacing-1);
   }
 
   &:has(:checked) {
+    padding-inline: var(--padding);
     color: var(--color-background-primary);
     background: var(--color-content-primary);
     border-color: var(--color-content-primary);
 
-    /* Not by color alone. Empty alt text, so the checkbox's name stays the
-     * option's. */
     &::before {
-      content: "✓" / "";
+      width: var(--check);
+      opacity: 1;
     }
   }
 }

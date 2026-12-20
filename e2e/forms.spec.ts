@@ -66,3 +66,46 @@ test.describe("on a touch screen", () => {
 		)
 	})
 })
+
+test("picking a Friend doesn't move the ones after it", async ({
+	page,
+	user: _,
+}) => {
+	await page.goto("/settings")
+	for (const name of ["Robin", "Alex"]) {
+		await page.getByLabel("New friend").fill(name)
+		await page.getByRole("button", { name: "Add friend" }).click()
+		await expect(page.getByLabel(`Name of ${name}`)).toBeVisible()
+	}
+
+	await page.goto("/movie/new")
+	await page.getByText("Additional fields").click()
+
+	const friends = page.getByRole("group", { name: "Friend", exact: true })
+	// Friends are in name order, so Alex comes first
+	const alex = friends.getByRole("checkbox", { name: "Alex" })
+	// The checkbox covers its chip
+	const robin = friends.getByRole("checkbox", { name: "Robin" })
+	// Relative to the group, as checking scrolls the page
+	const place = () =>
+		robin.evaluate((checkbox) => {
+			const box = checkbox.getBoundingClientRect()
+			const group = checkbox.closest("fieldset")!.getBoundingClientRect()
+
+			return {
+				left: box.left - group.left,
+				top: box.top - group.top,
+				width: box.width,
+			}
+		})
+	const before = await place()
+
+	await alex.check()
+
+	await expect(alex).toBeChecked()
+	// Once the chips have settled
+	await friends.evaluate((group) =>
+		Promise.all(group.getAnimations({ subtree: true }).map((a) => a.finished))
+	)
+	expect(await place()).toEqual(before)
+})
