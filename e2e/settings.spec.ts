@@ -17,8 +17,9 @@ test("picking a watch provider saves it and leaves the rest of Settings alone", 
 	await expect(page.getByLabel("Netflix")).not.toBeChecked()
 
 	await expect(page.getByLabel("Name of Robin")).toHaveValue("Robin")
-	await expect(page.getByRole("button", { name: "Rename" })).toBeVisible()
-	await expect(page.getByRole("button", { name: "Delete" })).toBeVisible()
+	await expect(
+		page.getByRole("button", { name: "Options for Robin" })
+	).toBeVisible()
 	await expect(page.getByRole("button", { name: "Add friend" })).toBeVisible()
 	await expect(page.getByRole("button", { name: "Import" })).toBeVisible()
 

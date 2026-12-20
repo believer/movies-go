@@ -6,6 +6,7 @@ import "believer/movies/components/input"
 import "believer/movies/components/link"
 import "believer/movies/components/multi-select"
 import "believer/movies/components/form"
+import "believer/movies/components/icon"
 import "believer/movies/components/button"
 import "believer/movies/components/empty-state"
 import "believer/movies/components/list"
@@ -38,6 +39,39 @@ func friendsChange(method string, url string, confirm string) templ.Attributes {
 	return attrs
 }
 
+// friendRename renames a Friend. The Rename button shows once the name is
+// changed, and Escape changes it back.
+func friendRename(f types.Friend) templ.Attributes {
+	attrs := friendsChange("put", fmt.Sprintf("/settings/friends/%d", f.ID), "")
+	attrs["_"] = `
+		on input
+			if event.target.value is event.target.defaultValue
+				remove .settings-friend__rename--changed
+			else
+				add .settings-friend__rename--changed
+			end
+		end
+		on keydown[key is 'Escape']
+			set event.target.value to event.target.defaultValue
+			remove .settings-friend__rename--changed
+		end`
+
+	return attrs
+}
+
+// friendMenuAction is a change in a Friend's menu, which closes the menu.
+func friendMenuAction(f types.Friend, method string, url string, confirm string) templ.Attributes {
+	attrs := friendsChange(method, url, confirm)
+	attrs["popovertarget"] = friendMenuID(f)
+	attrs["popovertargetaction"] = "hide"
+
+	return attrs
+}
+
+func friendMenuID(f types.Friend) string {
+	return fmt.Sprintf("friend-menu-%d", f.ID)
+}
+
 // friendDeleteConfirm asks before deleting a Friend, saying how many Watches
 // lose them.
 func friendDeleteConfirm(f types.Friend) string {
@@ -59,6 +93,41 @@ func friendUnlinkConfirm(f types.Friend) string {
 	}
 
 	return fmt.Sprintf("Unlink %s from %s?", f.Name, f.Username)
+}
+
+// friendMenu holds a Friend's less frequent changes: taking back a link,
+// and deleting them
+templ friendMenu(f types.Friend) {
+	<button
+		type="button"
+		class="settings-friend__more"
+		popovertarget={ friendMenuID(f) }
+		aria-label={ fmt.Sprintf("Options for %s", f.Name) }
+	>
+		@icon.Icon(icon.Props{Name: icon.Ellipsis})
+	</button>
+	<div id={ friendMenuID(f) } popover class="settings-friend__menu">
+		if f.Username != "" {
+			@button.Button(button.Props{
+				Rank:  button.Secondary,
+				Type:  button.TypeButton,
+				Attrs: friendMenuAction(f, "delete", fmt.Sprintf("/settings/friends/%d/link", f.ID), friendUnlinkConfirm(f)),
+			}) {
+				if f.Linked {
+					Unlink
+				} else {
+					Take back
+				}
+			}
+		}
+		@button.Button(button.Props{
+			Rank:  button.Secondary,
+			Type:  button.TypeButton,
+			Attrs: friendMenuAction(f, "delete", fmt.Sprintf("/settings/friends/%d", f.ID), friendDeleteConfirm(f)),
+		}) {
+			Delete
+		}
+	</div>
 }
 
 // unlinkedFriends are the Friends neither linked nor asked to be.
@@ -104,52 +173,31 @@ templ SettingsFriends(friends []types.Friend) {
 					for _, f := range friends {
 						@list.Li() {
 							<div class="settings-friend">
-								<div class="settings-friend__name">
-									@form.Form(form.Props{
-										Attrs:  friendsChange("put", fmt.Sprintf("/settings/friends/%d", f.ID), ""),
-										Submit: "Rename",
-										Inline: true,
-									}) {
-										@input.InlineText(input.InlineTextProps{
-											Name:     "name",
-											Label:    fmt.Sprintf("Name of %s", f.Name),
-											Value:    f.Name,
-											Required: true,
-										})
-									}
-									@button.Button(button.Props{
-										Rank:  button.Secondary,
-										Type:  button.TypeButton,
-										Attrs: friendsChange("delete", fmt.Sprintf("/settings/friends/%d", f.ID), friendDeleteConfirm(f)),
-									}) {
-										Delete
-									}
-								</div>
-								if f.Username != "" {
-									<div class="settings-friend__link">
-										<span class="settings-friend__username">
-											if f.Linked {
-												{ "Linked to " }
-												@link.Link(link.Props{Href: f.LinkTo()}) {
-													{ f.Username }
-												}
-											} else {
-												Asked { f.Username }
-											}
-										</span>
-										@button.Button(button.Props{
-											Rank:  button.Secondary,
-											Type:  button.TypeButton,
-											Attrs: friendsChange("delete", fmt.Sprintf("/settings/friends/%d/link", f.ID), friendUnlinkConfirm(f)),
-										}) {
-											if f.Linked {
-												Unlink
-											} else {
-												Take back
-											}
-										}
-									</div>
+								@form.Form(form.Props{
+									Attrs:  friendRename(f),
+									Submit: "Rename",
+									Inline: true,
+								}) {
+									@input.InlineText(input.InlineTextProps{
+										Name:     "name",
+										Label:    fmt.Sprintf("Name of %s", f.Name),
+										Value:    f.Name,
+										Required: true,
+									})
 								}
+								if f.Username != "" {
+									<span class="settings-friend__username">
+										if f.Linked {
+											{ "Linked to " }
+											@link.Link(link.Props{Href: f.LinkTo()}) {
+												{ f.Username }
+											}
+										} else {
+											Asked { f.Username }
+										}
+									</span>
+								}
+								@friendMenu(f)
 							</div>
 						}
 					}
@@ -171,30 +219,33 @@ templ SettingsFriends(friends []types.Friend) {
 			}
 			{{ unlinked := unlinkedFriends(friends) }}
 			if len(unlinked) > 0 {
-				@form.Form(form.Props{
-					Attrs:   friendsChange("post", "/settings/friends/link", ""),
-					Submit:  "Ask to link",
-					ErrorID: "friends-link-error",
-					Row:     true,
-				}) {
-					<div class="input">
-						@input.Label("link-friend", "Link a friend")
-						<div class="select">
-							<select id="link-friend" name="friend" required>
-								for _, f := range unlinked {
-									<option value={ strconv.Itoa(f.ID) }>{ f.Name }</option>
-								}
-							</select>
+				<details class="settings-friends__link">
+					<summary>Link a friend to their account</summary>
+					@form.Form(form.Props{
+						Attrs:   friendsChange("post", "/settings/friends/link", ""),
+						Submit:  "Ask to link",
+						ErrorID: "friends-link-error",
+						Row:     true,
+					}) {
+						<div class="input">
+							@input.Label("link-friend", "Friend")
+							<div class="select">
+								<select id="link-friend" name="friend" required>
+									for _, f := range unlinked {
+										<option value={ strconv.Itoa(f.ID) }>{ f.Name }</option>
+									}
+								</select>
+							</div>
 						</div>
-					</div>
-					@input.Text(input.TextProps{
-						Name:     "username",
-						Label:    "Their username",
-						HelpText: "They accept it in their inbox.",
-						Required: true,
-						ErrorID:  "friends-link-error",
-					})
-				}
+						@input.Text(input.TextProps{
+							Name:     "username",
+							Label:    "Their username",
+							HelpText: "They accept it in their inbox.",
+							Required: true,
+							ErrorID:  "friends-link-error",
+						})
+					}
+				</details>
 			}
 		}
 	</div>
