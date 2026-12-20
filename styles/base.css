@@ -54,6 +54,12 @@
     border-radius: 0;
   }
 
+  /* What's typed or picked reads as text, even in a quieter section. iOS
+   * Safari would color a select's text with the system accent. */
+  :where(input, select, textarea) {
+    color: var(--color-content-primary);
+  }
+
   /* iOS Safari zooms in on a field with text under 16px, and stays zoomed
    * after leaving it */
   @media (pointer: coarse) {

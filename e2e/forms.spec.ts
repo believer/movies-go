@@ -70,6 +70,19 @@ test.describe("on a touch screen", () => {
 	})
 })
 
+// iOS Safari colors a select's text with the system accent unless the page
+// sets a color, and the section around it is a quieter gray (#408)
+test("a select's text is the page's text color", async ({ page, user: _ }) => {
+	await page.goto("/settings")
+	const select = page.getByRole("combobox", { name: "Import from" })
+
+	const [color, pageColor] = await select.evaluate((el) => [
+		getComputedStyle(el).color,
+		getComputedStyle(document.body).color,
+	])
+	expect(color).toBe(pageColor)
+})
+
 test("picking a Friend doesn't move the ones after it", async ({
 	page,
 	user: _,
