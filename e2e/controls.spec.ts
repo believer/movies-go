@@ -96,7 +96,16 @@ test("Now playing's edit dialogs each label their own position", async ({
 	await expect(dialog.getByLabel("Position (minutes)")).toHaveValue("31")
 	expect(await duplicateIds(page)).toEqual([])
 
-	await dialog.getByRole("button", { name: "Close modal" }).click()
+	// On a phone, its close button stays in the dialog's corner, not the
+	// page's
+	await page.setViewportSize({ width: 375, height: 800 })
+	const close = dialog.getByRole("button", { name: "Close" })
+	const box = await dialog.boundingBox()
+	const closeBox = await close.boundingBox()
+	expect(closeBox!.x + closeBox!.width).toBeLessThanOrEqual(box!.x + box!.width)
+	expect(closeBox!.y).toBeLessThan(box!.y + 100)
+
+	await close.click()
 	await expect(dialog).toBeHidden()
 })
 

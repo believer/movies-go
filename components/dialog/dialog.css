@@ -1,0 +1,84 @@
+.dialog {
+  width: 32rem;
+  max-width: calc(100vw - 2 * var(--spacing-5));
+  padding: var(--spacing-6);
+  margin: auto;
+  color: var(--color-content-primary);
+  background-color: var(--color-background-primary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--rounded-md);
+  box-shadow: var(--shadow-dialog);
+  opacity: 0;
+  translate: 0 var(--spacing-2);
+  transition:
+    opacity var(--duration-medium) var(--ease),
+    translate var(--duration-medium) var(--ease),
+    overlay var(--duration-medium) allow-discrete,
+    display var(--duration-medium) allow-discrete;
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--spacing-4);
+    opacity: 1;
+    translate: 0;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 var(--spacing-2);
+    }
+  }
+
+  &::backdrop {
+    background-color: transparent;
+    backdrop-filter: blur(4px);
+    transition:
+      background-color var(--duration-medium) var(--ease),
+      overlay var(--duration-medium) allow-discrete,
+      display var(--duration-medium) allow-discrete;
+  }
+
+  &[open]::backdrop {
+    background-color: var(--color-backdrop);
+
+    @starting-style {
+      background-color: transparent;
+    }
+  }
+}
+
+/* The title, and the close button at the end of its line, its icon on the
+ * title's first line */
+.dialog__header {
+  display: flex;
+  column-gap: var(--spacing-4);
+  align-items: flex-start;
+  justify-content: space-between;
+
+  h2 {
+    font-size: var(--text-lg);
+    font-weight: 500;
+  }
+}
+
+/* As round as the button in the nav, with its padding out in the margin, so
+ * the icon lines up with the dialog's edge */
+.dialog__close {
+  display: flex;
+  padding: var(--spacing-1);
+  margin: calc(-1 * var(--spacing-1));
+  color: var(--color-content-secondary);
+  border-radius: var(--rounded-full);
+  transition:
+    color var(--duration-fast) var(--ease),
+    background-color var(--duration-fast) var(--ease);
+
+  &:hover {
+    color: var(--color-content-primary);
+    background-color: var(--color-background-secondary);
+  }
+
+  &:active {
+    background-color: var(--color-background-tertiary);
+  }
+}
