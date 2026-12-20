@@ -1,9 +1,9 @@
 package handlers
 
 import (
-	"believer/movies/components/checkbox"
+	"believer/movies/components/list"
+	"believer/movies/components/multi-select"
 	"believer/movies/db"
-	"believer/movies/slug"
 	"believer/movies/views"
 	"database/sql"
 	"errors"
@@ -227,9 +227,9 @@ func (h *SettingsHandler) DeleteFriend(c *fiber.Ctx) error {
 	return h.renderFriends(c, userID)
 }
 
-func watchProviders(selectedProviders string) []checkbox.Props {
-	var providers []checkbox.Props
-
+// watchProviders are the providers to pick from, as TMDB and JustWatch name
+// them, with the stored ones picked
+func watchProviders(selectedProviders string) multiselect.MultiSelectProps {
 	companies := []string{
 		"Amazon Video",
 		"Apple TV",
@@ -243,14 +243,14 @@ func watchProviders(selectedProviders string) []checkbox.Props {
 		"Viaplay",
 	}
 
+	providers := multiselect.MultiSelectProps{Label: "Watch providers", Name: "providers"}
+
 	for _, c := range companies {
-		providers = append(providers, checkbox.Props{
-			Checked: hasProvider(selectedProviders, c),
-			ID:      strings.ToLower(slug.Make(c)),
-			Label:   c,
-			Name:    "providers",
-			Value:   c,
-		})
+		providers.Options = append(providers.Options, list.DataListItem{Label: c, Value: c})
+
+		if hasProvider(selectedProviders, c) {
+			providers.Selected = append(providers.Selected, c)
+		}
 	}
 
 	return providers

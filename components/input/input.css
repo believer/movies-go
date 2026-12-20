@@ -63,28 +63,6 @@
   }
 }
 
-.radio-group {
-  display: flex;
-  column-gap: var(--spacing-4);
-
-  & > div {
-    display: flex;
-    column-gap: var(--spacing-1);
-  }
-
-  input {
-    accent-color: var(--color-content-secondary);
-  }
-}
-
-.checkbox-group {
-  --gap: var(--spacing-2);
-
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(50% - var(--gap)), 1fr));
-  gap: var(--gap);
-}
-
 .input-inline-number {
   width: 8ch;
   height: 36px;

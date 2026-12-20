@@ -193,5 +193,5 @@ func TestSettingsShowsLatestImport(t *testing.T) {
 	assert.Equal(t, "user-123", st.imports.latestUser)
 	assert.Contains(t, body, `hx-post="/settings/import/9/step"`)
 	assert.Contains(t, body, "Importing 1 of 3")
-	assert.Contains(t, body, "Letterboxd: upload your export .zip. IMDb: upload ratings.csv.")
+	assert.Contains(t, body, "A Letterboxd export .zip, or an IMDb ratings.csv")
 }

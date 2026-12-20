@@ -1,13 +1,8 @@
-.settings {
-  max-width: 36rem;
-  padding-inline: var(--spacing-5);
-  padding-top: var(--spacing-4);
-  padding-bottom: calc(env(safe-area-inset-bottom) + 64px);
-  margin-inline: auto;
-
-  :where(& > :not(:last-child)) {
-    margin-block-end: var(--spacing-6);
-  }
+/* Theme and watch providers, each a group of chips under its legend */
+.settings-preferences {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--spacing-6);
 }
 
 /* A Friend takes the row's width: their name to change, and below it who
@@ -17,7 +12,6 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  row-gap: var(--spacing-2);
   min-width: 0;
 }
 
@@ -34,6 +28,23 @@
   min-width: 0;
 }
 
+/* The name reads as the row's text, in line with the link below it, and
+ * shows it's a field on hover and focus. Its padding and border sit out in
+ * the margin. */
+.settings-friend__name .input-inline-text {
+  margin-inline-start: calc(-1 * (var(--spacing-2) + 1px));
+  font-weight: 500;
+  color: var(--color-content-primary);
+  background: transparent;
+  border-color: transparent;
+  transition: border-color 150ms ease-in-out;
+
+  &:hover,
+  &:focus {
+    border-color: var(--color-border-primary);
+  }
+}
+
 .settings-friend__username {
   min-width: 0;
   font-size: var(--text-sm);
@@ -41,9 +52,10 @@
   overflow-wrap: anywhere;
 }
 
-.settings .input input[type="file"] {
-  height: auto;
-  padding: var(--spacing-2) var(--spacing-3);
+/* The button inside the field, centered in it with a gap all around */
+.input input[type="file"] {
+  align-content: center;
+  padding: var(--spacing-1);
   font-size: var(--text-sm);
 
   &::file-selector-button {
@@ -53,7 +65,7 @@
     color: inherit;
     cursor: pointer;
     background-color: var(--color-background-secondary);
-    border: 1px solid var(--color-border-primary);
+    border: 0;
     border-radius: var(--rounded-sm);
   }
 }
@@ -65,4 +77,15 @@
 .settings-import__status p {
   font-size: var(--text-sm);
   color: var(--color-content-secondary);
+}
+
+/* The admin area, then logging out at the end of the row */
+.settings-account {
+  display: flex;
+  column-gap: var(--spacing-4);
+  align-items: baseline;
+
+  .link + .button {
+    margin-inline-start: auto;
+  }
 }

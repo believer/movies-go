@@ -204,37 +204,6 @@ templ DateTime(props DateTimeProps) {
 	<input type="hidden" name="time_zone" value={ zone.String() }/>
 }
 
-/* Radio
- * =========================================================== */
-
-type RadioProps struct {
-	ID    string
-	Label string
-	Name  string
-	Value string
-	Attrs templ.Attributes
-}
-
-templ Radio(p RadioProps) {
-	<div>
-		<input
-			type="radio"
-			id={ p.ID }
-			name={ p.Name }
-			value={ p.Value }
-			{ p.Attrs... }
-		/>
-		@Label(p.ID, p.Label)
-	</div>
-}
-
-templ RadioGroup(legend string) {
-	<fieldset class="radio-group">
-		<legend class="visually-hidden">{ legend }</legend>
-		{ children... }
-	</fieldset>
-}
-
 /* Inline number
  * =========================================================== */
 

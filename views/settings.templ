@@ -4,7 +4,7 @@ import "believer/movies/components/layout"
 import "believer/movies/components/section"
 import "believer/movies/components/input"
 import "believer/movies/components/link"
-import "believer/movies/components/checkbox"
+import "believer/movies/components/multi-select"
 import "believer/movies/components/form"
 import "believer/movies/components/button"
 import "believer/movies/components/empty-state"
@@ -18,7 +18,7 @@ type SettingsProps struct {
 	Friends   []types.Friend
 	Import    *importer.Job
 	IsAdmin   bool
-	Providers []checkbox.Props
+	Providers multiselect.MultiSelectProps
 }
 
 // friendsChange sends a request that answers with the Friends section, read
@@ -74,26 +74,24 @@ func unlinkedFriends(friends []types.Friend) []types.Friend {
 	return unlinked
 }
 
-// SettingsFriends is the user's Friends, to add, rename, delete and link to
-// their accounts. Each change answers with it, read again.
-// SettingsWatchProviders is the form saving the user's watch providers. It
-// swaps itself for the answer to a save, so a save answers with it alone.
-templ SettingsWatchProviders(providers []checkbox.Props) {
-	@form.Form(form.Props{
-		Attrs: templ.Attributes{
-			"hx-put":  "/settings/watch-providers",
-			"hx-swap": "outerHTML",
-		},
-		Submit: "Save",
-	}) {
-		<section class="checkbox-group">
-			for _, c := range providers {
-				@checkbox.Checkbox(c)
-			}
-		</section>
-	}
+// SettingsWatchProviders saves the user's watch providers as they pick
+// them. It morphs in the answer, itself read again, so focus stays on the
+// chip that was picked. Each save sends every picked provider, so a pick
+// while one runs replaces it: waiting behind it, the pick would be morphed
+// away by its answer.
+templ SettingsWatchProviders(providers multiselect.MultiSelectProps) {
+	<form
+		hx-put="/settings/watch-providers"
+		hx-trigger="change"
+		hx-sync="this:replace"
+		hx-swap="outerMorph"
+	>
+		@multiselect.MultiSelect(providers)
+	</form>
 }
 
+// SettingsFriends is the user's Friends, to add, rename, delete and link to
+// their accounts. Each change answers with it, read again.
 templ SettingsFriends(friends []types.Friend) {
 	<div id="friends">
 		@section.Section(section.Props{Title: "Friends", NumberOfItems: len(friends)}) {
@@ -158,15 +156,29 @@ templ SettingsFriends(friends []types.Friend) {
 				}
 			}
 			@form.Error("friends-rename-error")
+			@form.Form(form.Props{
+				Attrs:   friendsChange("post", "/settings/friends", ""),
+				Submit:  "Add friend",
+				ErrorID: "friends-add-error",
+				Row:     true,
+			}) {
+				@input.Text(input.TextProps{
+					Name:     "name",
+					Label:    "New friend",
+					Required: true,
+					ErrorID:  "friends-add-error",
+				})
+			}
 			{{ unlinked := unlinkedFriends(friends) }}
 			if len(unlinked) > 0 {
 				@form.Form(form.Props{
 					Attrs:   friendsChange("post", "/settings/friends/link", ""),
 					Submit:  "Ask to link",
 					ErrorID: "friends-link-error",
+					Row:     true,
 				}) {
 					<div class="input">
-						@input.Label("link-friend", "Link a friend to their account")
+						@input.Label("link-friend", "Link a friend")
 						<div class="select">
 							<select id="link-friend" name="friend" required>
 								for _, f := range unlinked {
@@ -178,94 +190,70 @@ templ SettingsFriends(friends []types.Friend) {
 					@input.Text(input.TextProps{
 						Name:     "username",
 						Label:    "Their username",
-						HelpText: "They see your request in their inbox. Once they accept, you're linked.",
+						HelpText: "They accept it in their inbox.",
 						Required: true,
 						ErrorID:  "friends-link-error",
 					})
 				}
 			}
-			@form.Form(form.Props{
-				Attrs:   friendsChange("post", "/settings/friends", ""),
-				Submit:  "Add friend",
-				ErrorID: "friends-add-error",
-			}) {
-				@input.Text(input.TextProps{
-					Name:     "name",
-					Label:    "New friend",
-					Required: true,
-					ErrorID:  "friends-add-error",
-				})
-			}
 		}
 	</div>
 }
 
-templ Settings(props SettingsProps) {
-	@layout.Html(layout.Props{Title: "Settings", HiddenHeading: "Settings"}) {
-		<script type="text/hyperscript">
-			behavior Theme(theme)
-			  on load
-			    if localStorage.mode is theme then
-			      set my.checked to true
-			    end
-			  end
+// themes are the color schemes to pick from, as values of color-scheme.
+// Auto follows the system.
+var themes = []list.DataListItem{
+	{Label: "Light", Value: "light"},
+	{Label: "Dark", Value: "dark"},
+	{Label: "Auto", Value: "light dark"},
+}
 
-			  on change
-			    set the *color-scheme of <html/> to my.value
-			    set localStorage.mode to my.value then
-			  end
-			end
-		</script>
-		<div class="settings">
-			@section.Section(section.Props{Title: "Theme"}) {
-				@input.RadioGroup("Theme") {
-					@input.Radio(input.RadioProps{
-						ID:    "light",
-						Name:  "theme",
-						Label: "Light",
-						Value: "light",
-						Attrs: templ.Attributes{
-							"_": "install Theme(theme: 'light')",
-						},
-					})
-					@input.Radio(input.RadioProps{
-						ID:    "dark",
-						Name:  "theme",
-						Label: "Dark",
-						Value: "dark",
-						Attrs: templ.Attributes{
-							"_": "install Theme(theme: 'dark')",
-						},
-					})
-					@input.Radio(input.RadioProps{
-						ID:    "auto",
-						Name:  "theme",
-						Label: "Auto",
-						Value: "light dark",
-						Attrs: templ.Attributes{
-							"checked": true,
-							"_": "install Theme(theme: 'light dark')",
-						},
-					})
-				}
-			}
-			@section.Section(section.Props{Title: "My Watch Providers"}) {
+// themeScript picks the theme the browser stored, and stores and applies a
+// new pick. The page's head applies the stored one before anything shows.
+const themeScript = `
+	init
+		for radio in <input/> in me
+			if radio.value is localStorage.mode then set radio.checked to true end
+		end
+	end
+	on change
+		set mode to event.target.value
+		set the *color-scheme of <html/> to mode
+		set localStorage.mode to mode
+	end`
+
+templ Settings(props SettingsProps) {
+	@layout.Layout(layout.Props{Title: "Settings"}) {
+		@section.Section(section.Props{Title: "Preferences"}) {
+			<div class="settings-preferences">
+				@multiselect.MultiSelect(multiselect.MultiSelectProps{
+					Label:    "Theme",
+					Name:     "theme",
+					Single:   true,
+					Options:  themes,
+					Selected: []string{"light dark"},
+					Attrs:    templ.Attributes{"_": themeScript},
+				})
 				@SettingsWatchProviders(props.Providers)
-			}
-			@SettingsFriends(props.Friends)
-			@SettingsImport(props.Import)
-			if props.IsAdmin {
-				@section.Section(section.Props{Title: "Admin"}) {
+			</div>
+		}
+		@SettingsFriends(props.Friends)
+		@SettingsImport(props.Import)
+		@section.Section(section.Props{Title: "Account"}) {
+			<div class="settings-account">
+				if props.IsAdmin {
 					@link.Link(link.Props{Href: "/admin"}) {
 						Admin area
 					}
 				}
-			}
-			@section.Section(section.Props{Title: "Profile"}) {
-				<button type="button" class="link" hx-post="/logout">
-					Logout
-				</button>
-			}
-		</div>
+				@button.Button(button.Props{
+					Rank:  button.Secondary,
+					Type:  button.TypeButton,
+					Attrs: templ.Attributes{"hx-post": "/logout"},
+				}) {
+					Log out
+				}
+			</div>
+		}
 	}
 }

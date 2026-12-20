@@ -104,13 +104,13 @@ func TestSettings(t *testing.T) {
 
 			// The providers are named as TMDB/JustWatch name them, and the
 			// saved choices stay checked
-			assert.Contains(t, body, `checked="true" value="SVT Play"`)
+			assert.Contains(t, body, `value="SVT Play" checked>`)
 			assert.NotContains(t, body, `value="SVT"`)
 
 			// Apple TV, the subscription, and Apple TV Store, to buy or rent,
 			// are separate choices: saving one doesn't check the other
-			assert.Contains(t, body, `id="apple-tv-store" checked="true" value="Apple TV Store"`)
-			assert.Contains(t, body, `id="apple-tv" value="Apple TV"`)
+			assert.Contains(t, body, `value="Apple TV Store" checked>`)
+			assert.Contains(t, body, `value="Apple TV">`)
 
 			// Deleting says how many Watches lose the Friend
 			assert.Contains(t, body, `value="Robin"`)
@@ -142,8 +142,12 @@ func TestSettingsWatchProviders(t *testing.T) {
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 		assert.True(t, strings.HasPrefix(body, "<form"), body)
 		assert.Equal(t, 1, strings.Count(body, "<form"))
-		assert.Contains(t, body, `id="netflix" checked="true" value="Netflix"`)
-		assert.Contains(t, body, `id="viaplay" value="Viaplay"`)
+		assert.Contains(t, body, `value="Netflix" checked>`)
+		assert.Contains(t, body, `value="Viaplay">`)
+
+		// Picking a provider saves it: there's no button to press
+		assert.Contains(t, body, `hx-trigger="change"`)
+		assert.NotContains(t, body, `type="submit"`)
 		assert.NotContains(t, body, `id="friends"`)
 	})
 }
