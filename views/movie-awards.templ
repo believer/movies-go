@@ -127,7 +127,7 @@ templ PersonAwards(groups []types.CeremonyAwards) {
 		for _, g := range groups {
 			@ceremony(g.Ceremony.Name, "", g) {
 				for _, category := range g.ByCategory() {
-					<section class="section" style="--gap: var(--spacing-4); --trailing-gap: var(--spacing-4);">
+					<section class="section movie-awards__category">
 						<h4>{ category.Category }</h4>
 						@list.Ol() {
 							for _, award := range category.Nominees {

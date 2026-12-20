@@ -16,7 +16,7 @@ nav {
   align-items: center;
   justify-content: space-between;
   padding-block: var(--spacing-5);
-  padding-inline: var(--spacing-5);
+  padding-inline: var(--page-gutter);
 
   .link {
     font-size: var(--text-base);

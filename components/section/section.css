@@ -1,3 +1,9 @@
+/* Tight holds a few lines that belong together, such as a list's
+ * description and progress */
+.section--tight {
+  --gap: var(--spacing-2);
+}
+
 .section {
   display: flex;
   flex-direction: column;

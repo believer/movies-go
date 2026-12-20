@@ -70,7 +70,7 @@ func (l *ListPageProps) Completion() string {
 }
 
 templ listPageHeader(p ListPageProps) {
-	<section class="section" style="--gap: var(--spacing-2);">
+	<section class="section section--tight">
 		if p.Description != "" {
 			<p>
 				{ p.Description }

@@ -59,7 +59,7 @@ templ Series(props SeriesProps) {
 	@layout.Layout(layout.Props{Title: props.Series.Name}) {
 		// The series has a parent series
 		if len(props.Series.ParentSeries) > 0 {
-			<section class="section" style="--gap: var(--spacing-2);">
+			<section class="section section--tight">
 				for _, parent := range props.Series.ParentSeries {
 					<div>
 						@link.Link(link.Props{Href: parent.LinkTo()}) {

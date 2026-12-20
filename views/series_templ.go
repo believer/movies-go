@@ -258,7 +258,7 @@ func Series(props SeriesProps) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			if len(props.Series.ParentSeries) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<section class=\"section\" style=\"--gap: var(--spacing-2);\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<section class=\"section section--tight\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

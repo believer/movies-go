@@ -35,6 +35,7 @@ func TestDlItem(t *testing.T) {
 		assert.False(t, item.Is("[id]"))
 		assert.False(t, item.Is("[style]"))
 		assert.False(t, dd.HasClass("dd--tabular"))
+		assert.False(t, dd.HasClass("dd--column"))
 	})
 
 	// htmx swaps the item by its ID, so the label gets one of its own
@@ -50,7 +51,8 @@ func TestDlItem(t *testing.T) {
 		item := render(t, DlProps{Detail: "Global rating", IsTabular: true, IsColumn: true})
 
 		assert.True(t, item.Find("dd").HasClass("dd--tabular"))
-		assert.Contains(t, item.AttrOr("style", ""), "--style:column;")
+		assert.True(t, item.Find("dd").HasClass("dd--column"))
+		assert.False(t, item.Is("[style]"))
 	})
 }
 

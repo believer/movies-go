@@ -523,7 +523,7 @@ func PersonAwards(groups []types.CeremonyAwards) templ.Component {
 					}
 					ctx = templ.InitializeContext(ctx)
 					for _, category := range g.ByCategory() {
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<section class=\"section\" style=\"--gap: var(--spacing-4); --trailing-gap: var(--spacing-4);\"><h4>")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<section class=\"section movie-awards__category\"><h4>")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}

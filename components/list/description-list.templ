@@ -8,8 +8,8 @@ templ dt(text, id string) {
 	</dt>
 }
 
-templ dd(labelID string, isTabular bool) {
-	<dd class={ "dd", templ.KV("dd--tabular", isTabular) } aria-labelledby={ labelID }>
+templ dd(labelID string, isTabular bool, isColumn bool) {
+	<dd class={ "dd", templ.KV("dd--tabular", isTabular), templ.KV("dd--column", isColumn) } aria-labelledby={ labelID }>
 		{ children... }
 	</dd>
 }
@@ -43,12 +43,9 @@ templ DlItem(props DlProps) {
 		if props.ID != "" {
 			id={ props.ID }
 		}
-		if props.IsColumn {
-			style="--style:column;--align:flex-start;--spacing:var(--spacing-1);"
-		}
 	>
 		@dt(props.Detail, props.labelID())
-		@dd(props.labelID(), props.IsTabular) {
+		@dd(props.labelID(), props.IsTabular, props.IsColumn) {
 			{ children... }
 		}
 	</div>
