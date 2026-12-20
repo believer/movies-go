@@ -218,6 +218,7 @@ func NewMovie(props NewMovieProps) templ.Component {
 						Name:     "friend",
 						Options:  props.Friends,
 						Selected: props.friends(),
+						Action:   newFriendsAction(),
 					}).Render(ctx, templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err

@@ -53,3 +53,33 @@ func TestMultiSelectWithoutOptions(t *testing.T) {
 	// Nothing to pick, so no empty group
 	assert.Equal(t, 0, doc.Find("fieldset").Length())
 }
+
+func TestMultiSelectAction(t *testing.T) {
+	props := MultiSelectProps{
+		Label:  "Genres",
+		Name:   "genres",
+		Action: Action("New genre", "on click log 'new'"),
+	}
+
+	t.Run("comes after the options", func(t *testing.T) {
+		props := props
+		props.Options = []list.DataListItem{{Label: "Action", Value: "1"}}
+		doc := componenttest.Render(t, MultiSelect(props))
+
+		chips := doc.Find("fieldset .multi-select__options").Children()
+		require.Equal(t, 2, chips.Length())
+
+		action := chips.Last()
+		assert.True(t, action.Is(`button[type="button"]`))
+		assert.Equal(t, "New genre", strings.TrimSpace(action.Text()))
+		assert.Equal(t, "on click log 'new'", action.AttrOr("_", ""))
+	})
+
+	// The group stays for the action, with nothing to pick yet
+	t.Run("without options", func(t *testing.T) {
+		doc := componenttest.Render(t, MultiSelect(props))
+
+		assert.Equal(t, "Genres", doc.Find("fieldset legend").Text())
+		assert.Equal(t, 1, doc.Find("fieldset button").Length())
+	})
+}

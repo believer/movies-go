@@ -9,13 +9,16 @@ type MultiSelectProps struct {
 	Name     string
 	Selected pq.StringArray
 	Options  []list.DataListItem
+	// Action ends the row of options, such as a chip that adds one. With it
+	// the group shows even with no options.
+	Action templ.Component
 }
 
 // MultiSelect picks any number of options, each a checkbox shown as a chip. A
 // <select multiple> would do, but iOS Safari shows it as a button that
 // doesn't say what's selected (#389).
 templ MultiSelect(props MultiSelectProps) {
-	if len(props.Options) > 0 {
+	if len(props.Options) > 0 || props.Action != nil {
 		<fieldset class="multi-select">
 			<legend>{ props.Label }</legend>
 			<div class="multi-select__options">
@@ -32,7 +35,18 @@ templ MultiSelect(props MultiSelectProps) {
 						{ o.Label }
 					</label>
 				}
+				if props.Action != nil {
+					@props.Action
+				}
 			</div>
 		</fieldset>
 	}
+}
+
+// Action is a chip that does something rather than picks an option, run by
+// hyperscript
+templ Action(label string, hyperscript string) {
+	<button type="button" class="multi-select__option multi-select__action" _={ hyperscript }>
+		{ label }
+	</button>
 }

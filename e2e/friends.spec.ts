@@ -51,7 +51,18 @@ test("a Watch adds Friends by name", async ({ page, user }) => {
 
 	await page.goto(interstellar.path)
 	await page.getByRole("link", { name: "Edit" }).click()
-	await page.getByLabel("New friends").fill("Robin, Alex, robin")
+
+	// The field waits behind a chip, and a fresh user has no Friends to pick
+	const field = page.getByLabel("New friends")
+	await expect(field).toBeHidden()
+	await page
+		.getByRole("group", { name: "Friend", exact: true })
+		.getByRole("button", { name: "New friend" })
+		.click()
+	await expect(field).toBeFocused()
+	await expect(page.getByRole("button", { name: "New friend" })).toHaveCount(0)
+
+	await field.fill("Robin, Alex, robin")
 	await page.getByRole("button", { name: "Update watch" }).click()
 
 	await expect(page.getByText(/^(Alex, Robin|Robin, Alex)$/)).toBeVisible()

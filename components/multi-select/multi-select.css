@@ -95,3 +95,18 @@
     }
   }
 }
+
+/* Laid out as a picked chip, with a plus for the check mark */
+.multi-select__action {
+  padding-inline: var(--padding);
+  font: inherit;
+  font-size: var(--text-sm);
+  background: none;
+  border-style: dashed;
+
+  &::before {
+    width: var(--check);
+    content: "+" / "";
+    opacity: 1;
+  }
+}
