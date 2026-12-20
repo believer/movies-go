@@ -26,12 +26,13 @@ templ Admin(props AdminProps) {
 				Submit:    "Search",
 				Search:    true,
 				ResultsID: "admin-search-results",
+				Row:       true,
 			}) {
 				@input.Text(input.TextProps{Name: "search", Label: "Title", Required: true, Search: true})
 			}
 		}
-		@AdminSeriesCreate()
 		@AdminStaleMovies(props.StaleMovies)
+		@AdminSeriesCreate()
 	}
 }
 
@@ -83,7 +84,6 @@ templ AdminStaleMovies(movies types.Movies) {
 	<div id="admin-stale">
 		@section.Section(section.Props{
 			Title:         "Stale watchlist movies",
-			Subtitle:      "Released since their details were fetched",
 			NumberOfItems: len(movies),
 			Action:        adminRefreshAll(len(movies) > 0),
 		}) {

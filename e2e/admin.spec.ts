@@ -53,6 +53,6 @@ test("a user who isn't an admin is turned away", async ({ page, user: _ }) => {
 	expect(response?.status()).toBe(403)
 
 	await page.goto("/settings")
-	await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible()
+	await expect(page.getByRole("heading", { name: "Account" })).toBeVisible()
 	await expect(page.getByRole("link", { name: "Admin area" })).toHaveCount(0)
 })
