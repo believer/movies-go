@@ -140,6 +140,17 @@ templ friendMenu(f types.Friend) {
 	}
 }
 
+// friendOptions offers each Friend by name
+func friendOptions(friends []types.Friend) []input.Option {
+	options := make([]input.Option, len(friends))
+
+	for i, f := range friends {
+		options[i] = input.Option{Value: strconv.Itoa(f.ID), Label: f.Name}
+	}
+
+	return options
+}
+
 // unlinkedFriends are the Friends neither linked nor asked to be.
 func unlinkedFriends(friends []types.Friend) []types.Friend {
 	var unlinked []types.Friend
@@ -242,16 +253,13 @@ templ SettingsFriends(friends []types.Friend, adding bool) {
 						ErrorID: "friends-link-error",
 						Row:     true,
 					}) {
-						<div class="input">
-							@input.Label("link-friend", "Friend")
-							<div class="select">
-								<select id="link-friend" name="friend" required>
-									for _, f := range unlinked {
-										<option value={ strconv.Itoa(f.ID) }>{ f.Name }</option>
-									}
-								</select>
-							</div>
-						</div>
+						@input.Select(input.SelectProps{
+							ID:       "link-friend",
+							Name:     "friend",
+							Label:    "Friend",
+							Required: true,
+							Options:  friendOptions(unlinked),
+						})
 						@input.Text(input.TextProps{
 							Name:     "username",
 							Label:    "Their username",

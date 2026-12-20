@@ -21,6 +21,12 @@
 
     summary {
       background-color: var(--color-background-secondary);
+
+      &::after {
+        rotate: -135deg;
+        translate: 0 25%;
+      }
+
       border-bottom-right-radius: 0;
       border-bottom-left-radius: 0;
     }
@@ -35,7 +41,14 @@
     }
   }
 
+  /* Its chevron at the end points down, and up while open. A chevron's
+   * ink lies in one half of its box, so it moves by a quarter of the box
+   * to look centered. */
   summary {
+    display: flex;
+    column-gap: var(--spacing-4);
+    align-items: center;
+    justify-content: space-between;
     padding: var(--spacing-4);
     list-style: none;
     border: 1px solid var(--color-border-primary);
@@ -44,6 +57,20 @@
 
     &::-webkit-details-marker {
       display: none;
+    }
+
+    &::after {
+      flex-shrink: 0;
+      width: 0.45em;
+      height: 0.45em;
+      content: "";
+      border-right: 1px solid var(--color-content-secondary);
+      border-bottom: 1px solid var(--color-content-secondary);
+      rotate: 45deg;
+      translate: 0 -25%;
+      transition:
+        rotate var(--duration-fast) var(--ease),
+        translate var(--duration-fast) var(--ease);
     }
 
     &:hover {

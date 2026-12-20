@@ -108,6 +108,49 @@ templ Text(p TextProps) {
 	</div>
 }
 
+/* Select
+ * =========================================================== */
+
+type Option struct {
+	Value string
+	Label string
+}
+
+type SelectProps struct {
+	// ID is the select's id, when its name is taken on the page. It
+	// defaults to Name.
+	ID       string
+	Name     string
+	Label    string
+	Options  []Option
+	// Value picks the option of that value
+	Value    string
+	Required bool
+}
+
+templ Select(p SelectProps) {
+	{{ id := p.ID }}
+	if id == "" {
+		{{ id = p.Name }}
+	}
+	<div class="input">
+		@Label(id, p.Label)
+		<div class="select">
+			<select
+				id={ id }
+				name={ p.Name }
+				if p.Required {
+					required
+				}
+			>
+				for _, o := range p.Options {
+					<option value={ o.Value } selected?={ o.Value == p.Value }>{ o.Label }</option>
+				}
+			</select>
+		</div>
+	</div>
+}
+
 /* Password
  * =========================================================== */
 
