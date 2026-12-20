@@ -1,16 +1,62 @@
 .multi-select {
+  padding: 0;
+  margin: 0;
+  border: 0;
+
+  /* As a label in .input */
+  legend {
+    margin-block-end: var(--spacing-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-content-secondary);
+  }
+}
+
+.multi-select__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.multi-select__option {
+  position: relative;
+  display: flex;
+  column-gap: var(--spacing-1);
+  align-items: center;
+  min-height: 36px;
+  padding-inline: var(--spacing-3);
   font-size: var(--text-sm);
   color: var(--color-content-secondary);
+  cursor: pointer;
+  user-select: none;
   border: 1px solid var(--color-border-primary);
-  border-radius: var(--spacing-1);
+  border-radius: var(--spacing-max);
 
-  /* Large enough that iOS Safari doesn't zoom in, as in styles/base.css */
-  @media (pointer: coarse) {
-    font-size: var(--text-base);
+  /* The chip shows the state. The checkbox, unseen, covers it to take the
+   * tap, and stays in the form and the accessibility tree. */
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    appearance: none;
+    cursor: pointer;
+    opacity: 0;
   }
 
-  option {
-    padding-block: var(--spacing-1);
-    padding-inline: var(--spacing-2);
+  &:has(:focus-visible) {
+    outline: 1px dashed var(--color-content-secondary);
+    outline-offset: var(--spacing-1);
+  }
+
+  &:has(:checked) {
+    color: var(--color-background-primary);
+    background: var(--color-content-primary);
+    border-color: var(--color-content-primary);
+
+    /* Not by color alone. Empty alt text, so the checkbox's name stays the
+     * option's. */
+    &::before {
+      content: "✓" / "";
+    }
   }
 }

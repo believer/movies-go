@@ -55,11 +55,6 @@ test.describe("on a touch screen", () => {
 		expect(await fontSize(page.getByLabel("Content"))).toBeGreaterThanOrEqual(
 			16
 		)
-
-		await page.goto("/movie/new")
-		expect(
-			await fontSize(page.getByLabel("Friend", { exact: true }))
-		).toBeGreaterThanOrEqual(16)
 	})
 
 	test("a sort dropdown has text large enough not to zoom in", async ({

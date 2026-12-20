@@ -3,7 +3,6 @@ package multiselect
 import "believer/movies/components/list"
 import "github.com/lib/pq"
 import "slices"
-import "believer/movies/components/input"
 
 type MultiSelectProps struct {
 	Label    string
@@ -12,24 +11,28 @@ type MultiSelectProps struct {
 	Options  []list.DataListItem
 }
 
+// MultiSelect picks any number of options, each a checkbox shown as a chip. A
+// <select multiple> would do, but iOS Safari shows it as a button that
+// doesn't say what's selected (#389).
 templ MultiSelect(props MultiSelectProps) {
-	<div class="input">
-		@input.Label(props.Name, props.Label)
-		<select
-			class="multi-select"
-			name={ props.Name }
-			id={ props.Name }
-			multiple
-			size={ len(props.Options) }
-		>
-			for _, o := range props.Options {
-				<option
-					value={ o.Value }
-					if slices.Contains(props.Selected, o.Value) {
-						selected
-					}
-				>{ o.Label }</option>
-			}
-		</select>
-	</div>
+	if len(props.Options) > 0 {
+		<fieldset class="multi-select">
+			<legend>{ props.Label }</legend>
+			<div class="multi-select__options">
+				for _, o := range props.Options {
+					<label class="multi-select__option">
+						<input
+							type="checkbox"
+							name={ props.Name }
+							value={ o.Value }
+							if slices.Contains(props.Selected, o.Value) {
+								checked
+							}
+						/>
+						{ o.Label }
+					</label>
+				}
+			</div>
+		</fieldset>
+	}
 }
