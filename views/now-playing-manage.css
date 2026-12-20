@@ -4,23 +4,6 @@
   justify-content: space-between;
 }
 
-.now-playing-dialog::backdrop {
-  background-color: var(--color-backdrop);
-  backdrop-filter: blur(4px);
-}
-
-.now-playing-dialog {
-  width: 32rem;
-  max-width: 90vw;
-  padding: var(--spacing-6);
-  margin: auto;
-  color: var(--color-content-primary);
-  background-color: var(--color-background-primary);
-  border: 1px solid var(--color-border-primary);
-  border-radius: var(--rounded-md);
-  box-shadow: var(--shadow-dialog);
-}
-
 .now-playing-manage__title {
   margin: 0;
   font-size: var(--text-base);
@@ -32,25 +15,7 @@
   color: var(--color-content-secondary);
 }
 
-.now-playing-dialog[open] {
-  display: flex;
-  flex-direction: column;
-  row-gap: var(--spacing-4);
-
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: var(--spacing-2);
-  }
-
-  h2 {
-    margin: 0;
-    font-size: var(--text-lg);
-  }
-
-  /* Deleting the watch is the destructive action */
-  .button[hx-delete] {
-    color: var(--color-content-negative);
-  }
+/* Deleting the watch is the destructive action */
+.now-playing-manage__item .dialog .button[hx-delete] {
+  color: var(--color-content-negative);
 }

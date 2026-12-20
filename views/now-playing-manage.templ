@@ -2,8 +2,8 @@ package views
 
 import (
 	"believer/movies/components/button"
+	"believer/movies/components/dialog"
 	"believer/movies/components/form"
-	"believer/movies/components/icon"
 	"believer/movies/components/input"
 	"believer/movies/components/layout"
 	"believer/movies/components/movie"
@@ -61,29 +61,15 @@ templ NowPlayingManageItem(m types.Movie) {
 				Progress: { m.PositionFormatted() } / { m.RuntimeFormatted() } ({ m.PositionPercent() })
 			</p>
 		</div>
+		{{ dialogID := fmt.Sprintf("edit-dialog-%d", m.ID) }}
 		@button.Button(button.Props{
-			Rank: button.Secondary,
-			Type: button.TypeButton,
-			Attrs: templ.Attributes{
-				"_": fmt.Sprintf("on click call #edit-dialog-%d.showModal()", m.ID),
-			},
+			Rank:  button.Secondary,
+			Type:  button.TypeButton,
+			Attrs: dialog.Open(dialogID),
 		}) {
 			Edit
 		}
-		<dialog
-			id={ fmt.Sprintf("edit-dialog-%d", m.ID) }
-			class="now-playing-dialog"
-			closedby="any"
-			aria-labelledby={ fmt.Sprintf("edit-dialog-%d-title", m.ID) }
-		>
-			<header>
-				<h2 id={ fmt.Sprintf("edit-dialog-%d-title", m.ID) }>{ m.Title }</h2>
-				<button type="button" class="link link--button link--new" aria-label="Close modal"
-					_={ fmt.Sprintf("on click call #edit-dialog-%d.close()", m.ID) }
-				>
-					@icon.Icon(icon.Props{Name: icon.Close})
-				</button>
-			</header>
+		@dialog.Dialog(dialog.Props{ID: dialogID, Title: m.Title}) {
 			@form.Form(form.Props{
 				Attrs: templ.Attributes{
 					"hx-put":    fmt.Sprintf("/now-playing/%d", m.ID),
@@ -105,7 +91,7 @@ templ NowPlayingManageItem(m types.Movie) {
 					Required: true,
 				})
 			}
-		</dialog>
+		}
 	</li>
 }
 
