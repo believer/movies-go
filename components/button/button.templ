@@ -1,9 +1,19 @@
 package button
 
 type ButtonType string
+
+// Rank is how much a button stands out among the others on its page
 type Rank string
 
 const (
+	// Primary is filled in the text color, for a page's main action. It's
+	// the default.
+	Primary Rank = ""
+	// Quiet is filled in a soft background, for one action of several on
+	// its page, such as a short form's in a section
+	Quiet Rank = "quiet"
+	// Secondary is its text alone, for an action beside a row or a form's
+	// main button
 	Secondary Rank = "secondary"
 
 	TypeSubmit ButtonType = "submit"
@@ -11,9 +21,11 @@ const (
 )
 
 type Props struct {
-	Rank  Rank
-	Type  ButtonType
-	Attrs templ.Attributes
+	Rank Rank
+	Type ButtonType
+	// Destructive marks an action that deletes or undoes something
+	Destructive bool
+	Attrs       templ.Attributes
 }
 
 templ Button(props ...Props) {
@@ -22,7 +34,7 @@ templ Button(props ...Props) {
 		{{ p = props[0] }}
 	}
 	<button
-		class={ "button", templ.KV("secondary", p.Rank == Secondary) }
+		class={ "button", templ.KV(string(p.Rank), p.Rank != Primary), templ.KV("destructive", p.Destructive) }
 		if p.Type == TypeSubmit {
 			type="submit"
 		} else {
@@ -34,7 +46,7 @@ templ Button(props ...Props) {
 			<div class="content">
 				{ children... }
 			</div>
-			<div class="loading">Sending...</div>
+			<div class="loading">Sending…</div>
 		</div>
 	</button>
 }

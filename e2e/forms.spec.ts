@@ -20,15 +20,15 @@ test("a form's submit button shows that it's sending", async ({
 	await page.goto("/settings")
 	await page.getByLabel("New friend").fill("Robin")
 
-	// While sending, the button's name is "Sending...", so find it by
+	// While sending, the button's name is "Sending…", so find it by
 	// either name
 	const add = page.getByRole("button", {
-		name: /^(Add friend|Sending\.\.\.)$/,
+		name: /^(Add friend|Sending…)$/,
 	})
 
 	await expect(add).toHaveAccessibleName("Add friend")
 	await add.click()
-	await expect(add).toHaveAccessibleName("Sending...")
+	await expect(add).toHaveAccessibleName("Sending…")
 
 	release()
 	await expect(add).toHaveAccessibleName("Add friend")

@@ -321,8 +321,9 @@ func deleteReview(props types.Review, id int) templ.Component {
 			return nil
 		})
 		templ_7745c5c3_Err = button.Button(button.Props{
-			Rank: button.Secondary,
-			Type: button.TypeButton,
+			Rank:        button.Secondary,
+			Type:        button.TypeButton,
+			Destructive: true,
 			Attrs: templ.Attributes{
 				"hx-delete": props.Delete(id),
 				"hx-target": "closest section",

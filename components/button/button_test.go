@@ -28,7 +28,8 @@ func TestButton(t *testing.T) {
 		assert.Equal(t, "button", btn.AttrOr("type", ""))
 		assert.Equal(t, "Save changes", btn.Find(".content").Text())
 		// Hidden until a request runs
-		assert.Equal(t, "Sending...", btn.Find(".loading").Text())
+		assert.Equal(t, "Sending…", btn.Find(".loading").Text())
+		assert.False(t, btn.HasClass("destructive"))
 	})
 
 	t.Run("secondary", func(t *testing.T) {
@@ -36,6 +37,21 @@ func TestButton(t *testing.T) {
 
 		assert.True(t, btn.HasClass("button"))
 		assert.True(t, btn.HasClass("secondary"))
+	})
+
+	t.Run("quiet", func(t *testing.T) {
+		btn := render(t, Props{Rank: Quiet})
+
+		assert.True(t, btn.HasClass("button"))
+		assert.True(t, btn.HasClass("quiet"))
+		assert.False(t, btn.HasClass("secondary"))
+	})
+
+	t.Run("destructive", func(t *testing.T) {
+		btn := render(t, Props{Rank: Secondary, Destructive: true})
+
+		assert.True(t, btn.HasClass("secondary"))
+		assert.True(t, btn.HasClass("destructive"))
 	})
 
 	t.Run("submit", func(t *testing.T) {

@@ -41,11 +41,10 @@ templ NowPlaying(p NowPlayingProps) {
 							</div>
 							<button
 								_="on click hide me then show next <button/>"
-								style="display:block"
 							>{ m.RuntimeFormatted() }</button>
 							<button
 								_="on click hide me then show previous <button/>"
-								style="display:none"
+								hidden
 							>{ m.RemainingRuntimeFormatted() }</button>
 						</div>
 					</li>

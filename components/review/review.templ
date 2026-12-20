@@ -83,8 +83,9 @@ templ EditReview(props types.Review, id int) {
 
 templ deleteReview(props types.Review, id int) {
 	@button.Button(button.Props{
-		Rank: button.Secondary,
-		Type: button.TypeButton,
+		Rank:        button.Secondary,
+		Type:        button.TypeButton,
+		Destructive: true,
 		Attrs: templ.Attributes{
 			"hx-delete": props.Delete(id),
 			"hx-target": "closest section",

@@ -10,9 +10,19 @@ import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
 type ButtonType string
+
+// Rank is how much a button stands out among the others on its page
 type Rank string
 
 const (
+	// Primary is filled in the text color, for a page's main action. It's
+	// the default.
+	Primary Rank = ""
+	// Quiet is filled in a soft background, for one action of several on
+	// its page, such as a short form's in a section
+	Quiet Rank = "quiet"
+	// Secondary is its text alone, for an action beside a row or a form's
+	// main button
 	Secondary Rank = "secondary"
 
 	TypeSubmit ButtonType = "submit"
@@ -20,9 +30,11 @@ const (
 )
 
 type Props struct {
-	Rank  Rank
-	Type  ButtonType
-	Attrs templ.Attributes
+	Rank Rank
+	Type ButtonType
+	// Destructive marks an action that deletes or undoes something
+	Destructive bool
+	Attrs       templ.Attributes
 }
 
 func Button(props ...Props) templ.Component {
@@ -55,7 +67,7 @@ func Button(props ...Props) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var2 = []any{"button", templ.KV("secondary", p.Rank == Secondary)}
+			var templ_7745c5c3_Var2 = []any{"button", templ.KV(string(p.Rank), p.Rank != Primary), templ.KV("destructive", p.Destructive)}
 			templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var2...)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -106,7 +118,7 @@ func Button(props ...Props) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</div><div class=\"loading\">Sending...</div></div></button>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</div><div class=\"loading\">Sending…</div></div></button>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

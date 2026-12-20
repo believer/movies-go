@@ -8,8 +8,3 @@
   margin: 0;
   font-size: var(--text-base);
 }
-
-/* Deleting the watch is the destructive action */
-.now-playing-manage__item .dialog .button[hx-delete] {
-  color: var(--color-content-negative);
-}

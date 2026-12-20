@@ -8,4 +8,9 @@
   &:empty {
     display: none;
   }
+
+  /* Its links are its text's size */
+  .link {
+    font-size: inherit;
+  }
 }

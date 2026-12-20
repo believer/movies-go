@@ -75,21 +75,31 @@ templ form(p Props) {
 				}
 				if p.Actions != nil {
 					<div class="form__actions">
-						@submit(p.Submit)
+						@submit(p)
 						@p.Actions
 					</div>
 				} else {
-					@submit(p.Submit)
+					@submit(p)
 				}
 			</footer>
 		</form>
 	}
 }
 
-templ submit(label string) {
-	@button.Button(button.Props{Type: button.TypeSubmit}) {
-		{ label }
+// submit is the form's main button. A row form is one of several on its
+// page, so its button is quiet.
+templ submit(p Props) {
+	@button.Button(button.Props{Type: button.TypeSubmit, Rank: submitRank(p)}) {
+		{ p.Submit }
 	}
+}
+
+func submitRank(p Props) button.Rank {
+	if p.Row {
+		return button.Quiet
+	}
+
+	return button.Primary
 }
 
 // withDefaults adds what every form wants unless its Attrs say otherwise:
