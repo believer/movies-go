@@ -7,7 +7,7 @@
   legend {
     margin-block-end: var(--spacing-2);
     font-size: var(--text-sm);
-    font-weight: 600;
+    font-weight: var(--font-semibold);
     color: var(--color-content-secondary);
   }
 }

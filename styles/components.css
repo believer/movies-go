@@ -27,7 +27,7 @@
   .now-playing {
     h2,
     h3 {
-      font-weight: 500;
+      font-weight: var(--font-medium);
     }
 
     > * + * {

@@ -37,7 +37,7 @@
  * with the section's title. */
 .settings-friend .input-inline-text {
   margin-inline-start: calc(-1 * (var(--spacing-2) + 1px));
-  font-weight: 500;
+  font-weight: var(--font-medium);
   color: var(--color-content-primary);
   background: transparent;
   border-color: transparent;

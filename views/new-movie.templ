@@ -119,7 +119,7 @@ templ NewMovie(props NewMovieProps) {
             end
             `,
 						}) {
-							<div class="new-movie__selected-series" id="series_name"></div>
+							<div class="new-movie__selected-series meta" id="series_name"></div>
 							@section.Lazy("/movie/new/series")
 						}
 						@input.Number(input.NumberProps{

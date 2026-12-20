@@ -22,7 +22,7 @@ templ MovieOthersSeen(props MovieOthersSeenProps) {
 		@list.DlItem(list.DlProps{Detail: "Global rating", IsTabular: true}) {
 			<div class="global-rating" hx-target="closest .contents" hx-get={ fmt.Sprintf("/movie/%d/seen/others", props.ID) } hx-trigger="update-rating from:body">
 				{ strconv.FormatFloat(props.Others.AverageRating, 'f', 1, 64) }
-				<span class="global-rating__users">
+				<span class="meta">
 					({ props.users() })
 				</span>
 			</div>

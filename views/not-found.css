@@ -10,6 +10,6 @@
 
   h1 {
     font-size: var(--text-xl);
-    font-weight: 700;
+    font-weight: var(--font-semibold);
   }
 }

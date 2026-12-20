@@ -19,8 +19,3 @@
   border-radius: var(--rounded-full);
   translate: 25% -25%;
 }
-
-/* Who a suggested Watch is from, under its movie */
-.inbox__secondary {
-  font-size: var(--text-xs);
-}

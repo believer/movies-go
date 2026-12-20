@@ -42,7 +42,7 @@ var (
 	cssColor       = regexp.MustCompile(`#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?|oklch|oklab|lch|lab)\(\s*[\d.]`)
 )
 
-// Radii, durations and colors come from styles/tokens.css, so components
+// Radii, durations, font weights and colors come from styles/tokens.css, so components
 // can't drift apart by a pixel or a few milliseconds
 func TestStylesheetUsesTokens(t *testing.T) {
 	err := fs.WalkDir(css, ".", func(name string, d fs.DirEntry, err error) error {
@@ -66,6 +66,9 @@ func TestStylesheetUsesTokens(t *testing.T) {
 			case strings.HasPrefix(property, "transition") || strings.HasPrefix(property, "animation"):
 				assert.False(t, cssDuration.MatchString(value),
 					"%s: %s: %s, use a --duration-* token", name, property, value)
+			case property == "font-weight":
+				assert.True(t, value == "inherit" || strings.HasPrefix(value, "var(--font-"),
+					"%s: %s: %s, use a --font-* token", name, property, value)
 			}
 
 			assert.False(t, cssColor.MatchString(value),

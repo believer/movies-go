@@ -87,7 +87,7 @@ templ Watched(props WatchedProps) {
 							<div class="watched__primary">
 								Currently watching
 							</div>
-							<div class="watched__secondary">
+							<div class="watched__secondary meta">
 								{ props.NowPlaying.PositionFormatted() } ({ props.NowPlaying.PositionPercent() })
 							</div>
 						</div>
@@ -123,7 +123,7 @@ templ Watched(props WatchedProps) {
 								{ format.Date(date) }
 							</time>
 							if len(w.Friends) > 0 {
-								<div class="watched__secondary">
+								<div class="watched__secondary meta">
 									@watchFriends(w.Friends)
 								</div>
 							}

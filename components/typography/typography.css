@@ -3,7 +3,7 @@
   column-gap: var(--spacing-2);
   align-items: baseline;
   font-size: var(--text-xl);
-  font-weight: 600;
+  font-weight: var(--font-semibold);
 
   .page-header__divider {
     color: var(--color-content-secondary);
@@ -11,7 +11,19 @@
 
   .subtitle {
     font-size: var(--text-sm);
-    font-weight: 400;
+    font-weight: var(--font-normal);
     color: var(--color-content-secondary);
+  }
+}
+
+/* Small, quiet text beside or under what it describes: a count, a date, who
+ * else watched. Links in it keep its size. */
+.meta {
+  font-size: var(--text-xs);
+  font-weight: var(--font-normal);
+  color: var(--color-content-secondary);
+
+  .link {
+    font-size: inherit;
   }
 }
