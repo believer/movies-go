@@ -7,6 +7,7 @@ import (
 	"believer/movies/components/list"
 	"believer/movies/components/section"
 	"believer/movies/components/separator"
+	"believer/movies/format"
 	"believer/movies/types"
 	"fmt"
 )
@@ -41,7 +42,7 @@ templ HighestRating(props HighestRatingProps) {
 						}
 						@separator.Separator()
 						<span class="trailing">
-							<span class="faint">({ item.Appearances } movies)</span>
+							<span class="faint">({ format.Plural(format.Movies, item.Appearances) })</span>
 							<span>
 								{ item.Rank() }
 							</span>

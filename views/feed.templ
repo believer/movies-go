@@ -197,7 +197,7 @@ templ personList(persons types.Persons) {
 				@separator.Separator()
 				<div class="trailing">
 					<div class="secondary">
-						{ person.NumberOfMovies } movies
+						{ format.Plural(format.Movies, person.NumberOfMovies) }
 					</div>
 				</div>
 			}
