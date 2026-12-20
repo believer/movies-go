@@ -135,7 +135,10 @@ test("adding a new watch is a button", async ({ page, user }) => {
 	await logWatch(user, interstellar, "2018-06-01 20:00")
 	await page.goto(interstellar.path)
 
-	const addWatch = page.getByText("Add new watch", { exact: true })
+	const addWatch = page.getByRole("button", {
+		name: "Add new watch",
+		exact: true,
+	})
 	await expect(addWatch).toHaveCount(1)
 	await expect(addWatch).toHaveJSProperty("tagName", "BUTTON")
 	await addWatch.click()

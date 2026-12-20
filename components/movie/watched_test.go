@@ -113,7 +113,9 @@ func TestWatched(t *testing.T) {
 
 		add := section.Find(`.section__title button[hx-post]`)
 		assert.Equal(t, "/movie/456/seen", add.AttrOr("hx-post", ""))
-		assert.Equal(t, "Add new watch", text(add))
+		assert.Equal(t, "Add new watch", text(add.Find(".content")))
+		// Like other sections' buttons beside their title
+		assert.True(t, add.Is("button.button.secondary"))
 
 		// Editing and deleting a Watch wait in its menu
 		second := section.Find("ol > li").Last()
