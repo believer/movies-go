@@ -45,6 +45,35 @@ test("a short form puts its button beside its field", async ({
 	expect(button!.x).toBeGreaterThan(field!.x + field!.width)
 })
 
+/* Black over the dark grey of a quiet button barely shows, so its hover
+ * lightens it in dark mode (#395) */
+test("a short form's button shows its hover in dark mode", async ({
+	page,
+	user: _,
+}) => {
+	await page.emulateMedia({ colorScheme: "dark" })
+	await page.goto("/settings")
+
+	const button = page.getByRole("button", { name: "Add friend" })
+	await button.hover()
+
+	/* The state layer is the button's one child. A canvas resolves any CSS
+	 * color to sRGB channels. Polled, as the color transitions in. */
+	await expect
+		.poll(() =>
+			button.evaluate((el) => {
+				const context = document.createElement("canvas").getContext("2d")!
+				context.fillStyle = getComputedStyle(
+					el.firstElementChild!
+				).backgroundColor
+				context.fillRect(0, 0, 1, 1)
+				const [red, green, blue, alpha] = context.getImageData(0, 0, 1, 1).data
+				return alpha > 0 && Math.min(red, green, blue) > 128
+			})
+		)
+		.toBe(true)
+})
+
 /* Each pick sends every picked provider, so a quick second pick replaces the
  * first's request instead of waiting behind it or being dropped */
 test("picking providers quickly saves them all", async ({ page, user: _ }) => {
