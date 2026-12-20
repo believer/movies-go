@@ -735,7 +735,7 @@ func AdminSeriesManage(s types.AdminSeries) templ.Component {
 							}
 							return nil
 						})
-						templ_7745c5c3_Err = list.Li(list.LiProps{Class: "admin-series__movie"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var26), templ_7745c5c3_Buffer)
+						templ_7745c5c3_Err = list.Li(list.LiProps{Class: "wraps"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var26), templ_7745c5c3_Buffer)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}

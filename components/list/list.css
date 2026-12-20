@@ -101,6 +101,17 @@
     }
 
     @container (width <= 400px) {
+      /* Too narrow for its parts on one line, what follows the first, such
+       * as a row's fields or actions, wraps under it */
+      &.wraps {
+        flex-wrap: wrap;
+        row-gap: var(--spacing-1);
+
+        > .separator {
+          display: none;
+        }
+      }
+
       /* Stacked, with no separator to meet */
       &.wrapped {
         --raise: 0px;

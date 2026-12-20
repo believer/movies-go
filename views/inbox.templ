@@ -36,7 +36,7 @@ templ InboxSuggestions(suggestions []types.WatchSuggestion) {
 			} else {
 				@list.Ol() {
 					for _, s := range suggestions {
-						@list.Li() {
+						@list.Li(list.LiProps{Class: "wraps"}) {
 							<div>
 								@link.Link(link.Props{Href: s.Movie().LinkTo()}) {
 									{ s.Title }
