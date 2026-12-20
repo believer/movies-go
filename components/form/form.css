@@ -83,3 +83,119 @@
 .form__results:empty {
   display: none;
 }
+
+/* A section form with its submit button beside the fields. Each field's
+ * label, control and help text take a row of the form's grid, so the button
+ * lines up with the controls, as tall as they are, whatever the labels and
+ * help say. Margins space the rows, so a row nothing fills takes no room.
+ * The error goes under them all. */
+.form.form--section.form--row {
+  --fields: 1;
+
+  display: grid;
+  grid-template-columns: repeat(var(--fields), minmax(0, 1fr)) auto;
+  gap: 0 var(--spacing-2);
+
+  &:has(> .input ~ .input) {
+    --fields: 2;
+  }
+
+  &:has(> .input ~ .input ~ .input) {
+    --fields: 3;
+  }
+
+  /* A select leading two fields picks among short names, so it takes their
+   * width and the other field the rest */
+  @container (width > 400px) {
+    &:has(> .input:first-child .select):has(> .input ~ .input):not(
+      :has(> .input ~ .input ~ .input)
+    ) {
+      grid-template-columns: 10rem minmax(0, 1fr) auto;
+    }
+  }
+
+  /* A subgrid's own gap would add margins around the control */
+  > .input {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    row-gap: 0;
+
+    > label {
+      margin-block-end: var(--spacing-2);
+    }
+
+    > :is(input, .select) {
+      grid-row: 2;
+      min-width: 0;
+    }
+
+    > .help {
+      margin-block-start: var(--spacing-2);
+    }
+  }
+
+  /* A lone field's help runs on under the button: the field spans the
+   * row, under the button, and its label and control keep to the first
+   * column. Placed, as auto-placement would move it clear of the button. */
+  &:not(:has(> .input ~ .input)) > .input {
+    grid-template-columns: subgrid;
+    grid-row: 1 / span 3;
+    grid-column: 1 / -1;
+
+    > :not(.help) {
+      grid-column: 1;
+    }
+
+    /* Its text sizes neither column, or it would widen the button's */
+    > .help {
+      grid-row: 3;
+      grid-column: 1 / -1;
+      contain: inline-size;
+    }
+  }
+
+  footer {
+    display: contents;
+  }
+
+  /* Quieter than a page's main button: a short form in a section is one
+   * of several on its page. Wide enough for most labels, so the buttons of
+   * forms after one another line up. */
+  footer > .button {
+    --background: var(--color-background-secondary);
+    --color: var(--color-content-primary);
+
+    grid-row: 2;
+    grid-column: -2;
+    min-width: 8rem;
+
+    .state {
+      padding-inline: var(--spacing-4);
+    }
+  }
+
+  footer > .form__error {
+    grid-column: 1 / -1;
+    margin-block-start: var(--spacing-4);
+  }
+}
+
+/* Too narrow for fields side by side, they stack, with the button under
+ * them as in any section form */
+@container (width <= 400px) {
+  .form.form--section.form--row footer > .button {
+    min-width: 0;
+  }
+
+  .form.form--section.form--row:has(> .input ~ .input) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--spacing-4);
+
+    footer > .button {
+      grid-row: auto;
+      grid-column: 1;
+      justify-self: start;
+    }
+  }
+}

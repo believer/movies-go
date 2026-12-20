@@ -196,6 +196,7 @@ func AdminSeriesCreate() templ.Component {
 				Submit:    "Find series",
 				Search:    true,
 				ResultsID: "admin-series-search-results",
+				Row:       true,
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var7), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -236,6 +237,7 @@ func AdminSeriesCreate() templ.Component {
 				Attrs:   templ.Attributes{"hx-post": "/admin/series"},
 				Submit:  "Create series",
 				ErrorID: "admin-series-create-error",
+				Row:     true,
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var8), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -331,7 +333,7 @@ func AdminSeriesSearchResults(series []types.Series) templ.Component {
 							var templ_7745c5c3_Var14 string
 							templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(s.Name)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 99, Col: 14}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 101, Col: 14}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 							if templ_7745c5c3_Err != nil {
@@ -465,6 +467,7 @@ func AdminSeriesManage(s types.AdminSeries) templ.Component {
 				Attrs:   templ.Attributes{"hx-put": adminSeriesLink(s.ID)},
 				Submit:  "Rename",
 				ErrorID: "admin-series-name-error",
+				Row:     true,
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var19), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -520,6 +523,7 @@ func AdminSeriesManage(s types.AdminSeries) templ.Component {
 				Attrs:   adminSeriesChange("post", adminSeriesLink(s.ID)+"/parents", ""),
 				Submit:  "Add parent",
 				ErrorID: "admin-series-parent-error",
+				Row:     true,
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var21), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -630,7 +634,7 @@ func AdminSeriesManage(s types.AdminSeries) templ.Component {
 								var templ_7745c5c3_Var28 string
 								templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(movie.Title)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 159, Col: 21}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 163, Col: 21}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 								if templ_7745c5c3_Err != nil {
@@ -661,7 +665,7 @@ func AdminSeriesManage(s types.AdminSeries) templ.Component {
 								var templ_7745c5c3_Var30 string
 								templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(movie.ISOReleaseDate())
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 163, Col: 32}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 167, Col: 32}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
 								if templ_7745c5c3_Err != nil {
@@ -731,7 +735,7 @@ func AdminSeriesManage(s types.AdminSeries) templ.Component {
 							}
 							return nil
 						})
-						templ_7745c5c3_Err = list.Li().Render(templ.WithChildren(ctx, templ_7745c5c3_Var26), templ_7745c5c3_Buffer)
+						templ_7745c5c3_Err = list.Li(list.LiProps{Class: "admin-series__movie"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var26), templ_7745c5c3_Buffer)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -774,6 +778,7 @@ func AdminSeriesManage(s types.AdminSeries) templ.Component {
 				Submit:    "Find movies",
 				Search:    true,
 				ResultsID: "admin-series-movie-results",
+				Row:       true,
 			}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var33), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -892,7 +897,7 @@ func adminSeriesList(seriesID int, kind string, noun string, series types.Parent
 							var templ_7745c5c3_Var39 string
 							templ_7745c5c3_Var39, templ_7745c5c3_Err = templ.JoinStringErrs(other.Name)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 220, Col: 18}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 225, Col: 18}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var39))
 							if templ_7745c5c3_Err != nil {
@@ -1105,7 +1110,7 @@ func AdminSeriesMovieResults(seriesID int, movies types.Movies) templ.Component 
 								var templ_7745c5c3_Var49 string
 								templ_7745c5c3_Var49, templ_7745c5c3_Err = templ.JoinStringErrs(movie.Title)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 274, Col: 20}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 279, Col: 20}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var49))
 								if templ_7745c5c3_Err != nil {
@@ -1136,7 +1141,7 @@ func AdminSeriesMovieResults(seriesID int, movies types.Movies) templ.Component 
 								var templ_7745c5c3_Var51 string
 								templ_7745c5c3_Var51, templ_7745c5c3_Err = templ.JoinStringErrs(movie.ISOReleaseDate())
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 278, Col: 31}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 283, Col: 31}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var51))
 								if templ_7745c5c3_Err != nil {
@@ -1149,7 +1154,7 @@ func AdminSeriesMovieResults(seriesID int, movies types.Movies) templ.Component 
 								var templ_7745c5c3_Var52 string
 								templ_7745c5c3_Var52, templ_7745c5c3_Err = templruntime.NewAttributeExpression(strconv.Itoa(movie.ID)).Resolve(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 279, Col: 74}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 284, Col: 74}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var52)
 								if templ_7745c5c3_Err != nil {

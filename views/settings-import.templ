@@ -21,6 +21,7 @@ templ SettingsImport(job *importer.Job) {
 			},
 			Submit:  "Import",
 			ErrorID: "import-error",
+			Row:     true,
 		}) {
 			<div class="input">
 				@input.Label("import-source", "Import from")
@@ -34,7 +35,7 @@ templ SettingsImport(job *importer.Job) {
 			<div class="input">
 				@input.Label("import-file", "CSV file")
 				<input id="import-file" type="file" name="file" accept=".zip,.csv" required/>
-				@input.Help("Letterboxd: upload your export .zip. IMDb: upload ratings.csv.")
+				@input.Help("A Letterboxd export .zip, or an IMDb ratings.csv")
 			</div>
 		}
 		if job != nil {

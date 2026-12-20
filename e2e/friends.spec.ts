@@ -14,9 +14,17 @@ test("a user adds, renames and deletes a Friend", async ({ page, user: _ }) => {
 	await page.goto("/settings")
 	await expect(page.getByText("No friends yet")).toBeVisible()
 
+	// Without Friends the form shows, with nothing to open it
+	const add = page.getByRole("button", { name: "Add", exact: true })
+	await expect(add).toHaveCount(0)
+
 	await page.getByLabel("New friend").fill("Robin")
 	await page.getByRole("button", { name: "Add friend" }).click()
 	await expect(page.getByLabel("Name of Robin")).toHaveValue("Robin")
+
+	// It stays open for the next Friend
+	await expect(page.getByLabel("New friend")).toBeVisible()
+	await expect(add).toHaveAttribute("aria-expanded", "true")
 
 	// The Watch form offers the Friend, and not the seed users' Friends
 	await page.goto("/movie/new")
@@ -24,10 +32,27 @@ test("a user adds, renames and deletes a Friend", async ({ page, user: _ }) => {
 	await expect(page.getByRole("checkbox", { name: "Robin" })).toBeVisible()
 	await expect(page.getByRole("checkbox", { name: "Sasha" })).toHaveCount(0)
 
+	// Rename shows once the name is changed, and Escape changes it back
 	await page.goto("/settings")
+	const rename = page.getByRole("button", { name: "Rename" })
+	await expect(rename).toBeHidden()
 	await page.getByLabel("Name of Robin").fill("Robyn")
-	await page.getByRole("button", { name: "Rename" }).click()
+	await expect(rename).toBeVisible()
+	await page.getByLabel("Name of Robin").press("Escape")
+	await expect(page.getByLabel("Name of Robin")).toHaveValue("Robin")
+	await expect(rename).toBeHidden()
+
+	await page.getByLabel("Name of Robin").fill("Robyn")
+	await rename.click()
 	await expect(page.getByLabel("Name of Robyn")).toHaveValue("Robyn")
+	await expect(rename).toBeHidden()
+
+	// With Friends, the form waits behind the section's Add
+	await expect(page.getByLabel("New friend")).toBeHidden()
+	await expect(add).toHaveAttribute("aria-expanded", "false")
+	await add.click()
+	await expect(add).toHaveAttribute("aria-expanded", "true")
+	await expect(page.getByLabel("New friend")).toBeFocused()
 
 	// Names are unique in any case
 	await page.getByLabel("New friend").fill("robyn")
@@ -41,6 +66,7 @@ test("a user adds, renames and deletes a Friend", async ({ page, user: _ }) => {
 		confirm = dialog.message()
 		dialog.accept()
 	})
+	await page.getByRole("button", { name: "Options for Robyn" }).click()
 	await page.getByRole("button", { name: "Delete" }).click()
 	await expect(page.getByText("No friends yet")).toBeVisible()
 	expect(confirm).toBe("Delete Robyn?")
@@ -88,6 +114,7 @@ async function linkFriend(
 	await page.goto("/settings")
 	await page.getByLabel("New friend").fill(name)
 	await page.getByRole("button", { name: "Add friend" }).click()
+	await page.getByText("Link a friend to their account").click()
 	await page.getByLabel("Their username").fill(other.username)
 	await page.getByRole("button", { name: "Ask to link" }).click()
 	await expect(page.getByText(`Asked ${other.username}`)).toBeVisible()
@@ -138,6 +165,7 @@ test("two users link a Friend, and either side unlinks both", async ({
 	await expect(page.getByText(`Linked to ${other.username}`)).toBeVisible()
 
 	page.once("dialog", (dialog) => dialog.accept())
+	await page.getByRole("button", { name: "Options for Robin" }).click()
 	await page.getByRole("button", { name: "Unlink" }).click()
 	await expect(page.getByText("Linked to")).toHaveCount(0)
 

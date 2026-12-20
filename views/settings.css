@@ -1,49 +1,168 @@
-.settings {
-  max-width: 36rem;
-  padding-inline: var(--spacing-5);
-  padding-top: var(--spacing-4);
-  padding-bottom: calc(env(safe-area-inset-bottom) + 64px);
-  margin-inline: auto;
+/* Theme and watch providers, each a group of chips under its legend */
+.settings-preferences {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--spacing-6);
+}
 
-  :where(& > :not(:last-child)) {
-    margin-block-end: var(--spacing-6);
+/* A Friend: their name to change, who they're linked to, or were asked to
+ * be, and a menu. Too narrow for all three, the link goes on its own line,
+ * where a long username wraps. */
+.settings-friend {
+  display: grid;
+  flex: 1;
+  grid-template-areas: "name username more";
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: var(--spacing-3);
+  align-items: center;
+
+  @container (width <= 400px) {
+    grid-template-areas:
+      "name more"
+      "username username";
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .form-inline {
+    grid-area: name;
   }
 }
 
-/* A Friend takes the row's width: their name to change, and below it who
- * they're linked to, or were asked to be. A long username wraps in its own
- * line instead of pushing the buttons out. */
-.settings-friend {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  row-gap: var(--spacing-2);
-  min-width: 0;
+/* The name reads as the row's text and shows it's a field on hover and
+ * focus. Its padding and border sit out in the margin, so the name lines up
+ * with the section's title. */
+.settings-friend .input-inline-text {
+  margin-inline-start: calc(-1 * (var(--spacing-2) + 1px));
+  font-weight: 500;
+  color: var(--color-content-primary);
+  background: transparent;
+  border-color: transparent;
+  transition: border-color 150ms ease-in-out;
+
+  &:hover,
+  &:focus {
+    border-color: var(--color-border-primary);
+  }
 }
 
-.settings-friend__name,
-.settings-friend__link {
-  display: flex;
-  column-gap: var(--spacing-2);
-  align-items: center;
-  justify-content: space-between;
-}
-
-.settings-friend__name .form-inline {
-  flex: 1;
-  min-width: 0;
+/* Rename shows once the name is changed */
+.settings-friend .form-inline:not(.settings-friend__rename--changed) .button {
+  display: none;
 }
 
 .settings-friend__username {
+  grid-area: username;
   min-width: 0;
   font-size: var(--text-sm);
   color: var(--color-content-secondary);
   overflow-wrap: anywhere;
 }
 
-.settings .input input[type="file"] {
-  height: auto;
-  padding: var(--spacing-2) var(--spacing-3);
+/* Its padding sits out in the margin, so the icon lines up with the
+ * section's end */
+.settings-friend__more {
+  display: grid;
+  grid-area: more;
+  place-items: center;
+  padding: var(--spacing-1);
+  margin-inline-end: calc(-1 * var(--spacing-1));
+  color: var(--color-content-tertiary);
+  cursor: pointer;
+  border-radius: var(--rounded-sm);
+  transition:
+    color 150ms ease-in-out,
+    background-color 150ms ease-in-out;
+
+  &:hover,
+  &:has(+ :popover-open) {
+    color: var(--color-content-primary);
+    background-color: var(--color-background-secondary);
+  }
+}
+
+/* Under the button that opens it, lined up with its right edge */
+.settings-friend__menu {
+  min-width: 10rem;
+  padding: var(--spacing-1);
+  margin: var(--spacing-1) 0;
+  position-area: bottom span-left;
+  color: var(--color-content-primary);
+  background-color: var(--color-background-primary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--rounded-sm);
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 30%);
+
+  &:popover-open {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .button {
+    --color: var(--color-content-primary);
+
+    border-radius: var(--rounded-sm);
+
+    .state {
+      justify-content: flex-start;
+      padding: var(--spacing-2) var(--spacing-3);
+    }
+
+    &:hover {
+      background-color: var(--color-background-secondary);
+    }
+  }
+
+  /* Deleting, always last, is the destructive one */
+  .button:last-child {
+    --color: var(--color-content-negative);
+  }
+}
+
+/* Linking is rare, so its form waits behind its summary */
+.settings-friends__link {
+  summary {
+    display: flex;
+    column-gap: var(--spacing-2);
+    align-items: center;
+    width: fit-content;
+    font-size: var(--text-sm);
+    color: var(--color-content-secondary);
+    cursor: pointer;
+    list-style: none;
+    transition: color 150ms ease-in-out;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::before {
+      width: 0.45em;
+      height: 0.45em;
+      content: "";
+      border-right: 1px solid currentcolor;
+      border-bottom: 1px solid currentcolor;
+      rotate: -45deg;
+      transition: rotate 150ms ease-in-out;
+    }
+
+    &:hover {
+      color: var(--color-content-primary);
+    }
+  }
+
+  &[open] summary {
+    margin-block-end: var(--spacing-4);
+
+    &::before {
+      rotate: 45deg;
+    }
+  }
+}
+
+/* The button inside the field, centered in it with a gap all around */
+.input input[type="file"] {
+  align-content: center;
+  padding: var(--spacing-1);
   font-size: var(--text-sm);
 
   &::file-selector-button {
@@ -53,7 +172,7 @@
     color: inherit;
     cursor: pointer;
     background-color: var(--color-background-secondary);
-    border: 1px solid var(--color-border-primary);
+    border: 0;
     border-radius: var(--rounded-sm);
   }
 }
@@ -65,4 +184,15 @@
 .settings-import__status p {
   font-size: var(--text-sm);
   color: var(--color-content-secondary);
+}
+
+/* The admin area, then logging out at the end of the row */
+.settings-account {
+  display: flex;
+  column-gap: var(--spacing-4);
+  align-items: baseline;
+
+  .link + .button {
+    margin-inline-start: auto;
+  }
 }

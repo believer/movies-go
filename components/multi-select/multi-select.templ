@@ -12,6 +12,10 @@ type MultiSelectProps struct {
 	// Action ends the row of options, such as a chip that adds one. With it
 	// the group shows even with no options.
 	Action templ.Component
+	// Single picks one option at a time, as radios
+	Single bool
+	// Attrs go on the group, such as hyperscript that acts on a change
+	Attrs templ.Attributes
 }
 
 // MultiSelect picks any number of options, each a checkbox shown as a chip. A
@@ -19,13 +23,17 @@ type MultiSelectProps struct {
 // doesn't say what's selected (#389).
 templ MultiSelect(props MultiSelectProps) {
 	if len(props.Options) > 0 || props.Action != nil {
-		<fieldset class="multi-select">
+		<fieldset class="multi-select" { props.Attrs... }>
 			<legend>{ props.Label }</legend>
 			<div class="multi-select__options">
 				for _, o := range props.Options {
 					<label class="multi-select__option">
 						<input
-							type="checkbox"
+							if props.Single {
+								type="radio"
+							} else {
+								type="checkbox"
+							}
 							name={ props.Name }
 							value={ o.Value }
 							if slices.Contains(props.Selected, o.Value) {

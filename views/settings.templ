@@ -4,8 +4,9 @@ import "believer/movies/components/layout"
 import "believer/movies/components/section"
 import "believer/movies/components/input"
 import "believer/movies/components/link"
-import "believer/movies/components/checkbox"
+import "believer/movies/components/multi-select"
 import "believer/movies/components/form"
+import "believer/movies/components/icon"
 import "believer/movies/components/button"
 import "believer/movies/components/empty-state"
 import "believer/movies/components/list"
@@ -18,7 +19,7 @@ type SettingsProps struct {
 	Friends   []types.Friend
 	Import    *importer.Job
 	IsAdmin   bool
-	Providers []checkbox.Props
+	Providers multiselect.MultiSelectProps
 }
 
 // friendsChange sends a request that answers with the Friends section, read
@@ -36,6 +37,39 @@ func friendsChange(method string, url string, confirm string) templ.Attributes {
 	}
 
 	return attrs
+}
+
+// friendRename renames a Friend. The Rename button shows once the name is
+// changed, and Escape changes it back.
+func friendRename(f types.Friend) templ.Attributes {
+	attrs := friendsChange("put", fmt.Sprintf("/settings/friends/%d", f.ID), "")
+	attrs["_"] = `
+		on input
+			if event.target.value is event.target.defaultValue
+				remove .settings-friend__rename--changed
+			else
+				add .settings-friend__rename--changed
+			end
+		end
+		on keydown[key is 'Escape']
+			set event.target.value to event.target.defaultValue
+			remove .settings-friend__rename--changed
+		end`
+
+	return attrs
+}
+
+// friendMenuAction is a change in a Friend's menu, which closes the menu.
+func friendMenuAction(f types.Friend, method string, url string, confirm string) templ.Attributes {
+	attrs := friendsChange(method, url, confirm)
+	attrs["popovertarget"] = friendMenuID(f)
+	attrs["popovertargetaction"] = "hide"
+
+	return attrs
+}
+
+func friendMenuID(f types.Friend) string {
+	return fmt.Sprintf("friend-menu-%d", f.ID)
 }
 
 // friendDeleteConfirm asks before deleting a Friend, saying how many Watches
@@ -61,6 +95,75 @@ func friendUnlinkConfirm(f types.Friend) string {
 	return fmt.Sprintf("Unlink %s from %s?", f.Name, f.Username)
 }
 
+// friendsAddScript shows or hides the form for a new Friend, and puts the
+// cursor in its field when it shows
+const friendsAddScript = `
+	on click
+		set form to #friends-add
+		toggle @hidden on form
+		set @aria-expanded to (not form.hidden) as String
+		if not form.hidden call (first <input/> in form).focus() end
+	end`
+
+// friendsAddToggle is the section's Add, which shows the form for a new
+// Friend. Without Friends the form always shows, so there's none.
+func friendsAddToggle(friends []types.Friend, open bool) templ.Component {
+	if len(friends) == 0 {
+		return nil
+	}
+
+	return friendsAdd(open)
+}
+
+templ friendsAdd(open bool) {
+	@button.Button(button.Props{
+		Rank: button.Secondary,
+		Type: button.TypeButton,
+		Attrs: templ.Attributes{
+			"aria-controls": "friends-add",
+			"aria-expanded": strconv.FormatBool(open),
+			"_":             friendsAddScript,
+		},
+	}) {
+		Add
+	}
+}
+
+// friendMenu holds a Friend's less frequent changes: taking back a link,
+// and deleting them
+templ friendMenu(f types.Friend) {
+	<button
+		type="button"
+		class="settings-friend__more"
+		popovertarget={ friendMenuID(f) }
+		aria-label={ fmt.Sprintf("Options for %s", f.Name) }
+	>
+		@icon.Icon(icon.Props{Name: icon.Ellipsis})
+	</button>
+	<div id={ friendMenuID(f) } popover class="settings-friend__menu">
+		if f.Username != "" {
+			@button.Button(button.Props{
+				Rank:  button.Secondary,
+				Type:  button.TypeButton,
+				Attrs: friendMenuAction(f, "delete", fmt.Sprintf("/settings/friends/%d/link", f.ID), friendUnlinkConfirm(f)),
+			}) {
+				if f.Linked {
+					Unlink
+				} else {
+					Take back
+				}
+			}
+		}
+		@button.Button(button.Props{
+			Rank:  button.Secondary,
+			Type:  button.TypeButton,
+			Attrs: friendMenuAction(f, "delete", fmt.Sprintf("/settings/friends/%d", f.ID), friendDeleteConfirm(f)),
+		}) {
+			Delete
+		}
+	</div>
+}
+
 // unlinkedFriends are the Friends neither linked nor asked to be.
 func unlinkedFriends(friends []types.Friend) []types.Friend {
 	var unlinked []types.Friend
@@ -74,29 +177,30 @@ func unlinkedFriends(friends []types.Friend) []types.Friend {
 	return unlinked
 }
 
-// SettingsFriends is the user's Friends, to add, rename, delete and link to
-// their accounts. Each change answers with it, read again.
-// SettingsWatchProviders is the form saving the user's watch providers. It
-// swaps itself for the answer to a save, so a save answers with it alone.
-templ SettingsWatchProviders(providers []checkbox.Props) {
-	@form.Form(form.Props{
-		Attrs: templ.Attributes{
-			"hx-put":  "/settings/watch-providers",
-			"hx-swap": "outerHTML",
-		},
-		Submit: "Save",
-	}) {
-		<section class="checkbox-group">
-			for _, c := range providers {
-				@checkbox.Checkbox(c)
-			}
-		</section>
-	}
+// SettingsWatchProviders saves the user's watch providers as they pick
+// them. It morphs in the answer, itself read again, so focus stays on the
+// chip that was picked. Each save sends every picked provider, so a pick
+// while one runs replaces it: waiting behind it, the pick would be morphed
+// away by its answer.
+templ SettingsWatchProviders(providers multiselect.MultiSelectProps) {
+	<form
+		hx-put="/settings/watch-providers"
+		hx-trigger="change"
+		hx-sync="this:replace"
+		hx-swap="outerMorph"
+	>
+		@multiselect.MultiSelect(providers)
+	</form>
 }
 
-templ SettingsFriends(friends []types.Friend) {
+// SettingsFriends is the user's Friends, to add, rename, delete and link to
+// their accounts. Each change answers with it, read again. The form for a
+// new Friend waits behind the section's Add, unless there are none yet, or
+// one was just added: it stays open for the next.
+templ SettingsFriends(friends []types.Friend, adding bool) {
+	{{ open := adding || len(friends) == 0 }}
 	<div id="friends">
-		@section.Section(section.Props{Title: "Friends", NumberOfItems: len(friends)}) {
+		@section.Section(section.Props{Title: "Friends", NumberOfItems: len(friends), Action: friendsAddToggle(friends, open)}) {
 			if len(friends) == 0 {
 				@emptystate.EmptyState() {
 					No friends yet
@@ -106,166 +210,140 @@ templ SettingsFriends(friends []types.Friend) {
 					for _, f := range friends {
 						@list.Li() {
 							<div class="settings-friend">
-								<div class="settings-friend__name">
-									@form.Form(form.Props{
-										Attrs:  friendsChange("put", fmt.Sprintf("/settings/friends/%d", f.ID), ""),
-										Submit: "Rename",
-										Inline: true,
-									}) {
-										@input.InlineText(input.InlineTextProps{
-											Name:     "name",
-											Label:    fmt.Sprintf("Name of %s", f.Name),
-											Value:    f.Name,
-											Required: true,
-										})
-									}
-									@button.Button(button.Props{
-										Rank:  button.Secondary,
-										Type:  button.TypeButton,
-										Attrs: friendsChange("delete", fmt.Sprintf("/settings/friends/%d", f.ID), friendDeleteConfirm(f)),
-									}) {
-										Delete
-									}
-								</div>
-								if f.Username != "" {
-									<div class="settings-friend__link">
-										<span class="settings-friend__username">
-											if f.Linked {
-												{ "Linked to " }
-												@link.Link(link.Props{Href: f.LinkTo()}) {
-													{ f.Username }
-												}
-											} else {
-												Asked { f.Username }
-											}
-										</span>
-										@button.Button(button.Props{
-											Rank:  button.Secondary,
-											Type:  button.TypeButton,
-											Attrs: friendsChange("delete", fmt.Sprintf("/settings/friends/%d/link", f.ID), friendUnlinkConfirm(f)),
-										}) {
-											if f.Linked {
-												Unlink
-											} else {
-												Take back
-											}
-										}
-									</div>
+								@form.Form(form.Props{
+									Attrs:  friendRename(f),
+									Submit: "Rename",
+									Inline: true,
+								}) {
+									@input.InlineText(input.InlineTextProps{
+										Name:     "name",
+										Label:    fmt.Sprintf("Name of %s", f.Name),
+										Value:    f.Name,
+										Required: true,
+									})
 								}
+								if f.Username != "" {
+									<span class="settings-friend__username">
+										if f.Linked {
+											{ "Linked to " }
+											@link.Link(link.Props{Href: f.LinkTo()}) {
+												{ f.Username }
+											}
+										} else {
+											Asked { f.Username }
+										}
+									</span>
+								}
+								@friendMenu(f)
 							</div>
 						}
 					}
 				}
 			}
 			@form.Error("friends-rename-error")
-			{{ unlinked := unlinkedFriends(friends) }}
-			if len(unlinked) > 0 {
+			<div id="friends-add" hidden?={ !open }>
 				@form.Form(form.Props{
-					Attrs:   friendsChange("post", "/settings/friends/link", ""),
-					Submit:  "Ask to link",
-					ErrorID: "friends-link-error",
+					Attrs:   friendsChange("post", "/settings/friends", ""),
+					Submit:  "Add friend",
+					ErrorID: "friends-add-error",
+					Row:     true,
 				}) {
-					<div class="input">
-						@input.Label("link-friend", "Link a friend to their account")
-						<div class="select">
-							<select id="link-friend" name="friend" required>
-								for _, f := range unlinked {
-									<option value={ strconv.Itoa(f.ID) }>{ f.Name }</option>
-								}
-							</select>
-						</div>
-					</div>
 					@input.Text(input.TextProps{
-						Name:     "username",
-						Label:    "Their username",
-						HelpText: "They see your request in their inbox. Once they accept, you're linked.",
+						Name:     "name",
+						Label:    "New friend",
 						Required: true,
-						ErrorID:  "friends-link-error",
+						ErrorID:  "friends-add-error",
 					})
 				}
-			}
-			@form.Form(form.Props{
-				Attrs:   friendsChange("post", "/settings/friends", ""),
-				Submit:  "Add friend",
-				ErrorID: "friends-add-error",
-			}) {
-				@input.Text(input.TextProps{
-					Name:     "name",
-					Label:    "New friend",
-					Required: true,
-					ErrorID:  "friends-add-error",
-				})
+			</div>
+			{{ unlinked := unlinkedFriends(friends) }}
+			if len(unlinked) > 0 {
+				<details class="settings-friends__link">
+					<summary>Link a friend to their account</summary>
+					@form.Form(form.Props{
+						Attrs:   friendsChange("post", "/settings/friends/link", ""),
+						Submit:  "Ask to link",
+						ErrorID: "friends-link-error",
+						Row:     true,
+					}) {
+						<div class="input">
+							@input.Label("link-friend", "Friend")
+							<div class="select">
+								<select id="link-friend" name="friend" required>
+									for _, f := range unlinked {
+										<option value={ strconv.Itoa(f.ID) }>{ f.Name }</option>
+									}
+								</select>
+							</div>
+						</div>
+						@input.Text(input.TextProps{
+							Name:     "username",
+							Label:    "Their username",
+							HelpText: "They accept it in their inbox.",
+							Required: true,
+							ErrorID:  "friends-link-error",
+						})
+					}
+				</details>
 			}
 		}
 	</div>
 }
 
-templ Settings(props SettingsProps) {
-	@layout.Html(layout.Props{Title: "Settings", HiddenHeading: "Settings"}) {
-		<script type="text/hyperscript">
-			behavior Theme(theme)
-			  on load
-			    if localStorage.mode is theme then
-			      set my.checked to true
-			    end
-			  end
+// themes are the color schemes to pick from, as values of color-scheme.
+// Auto follows the system.
+var themes = []list.DataListItem{
+	{Label: "Light", Value: "light"},
+	{Label: "Dark", Value: "dark"},
+	{Label: "Auto", Value: "light dark"},
+}
 
-			  on change
-			    set the *color-scheme of <html/> to my.value
-			    set localStorage.mode to my.value then
-			  end
-			end
-		</script>
-		<div class="settings">
-			@section.Section(section.Props{Title: "Theme"}) {
-				@input.RadioGroup("Theme") {
-					@input.Radio(input.RadioProps{
-						ID:    "light",
-						Name:  "theme",
-						Label: "Light",
-						Value: "light",
-						Attrs: templ.Attributes{
-							"_": "install Theme(theme: 'light')",
-						},
-					})
-					@input.Radio(input.RadioProps{
-						ID:    "dark",
-						Name:  "theme",
-						Label: "Dark",
-						Value: "dark",
-						Attrs: templ.Attributes{
-							"_": "install Theme(theme: 'dark')",
-						},
-					})
-					@input.Radio(input.RadioProps{
-						ID:    "auto",
-						Name:  "theme",
-						Label: "Auto",
-						Value: "light dark",
-						Attrs: templ.Attributes{
-							"checked": true,
-							"_": "install Theme(theme: 'light dark')",
-						},
-					})
-				}
-			}
-			@section.Section(section.Props{Title: "My Watch Providers"}) {
+// themeScript picks the theme the browser stored, and stores and applies a
+// new pick. The page's head applies the stored one before anything shows.
+const themeScript = `
+	init
+		for radio in <input/> in me
+			if radio.value is localStorage.mode then set radio.checked to true end
+		end
+	end
+	on change
+		set mode to event.target.value
+		set the *color-scheme of <html/> to mode
+		set localStorage.mode to mode
+	end`
+
+templ Settings(props SettingsProps) {
+	@layout.Layout(layout.Props{Title: "Settings"}) {
+		@section.Section(section.Props{Title: "Preferences"}) {
+			<div class="settings-preferences">
+				@multiselect.MultiSelect(multiselect.MultiSelectProps{
+					Label:    "Theme",
+					Name:     "theme",
+					Single:   true,
+					Options:  themes,
+					Selected: []string{"light dark"},
+					Attrs:    templ.Attributes{"_": themeScript},
+				})
 				@SettingsWatchProviders(props.Providers)
-			}
-			@SettingsFriends(props.Friends)
-			@SettingsImport(props.Import)
-			if props.IsAdmin {
-				@section.Section(section.Props{Title: "Admin"}) {
+			</div>
+		}
+		@SettingsFriends(props.Friends, false)
+		@SettingsImport(props.Import)
+		@section.Section(section.Props{Title: "Account"}) {
+			<div class="settings-account">
+				if props.IsAdmin {
 					@link.Link(link.Props{Href: "/admin"}) {
 						Admin area
 					}
 				}
-			}
-			@section.Section(section.Props{Title: "Profile"}) {
-				<button type="button" class="link" hx-post="/logout">
-					Logout
-				</button>
-			}
-		</div>
+				@button.Button(button.Props{
+					Rank:  button.Secondary,
+					Type:  button.TypeButton,
+					Attrs: templ.Attributes{"hx-post": "/logout"},
+				}) {
+					Log out
+				}
+			</div>
+		}
 	}
 }

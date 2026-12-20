@@ -103,9 +103,8 @@ test("Now playing's edit dialogs each label their own position", async ({
 test("logging out is a button", async ({ page, user: _ }) => {
 	await page.goto("/settings")
 
-	const logout = page.getByText("Logout", { exact: true })
+	const logout = page.getByRole("button", { name: "Log out" })
 	await expect(logout).toHaveCount(1)
-	await expect(logout).toHaveJSProperty("tagName", "BUTTON")
 	await logout.click()
 
 	await expect(page.getByRole("link", { name: "Login" })).toBeVisible()
@@ -152,6 +151,13 @@ test("the theme is a named group, Auto until one is picked", async ({
 
 	await expect(theme.getByRole("radio", { name: "Dark" })).toBeChecked()
 	await expect(theme.getByRole("radio", { name: "Auto" })).not.toBeChecked()
+	await expect
+		.poll(() =>
+			page.evaluate(
+				() => getComputedStyle(document.documentElement).colorScheme
+			)
+		)
+		.toBe("dark")
 })
 
 test("password managers can tell logging in from signing up", async ({

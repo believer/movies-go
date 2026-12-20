@@ -12,23 +12,26 @@ test("a form's submit button shows that it's sending", async ({
 		release = resolve
 	})
 
-	await page.route("**/settings/watch-providers", async (route) => {
+	await page.route("**/settings/friends", async (route) => {
 		await held
 		await route.continue()
 	})
 
 	await page.goto("/settings")
+	await page.getByLabel("New friend").fill("Robin")
 
 	// While sending, the button's name is "Sending...", so find it by
 	// either name
-	const save = page.getByRole("button", { name: /^(Save|Sending\.\.\.)$/ })
+	const add = page.getByRole("button", {
+		name: /^(Add friend|Sending\.\.\.)$/,
+	})
 
-	await expect(save).toHaveAccessibleName("Save")
-	await save.click()
-	await expect(save).toHaveAccessibleName("Sending...")
+	await expect(add).toHaveAccessibleName("Add friend")
+	await add.click()
+	await expect(add).toHaveAccessibleName("Sending...")
 
 	release()
-	await expect(save).toHaveAccessibleName("Save")
+	await expect(add).toHaveAccessibleName("Add friend")
 })
 
 test.describe("on a touch screen", () => {

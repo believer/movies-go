@@ -225,24 +225,6 @@ func TestDateTime(t *testing.T) {
 	})
 }
 
-func TestRadio(t *testing.T) {
-	doc := componenttest.Render(t, Radio(RadioProps{
-		ID:    "sort-title",
-		Name:  "sort",
-		Value: "title",
-		Label: "Title",
-		Attrs: templ.Attributes{"checked": true},
-	}))
-
-	input := field(t, doc)
-	assert.Equal(t, "radio", input.AttrOr("type", ""))
-	assert.Equal(t, "sort", input.AttrOr("name", ""))
-	assert.Equal(t, "title", input.AttrOr("value", ""))
-	assert.True(t, input.Is("[checked]"))
-	// Labelled by its ID, since the group's radios share a name
-	assert.Equal(t, "Title", doc.Find(`label[for="sort-title"]`).Text())
-}
-
 func TestInlineNumber(t *testing.T) {
 	t.Run("a whole number with any bounds", func(t *testing.T) {
 		input := field(t, componenttest.Render(t, InlineNumber(InlineNumberProps{Name: "rating", Label: "Rating"})))

@@ -123,6 +123,24 @@ func TestForm(t *testing.T) {
 		assert.Equal(t, "Save rating", strings.TrimSpace(submit.Find(".content").Text()))
 		assert.Equal(t, "find button[type='submit']", f.AttrOr("hx-indicator", ""))
 	})
+
+	// The stylesheet lines the button up with the fields; the markup stays a
+	// section form's
+	t.Run("a row form in a section, with its submit button and error", func(t *testing.T) {
+		_, f := render(t, Props{Submit: "Add friend", ErrorID: "friend-error", Row: true})
+
+		assert.True(t, f.HasClass("form"))
+		assert.True(t, f.HasClass("form--section"))
+		assert.True(t, f.HasClass("form--row"))
+		assert.Equal(t, 1, f.Find(`footer > #friend-error + button[type="submit"]`).Length())
+		assert.False(t, f.Find(`button[type="submit"]`).HasClass("secondary"))
+	})
+
+	t.Run("a form isn't a row unless asked", func(t *testing.T) {
+		_, f := render(t, Props{Submit: "Create list"})
+
+		assert.False(t, f.HasClass("form--row"))
+	})
 }
 
 func TestError(t *testing.T) {

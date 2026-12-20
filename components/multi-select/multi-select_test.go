@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/PuerkitoBio/goquery"
+	"github.com/a-h/templ"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -82,4 +83,27 @@ func TestMultiSelectAction(t *testing.T) {
 		assert.Equal(t, "Genres", doc.Find("fieldset legend").Text())
 		assert.Equal(t, 1, doc.Find("fieldset button").Length())
 	})
+}
+
+func TestMultiSelectSingle(t *testing.T) {
+	doc := componenttest.Render(t, MultiSelect(MultiSelectProps{
+		Label:    "Theme",
+		Name:     "theme",
+		Single:   true,
+		Selected: []string{"dark"},
+		Options: []list.DataListItem{
+			{Label: "Light", Value: "light"},
+			{Label: "Dark", Value: "dark"},
+		},
+		Attrs: templ.Attributes{"_": "on change log it"},
+	}))
+
+	group := doc.Find("fieldset")
+	assert.Equal(t, "on change log it", group.AttrOr("_", ""))
+
+	// One option at a time, so radios
+	assert.Zero(t, group.Find(`input[type="checkbox"]`).Length())
+	radios := group.Find(`input[type="radio"][name="theme"]`)
+	require.Equal(t, 2, radios.Length())
+	assert.Equal(t, "dark", radios.Filter("[checked]").AttrOr("value", ""))
 }
