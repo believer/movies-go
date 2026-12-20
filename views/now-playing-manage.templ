@@ -3,6 +3,7 @@ package views
 import (
 	"believer/movies/components/button"
 	"believer/movies/components/dialog"
+	"believer/movies/components/empty-state"
 	"believer/movies/components/form"
 	"believer/movies/components/input"
 	"believer/movies/components/layout"
@@ -21,7 +22,9 @@ templ NowPlayingManage(props NowPlayingManageProps) {
 		<div hx-get="/now-playing/manage" hx-trigger="update-now-playing from:body" id="now-playing" hx-swap="outerHTML" hx-select="#now-playing">
 			@section.Section(section.Props{Title: "Currently Watching", NumberOfItems: len(props.Movies)}) {
 				if len(props.Movies) == 0 {
-					<p class="secondary">No movies currently being watched.</p>
+					@emptystate.EmptyState() {
+						No movies currently being watched.
+					}
 				} else {
 					<ul class="list">
 						for _, movie := range props.Movies {
@@ -57,7 +60,7 @@ templ NowPlayingManageItem(m types.Movie) {
 					{ m.Title }
 				</a>
 			</h3>
-			<p class="now-playing-manage__progress">
+			<p class="meta">
 				Progress: { m.PositionFormatted() } / { m.RuntimeFormatted() } ({ m.PositionPercent() })
 			</p>
 		</div>

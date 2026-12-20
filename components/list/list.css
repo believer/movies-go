@@ -76,6 +76,12 @@
         font-size: var(--text-sm);
         color: var(--color-content-secondary);
       }
+
+      /* A note before the value, such as what a rank counts */
+      .faint {
+        font-size: var(--text-xs);
+        color: var(--color-content-tertiary);
+      }
     }
 
     /* A long value, like a character with many roles, wraps beside the name

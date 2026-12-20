@@ -10,7 +10,7 @@
     display: flex;
     column-gap: var(--gap, var(--spacing-4));
     align-items: center;
-    font-weight: 500;
+    font-weight: var(--font-medium);
     color: var(--color-content-primary);
 
     h2 {
@@ -22,12 +22,6 @@
 
   h3 {
     font-size: var(--text-xs);
-    font-weight: 700;
-  }
-
-  .section__subtitle {
-    font-size: var(--text-xs);
-    font-weight: 400;
-    color: var(--color-content-secondary);
+    font-weight: var(--font-bold);
   }
 }

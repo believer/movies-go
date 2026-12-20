@@ -12,9 +12,6 @@
 }
 
 .new-movie__selected-series {
-  font-size: var(--text-xs);
-  color: var(--color-content-secondary);
-
   &:empty {
     display: none;
   }

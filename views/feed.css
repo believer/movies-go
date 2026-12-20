@@ -125,14 +125,9 @@
         overflow: hidden;
         text-overflow: ellipsis;
         font-size: var(--text-base);
-        font-weight: 500;
+        font-weight: var(--font-medium);
         color: var(--color-content-primary);
         white-space: nowrap;
-      }
-
-      .subtitle {
-        font-size: var(--text-xs);
-        color: var(--color-content-secondary);
       }
 
       a:focus-visible {

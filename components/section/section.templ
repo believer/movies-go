@@ -23,12 +23,12 @@ templ title(p Props) {
 			{ p.Title }
 		}
 		if p.Subtitle != "" {
-			<span class="section__subtitle">
+			<span class="section__subtitle meta">
 				({ p.Subtitle })
 			</span>
 		}
 		if p.NumberOfItems > 0 {
-			<span class="section__subtitle">
+			<span class="section__subtitle meta">
 				({ format.Number(p.NumberOfItems) })
 			</span>
 		}

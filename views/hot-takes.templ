@@ -26,8 +26,8 @@ templ hotTakesList(id string, title string, takes []types.HotTake) {
 						{ take.Title }
 					}
 					@separator.Separator()
-					<span class="hot-take__ratings">
-						<span class="hot-take__versus">{ fmt.Sprintf("%d vs %.1f", take.Rating, take.IMDbRating) }</span>
+					<span class="trailing">
+						<span class="faint">{ fmt.Sprintf("%d vs %.1f", take.Rating, take.IMDbRating) }</span>
 						<span>{ take.FormattedDifference() }</span>
 					</span>
 				}

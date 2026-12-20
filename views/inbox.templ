@@ -41,11 +41,11 @@ templ InboxSuggestions(suggestions []types.WatchSuggestion) {
 								@link.Link(link.Props{Href: s.Movie().LinkTo()}) {
 									{ s.Title }
 								}
-								<div class="inbox__secondary">
+								<div class="meta">
 									{ s.FriendName } watched it with you on { format.Date(timezone.In(ctx, s.WatchedAt)) }
 								</div>
 								if s.LoggedAt.Valid {
-									<div class="inbox__secondary">
+									<div class="meta">
 										You logged it on { format.Date(timezone.In(ctx, s.LoggedAt.Time)) }
 									</div>
 								}
