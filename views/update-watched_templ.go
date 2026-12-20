@@ -112,6 +112,7 @@ func UpdateWatched(props UpdateWatchedProps) templ.Component {
 					Name:     "friend",
 					Options:  props.Friends,
 					Selected: props.Watch.FriendIDs,
+					Action:   newFriendsAction(),
 				}).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
@@ -141,8 +142,18 @@ func UpdateWatched(props UpdateWatchedProps) templ.Component {
 	})
 }
 
+// newFriendsAction shows newFriends, which waits behind it in the Friend group
+func newFriendsAction() templ.Component {
+	return multiselect.Action("New friend", `
+    on click
+    remove @hidden from #new-friends
+    then call #new_friends.focus()
+    then remove me`)
+}
+
 // newFriends names Friends a Watch's form has no option for yet. A name the
-// user has no Friend for adds one.
+// user has no Friend for adds one. It's hidden until newFriendsAction shows
+// it.
 func newFriends() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -160,11 +171,19 @@ func newFriends() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<div id=\"new-friends\" hidden>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
 		templ_7745c5c3_Err = input.Text(input.TextProps{
 			Name:     "new_friends",
 			Label:    "New friends",
 			HelpText: "Names separated by commas, added to your friends",
 		}).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

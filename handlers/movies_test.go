@@ -299,7 +299,7 @@ func TestGetMovieNewFromSuggestion(t *testing.T) {
 		// In the viewer's time zone, as the field reads it
 		assert.Equal(t, "2022-06-01T16:30", doc.Find(`input[name="watched_at"]`).AttrOr("value", ""))
 		assert.Equal(t, "America/New_York", doc.Find(`input[name="time_zone"]`).AttrOr("value", ""))
-		assert.Equal(t, "Robin", doc.Find(`select[name="friend"] option[selected]`).Text())
+		assert.Equal(t, "Robin", strings.TrimSpace(doc.Find(`input[name="friend"][checked]`).Parent().Text()))
 		assert.True(t, doc.Find("details").Is("[open]"))
 	})
 

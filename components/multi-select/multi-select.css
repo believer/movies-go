@@ -1,16 +1,112 @@
 .multi-select {
+  padding: 0;
+  margin: 0;
+  border: 0;
+
+  /* As a label in .input */
+  legend {
+    margin-block-end: var(--spacing-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-content-secondary);
+  }
+}
+
+.multi-select__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.multi-select__option {
+  /* The check mark and the gap after it. A picked chip gives up the half of
+   * its padding on each side that makes room for them, so it stays as wide
+   * and the chips after it stay put. */
+  --padding: var(--spacing-2);
+  --check: calc(1em + var(--spacing-1));
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  padding-inline: calc(var(--padding) + var(--check) / 2);
   font-size: var(--text-sm);
   color: var(--color-content-secondary);
+  cursor: pointer;
+  user-select: none;
   border: 1px solid var(--color-border-primary);
-  border-radius: var(--spacing-1);
+  border-radius: var(--spacing-max);
 
-  /* Large enough that iOS Safari doesn't zoom in, as in styles/base.css */
-  @media (pointer: coarse) {
-    font-size: var(--text-base);
+  /* Not by color alone. Empty alt text, so the checkbox's name stays the
+   * option's. */
+  &::before {
+    width: 0;
+    overflow: hidden;
+    content: "✓" / "";
+    opacity: 0;
   }
 
-  option {
-    padding-block: var(--spacing-1);
-    padding-inline: var(--spacing-2);
+  @media (prefers-reduced-motion: no-preference) {
+    transition-duration: 150ms;
+    transition-property: padding, color, background-color, border-color, scale;
+
+    &::before {
+      transition-duration: 150ms;
+      transition-property: width, opacity;
+    }
+  }
+
+  /* The chip shows the state. The checkbox, unseen, covers it to take the
+   * tap, and stays in the form and the accessibility tree. */
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    appearance: none;
+    cursor: pointer;
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-content-primary);
+      border-color: var(--color-content-tertiary);
+    }
+  }
+
+  &:active {
+    scale: 0.96;
+  }
+
+  &:has(:focus-visible) {
+    outline: 1px dashed var(--color-content-secondary);
+    outline-offset: var(--spacing-1);
+  }
+
+  &:has(:checked) {
+    padding-inline: var(--padding);
+    color: var(--color-background-primary);
+    background: var(--color-content-primary);
+    border-color: var(--color-content-primary);
+
+    &::before {
+      width: var(--check);
+      opacity: 1;
+    }
+  }
+}
+
+/* Laid out as a picked chip, with a plus for the check mark */
+.multi-select__action {
+  padding-inline: var(--padding);
+  font: inherit;
+  font-size: var(--text-sm);
+  background: none;
+  border-style: dashed;
+
+  &::before {
+    width: var(--check);
+    content: "+" / "";
+    opacity: 1;
   }
 }

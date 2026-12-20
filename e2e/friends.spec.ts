@@ -21,8 +21,8 @@ test("a user adds, renames and deletes a Friend", async ({ page, user: _ }) => {
 	// The Watch form offers the Friend, and not the seed users' Friends
 	await page.goto("/movie/new")
 	await page.getByText("Additional fields").click()
-	await expect(page.getByRole("option", { name: "Robin" })).toBeAttached()
-	await expect(page.getByRole("option", { name: "Sasha" })).toHaveCount(0)
+	await expect(page.getByRole("checkbox", { name: "Robin" })).toBeVisible()
+	await expect(page.getByRole("checkbox", { name: "Sasha" })).toHaveCount(0)
 
 	await page.goto("/settings")
 	await page.getByLabel("Name of Robin").fill("Robyn")
@@ -51,7 +51,18 @@ test("a Watch adds Friends by name", async ({ page, user }) => {
 
 	await page.goto(interstellar.path)
 	await page.getByRole("link", { name: "Edit" }).click()
-	await page.getByLabel("New friends").fill("Robin, Alex, robin")
+
+	// The field waits behind a chip, and a fresh user has no Friends to pick
+	const field = page.getByLabel("New friends")
+	await expect(field).toBeHidden()
+	await page
+		.getByRole("group", { name: "Friend", exact: true })
+		.getByRole("button", { name: "New friend" })
+		.click()
+	await expect(field).toBeFocused()
+	await expect(page.getByRole("button", { name: "New friend" })).toHaveCount(0)
+
+	await field.fill("Robin, Alex, robin")
 	await page.getByRole("button", { name: "Update watch" }).click()
 
 	await expect(page.getByText(/^(Alex, Robin|Robin, Alex)$/)).toBeVisible()
@@ -151,8 +162,9 @@ test("a Watch links a linked Friend to their Profile, which only the user sees",
 	await page.goto(interstellar.path)
 	await page.getByRole("link", { name: "Edit" }).click()
 	await page
-		.getByLabel("Friend", { exact: true })
-		.selectOption({ label: "Robin" })
+		.getByRole("group", { name: "Friend", exact: true })
+		.getByRole("checkbox", { name: "Robin" })
+		.check()
 	await page.getByRole("button", { name: "Update watch" }).click()
 
 	await page.getByRole("link", { name: "Robin" }).click()
@@ -182,8 +194,9 @@ test("a Watch with a linked Friend waits in their Inbox, to add to their own dia
 	await page.goto(antMan.path)
 	await page.getByRole("link", { name: "Edit" }).click()
 	await page
-		.getByLabel("Friend", { exact: true })
-		.selectOption({ label: "Robin" })
+		.getByRole("group", { name: "Friend", exact: true })
+		.getByRole("checkbox", { name: "Robin" })
+		.check()
 	await page.getByRole("button", { name: "Update watch" }).click()
 	await expect(page.getByRole("link", { name: "Robin" })).toBeVisible()
 
@@ -199,9 +212,11 @@ test("a Watch with a linked Friend waits in their Inbox, to add to their own dia
 
 	// The form has the movie, date and Friend filled in
 	await expect(otherPage.getByLabel("IMDb ID")).toHaveValue(antMan.imdbId)
-	await expect(otherPage.getByLabel("Friend", { exact: true })).toHaveValues([
-		/\d+/,
-	])
+	await expect(
+		otherPage
+			.getByRole("group", { name: "Friend", exact: true })
+			.getByRole("checkbox", { checked: true })
+	).toHaveCount(1)
 	await otherPage.getByLabel("Rating").fill("8")
 	await otherPage.getByRole("button", { name: "Add", exact: true }).click()
 
