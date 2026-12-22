@@ -63,8 +63,7 @@ func (h *NowPlayingHandler) PostManage(c *fiber.Ctx) error {
 
 	imdbIDClean, err := ParseID(imdbID)
 	if err != nil {
-		c.Set("HX-Retarget", "#error")
-		return c.SendString(err.Error())
+		return formError(c, fiber.StatusUnprocessableEntity, "#error", errUnusableID)
 	}
 
 	movieID, err := h.intake.EnsureMovie(intake.ByExternalID(imdbIDClean), intake.MovieOptions{})

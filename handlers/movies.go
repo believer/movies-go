@@ -228,8 +228,7 @@ func (h *MovieHandler) PostMovieNew(c *fiber.Ctx) error {
 	userId := req.UserID()
 
 	if err != nil {
-		c.Set("HX-Retarget", "#error")
-		return c.SendString(err.Error())
+		return formError(c, fiber.StatusUnprocessableEntity, "#error", errUnusableID)
 	}
 
 	opts := intake.MovieOptions{WilhelmScream: data.HasWilhelmScream}
@@ -293,14 +292,11 @@ func (h *MovieHandler) PostMovieNew(c *fiber.Ctx) error {
 
 	switch {
 	case errors.Is(err, intake.ErrAlreadyInSeries):
-		c.Set("HX-Retarget", "#error")
-		return c.SendString(fmt.Sprintf("Movie #%d already exists in series", data.NumberInSeries))
+		return formError(c, fiber.StatusConflict, "#error", fmt.Sprintf("A movie is already number %d in the series", data.NumberInSeries))
 	case errors.Is(err, intake.ErrAlreadyWatchlisted):
-		c.Set("HX-Retarget", "#error")
-		return c.SendString("Movie already added to watchlist")
+		return formError(c, fiber.StatusConflict, "#error", "That movie is already on your watchlist")
 	case errors.Is(err, intake.ErrMovieNotFound):
-		c.Set("HX-Retarget", "#error")
-		return c.SendString("Movie not found on TMDB")
+		return formError(c, fiber.StatusNotFound, "#error", "We couldn't find that movie")
 	case err != nil:
 		return err
 	}
