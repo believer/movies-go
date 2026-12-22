@@ -72,6 +72,7 @@ func mockStatsQueries(t *testing.T, ratingsErr error) *mocks.MockStatsQuerier {
 	repo.On("GetMostAwardNominations", "user-123").Return(types.AwardPersonStat{}, nil)
 	repo.On("GetMostAwardWins", "user-123").Return(types.AwardPersonStat{}, nil)
 	repo.On("GetTopAwardedMovies", "user-123").Return([]types.AwardMovieStat{}, nil)
+	repo.On("FirstWatchYear", "user-123").Return(2009, nil)
 
 	return repo
 }
@@ -119,6 +120,7 @@ func TestGetBestOfTheYear(t *testing.T) {
 		{ID: "1", Name: "The Godfather", Count: 10},
 	}
 	repo.On("GetBestOfTheYear", "user-123", mock.AnythingOfType("string")).Return(mockMovies, nil)
+	repo.On("FirstWatchYear", "user-123").Return(2009, nil)
 
 	app := setupStatsApp(NewStatsHandler(repo))
 
@@ -350,10 +352,12 @@ func yearOptions(t *testing.T, app *fiber.App, path string) []string {
 	return options
 }
 
+// The pickers run back to the year of the user's first exact Watch, which
+// can be before 2012
 func TestStatsYearPickers(t *testing.T) {
 	var years []string
 
-	for year := time.Now().Year(); year >= 2012; year-- {
+	for year := time.Now().Year(); year >= 2009; year-- {
 		years = append(years, strconv.Itoa(year))
 	}
 
@@ -399,6 +403,7 @@ func TestStatsYearPickers(t *testing.T) {
 				repo = mockStatsQueries(t, nil)
 			} else {
 				repo = mocks.NewMockStatsQuerier(t)
+				repo.On("FirstWatchYear", "user-123").Return(2009, nil)
 				tt.mock(repo)
 			}
 

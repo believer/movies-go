@@ -57,6 +57,7 @@ func (h *StatsHandler) GetStats(c *fiber.Ctx) error {
 	var awardNominations types.AwardPersonStat
 	var awardWins types.AwardPersonStat
 	var mostAwardedMovies []types.AwardMovieStat
+	var firstYear int
 
 	now := time.Now()
 	year := now.Format("2006")
@@ -85,6 +86,7 @@ func (h *StatsHandler) GetStats(c *fiber.Ctx) error {
 	g.Go(func() (err error) { awardNominations, err = h.repo.GetMostAwardNominations(userId); return })
 	g.Go(func() (err error) { awardWins, err = h.repo.GetMostAwardWins(userId); return })
 	g.Go(func() (err error) { mostAwardedMovies, err = h.repo.GetTopAwardedMovies(userId); return })
+	g.Go(func() (err error) { firstYear, err = h.repo.FirstWatchYear(userId); return })
 
 	if err := g.Wait(); err != nil {
 		return err
@@ -124,7 +126,7 @@ func (h *StatsHandler) GetStats(c *fiber.Ctx) error {
 		WatchedByWeekday:        constructGraphFromData(watchedByWeekday),
 		Year:                    year,
 		YearRatings:             constructGraphFromData(yearRatings),
-		Years:                   AvailableYears(now),
+		Years:                   AvailableYears(now, firstYear),
 		ShortestAndLongestMovie: shortestAndLongest,
 		WilhelmScreams:          wilhelms[0],
 	}
@@ -156,6 +158,12 @@ func (h *StatsHandler) GetMostWatchedByJob(c *fiber.Ctx) error {
 		return err
 	}
 
+	years, err := req.YearsWithAll(h.repo)
+
+	if err != nil {
+		return err
+	}
+
 	totalJob := 0
 
 	if len(totals) > 0 {
@@ -168,7 +176,7 @@ func (h *StatsHandler) GetMostWatchedByJob(c *fiber.Ctx) error {
 			Title: cases.Title(language.English).String(job),
 			Total: format.Number(totalJob),
 			Year:  year,
-			Years: req.AvailableYears(),
+			Years: years,
 		}))
 }
 
@@ -287,6 +295,12 @@ func (h *StatsHandler) GetRatingsByYear(c *fiber.Ctx) error {
 		return err
 	}
 
+	years, err := req.Years(h.repo)
+
+	if err != nil {
+		return err
+	}
+
 	title := "Ratings " + year
 
 	if currentYear == year {
@@ -302,7 +316,7 @@ func (h *StatsHandler) GetRatingsByYear(c *fiber.Ctx) error {
 				Title: title,
 			},
 			SelectedYear: year,
-			Years:        AvailableYears(time.Now()),
+			Years:        years,
 			Route:        "/stats/ratings",
 		}))
 }
@@ -355,6 +369,12 @@ func (h *StatsHandler) GetThisYearByMonth(c *fiber.Ctx) error {
 		return err
 	}
 
+	years, err := req.Years(h.repo)
+
+	if err != nil {
+		return err
+	}
+
 	title := "Seen " + year + " by month"
 
 	if currentYear == year {
@@ -368,7 +388,7 @@ func (h *StatsHandler) GetThisYearByMonth(c *fiber.Ctx) error {
 				Title: title,
 			},
 			SelectedYear: year,
-			Years:        AvailableYears(time.Now()),
+			Years:        years,
 			Route:        "/stats/by-month",
 		}))
 }
@@ -389,6 +409,12 @@ func (h *StatsHandler) GetThisYearByWeekday(c *fiber.Ctx) error {
 		return err
 	}
 
+	years, err := req.YearsWithAll(h.repo)
+
+	if err != nil {
+		return err
+	}
+
 	title := "Seen " + year + " by weekday"
 
 	if year == "All" {
@@ -402,7 +428,7 @@ func (h *StatsHandler) GetThisYearByWeekday(c *fiber.Ctx) error {
 				Title: title,
 			},
 			SelectedYear: year,
-			Years:        req.AvailableYears(),
+			Years:        years,
 			Route:        "/stats/by-weekday",
 		}))
 }
@@ -426,9 +452,13 @@ func (h *StatsHandler) GetBestOfTheYear(c *fiber.Ctx) error {
 	userId := req.UserID()
 	currentYear := time.Now().Format("2006")
 	year := req.QueryDefault("year", currentYear)
-	years := AvailableYears(time.Now())
-
 	movies, err := h.repo.GetBestOfTheYear(userId, year)
+
+	if err != nil {
+		return err
+	}
+
+	years, err := req.Years(h.repo)
 
 	if err != nil {
 		return err
@@ -495,6 +525,12 @@ func (h *StatsHandler) GetMoviesByYearStat(c *fiber.Ctx) error {
 		return err
 	}
 
+	years, err := req.YearsWithAll(h.repo)
+
+	if err != nil {
+		return err
+	}
+
 	bestYear := ""
 	maxYear := 0
 
@@ -509,7 +545,7 @@ func (h *StatsHandler) GetMoviesByYearStat(c *fiber.Ctx) error {
 		BestYear: bestYear,
 		Movies:   moviesByYear,
 		Year:     year,
-		Years:    req.AvailableYears(),
+		Years:    years,
 	}))
 }
 

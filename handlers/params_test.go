@@ -51,11 +51,22 @@ func TestParseRating(t *testing.T) {
 
 func TestAvailableYears(t *testing.T) {
 	fixedTime := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
-	got := AvailableYears(fixedTime)
 
-	want := []string{"2024", "2023", "2022", "2021", "2020", "2019", "2018", "2017", "2016", "2015", "2014", "2013", "2012"}
+	t.Run("runs from this year back to the first Watch's", func(t *testing.T) {
+		assert.Equal(t, []string{"2024", "2023", "2022", "2021"}, AvailableYears(fixedTime, 2021))
+	})
 
-	assert.Equal(t, want, got)
+	t.Run("goes before 2012", func(t *testing.T) {
+		got := AvailableYears(fixedTime, 2009)
+
+		assert.Len(t, got, 16)
+		assert.Equal(t, "2009", got[len(got)-1])
+	})
+
+	t.Run("is this year alone without a Watch, or with one dated later", func(t *testing.T) {
+		assert.Equal(t, []string{"2024"}, AvailableYears(fixedTime, 0))
+		assert.Equal(t, []string{"2024"}, AvailableYears(fixedTime, 2025))
+	})
 }
 
 func TestParseWatchedAt(t *testing.T) {

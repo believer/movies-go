@@ -1,11 +1,14 @@
 package handlers
 
 import (
+	"believer/movies/db/mocks"
+	"database/sql"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
 	"testing"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/stretchr/testify/assert"
@@ -62,22 +65,56 @@ func TestRequestHelpersUnauthenticated(t *testing.T) {
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
 }
 
-func TestRequestAvailableYears(t *testing.T) {
-	app := fiber.New()
+func TestRequestYears(t *testing.T) {
+	thisYear := strconv.Itoa(time.Now().Year())
 
-	app.Get("/test-years", func(c *fiber.Ctx) error {
-		req := NewRequest(c)
-		years := req.AvailableYears()
+	t.Run("runs back to the user's first exact Watch's year, with All first or without", func(t *testing.T) {
+		repo := mocks.NewMockWatchYearsQuerier(t)
+		repo.On("FirstWatchYear", "user-123").Return(2009, nil)
 
-		assert.NotEmpty(t, years)
-		assert.Equal(t, "All", years[0])
-		return c.SendStatus(http.StatusOK)
+		app := fiber.New()
+		app.Use(func(c *fiber.Ctx) error {
+			c.Locals("UserId", "user-123")
+			return c.Next()
+		})
+		app.Get("/", func(c *fiber.Ctx) error {
+			req := NewRequest(c)
+
+			years, err := req.Years(repo)
+			require.NoError(t, err)
+			assert.Equal(t, thisYear, years[0])
+			assert.Equal(t, "2009", years[len(years)-1])
+
+			withAll, err := req.YearsWithAll(repo)
+			require.NoError(t, err)
+			assert.Equal(t, append([]string{"All"}, years...), withAll)
+
+			return c.SendStatus(http.StatusOK)
+		})
+
+		resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/", nil))
+		require.NoError(t, err)
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
 	})
 
-	req := httptest.NewRequest(http.MethodGet, "/test-years", nil)
-	resp, err := app.Test(req)
-	assert.NoError(t, err)
-	assert.Equal(t, http.StatusOK, resp.StatusCode)
+	t.Run("fails with the query", func(t *testing.T) {
+		repo := mocks.NewMockWatchYearsQuerier(t)
+		repo.On("FirstWatchYear", "user-123").Return(0, sql.ErrConnDone)
+
+		app := fiber.New()
+		app.Use(func(c *fiber.Ctx) error {
+			c.Locals("UserId", "user-123")
+			return c.Next()
+		})
+		app.Get("/", func(c *fiber.Ctx) error {
+			_, err := NewRequest(c).YearsWithAll(repo)
+			return err
+		})
+
+		resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/", nil))
+		require.NoError(t, err)
+		assert.Equal(t, http.StatusInternalServerError, resp.StatusCode)
+	})
 }
 
 func TestRequestPageBelowOne(t *testing.T) {

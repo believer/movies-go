@@ -8,6 +8,7 @@ import (
 )
 
 type StatsQuerier interface {
+	WatchYearsQuerier
 	GetReviewsCount(userID string) (int, error)
 	GetStatsData(userID string) (types.Stats, error)
 	GetMostWatchedByJob(job string, userID string, year string) ([]types.ListItem, error)
@@ -38,10 +39,11 @@ type StatsQuerier interface {
 
 type StatsRepository struct {
 	db *sqlx.DB
+	WatchYears
 }
 
 func NewStatsRepository(db *sqlx.DB) *StatsRepository {
-	return &StatsRepository{db}
+	return &StatsRepository{db, NewWatchYears(db)}
 }
 
 func (r *StatsRepository) GetReviewsCount(userID string) (int, error) {

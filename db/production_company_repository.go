@@ -32,6 +32,7 @@ func (p ProductionCompany) Href() string {
 // =====================================================
 
 type ProductionCompanyQuerier interface {
+	WatchYearsQuerier
 	ListProductionCompanies(page int) ([]ProductionCompany, error)
 	GetProductionCompanyName(id string) (string, error)
 	GetProductionCompanyMovies(id, userID string, offset int) (types.Movies, error)
@@ -41,10 +42,11 @@ type ProductionCompanyQuerier interface {
 
 type ProductionCompanyRepository struct {
 	db *sqlx.DB
+	WatchYears
 }
 
 func NewProductionCompanyRepository(db *sqlx.DB) *ProductionCompanyRepository {
-	return &ProductionCompanyRepository{db}
+	return &ProductionCompanyRepository{db, NewWatchYears(db)}
 }
 
 func (r *ProductionCompanyRepository) ListProductionCompanies(page int) ([]ProductionCompany, error) {

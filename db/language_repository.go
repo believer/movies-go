@@ -34,6 +34,7 @@ func (l Language) Href() string {
 // =====================================================
 
 type LanguageQuerier interface {
+	WatchYearsQuerier
 	ListLanguages() ([]Language, error)
 	GetLanguageName(id string) (string, error)
 	GetLanguageMovies(id, userID string, offset int) (types.Movies, error)
@@ -42,10 +43,11 @@ type LanguageQuerier interface {
 
 type LanguageRepository struct {
 	db *sqlx.DB
+	WatchYears
 }
 
 func NewLanguageRepository(db *sqlx.DB) *LanguageRepository {
-	return &LanguageRepository{db}
+	return &LanguageRepository{db, NewWatchYears(db)}
 }
 
 func (r *LanguageRepository) ListLanguages() ([]Language, error) {

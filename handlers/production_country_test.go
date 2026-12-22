@@ -130,6 +130,7 @@ func TestGetProductionCountryStats(t *testing.T) {
 			url:  "/production-country/stats",
 			mockSetup: func(m *mocks.MockProductionCountryQuerier) {
 				m.On("GetProductionCountryStats", "user-123", "All").Return(items, nil)
+				m.On("FirstWatchYear", "user-123").Return(2009, nil)
 			},
 			expectedCode: http.StatusOK,
 		},
@@ -138,6 +139,7 @@ func TestGetProductionCountryStats(t *testing.T) {
 			url:  "/production-country/stats?year=2025",
 			mockSetup: func(m *mocks.MockProductionCountryQuerier) {
 				m.On("GetProductionCountryStats", "user-123", "2025").Return(items, nil)
+				m.On("FirstWatchYear", "user-123").Return(2009, nil)
 			},
 			expectedCode: http.StatusOK,
 		},
