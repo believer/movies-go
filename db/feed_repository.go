@@ -129,6 +129,7 @@ SELECT
     COALESCE(m.overview, '') AS overview,
     m.release_date,
     s.date AS watched_at,
+    s.approximate_date,
     COALESCE(ARRAY_TO_JSON(ARRAY (
                 SELECT
                     jsonb_build_object('id', s2.id::text, 'name', s2.name, 'number_in_series', ms2.number_in_series)

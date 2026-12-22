@@ -260,6 +260,10 @@ INSERT INTO seen (id, movie_id, user_id, date) VALUES
     (14, 12, 2, '2021-06-12 15:00'),
     (15, 5, 2, '2022-01-08 19:00');
 
+-- User 1's rewatch of The Dark Knight is an Approximate Watch, dated the day
+-- they rated it
+UPDATE seen SET approximate_date = true WHERE id = 11;
+
 -- Each user has a Friend of their own. User 1 watched The Dark Knight with
 -- theirs
 -- Robin and Sasha are users 2 and 1, linked both ways, so each sees the

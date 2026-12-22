@@ -23,6 +23,19 @@ func TestGetFeedMovies(t *testing.T) {
 		assertUTC(t, "2026-01-02 23:30", movies[0].WatchedAt.Time)
 	})
 
+	t.Run("flags an approximate Watch", func(t *testing.T) {
+		ts := setupStats(t)
+		ts.approximateWatch(t, 1, ts.movie(t, "Heat"), "2011-08-10 12:00")
+		ts.watch(t, 1, ts.movie(t, "Ronin"), "2026-01-02 20:00")
+
+		movies, err := NewFeedRepository(ts.db).GetFeedMovies("1", 0)
+
+		require.NoError(t, err)
+		require.Len(t, movies, 2)
+		assert.False(t, movies[0].ApproximateDate)
+		assert.True(t, movies[1].ApproximateDate)
+	})
+
 	t.Run("lists a Watch of a movie in two series once", func(t *testing.T) {
 		ts := setupStats(t)
 		homecoming := ts.movie(t, "Spider-Man: Homecoming")
