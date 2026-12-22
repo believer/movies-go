@@ -119,8 +119,8 @@ func TestSettingsImport(t *testing.T) {
 		{"unknown source", "trakt", "ratings.csv", nil, http.StatusUnprocessableEntity, "Pick IMDb or Letterboxd"},
 		{"missing source", "", "ratings.csv", nil, http.StatusUnprocessableEntity, "Pick IMDb or Letterboxd"},
 		{"a running import", "imdb", "ratings.csv", importer.ErrImportRunning, http.StatusConflict, "An import is already running"},
-		{"no watches", "imdb", "ratings.csv", importer.ErrNoWatches, http.StatusUnprocessableEntity, "No movies found in the file"},
-		{"an invalid export", "imdb", "ratings.csv", importer.InvalidExportError{Reason: "the file isn't an IMDb ratings export"}, http.StatusUnprocessableEntity, "the file isn't an IMDb ratings export"},
+		{"no watches", "imdb", "ratings.csv", importer.ErrNoWatches, http.StatusUnprocessableEntity, "No movies found in that file"},
+		{"an invalid export", "imdb", "ratings.csv", importer.InvalidExportError{Reason: "That isn't an IMDb ratings export"}, http.StatusUnprocessableEntity, "That isn't an IMDb ratings export"},
 	}
 
 	for _, tc := range tests {

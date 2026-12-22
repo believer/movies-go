@@ -5,6 +5,7 @@ import (
 	"believer/movies/views"
 	"database/sql"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"time"
@@ -44,18 +45,18 @@ func (h *SettingsHandler) Import(c *fiber.Ctx) error {
 	file, err := fileHeader.Open()
 
 	if err != nil {
-		return formError(c, fiber.StatusUnprocessableEntity, target, "Could not read the file")
+		return formError(c, fiber.StatusUnprocessableEntity, target, "We couldn't read that file")
 	}
 
 	data, err := io.ReadAll(io.LimitReader(file, importer.MaxExportBytes+1))
 	_ = file.Close()
 
 	if err != nil {
-		return formError(c, fiber.StatusUnprocessableEntity, target, "Could not read the file")
+		return formError(c, fiber.StatusUnprocessableEntity, target, "We couldn't read that file")
 	}
 
 	if len(data) > importer.MaxExportBytes {
-		return formError(c, fiber.StatusUnprocessableEntity, target, "The file is too large")
+		return formError(c, fiber.StatusUnprocessableEntity, target, fmt.Sprintf("That file is too large. The limit is %d MB", importer.MaxExportBytes>>20))
 	}
 
 	job, err := h.imports.Start(userID, source, data)
@@ -66,7 +67,7 @@ func (h *SettingsHandler) Import(c *fiber.Ctx) error {
 	case errors.Is(err, importer.ErrImportRunning):
 		return formError(c, fiber.StatusConflict, target, "An import is already running")
 	case errors.Is(err, importer.ErrNoWatches):
-		return formError(c, fiber.StatusUnprocessableEntity, target, "No movies found in the file")
+		return formError(c, fiber.StatusUnprocessableEntity, target, "No movies found in that file")
 	case errors.As(err, &invalid):
 		return formError(c, fiber.StatusUnprocessableEntity, target, invalid.Reason)
 	case err != nil:

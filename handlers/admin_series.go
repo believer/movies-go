@@ -60,7 +60,7 @@ func seriesError(c *fiber.Ctx, target string, name string, err error) error {
 	case errors.Is(err, db.ErrAlreadyInSeries):
 		return formError(c, fiber.StatusConflict, target, "A movie is already in the series. Change its number instead.")
 	case errors.Is(err, db.ErrSeriesNotEmpty):
-		return formError(c, fiber.StatusConflict, target, "Only a series without movies, parents or child series can be deleted")
+		return formError(c, fiber.StatusConflict, target, "Only a series without movies, parents or child series can be deleted. Remove those first")
 	case errors.Is(err, sql.ErrNoRows):
 		return fiber.ErrNotFound
 	}
@@ -99,7 +99,7 @@ func (h *AdminSeriesHandler) CreateSeries(c *fiber.Ctx) error {
 	name := strings.TrimSpace(c.FormValue("name"))
 
 	if name == "" {
-		return formError(c, fiber.StatusUnprocessableEntity, target, "Name the series")
+		return formError(c, fiber.StatusUnprocessableEntity, target, "Enter a series name")
 	}
 
 	parent := strings.TrimSpace(c.FormValue("parent"))
@@ -166,7 +166,7 @@ func (h *AdminSeriesHandler) RenameSeries(c *fiber.Ctx) error {
 	name := strings.TrimSpace(c.FormValue("name"))
 
 	if name == "" {
-		return formError(c, fiber.StatusUnprocessableEntity, target, "Name the series")
+		return formError(c, fiber.StatusUnprocessableEntity, target, "Enter a series name")
 	}
 
 	if err := h.repo.RenameSeries(id, name); err != nil {
@@ -207,7 +207,7 @@ func (h *AdminSeriesHandler) AddParent(c *fiber.Ctx) error {
 	parent := strings.TrimSpace(c.FormValue("parent"))
 
 	if parent == "" {
-		return formError(c, fiber.StatusUnprocessableEntity, target, "Name the parent series")
+		return formError(c, fiber.StatusUnprocessableEntity, target, "Enter a parent series name")
 	}
 
 	if err := h.repo.AddSeriesParent(id, parent); err != nil {
@@ -291,14 +291,14 @@ func (h *AdminSeriesHandler) AddMovies(c *fiber.Ctx) error {
 		number, err := strconv.ParseFloat(value, 64)
 
 		if err != nil {
-			return formError(c, fiber.StatusUnprocessableEntity, target, "Give the movies to add a number in the series")
+			return formError(c, fiber.StatusUnprocessableEntity, target, "Enter a number in the series for each movie")
 		}
 
 		movies = append(movies, db.MovieNumber{MovieID: movieID, Number: number})
 	}
 
 	if len(movies) == 0 {
-		return formError(c, fiber.StatusUnprocessableEntity, target, "Give the movies to add a number in the series")
+		return formError(c, fiber.StatusUnprocessableEntity, target, "Enter a number in the series for each movie")
 	}
 
 	if err := h.repo.AddMoviesToSeries(id, movies); err != nil {
@@ -325,7 +325,7 @@ func (h *AdminSeriesHandler) SetMovieNumber(c *fiber.Ctx) error {
 	number, ok := formNumber(c, "number")
 
 	if !ok {
-		return formError(c, fiber.StatusUnprocessableEntity, "#admin-series-movies-error", "Give the movie a number in the series")
+		return formError(c, fiber.StatusUnprocessableEntity, "#admin-series-movies-error", "Enter the movie's number in the series")
 	}
 
 	if err := h.repo.SetMovieNumber(id, movieID, number); err != nil {

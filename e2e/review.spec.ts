@@ -35,7 +35,7 @@ test("an empty Review isn't added", async ({ page, user }) => {
 	await page.getByLabel("Content").fill("   ")
 	await page.getByRole("button", { name: "Add review" }).click()
 
-	await expect(page.getByRole("alert")).toHaveText("The review is empty")
+	await expect(page.getByRole("alert")).toHaveText("Write a review")
 	await expect(page.getByLabel("Content")).toBeVisible()
 })
 

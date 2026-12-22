@@ -21,7 +21,7 @@ func (h *RatingsHandler) GetMoviesByRating(c *fiber.Ctx) error {
 	rating, err := req.ParamsInt("rating")
 
 	if err != nil {
-		return c.Status(fiber.StatusBadRequest).SendString("Invalid rating")
+		return c.Status(fiber.StatusBadRequest).SendString("Enter a rating from 1 to 10")
 	}
 
 	movies, err := h.repo.GetMoviesByRating(req.UserID(), rating, req.Offset())

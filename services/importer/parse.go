@@ -252,7 +252,7 @@ func parseIMDb(data []byte) (Parsed, error) {
 	t, err := readTable(data)
 
 	if err != nil || !t.columns["const"] || !t.columns["date rated"] {
-		return Parsed{}, InvalidExportError{Reason: "the file isn't an IMDb ratings export"}
+		return Parsed{}, InvalidExportError{Reason: "That isn't an IMDb ratings export"}
 	}
 
 	var parsed Parsed
@@ -353,7 +353,7 @@ func readLetterboxdTables(data []byte) (map[string]csvTable, error) {
 	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 
 	if err != nil {
-		return nil, InvalidExportError{Reason: "the file isn't a Letterboxd export zip"}
+		return nil, InvalidExportError{Reason: "That isn't a Letterboxd export zip"}
 	}
 
 	tables := map[string]csvTable{}
@@ -376,24 +376,24 @@ func readLetterboxdTables(data []byte) (map[string]csvTable, error) {
 		rc, err := f.Open()
 
 		if err != nil {
-			return nil, InvalidExportError{Reason: fmt.Sprintf("could not read %s", name)}
+			return nil, InvalidExportError{Reason: fmt.Sprintf("We couldn't read %s", name)}
 		}
 
 		content, err := io.ReadAll(io.LimitReader(rc, maxUnzippedBytes+1))
 		_ = rc.Close()
 
 		if err != nil {
-			return nil, InvalidExportError{Reason: fmt.Sprintf("could not read %s", name)}
+			return nil, InvalidExportError{Reason: fmt.Sprintf("We couldn't read %s", name)}
 		}
 
 		if len(content) > maxUnzippedBytes {
-			return nil, InvalidExportError{Reason: fmt.Sprintf("%s is too large", name)}
+			return nil, InvalidExportError{Reason: fmt.Sprintf("%s is too large to import", name)}
 		}
 
 		t, err := readTable(content)
 
 		if err != nil {
-			return nil, InvalidExportError{Reason: fmt.Sprintf("could not read %s", name)}
+			return nil, InvalidExportError{Reason: fmt.Sprintf("We couldn't read %s", name)}
 		}
 
 		tables[name] = t
@@ -401,7 +401,7 @@ func readLetterboxdTables(data []byte) (map[string]csvTable, error) {
 	}
 
 	if len(tables) == 0 {
-		return nil, InvalidExportError{Reason: "the Letterboxd export has no diary, watched, ratings or reviews file"}
+		return nil, InvalidExportError{Reason: "That Letterboxd export has no diary, watched, ratings or reviews file"}
 	}
 
 	return tables, nil

@@ -221,7 +221,7 @@ func Feed(props FeedProps) templ.Component {
 								return templ_7745c5c3_Err
 							}
 						} else if props.QueryType == "person" {
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "No persons found")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "No people found")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}

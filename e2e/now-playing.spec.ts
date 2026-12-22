@@ -6,7 +6,7 @@ test("a user starts Now playing for a movie in the diary", async ({
 }) => {
 	await page.goto("/now-playing/manage")
 	await expect(
-		page.getByText("No movies currently being watched.")
+		page.getByText("No movies currently being watched")
 	).toBeVisible()
 
 	await page.getByLabel("IMDb ID or TMDB ID").fill("tt0107290")
@@ -53,6 +53,6 @@ test("Now playing brings in a movie that isn't in the diary", async ({
 	await page.getByRole("button", { name: "Remove" }).click()
 
 	await expect(
-		page.getByText("No movies currently being watched.")
+		page.getByText("No movies currently being watched")
 	).toBeVisible()
 })
