@@ -81,6 +81,12 @@ func (h *ProductionCompanyHandler) GetProductionCompanyStats(c *fiber.Ctx) error
 		return err
 	}
 
+	years, err := req.YearsWithAll(h.repo)
+
+	if err != nil {
+		return err
+	}
+
 	return Render(c, views.StatsSection(views.StatsSectionProps{
 		Data:  productionCompanies,
 		Href:  "/production-company",
@@ -88,6 +94,6 @@ func (h *ProductionCompanyHandler) GetProductionCompanyStats(c *fiber.Ctx) error
 		Root:  "production-company",
 		Title: "Production companies",
 		Year:  req.Year(),
-		Years: req.AvailableYears(),
+		Years: years,
 	}))
 }

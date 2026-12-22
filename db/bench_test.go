@@ -820,6 +820,15 @@ func BenchmarkYears(b *testing.B) {
 	})
 }
 
+func BenchmarkWatchYears(b *testing.B) {
+	db, a := benchDB(b)
+	r := NewWatchYears(db)
+
+	runBench(b, []benchCase{
+		{name: "FirstWatchYear", run: func() error { _, err := r.FirstWatchYear(a.UserID); return err }},
+	})
+}
+
 // TestBenchmarksCoverUserMethods checks that every Querier method taking a
 // userID has a case, named after the method, in the Benchmark named after
 // the Querier: StatsQuerier.GetRatings needs "GetRatings" in BenchmarkStats.

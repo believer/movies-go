@@ -33,6 +33,7 @@ func (g Genre) Href() string {
 // =====================================================
 
 type GenreQuerier interface {
+	WatchYearsQuerier
 	ListGenres() ([]Genre, error)
 	GetGenreName(id string) (string, error)
 	GetGenreMovies(id, userID string, offset int) (types.Movies, error)
@@ -41,10 +42,11 @@ type GenreQuerier interface {
 
 type GenreRepository struct {
 	db *sqlx.DB
+	WatchYears
 }
 
 func NewGenreRepository(db *sqlx.DB) *GenreRepository {
-	return &GenreRepository{db}
+	return &GenreRepository{db, NewWatchYears(db)}
 }
 
 func (r *GenreRepository) ListGenres() ([]Genre, error) {

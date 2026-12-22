@@ -57,10 +57,16 @@ func ParseRating(s string) (int, error) {
 	return rating, nil
 }
 
-func AvailableYears(now time.Time) []string {
-	// First year with "real" data
-	// 2011 is used as a catch all for anything before I had the database
-	endYear := 2012
+// AvailableYears returns the years a year picker offers, from now's back to
+// first, the year of the user's first exact Watch. Without one, or with one
+// dated after now, it's now's year alone.
+func AvailableYears(now time.Time, first int) []string {
+	endYear := now.Year()
+
+	if first > 0 && first < endYear {
+		endYear = first
+	}
+
 	years := make([]string, 0)
 
 	for year := now.Year(); year >= endYear; year-- {

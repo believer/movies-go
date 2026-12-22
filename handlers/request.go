@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"believer/movies/db"
 	"believer/movies/slug"
 	"believer/movies/timezone"
 	"math"
@@ -110,9 +111,28 @@ func (r Request) Offset() int {
 	return (r.Page() - 1) * pageSize
 }
 
-// AvailableYears returns the list of years for stats and filters.
-func (r Request) AvailableYears() []string {
-	return append([]string{"All"}, AvailableYears(time.Now())...)
+// Years returns the years a year picker offers the user, from this year
+// back to their first exact Watch's.
+func (r Request) Years(repo db.WatchYearsQuerier) ([]string, error) {
+	first, err := repo.FirstWatchYear(r.UserID())
+
+	if err != nil {
+		return nil, err
+	}
+
+	return AvailableYears(time.Now(), first), nil
+}
+
+// YearsWithAll returns Years with "All" first, for a picker that can show
+// every year at once.
+func (r Request) YearsWithAll(repo db.WatchYearsQuerier) ([]string, error) {
+	years, err := r.Years(repo)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return append([]string{"All"}, years...), nil
 }
 
 // QueryDefault returns a query parameter, falling back to defaultValue if empty.

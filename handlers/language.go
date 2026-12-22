@@ -73,6 +73,12 @@ func (h *LanguageHandler) GetLanguageStats(c *fiber.Ctx) error {
 		return err
 	}
 
+	years, err := req.YearsWithAll(h.repo)
+
+	if err != nil {
+		return err
+	}
+
 	return Render(c, views.StatsSection(views.StatsSectionProps{
 		Data:  languages,
 		Title: "Language",
@@ -80,6 +86,6 @@ func (h *LanguageHandler) GetLanguageStats(c *fiber.Ctx) error {
 		Href:  "/language",
 		Route: "/language/stats",
 		Year:  req.Year(),
-		Years: req.AvailableYears(),
+		Years: years,
 	}))
 }

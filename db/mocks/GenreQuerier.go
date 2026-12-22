@@ -47,6 +47,66 @@ func (_m *MockGenreQuerier) EXPECT() *MockGenreQuerier_Expecter {
 	return &MockGenreQuerier_Expecter{mock: &_m.Mock}
 }
 
+// FirstWatchYear provides a mock function for the type MockGenreQuerier
+func (_mock *MockGenreQuerier) FirstWatchYear(userID string) (int, error) {
+	ret := _mock.Called(userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for FirstWatchYear")
+	}
+
+	var r0 int
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) (int, error)); ok {
+		return returnFunc(userID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) int); ok {
+		r0 = returnFunc(userID)
+	} else {
+		r0 = ret.Get(0).(int)
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(userID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockGenreQuerier_FirstWatchYear_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'FirstWatchYear'
+type MockGenreQuerier_FirstWatchYear_Call struct {
+	*mock.Call
+}
+
+// FirstWatchYear is a helper method to define mock.On call
+//   - userID string
+func (_e *MockGenreQuerier_Expecter) FirstWatchYear(userID any) *MockGenreQuerier_FirstWatchYear_Call {
+	return &MockGenreQuerier_FirstWatchYear_Call{Call: _e.mock.On("FirstWatchYear", userID)}
+}
+
+func (_c *MockGenreQuerier_FirstWatchYear_Call) Run(run func(userID string)) *MockGenreQuerier_FirstWatchYear_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockGenreQuerier_FirstWatchYear_Call) Return(n int, err error) *MockGenreQuerier_FirstWatchYear_Call {
+	_c.Call.Return(n, err)
+	return _c
+}
+
+func (_c *MockGenreQuerier_FirstWatchYear_Call) RunAndReturn(run func(userID string) (int, error)) *MockGenreQuerier_FirstWatchYear_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetGenreMovies provides a mock function for the type MockGenreQuerier
 func (_mock *MockGenreQuerier) GetGenreMovies(id string, userID string, offset int) (types.Movies, error) {
 	ret := _mock.Called(id, userID, offset)
