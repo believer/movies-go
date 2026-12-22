@@ -253,7 +253,7 @@ func (s *Service) importItem(userID string, item storedItem, loc *time.Location)
 		return OutcomeFailed
 	}
 
-	watch := intake.Watch{WatchedAt: watchTime(item.WatchedOn, loc)}
+	watch := intake.Watch{WatchedAt: watchTime(item.WatchedOn, loc), ApproximateDate: item.ApproximateDate}
 
 	if item.Rating.Valid {
 		watch.Rating = int(item.Rating.Int64)

@@ -132,9 +132,9 @@ SELECT
         GROUP BY t.root_id
         ORDER BY count(*) DESC, t.root_id LIMIT 1)::text AS series_id,
     (SELECT person_id FROM movie_person GROUP BY person_id ORDER BY count(*) DESC, person_id LIMIT 1)::text AS person_id,
-    -- Watches before 2012 are a bulk import, dated to a few days of 2011
+    -- An approximate Watch's year isn't the one it was watched in
     (SELECT date_part('year', date)::text FROM seen
-        WHERE user_id = (SELECT id FROM bench_user) AND date >= '2012-01-01'
+        WHERE user_id = (SELECT id FROM bench_user) AND NOT approximate_date
         GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 1) AS watch_year,
     (SELECT date_part('year', release_date)::text FROM movie
         WHERE release_date IS NOT NULL

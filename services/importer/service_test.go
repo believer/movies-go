@@ -189,6 +189,17 @@ ORDER BY m.title`))
 		assert.Equal(t, 2, it.count(t, `SELECT count(*) FROM rating WHERE user_id = 1`))
 	})
 
+	t.Run("flags the watches approximate, as dated the day they were rated", func(t *testing.T) {
+		it := setupImporter(t)
+		it.source.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161", "278")
+
+		job, err := it.service.Start("1", SourceIMDb, []byte("Const,Your Rating,Date Rated,Title,Title Type,Year\ntt0111161,10,2020-05-01,The Shawshank Redemption,Movie,1994\n"))
+		require.NoError(t, err)
+		stepAll(t, it.service, "1", job)
+
+		assert.Equal(t, 1, it.count(t, `SELECT count(*) FROM seen WHERE user_id = 1 AND approximate_date`))
+	})
+
 	t.Run("a movie rated again on IMDb is the watch already imported", func(t *testing.T) {
 		it := setupImporter(t)
 		it.source.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161", "278")
@@ -236,6 +247,36 @@ func TestServiceImportLetterboxd(t *testing.T) {
 		assert.Equal(t, 9, it.count(t, `SELECT rating FROM latest_rating WHERE user_id = 1`))
 		// A Review is private until the user shares it
 		assert.Equal(t, 1, it.count(t, `SELECT count(*) FROM review WHERE user_id = 1 AND content = 'Hope is a good thing.' AND private`))
+	})
+
+	t.Run("flags only a film without a diary entry approximate", func(t *testing.T) {
+		it := setupImporter(t)
+		it.source.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161", "278")
+		it.source.Add(tmdb.MovieDetailsResponse{ImdbId: "tt0110912", TmdbId: 680, Title: "Pulp Fiction", ReleaseDate: "1994-09-10"}, tmdb.MovieCreditsResponse{}, "tt0110912", "680")
+		it.searcher.results = []tmdb.SearchResult{
+			{Id: 278, Title: "The Shawshank Redemption", ReleaseDate: "1994-09-23"},
+			{Id: 680, Title: "Pulp Fiction", ReleaseDate: "1994-09-10"},
+		}
+
+		// Pulp Fiction is only rated, so its date is the day it was rated
+		job, err := it.service.Start("1", SourceLetterboxd, zipBytes(t, map[string]string{
+			"diary.csv": "Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n" +
+				"2020-01-02,The Shawshank Redemption,1994,https://boxd.it/sh,4.5,No,,2020-01-02\n",
+			"ratings.csv": "Date,Name,Year,Letterboxd URI,Rating\n" +
+				"2021-03-04,Pulp Fiction,1994,https://boxd.it/pf,4\n",
+		}))
+		require.NoError(t, err)
+		job = stepAll(t, it.service, "1", job)
+		require.Equal(t, 2, job.Imported)
+
+		var approximate []string
+		require.NoError(t, it.db.Select(&approximate, `
+SELECT m.title
+FROM seen s
+    INNER JOIN movie m ON m.id = s.movie_id
+WHERE s.user_id = 1
+    AND s.approximate_date`))
+		assert.Equal(t, []string{"Pulp Fiction"}, approximate)
 	})
 
 	t.Run("logs a watch at noon on its day in the user's time zone", func(t *testing.T) {

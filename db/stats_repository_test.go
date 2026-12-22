@@ -89,6 +89,13 @@ func (ts testStats) watch(t *testing.T, userID int, movieID int, date string) {
 	ts.exec(t, `INSERT INTO seen (user_id, movie_id, date) VALUES ($1, $2, $3)`, userID, movieID, date)
 }
 
+// approximateWatch adds a Watch whose date is a stand-in, such as the day
+// the movie was rated.
+func (ts testStats) approximateWatch(t *testing.T, userID int, movieID int, date string) {
+	t.Helper()
+	ts.exec(t, `INSERT INTO seen (user_id, movie_id, date, approximate_date) VALUES ($1, $2, $3, true)`, userID, movieID, date)
+}
+
 func (ts testStats) rate(t *testing.T, userID int, movieID int, rating int, createdAt string) {
 	t.Helper()
 	ts.exec(t, `INSERT INTO rating (user_id, movie_id, rating, created_at) VALUES ($1, $2, $3, $4)`, userID, movieID, rating, createdAt)
@@ -745,23 +752,40 @@ func TestGetStreaks(t *testing.T) {
 		assert.Equal(t, "2024-01-01", day(t, s.BusiestDay))
 	})
 
-	t.Run("leaves out the 2011 bulk import", func(t *testing.T) {
+	t.Run("leaves out approximate Watches", func(t *testing.T) {
 		ts := setupStats(t)
 		id := ts.movie(t, "Movie")
 
-		for _, date := range []string{"2011-12-30", "2011-12-30 12:00", "2011-12-31", "2012-01-01"} {
-			ts.watch(t, 1, id, date)
+		for _, date := range []string{"2023-12-30", "2023-12-30 12:00", "2023-12-31"} {
+			ts.approximateWatch(t, 1, id, date)
 		}
 
-		ts.watch(t, 1, id, "2012-02-01")
+		ts.watch(t, 1, id, "2024-01-01")
+		ts.watch(t, 1, id, "2024-02-01")
 
 		s := ts.streaks(t)
 
 		assert.Equal(t, 1, s.StreakDays)
-		assert.Equal(t, "2012-01-01", day(t, s.StreakStart))
+		assert.Equal(t, "2024-01-01", day(t, s.StreakStart))
 		assert.Equal(t, 1, s.BusiestDayWatches)
 		assert.Equal(t, 0, s.BingeDays)
-		assert.Equal(t, "2012-01-01", day(t, s.BreakStart))
+		assert.Equal(t, "2024-01-01", day(t, s.BreakStart))
+	})
+
+	t.Run("counts exact Watches before 2012", func(t *testing.T) {
+		ts := setupStats(t)
+		id := ts.movie(t, "Movie")
+
+		for _, date := range []string{"2005-03-01", "2005-03-02", "2005-03-03"} {
+			ts.watch(t, 1, id, date)
+		}
+
+		ts.watch(t, 1, id, "2024-01-01")
+
+		s := ts.streaks(t)
+
+		assert.Equal(t, 3, s.StreakDays)
+		assert.Equal(t, "2005-03-01", day(t, s.StreakStart))
 	})
 
 	t.Run("ignores other users' Watches", func(t *testing.T) {
@@ -1013,6 +1037,58 @@ func TestGetSeenWith(t *testing.T) {
 		{Name: "Sam", Count: 2},
 		{Name: "Kim", ID: strconv.Itoa(kim), Count: 1},
 	}, items)
+}
+
+func TestGetWatchedByYear(t *testing.T) {
+	ts := setupStats(t)
+	id := ts.movie(t, "Movie")
+
+	ts.watch(t, 1, id, "2005-03-07 20:00")
+	ts.watch(t, 1, id, "2024-01-02 20:00")
+	ts.watch(t, 1, id, "2024-01-03 20:00")
+	// A stand-in date, and another user's Watch
+	ts.approximateWatch(t, 1, id, "2011-08-10 12:00")
+	ts.approximateWatch(t, 1, id, "2024-01-08 12:00")
+	ts.watch(t, 2, id, "2024-01-08 20:00")
+
+	data, err := NewStatsRepository(ts.db).GetWatchedByYear("1")
+	require.NoError(t, err)
+
+	assert.Equal(t, []graph.GraphData{
+		{Label: "2005", Value: 1},
+		{Label: "2024", Value: 2},
+	}, data)
+}
+
+func TestGetWatchedByWeekday(t *testing.T) {
+	ts := setupStats(t)
+	id := ts.movie(t, "Movie")
+
+	ts.watch(t, 1, id, "2005-03-07 20:00")
+	ts.watch(t, 1, id, "2024-01-02 20:00")
+	ts.watch(t, 1, id, "2024-01-03 20:00")
+	// A stand-in date, and another user's Watch, both on a Monday
+	ts.approximateWatch(t, 1, id, "2024-01-08 12:00")
+	ts.watch(t, 2, id, "2024-01-08 20:00")
+
+	weekdays := func(year string) map[string]int {
+		data, err := NewStatsRepository(ts.db).GetWatchedByWeekday("1", year)
+		require.NoError(t, err)
+
+		counts := map[string]int{}
+
+		for _, d := range data {
+			if d.Value > 0 {
+				counts[d.Label] = d.Value
+			}
+		}
+
+		return counts
+	}
+
+	assert.Equal(t, map[string]int{"Monday": 1, "Tuesday": 1, "Wednesday": 1}, weekdays("All"))
+	assert.Equal(t, map[string]int{"Tuesday": 1, "Wednesday": 1}, weekdays("2024-09-10 00:00:00"))
+	assert.Equal(t, map[string]int{"Monday": 1}, weekdays("2005-09-10 00:00:00"))
 }
 
 func TestGetRatingsForYear(t *testing.T) {
