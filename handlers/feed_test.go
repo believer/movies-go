@@ -474,4 +474,27 @@ func TestGetFeed(t *testing.T) {
 			})
 		}
 	})
+
+	t.Run("an approximate Watch's hover has no time", func(t *testing.T) {
+		feedRepo := mocks.NewMockFeedQuerier(t)
+		nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
+
+		watchedAt := null.Time{NullTime: sql.NullTime{Time: time.Date(2011, 8, 10, 12, 0, 0, 0, time.UTC), Valid: true}}
+		feedRepo.On("GetFeedMovies", "user-123", 0).Return(types.Movies{
+			{ID: 1, Title: "Inception", WatchedAt: watchedAt},
+			{ID: 2, Title: "Heat", WatchedAt: watchedAt, ApproximateDate: true},
+		}, nil)
+		nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
+
+		resp, err := setupFeedApp(feedRepo, nowPlayingRepo).Test(httptest.NewRequest(http.MethodGet, "/", nil))
+		require.NoError(t, err)
+
+		doc, err := goquery.NewDocumentFromReader(resp.Body)
+		require.NoError(t, err)
+
+		titles := doc.Find(".feed-list__card time").Map(func(_ int, s *goquery.Selection) string {
+			return s.AttrOr("title", "")
+		})
+		assert.Equal(t, []string{"2011-08-10 14:00 (Wednesday)", "Approximate date"}, titles)
+	})
 }

@@ -124,7 +124,10 @@ type Movie struct {
 	Tagline             string                   `db:"tagline"`
 	Title               string                   `db:"title" json:"title"`
 	WatchedAt           null.Time                `db:"watched_at"`
-	NowPlaying          bool                     `db:"now_playing"`
+	// ApproximateDate is set when WatchedAt is a stand-in. See Approximate
+	// Watch in GLOSSARY.md.
+	ApproximateDate bool `db:"approximate_date"`
+	NowPlaying      bool `db:"now_playing"`
 
 	// Used on series page for numbering
 	NumberInSeries float64 `json:"numberInSeries"`

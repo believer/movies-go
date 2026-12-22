@@ -89,6 +89,27 @@ func TestWatched(t *testing.T) {
 		assert.Zero(t, section.Find(".watched__secondary a").Length())
 	})
 
+	// Its time is made up, and its date a stand-in
+	t.Run("marks an approximate Watch, without a time", func(t *testing.T) {
+		w := watches(2)
+		w[1].ApproximateDate = true
+		w[1].Friends = types.WatchFriends{{Name: "Alice"}}
+
+		items := renderWatched(t, NewWatchedProps(inception, w, false)).Find("ol > li")
+		require.Equal(t, 2, items.Length())
+
+		approximate := items.Last()
+		assert.Equal(t, "Approximate date", approximate.Find("time").AttrOr("title", ""))
+		assert.Equal(t, "May 2, 2024", approximate.Find("time").Text())
+		assert.Equal(t, []string{"Approximate date", "Alice"}, approximate.Find(".watched__secondary").Map(func(_ int, s *goquery.Selection) string {
+			return text(s)
+		}))
+
+		exact := items.First()
+		assert.Equal(t, "2024-05-01 22:30 (Wednesday)", exact.Find("time").AttrOr("title", ""))
+		assert.NotContains(t, text(exact), "Approximate date")
+	})
+
 	t.Run("a logged-in user follows a linked Friend to their Profile", func(t *testing.T) {
 		w := watches(1)
 		w[0].Friends = types.WatchFriends{{Name: "Alice"}, {ID: 3, Name: "Bob"}}

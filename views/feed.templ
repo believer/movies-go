@@ -151,7 +151,7 @@ templ movieList(props FeedProps, inFeed bool) {
 						<div class="meta">
 							if movie.WatchedAt.Valid {
 								<time
-									title={ format.DateTime(movie.WatchedAt.Time) }
+									title={ format.WatchTime(movie.WatchedAt.Time, movie.ApproximateDate) }
 									datetime={ movie.WatchedAt.Time.UTC().Format(time.RFC3339) }
 								>
 									{ format.Date(movie.WatchedAt.Time) }

@@ -101,7 +101,7 @@ func UpdateWatched(props UpdateWatchedProps) templ.Component {
 				templ_7745c5c3_Err = input.DateTime(input.DateTimeProps{
 					Name:     "watched_at",
 					Label:    "Watched at",
-					HelpText: "Defaults to current time if left empty.",
+					HelpText: watchedAtHelp(props.Watch.ApproximateDate),
 					Value:    props.Watch.Date,
 				}).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
@@ -140,6 +140,16 @@ func UpdateWatched(props UpdateWatchedProps) templ.Component {
 		}
 		return nil
 	})
+}
+
+// watchedAtHelp explains the Watched at field. An Approximate Watch's date
+// is a stand-in, which a new date replaces.
+func watchedAtHelp(approximate bool) string {
+	if approximate {
+		return "The date is approximate. Changing it makes it exact. Defaults to current time if left empty."
+	}
+
+	return "Defaults to current time if left empty."
 }
 
 // newFriendsAction shows newFriends, which waits behind it in the Friend group

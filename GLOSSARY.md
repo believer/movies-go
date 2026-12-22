@@ -17,7 +17,7 @@ A single viewing of a movie by a user on a date, possibly with friends.
 _Avoid_: seen, view
 
 **Approximate Watch**:
-A Watch whose date is a stand-in, not the day it was seen: the day a diary import's movie was rated or reviewed, or one of the bulk-imported Watches before 2012. Stats that need the day, such as Watched by year and streaks, leave it out.
+A Watch whose date is a stand-in, not the day it was seen: the day a diary import's movie was rated or reviewed, or one of the bulk-imported Watches before 2012. Stats that need the day, such as Watched by year and streaks, leave it out. Giving it a new date makes it exact.
 _Avoid_: undated watch
 
 **Friend**:

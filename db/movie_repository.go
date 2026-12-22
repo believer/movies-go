@@ -192,6 +192,7 @@ func (r *MovieRepository) SeenByUser(id string, userID string) ([]movie.WatchedA
 SELECT
     s.id,
     date,
+    approximate_date,
     COALESCE(JSON_AGG(JSON_BUILD_OBJECT('id', lf.id, 'name', f.name) ORDER BY lower(f.name), f.id) FILTER (WHERE f.id IS NOT NULL), '[]') AS friends
 FROM
     seen s
@@ -367,6 +368,7 @@ func (r *MovieRepository) GetSeenMovie(seenID string, userID string) (types.Watc
 	err := r.db.Get(&watch, `
 SELECT
     date,
+    approximate_date,
     COALESCE(ARRAY_AGG(sw.friend_id) FILTER (WHERE sw.friend_id IS NOT NULL), '{}') AS friend_ids
 FROM
     seen s
@@ -408,7 +410,11 @@ func (r *MovieRepository) UpdateSeenMovie(seenID string, userID string, watchedA
 	res, err := tx.Exec(`UPDATE
     seen
 SET
-    date = $1
+    date = $1,
+    -- A new date is the one the user gave, so it's exact. Saving the same
+    -- one, such as to change the Friends, keeps a stand-in.
+    approximate_date = approximate_date
+        AND date = $1
 WHERE
     id = $2
     AND user_id = $3`, watchedAt.UTC(), seenID, userID)

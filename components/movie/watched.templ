@@ -19,6 +19,9 @@ import (
 type WatchedAt struct {
 	ID   int       `db:"id"`
 	Date time.Time `db:"date"`
+	// ApproximateDate is set when Date is a stand-in. See Approximate Watch
+	// in GLOSSARY.md.
+	ApproximateDate bool `db:"approximate_date"`
 	// Friends link to linked Friends' Profiles
 	Friends types.WatchFriends `db:"friends"`
 }
@@ -117,11 +120,16 @@ templ Watched(props WatchedProps) {
 							{{ date := timezone.In(ctx, w.Date) }}
 							<time
 								class="watched__primary"
-								title={ format.DateTime(date) }
+								title={ format.WatchTime(date, w.ApproximateDate) }
 								datetime={ w.Date.UTC().Format(time.RFC3339) }
 							>
 								{ format.Date(date) }
 							</time>
+							if w.ApproximateDate {
+								<div class="watched__secondary meta">
+									Approximate date
+								</div>
+							}
 							if len(w.Friends) > 0 {
 								<div class="watched__secondary meta">
 									@watchFriends(w.Friends)

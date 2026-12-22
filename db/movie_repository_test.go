@@ -90,6 +90,20 @@ func TestGetFriends(t *testing.T) {
 }
 
 func TestSeenByUser(t *testing.T) {
+	t.Run("flags an approximate Watch", func(t *testing.T) {
+		tw := setupWatch(t)
+		movieID, err := strconv.Atoi(tw.movieID)
+		require.NoError(t, err)
+		tw.approximateWatch(t, 2, movieID, "2011-08-10 12:00")
+
+		watches, err := tw.repo.SeenByUser(tw.movieID, "2")
+
+		require.NoError(t, err)
+		require.Len(t, watches, 2)
+		assert.False(t, watches[0].ApproximateDate)
+		assert.True(t, watches[1].ApproximateDate)
+	})
+
 	t.Run("lists the Watch's Friends", func(t *testing.T) {
 		tw := setupWatch(t)
 
@@ -195,9 +209,57 @@ func TestGetSeenMovie(t *testing.T) {
 
 		assert.ErrorIs(t, err, sql.ErrNoRows)
 	})
+
+	t.Run("flags an approximate Watch", func(t *testing.T) {
+		watch, err := tw.repo.GetSeenMovie(tw.user2Watch, "2")
+		require.NoError(t, err)
+		assert.False(t, watch.ApproximateDate)
+
+		tw.exec(t, `UPDATE seen SET approximate_date = true WHERE id = $1`, tw.user2Watch)
+
+		watch, err = tw.repo.GetSeenMovie(tw.user2Watch, "2")
+		require.NoError(t, err)
+		assert.True(t, watch.ApproximateDate)
+	})
 }
 
 func TestUpdateSeenMovie(t *testing.T) {
+	// The Watch at 2026-01-02 20:00 UTC, flagged approximate
+	approximate := func(t *testing.T) testWatch {
+		tw := setupWatch(t)
+		tw.exec(t, `UPDATE seen SET approximate_date = true WHERE id = $1`, tw.user2Watch)
+
+		return tw
+	}
+
+	isApproximate := func(t *testing.T, tw testWatch) bool {
+		watch, err := tw.repo.GetSeenMovie(tw.user2Watch, "2")
+		require.NoError(t, err)
+
+		return watch.ApproximateDate
+	}
+
+	t.Run("a new date makes an approximate Watch exact", func(t *testing.T) {
+		tw := approximate(t)
+
+		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2009, 5, 6, 20, 0, 0, 0, time.UTC), []string{tw.alex}, nil)
+		require.NoError(t, err)
+
+		assert.False(t, isApproximate(t, tw))
+	})
+
+	t.Run("the same date keeps an approximate Watch approximate", func(t *testing.T) {
+		tw := approximate(t)
+		stockholm, err := time.LoadLocation("Europe/Stockholm")
+		require.NoError(t, err)
+
+		// Only the Friends change, with the date read back in another zone
+		err = tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 1, 2, 21, 0, 0, 0, stockholm), []string{tw.sam}, nil)
+		require.NoError(t, err)
+
+		assert.True(t, isApproximate(t, tw))
+	})
+
 	t.Run("doesn't update another user's Watch", func(t *testing.T) {
 		tw := setupWatch(t)
 

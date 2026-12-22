@@ -21,3 +21,13 @@ func ISODate(t time.Time) string {
 func DateTime(t time.Time) string {
 	return t.Format("2006-01-02 15:04 (Monday)")
 }
+
+// WatchTime is DateTime for a Watch's tooltip. An Approximate Watch's time
+// is made up, so it says the date is approximate instead.
+func WatchTime(t time.Time, approximate bool) string {
+	if approximate {
+		return "Approximate date"
+	}
+
+	return DateTime(t)
+}

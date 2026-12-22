@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -260,6 +261,35 @@ func TestSeenMovieEditKeepsTime(t *testing.T) {
 			})
 
 			send(http.MethodPut, form.Encode())
+		})
+	}
+}
+
+// The edit form says when a Watch's date is a stand-in
+func TestSeenMovieEditApproximate(t *testing.T) {
+	for _, approximate := range []bool{true, false} {
+		t.Run(strconv.FormatBool(approximate), func(t *testing.T) {
+			repo := mocks.NewMockMovieQuerier(t)
+			repo.On("GetSeenMovie", "7", "user-123").Return(types.WatchForm{Date: time.Date(2011, 8, 10, 12, 0, 0, 0, time.UTC), ApproximateDate: approximate}, nil)
+			repo.On("GetFriends", "user-123").Return([]list.DataListItem{}, nil)
+
+			app := setupMovieApp(NewMovieHandler(repo, nil, nil))
+			req := httptest.NewRequest(http.MethodGet, "/movie/456/seen/7/edit", nil)
+			req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
+			resp, err := app.Test(req)
+			require.NoError(t, err)
+
+			doc, err := goquery.NewDocumentFromReader(resp.Body)
+			require.NoError(t, err)
+
+			help := doc.Find(`input[name="watched_at"]`).Parent().Text()
+
+			if approximate {
+				assert.Contains(t, help, "The date is approximate. Changing it makes it exact.")
+			} else {
+				assert.NotContains(t, help, "approximate")
+				assert.Contains(t, help, "Defaults to current time if left empty.")
+			}
 		})
 	}
 }
