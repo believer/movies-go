@@ -23,7 +23,7 @@ templ NowPlayingManage(props NowPlayingManageProps) {
 			@section.Section(section.Props{Title: "Currently watching", NumberOfItems: len(props.Movies)}) {
 				if len(props.Movies) == 0 {
 					@emptystate.EmptyState() {
-						No movies currently being watched.
+						No movies currently being watched
 					}
 				} else {
 					<ul class="list">

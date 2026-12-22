@@ -714,7 +714,7 @@ func (h *MovieHandler) UpdateRating(c *fiber.Ctx) error {
 // ratingError answers a form whose Rating ParseRating rejected, with the
 // message in the element with ID errorID
 func ratingError(c *fiber.Ctx, errorID string) error {
-	return formError(c, fiber.StatusUnprocessableEntity, "#"+errorID, "Rate it from 1 to 10")
+	return formError(c, fiber.StatusUnprocessableEntity, "#"+errorID, "Enter a rating from 1 to 10")
 }
 
 // GetMovieAwards renders the movie's awards section, with a group per

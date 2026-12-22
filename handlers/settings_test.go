@@ -6,6 +6,7 @@ import (
 	"believer/movies/timezone"
 	"believer/movies/types"
 	"database/sql"
+	"html"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -204,7 +205,7 @@ func TestSettingsAddFriend(t *testing.T) {
 		resp, body := st.request(t, http.MethodPost, "/settings/friends", url.Values{"name": {"  "}})
 		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
 		assert.Equal(t, "#friends-add-error", resp.Header.Get("HX-Retarget"))
-		assert.Equal(t, "Name the friend", body)
+		assert.Equal(t, "Enter a friend's name", html.UnescapeString(body))
 	})
 }
 
@@ -239,7 +240,7 @@ func TestSettingsRenameFriend(t *testing.T) {
 		resp, body := st.request(t, http.MethodPut, "/settings/friends/5", url.Values{"name": {""}})
 		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
 		assert.Equal(t, "#friends-rename-error", resp.Header.Get("HX-Retarget"))
-		assert.Equal(t, "Name the friend", body)
+		assert.Equal(t, "Enter a friend's name", html.UnescapeString(body))
 	})
 
 	t.Run("doesn't find another user's Friend", func(t *testing.T) {
@@ -297,7 +298,7 @@ func TestSettingsLinkFriend(t *testing.T) {
 		resp, body := st.request(t, http.MethodPost, "/settings/friends/link", url.Values{"friend": {"5"}, "username": {"robin"}})
 		assert.Equal(t, http.StatusConflict, resp.StatusCode)
 		assert.Equal(t, "#friends-link-error", resp.Header.Get("HX-Retarget"))
-		assert.Equal(t, "Another friend is linked to robin, or asked to be", body)
+		assert.Equal(t, "robin is already linked to another friend, or has a pending request", body)
 	})
 
 	t.Run("rejects a blank username", func(t *testing.T) {

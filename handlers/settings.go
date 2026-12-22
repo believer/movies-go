@@ -109,7 +109,7 @@ func friendError(c *fiber.Ctx, target string, name string, err error) error {
 	case errors.Is(err, db.ErrFriendNameTaken):
 		return formError(c, fiber.StatusConflict, target, fmt.Sprintf("You already have a friend called %s", name))
 	case errors.Is(err, db.ErrUsernameAsked):
-		return formError(c, fiber.StatusConflict, target, fmt.Sprintf("Another friend is linked to %s, or asked to be", name))
+		return formError(c, fiber.StatusConflict, target, fmt.Sprintf("%s is already linked to another friend, or has a pending request", name))
 	case errors.Is(err, sql.ErrNoRows):
 		return fiber.ErrNotFound
 	}
@@ -136,7 +136,7 @@ func (h *SettingsHandler) AddFriend(c *fiber.Ctx) error {
 	name := strings.TrimSpace(c.FormValue("name"))
 
 	if name == "" {
-		return formError(c, fiber.StatusUnprocessableEntity, target, "Name the friend")
+		return formError(c, fiber.StatusUnprocessableEntity, target, "Enter a friend's name")
 	}
 
 	if err := h.friends.AddFriend(userID, name); err != nil {
@@ -160,7 +160,7 @@ func (h *SettingsHandler) RenameFriend(c *fiber.Ctx) error {
 	name := strings.TrimSpace(c.FormValue("name"))
 
 	if name == "" {
-		return formError(c, fiber.StatusUnprocessableEntity, target, "Name the friend")
+		return formError(c, fiber.StatusUnprocessableEntity, target, "Enter a friend's name")
 	}
 
 	if err := h.friends.RenameFriend(id, userID, name); err != nil {

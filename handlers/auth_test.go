@@ -4,6 +4,7 @@ import (
 	"believer/movies/db"
 	"believer/movies/db/mocks"
 	"bytes"
+	"html"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -254,7 +255,7 @@ func TestSignup(t *testing.T) {
 		assert.Equal(t, http.StatusSeeOther, resp.StatusCode)
 	})
 
-	const usernameRule = "Pick a username of 2 to 32 letters, digits, ., _ or -"
+	const usernameRule = "Use a username of 2 to 32 letters, digits, ., _ or -"
 
 	tests := []struct {
 		name    string
@@ -272,13 +273,13 @@ func TestSignup(t *testing.T) {
 			"a name over 64 characters",
 			url.Values{"name": {strings.Repeat("å", 65)}, "username": {"ada"}, "password": {"correct horse"}},
 			http.StatusUnprocessableEntity,
-			"Pick a name of at most 64 characters",
+			"Use a name of 64 characters or fewer",
 		},
 		{
 			"a name with a control character",
 			url.Values{"name": {"Ada\nLovelace"}, "username": {"ada"}, "password": {"correct horse"}},
 			http.StatusUnprocessableEntity,
-			"Pick a name without control characters",
+			"That name has characters we can't use",
 		},
 		{
 			"a missing username",
@@ -314,19 +315,19 @@ func TestSignup(t *testing.T) {
 			"a missing password",
 			url.Values{"name": {"Ada"}, "username": {"ada"}, "password": {""}},
 			http.StatusUnprocessableEntity,
-			"Pick a password of at least 8 characters",
+			"Use a password of at least 8 characters",
 		},
 		{
 			"a password under 8 characters",
 			url.Values{"name": {"Ada"}, "username": {"ada"}, "password": {"åäöåäöå"}},
 			http.StatusUnprocessableEntity,
-			"Pick a password of at least 8 characters",
+			"Use a password of at least 8 characters",
 		},
 		{
 			"a password bcrypt can't hash",
 			url.Values{"name": {"Ada"}, "username": {"ada"}, "password": {strings.Repeat("a", 73)}},
 			http.StatusUnprocessableEntity,
-			"Pick a shorter password",
+			"That password is too long",
 		},
 	}
 
@@ -341,7 +342,7 @@ func TestSignup(t *testing.T) {
 
 			body, err := io.ReadAll(resp.Body)
 			require.NoError(t, err)
-			assert.Equal(t, tt.message, string(body))
+			assert.Equal(t, tt.message, html.UnescapeString(string(body)))
 		})
 	}
 

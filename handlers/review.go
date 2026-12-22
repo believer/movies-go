@@ -48,7 +48,7 @@ func (h *ReviewHandler) InsertMovieReview(c *fiber.Ctx) error {
 	}
 
 	if blankReview(data.Review) {
-		return formError(c, fiber.StatusUnprocessableEntity, "#"+review.ErrorID, "The review is empty")
+		return formError(c, fiber.StatusUnprocessableEntity, "#"+review.ErrorID, "Write a review")
 	}
 
 	reviewData, err := h.repo.InsertReview(data.Review, data.IsPrivate, userID, movieID)

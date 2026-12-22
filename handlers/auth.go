@@ -64,7 +64,7 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 	}
 
 	if err := logIn(c, user.ID); err != nil {
-		return setHXError(c, "Something went wrong")
+		return setHXError(c, "Something went wrong. Try again")
 	}
 
 	return c.Redirect("/", 303)
@@ -149,19 +149,19 @@ func (h *AuthHandler) Signup(c *fiber.Ctx) error {
 	case name == "":
 		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Enter your name")
 	case utf8.RuneCountInString(name) > 64:
-		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Pick a name of at most 64 characters")
+		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Use a name of 64 characters or fewer")
 	case strings.IndexFunc(name, unicode.IsControl) >= 0:
-		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Pick a name without control characters")
+		return formError(c, fiber.StatusUnprocessableEntity, "#error", "That name has characters we can't use")
 	case !usernamePattern.MatchString(username):
-		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Pick a username of 2 to 32 letters, digits, ., _ or -")
+		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Use a username of 2 to 32 letters, digits, ., _ or -")
 	case utf8.RuneCountInString(data.Password) < 8:
-		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Pick a password of at least 8 characters")
+		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Use a password of at least 8 characters")
 	}
 
 	hash, err := bcrypt.GenerateFromPassword([]byte(data.Password), bcrypt.DefaultCost)
 
 	if errors.Is(err, bcrypt.ErrPasswordTooLong) {
-		return formError(c, fiber.StatusUnprocessableEntity, "#error", "Pick a shorter password")
+		return formError(c, fiber.StatusUnprocessableEntity, "#error", "That password is too long")
 	}
 
 	if err != nil {

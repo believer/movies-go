@@ -130,7 +130,7 @@ func TestAdminCreateSeries(t *testing.T) {
 
 		resp, body := at.request(t, http.MethodPost, "/admin/series", url.Values{"name": {"  "}})
 		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
-		assert.Equal(t, "Name the series", body)
+		assert.Equal(t, "Enter a series name", body)
 	})
 
 	t.Run("rejects itself as its parent", func(t *testing.T) {
@@ -289,7 +289,7 @@ func TestAdminSeriesMovies(t *testing.T) {
 		resp, body := at.request(t, http.MethodPost, "/admin/series/1/movies", url.Values{"movie_id": {"5", "6"}, "number": {"", ""}})
 		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
 		assert.Equal(t, "#admin-series-movie-error", resp.Header.Get("HX-Retarget"))
-		assert.Equal(t, "Give the movies to add a number in the series", body)
+		assert.Equal(t, "Enter a number in the series for each movie", body)
 		at.series.AssertNotCalled(t, "AddMoviesToSeries", mock.Anything, mock.Anything)
 	})
 
@@ -308,7 +308,7 @@ func TestAdminSeriesMovies(t *testing.T) {
 
 		resp, body := at.request(t, http.MethodPost, "/admin/series/1/movies", url.Values{"movie_id": {"1", "2"}, "number": {"1", "two"}})
 		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
-		assert.Equal(t, "Give the movies to add a number in the series", body)
+		assert.Equal(t, "Enter a number in the series for each movie", body)
 		at.series.AssertNotCalled(t, "AddMoviesToSeries", mock.Anything, mock.Anything)
 	})
 
