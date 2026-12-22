@@ -118,6 +118,6 @@ test("a movie TMDB doesn't know isn't added", async ({ page, user: _ }) => {
 	await page.getByLabel("Rating").fill("5")
 	await page.getByRole("button", { name: "Add", exact: true }).click()
 
-	await expect(page.getByText("Movie not found on TMDB")).toBeVisible()
+	await expect(page.getByText("We couldn't find that movie")).toBeVisible()
 	await expect(page).toHaveURL(/\/movie\/new$/)
 })

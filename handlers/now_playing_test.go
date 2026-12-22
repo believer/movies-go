@@ -4,6 +4,7 @@ import (
 	"believer/movies/db/mocks"
 	"believer/movies/services/tmdb"
 	"believer/movies/types"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func setupNowPlayingApp(h *NowPlayingHandler) *fiber.App {
@@ -105,6 +107,25 @@ func TestNowPlayingHandlerPostManage(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, http.StatusFound, resp.StatusCode)
 		assert.Equal(t, "/now-playing/manage", resp.Header.Get("Location"))
+	})
+
+	t.Run("answers an unusable IMDb ID without the parser's error text", func(t *testing.T) {
+		movies := setupIntake(t)
+		app := setupNowPlayingApp(NewNowPlayingHandler(mocks.NewMockNowPlayingQuerier(t), mocks.NewMockMovieQuerier(t), movies.intake))
+
+		form := url.Values{"imdb_id": {"http://[::1"}}
+		req := httptest.NewRequest(http.MethodPost, "/now-playing/manage", strings.NewReader(form.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
+
+		resp, err := app.Test(req)
+		require.NoError(t, err)
+		body, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+
+		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
+		assert.Equal(t, "#error", resp.Header.Get("HX-Retarget"))
+		assert.Equal(t, "Enter an IMDb or TMDB ID", string(body))
 	})
 }
 

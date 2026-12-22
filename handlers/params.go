@@ -16,6 +16,10 @@ var (
 	tmdbPattern = regexp.MustCompile(`^\d+$`)
 )
 
+// errUnusableID is what a form says when ParseID rejects its ID. ParseID's own
+// errors can quote the input, so they stay out of the response.
+const errUnusableID = "Enter an IMDb or TMDB ID"
+
 // ParseID returns the IMDb ID (tt0111161) or TMDB ID (27205) in s, which can
 // be the ID itself or a URL ending in it.
 func ParseID(s string) (string, error) {

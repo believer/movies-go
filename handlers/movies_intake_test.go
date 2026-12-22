@@ -5,6 +5,8 @@ import (
 	"believer/movies/db/mocks"
 	"believer/movies/services/intake"
 	"believer/movies/services/tmdb"
+	"html"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -153,6 +155,36 @@ func TestPostMovieNew(t *testing.T) {
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 		assert.Equal(t, 1, movies.count(t, `SELECT count(*) FROM seen`))
 		assert.Equal(t, 0, movies.count(t, `SELECT count(*) FROM review`))
+	})
+
+	t.Run("answers an unusable IMDb ID without the parser's error text", func(t *testing.T) {
+		movies := setupIntake(t)
+		movies.seedUser(t, 1)
+
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), nil, movies.intake))
+
+		resp := postForm(t, app, "/movie/new", url.Values{"imdb_id": {"http://[::1"}})
+		body, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+
+		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
+		assert.Equal(t, "#error", resp.Header.Get("HX-Retarget"))
+		assert.Equal(t, "Enter an IMDb or TMDB ID", string(body))
+	})
+
+	t.Run("says a movie TMDB doesn't know wasn't found", func(t *testing.T) {
+		movies := setupIntake(t)
+		movies.seedUser(t, 1)
+
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), nil, movies.intake))
+
+		resp := postForm(t, app, "/movie/new", url.Values{"imdb_id": {"tt9999999"}})
+		body, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+
+		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+		assert.Equal(t, "#error", resp.Header.Get("HX-Retarget"))
+		assert.Equal(t, "We couldn't find that movie", html.UnescapeString(string(body)))
 	})
 
 	for _, rating := range []string{"0", "11", "abc"} {
