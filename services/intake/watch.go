@@ -18,6 +18,9 @@ var ErrAlreadyWatchlisted = errors.New("movie already on watchlist")
 // Watch is one viewing of a movie. See Watch in GLOSSARY.md.
 type Watch struct {
 	WatchedAt time.Time
+	// ApproximateDate is set when WatchedAt is a stand-in, such as the day
+	// the movie was rated.
+	ApproximateDate bool
 	// Friends are the IDs of the user's Friends the movie was watched with.
 	// Other users' Friends are skipped.
 	Friends []string
@@ -184,10 +187,10 @@ func insertWatch(tx *sqlx.Tx, userID string, movieID int, w Watch) error {
 
 	// seen.date holds UTC. Postgres would drop another zone's offset.
 	err := tx.Get(&seenID, `
-INSERT INTO seen (user_id, movie_id, date)
-    VALUES ($1, $2, $3)
+INSERT INTO seen (user_id, movie_id, date, approximate_date)
+    VALUES ($1, $2, $3, $4)
 RETURNING
-    id`, userID, movieID, w.WatchedAt.UTC())
+    id`, userID, movieID, w.WatchedAt.UTC(), w.ApproximateDate)
 
 	if err != nil {
 		return fmt.Errorf("insert watch: %w", err)

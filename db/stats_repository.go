@@ -268,10 +268,8 @@ FROM
     seen
 WHERE
     user_id = $1
-    -- 2011 is where all the data that I hadn't tracked
-    -- before I started ended up. So, there's a bunch of
-    -- movies that year.
-    AND EXTRACT(YEAR FROM date) > 2011
+    -- A stand-in date isn't the year it was watched
+    AND NOT approximate_date
 GROUP BY
     label
 ORDER BY
@@ -297,7 +295,7 @@ FROM
         AND user_id = $1
         AND ($2 = 'All'
             OR EXTRACT(YEAR FROM seen.date) = EXTRACT(YEAR FROM $2::date))
-        AND EXTRACT(YEAR FROM seen.date) > 2011
+        AND NOT seen.approximate_date
 GROUP BY
     days.day_val
 ORDER BY
@@ -711,9 +709,8 @@ WITH watch_days AS (
         seen
     WHERE
         user_id = $1
-        -- Watches dated 2011 are a bulk import of the years before
-        -- tracking started
-        AND date >= '2012-01-01'
+        -- A stand-in date isn't a day anything was watched
+        AND NOT approximate_date
     GROUP BY
         date::date
 ),

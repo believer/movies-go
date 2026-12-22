@@ -16,6 +16,10 @@ _Avoid_: using import for movie intake; call that movie intake
 A single viewing of a movie by a user on a date, possibly with friends.
 _Avoid_: seen, view
 
+**Approximate Watch**:
+A Watch whose date is a stand-in, not the day it was seen: the day a diary import's movie was rated or reviewed, or one of the bulk-imported Watches before 2012. Stats that need the day, such as Watched by year and streaks, leave it out.
+_Avoid_: undated watch
+
 **Friend**:
 Someone a user watches movies with. Each user keeps their own friends, and nobody else sees them. A friend is a name, not an account.
 _Avoid_: other user, seen with

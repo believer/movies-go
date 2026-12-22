@@ -291,6 +291,41 @@ INSERT INTO "user" (id, username, password_hash, name, watch_providers) VALUES
 	}, providers)
 }
 
+// Watches before 2012 are a bulk import dated to a few days of 2011, too
+// untrustworthy for the stats (#413). They're flagged approximate for every
+// user, so the stats leave them out as they did by year.
+func TestMigrateFlagsWatchesBefore2012(t *testing.T) {
+	db := dbtest.Scratch(t)
+	ctx := context.Background()
+
+	provider, err := newProvider(db.DB)
+	require.NoError(t, err)
+
+	_, err = provider.UpTo(ctx, 21)
+	require.NoError(t, err)
+
+	_, err = db.Exec(`
+INSERT INTO "user" (id, username, password_hash, name)
+    VALUES (1, 'one', '', 'One'), (2, 'two', '', 'Two');
+INSERT INTO movie (id, title, imdb_id)
+    SELECT id, 'Movie ' || id, 'tt' || id FROM generate_series(1, 5) AS id;
+INSERT INTO seen (id, user_id, movie_id, date) VALUES
+    (1, 1, 1, '2011-08-10 12:00'),
+    (2, 1, 2, '2001-07-12 12:00'),
+    (3, 1, 3, '2011-12-31 23:59:59.5'),
+    (4, 1, 4, '2012-01-01 00:00'),
+    (5, 2, 5, '2005-03-03 20:00'),
+    (6, 2, 5, '2024-05-05 20:00');`)
+	require.NoError(t, err)
+
+	_, err = Migrate(ctx, db.DB)
+	require.NoError(t, err)
+
+	var approximate []int
+	require.NoError(t, db.Select(&approximate, `SELECT id FROM seen WHERE approximate_date ORDER BY id`))
+	assert.Equal(t, []int{1, 2, 3, 5}, approximate)
+}
+
 // db/schema.sql, which tests and E2E load, records every migration, so the
 // app starting against it has nothing to apply.
 func TestMigrateSchemaFileIsUpToDate(t *testing.T) {

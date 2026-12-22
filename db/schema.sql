@@ -663,7 +663,8 @@ CREATE TABLE public.seen (
     id integer NOT NULL,
     movie_id integer NOT NULL,
     date timestamp without time zone DEFAULT now() NOT NULL,
-    user_id integer NOT NULL
+    user_id integer NOT NULL,
+    approximate_date boolean DEFAULT false NOT NULL
 );
 
 
@@ -2154,5 +2155,6 @@ INSERT INTO public.goose_db_version (version_id, is_applied) VALUES
     (18, true),
     (19, true),
     (20, true),
-    (21, true);
+    (21, true),
+    (22, true);
 
