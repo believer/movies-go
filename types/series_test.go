@@ -25,3 +25,8 @@ func TestSeriesMoviesRuntime(t *testing.T) {
 		assert.Equal(t, " – 1,500 / 3,074 min", series.Runtime())
 	})
 }
+
+func TestSeriesStatCounts(t *testing.T) {
+	assert.Equal(t, "1 watch, 1 movie", SeriesStat{Watches: 1, Movies: 1}.Counts())
+	assert.Equal(t, "1,024 watches, 8 movies", SeriesStat{Watches: 1024, Movies: 8}.Counts())
+}

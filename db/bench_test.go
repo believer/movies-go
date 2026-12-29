@@ -778,6 +778,7 @@ func BenchmarkStats(b *testing.B) {
 		{name: "GetStreaks", run: func() error { _, err := r.GetStreaks(a.UserID); return err }},
 		{name: "GetActorDirectorPairs", run: func() error { _, err := r.GetActorDirectorPairs(a.UserID); return err }},
 		{name: "GetOwnProductions", run: func() error { _, err := r.GetOwnProductions(a.UserID); return err }},
+		{name: "GetMostWatchedSeries", run: func() error { _, err := r.GetMostWatchedSeries(a.UserID); return err }},
 	})
 }
 

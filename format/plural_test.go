@@ -21,4 +21,6 @@ func TestPlural(t *testing.T) {
 	assert.Equal(t, "1 movie", Plural(Movies, 1))
 	assert.Equal(t, "1 movie", Plural(Movies, 1))
 	assert.Equal(t, "3 movies", Plural(Movies, 3))
+	assert.Equal(t, "1 watch", Plural(Watches, 1))
+	assert.Equal(t, "1,024 watches", Plural(Watches, 1024))
 }

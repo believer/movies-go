@@ -43,6 +43,7 @@ func setupStatsApp(h *StatsHandler) *fiber.App {
 	app.Get("/stats/streaks", h.GetStreaks)
 	app.Get("/stats/actor-director-pairs", h.GetActorDirectorPairs)
 	app.Get("/stats/own-productions", h.GetOwnProductions)
+	app.Get("/stats/most-watched-series", h.GetMostWatchedSeries)
 
 	return app
 }
@@ -333,6 +334,29 @@ func TestGetOwnProductions(t *testing.T) {
 		body := getBody(t, setupStatsApp(NewStatsHandler(repo)), "/stats/own-productions")
 
 		assert.Contains(t, body, "No actor in a movie their own company produced")
+	})
+}
+
+func TestGetMostWatchedSeries(t *testing.T) {
+	t.Run("links each series, with its Watches and movies", func(t *testing.T) {
+		repo := mocks.NewMockStatsQuerier(t)
+		repo.On("GetMostWatchedSeries", "user-123").Return([]types.SeriesStat{
+			{ID: 4, Name: "Harry Potter", Watches: 1024, Movies: 8},
+		}, nil)
+
+		body := getBody(t, setupStatsApp(NewStatsHandler(repo)), "/stats/most-watched-series")
+
+		assert.Contains(t, body, `href="/series/harry-potter-4"`)
+		assert.Contains(t, body, "1,024 watches, 8 movies")
+	})
+
+	t.Run("shows an empty state without watched series", func(t *testing.T) {
+		repo := mocks.NewMockStatsQuerier(t)
+		repo.On("GetMostWatchedSeries", "user-123").Return([]types.SeriesStat{}, nil)
+
+		body := getBody(t, setupStatsApp(NewStatsHandler(repo)), "/stats/most-watched-series")
+
+		assert.Contains(t, body, "No series seen")
 	})
 }
 

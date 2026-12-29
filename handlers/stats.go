@@ -599,3 +599,13 @@ func (h *StatsHandler) GetOwnProductions(c *fiber.Ctx) error {
 
 	return Render(c, views.OwnProductions(items))
 }
+
+func (h *StatsHandler) GetMostWatchedSeries(c *fiber.Ctx) error {
+	series, err := h.repo.GetMostWatchedSeries(NewRequest(c).UserID())
+
+	if err != nil {
+		return err
+	}
+
+	return Render(c, views.MostWatchedSeries(series))
+}

@@ -115,3 +115,18 @@ test("actor and director pairs need more than one movie", async ({ page }) => {
 		section(page, "Actor & director pairs", true).getByRole("listitem")
 	).toHaveText([/^Christian Bale\s*&\s*Christopher Nolan\s*2$/])
 })
+
+test("most watched series count rewatches", async ({ page }) => {
+	await page.goto("/stats")
+
+	// Batman Begins once, The Dark Knight twice
+	const rows = section(page, "Most watched series", true).getByRole("listitem")
+	await expect(rows).toHaveText([
+		/^The Dark Knight Trilogy\s*3 watches, 2 movies$/,
+	])
+
+	await rows.getByRole("link").click()
+	await expect(
+		page.getByRole("heading", { name: "The Dark Knight Trilogy" })
+	).toBeVisible()
+})

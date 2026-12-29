@@ -1,0 +1,38 @@
+package views
+
+import (
+	"believer/movies/components/empty-state"
+	"believer/movies/components/link"
+	"believer/movies/components/list"
+	"believer/movies/components/section"
+	"believer/movies/components/separator"
+	"believer/movies/types"
+	"strconv"
+)
+
+templ MostWatchedSeries(series []types.SeriesStat) {
+	@section.Section(section.Props{Title: "Most watched series"}) {
+		if len(series) > 0 {
+			@list.Ol() {
+				for _, s := range series {
+					@list.Li(list.LiProps{Items: len(series), Style: list.Numbered}) {
+						@link.Link(link.Props{Href: s.LinkTo()}) {
+							{ s.Name }
+						}
+						@separator.Separator()
+						@list.Trailing() {
+							{ s.Counts() }
+						}
+					}
+				}
+			}
+			<div class="note">
+				Watches per movie, rewatches included, as if every series had { strconv.Itoa(types.SeriesScorePadding) } more movies nobody watched, so a short series needs rewatches to rank. A series counts the movies of its child series.
+			</div>
+		} else {
+			@emptystate.EmptyState() {
+				No series seen
+			}
+		}
+	}
+}

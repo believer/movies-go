@@ -207,6 +207,7 @@ func SetupRoutes(app *fiber.App) {
 	statsGroup.Get("/streaks", statsHandler.GetStreaks)
 	statsGroup.Get("/actor-director-pairs", statsHandler.GetActorDirectorPairs)
 	statsGroup.Get("/own-productions", statsHandler.GetOwnProductions)
+	statsGroup.Get("/most-watched-series", statsHandler.GetMostWatchedSeries)
 
 	// Series
 	// --------------------------

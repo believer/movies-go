@@ -17,6 +17,7 @@ const (
 	Movies      = "%d movie"
 	Nominations = "%d nomination"
 	Users       = "%d user"
+	Watches     = "%d watch"
 	Wins        = "%d win"
 )
 
@@ -27,6 +28,7 @@ func initMessages() {
 	register(Nominations, "%d nomination", "%d nominations")
 	register(Wins, "%d win", "%d wins")
 	register(Users, "%d user", "%d users")
+	register(Watches, "%d watch", "%d watches")
 }
 
 func register(key, one, other string) {
