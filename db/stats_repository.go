@@ -35,6 +35,7 @@ type StatsQuerier interface {
 	GetStreaks(userID string) (types.Streaks, error)
 	GetActorDirectorPairs(userID string) ([]types.PersonPair, error)
 	GetOwnProductions(userID string) ([]types.ListItem, error)
+	GetMostWatchedSeries(userID string) ([]types.SeriesStat, error)
 }
 
 type StatsRepository struct {
@@ -881,4 +882,83 @@ ORDER BY
     p.id
 	`, userID)
 	return items, err
+}
+
+// GetMostWatchedSeries ranks top-level series by the user's Watches per
+// movie, as if each series had types.SeriesScorePadding more movies nobody
+// watched. A series counts the movies of its child series.
+func (r *StatsRepository) GetMostWatchedSeries(userID string) ([]types.SeriesStat, error) {
+	var series []types.SeriesStat
+	err := r.db.Select(&series, `
+WITH RECURSIVE tree AS (
+    -- Each top-level series, and every series under it
+    SELECT
+        s.id AS root_id,
+        s.id AS series_id
+    FROM
+        series AS s
+    WHERE
+        NOT EXISTS (
+            SELECT
+                1
+            FROM
+                series_parents AS sp
+            WHERE
+                sp.series_id = s.id)
+    UNION
+    SELECT
+        t.root_id,
+        sp.series_id
+    FROM
+        tree AS t
+        INNER JOIN series_parents AS sp ON sp.parent_id = t.series_id
+),
+-- A movie in two series under the same top-level series counts once
+series_movie AS (
+    SELECT DISTINCT
+        t.root_id,
+        ms.movie_id
+    FROM
+        tree AS t
+        INNER JOIN movie_series AS ms ON ms.series_id = t.series_id
+),
+watches AS (
+    SELECT
+        movie_id,
+        COUNT(*) AS count
+    FROM
+        seen
+    WHERE
+        user_id = $1
+    GROUP BY
+        movie_id
+),
+totals AS (
+    SELECT
+        sm.root_id,
+        COUNT(*) AS movies,
+        SUM(w.count) AS watches
+    FROM
+        series_movie AS sm
+        LEFT JOIN watches AS w ON w.movie_id = sm.movie_id
+    GROUP BY
+        sm.root_id
+    HAVING
+        SUM(w.count) > 0
+)
+SELECT
+    s.id,
+    s.name,
+    t.watches,
+    t.movies
+FROM
+    totals AS t
+    INNER JOIN series AS s ON s.id = t.root_id
+ORDER BY
+    t.watches::numeric / (t.movies + $2) DESC,
+    t.watches DESC,
+    s.id
+LIMIT 10
+	`, userID, types.SeriesScorePadding)
+	return series, err
 }

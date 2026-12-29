@@ -798,6 +798,10 @@ func Stats(props StatsProps) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
+			templ_7745c5c3_Err = section.Lazy("/stats/most-watched-series").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
 			templ_7745c5c3_Err = MostWatchedPerson(MostWatchedPersonProps{
 				Job:   "cast",
 				Title: "Cast",

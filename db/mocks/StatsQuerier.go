@@ -681,6 +681,68 @@ func (_c *MockStatsQuerier_GetMostWatchedMovies_Call) RunAndReturn(run func(user
 	return _c
 }
 
+// GetMostWatchedSeries provides a mock function for the type MockStatsQuerier
+func (_mock *MockStatsQuerier) GetMostWatchedSeries(userID string) ([]types.SeriesStat, error) {
+	ret := _mock.Called(userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetMostWatchedSeries")
+	}
+
+	var r0 []types.SeriesStat
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) ([]types.SeriesStat, error)); ok {
+		return returnFunc(userID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) []types.SeriesStat); ok {
+		r0 = returnFunc(userID)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]types.SeriesStat)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(userID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockStatsQuerier_GetMostWatchedSeries_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetMostWatchedSeries'
+type MockStatsQuerier_GetMostWatchedSeries_Call struct {
+	*mock.Call
+}
+
+// GetMostWatchedSeries is a helper method to define mock.On call
+//   - userID string
+func (_e *MockStatsQuerier_Expecter) GetMostWatchedSeries(userID any) *MockStatsQuerier_GetMostWatchedSeries_Call {
+	return &MockStatsQuerier_GetMostWatchedSeries_Call{Call: _e.mock.On("GetMostWatchedSeries", userID)}
+}
+
+func (_c *MockStatsQuerier_GetMostWatchedSeries_Call) Run(run func(userID string)) *MockStatsQuerier_GetMostWatchedSeries_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockStatsQuerier_GetMostWatchedSeries_Call) Return(seriesStats []types.SeriesStat, err error) *MockStatsQuerier_GetMostWatchedSeries_Call {
+	_c.Call.Return(seriesStats, err)
+	return _c
+}
+
+func (_c *MockStatsQuerier_GetMostWatchedSeries_Call) RunAndReturn(run func(userID string) ([]types.SeriesStat, error)) *MockStatsQuerier_GetMostWatchedSeries_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetMoviesByYear provides a mock function for the type MockStatsQuerier
 func (_mock *MockStatsQuerier) GetMoviesByYear(userID string, year string) ([]graph.GraphData, error) {
 	ret := _mock.Called(userID, year)

@@ -20,6 +20,29 @@ func (p ParentSeries) LinkTo() string {
 	return seriesLink(p.Name, p.ID)
 }
 
+// SeriesScorePadding is how many unwatched movies the most watched series
+// stat adds to every series. Without it, a short series wins on a few
+// rewatches; the higher it is, the closer the ranking gets to total Watches.
+const SeriesScorePadding = 3
+
+// SeriesStat is a top-level series with a user's Watches of its movies,
+// rewatches included, counting the movies of its child series.
+type SeriesStat struct {
+	ID      int    `db:"id"`
+	Name    string `db:"name"`
+	Watches int    `db:"watches"`
+	Movies  int    `db:"movies"`
+}
+
+func (s SeriesStat) LinkTo() string {
+	return seriesLink(s.Name, s.ID)
+}
+
+// Counts is the series' Watches and movies, e.g. "12 watches, 3 movies".
+func (s SeriesStat) Counts() string {
+	return fmt.Sprintf("%s, %s", format.Plural(format.Watches, s.Watches), format.Plural(format.Movies, s.Movies))
+}
+
 type Series struct {
 	ID           int              `db:"id"`
 	Name         string           `db:"name"`
