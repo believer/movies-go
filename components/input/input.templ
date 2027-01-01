@@ -6,15 +6,22 @@ import (
 	"time"
 )
 
+// Int returns a pointer to v, for optional int props such as NumberProps's
+// Min, Max and Value where 0 is a valid value.
+func Int(v int) *int {
+	return &v
+}
+
 type NumberProps struct {
 	ID       string
 	Name     string
 	Label    string
 	HelpText string
-	Min      int
-	Max      int
+	// Min, Max and Value are omitted when nil, so 0 can be passed explicitly.
+	Min      *int
+	Max      *int
 	Required bool
-	Value    int
+	Value    *int
 }
 
 templ Label(name string, label string) {
@@ -199,14 +206,14 @@ templ Number(props NumberProps) {
 			type="number"
 			name={ props.Name }
 			id={ id }
-			if props.Min > 0 {
-				min={ props.Min }
+			if props.Min != nil {
+				min={ *props.Min }
 			}
-			if props.Max > 0 {
-				max={ props.Max }
+			if props.Max != nil {
+				max={ *props.Max }
 			}
-			if props.Value > 0 {
-				value={ props.Value }
+			if props.Value != nil {
+				value={ *props.Value }
 			}
 		/>
 		if props.HelpText != "" {

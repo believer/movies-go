@@ -157,9 +157,7 @@ func TestPassword(t *testing.T) {
 }
 
 func TestNumber(t *testing.T) {
-	// Zero is the field's unset value, so a field can't have 0 as its
-	// minimum, maximum or value
-	t.Run("leaves out its zero bounds and value", func(t *testing.T) {
+	t.Run("leaves out its unset bounds and value", func(t *testing.T) {
 		doc := componenttest.Render(t, Number(NumberProps{Name: "position", Label: "Position"}))
 
 		input := field(t, doc)
@@ -174,12 +172,26 @@ func TestNumber(t *testing.T) {
 		assert.Zero(t, doc.Find(".help").Length())
 	})
 
+	t.Run("emits zero bounds and value when explicitly set", func(t *testing.T) {
+		doc := componenttest.Render(t, Number(NumberProps{
+			Name:  "position",
+			Min:   Int(0),
+			Max:   Int(0),
+			Value: Int(0),
+		}))
+
+		input := field(t, doc)
+		for attr, want := range map[string]string{"min": "0", "max": "0", "value": "0"} {
+			assert.Equal(t, want, input.AttrOr(attr, ""), attr)
+		}
+	})
+
 	t.Run("its bounds, value and help text", func(t *testing.T) {
 		doc := componenttest.Render(t, Number(NumberProps{
 			Name:     "position",
-			Min:      1,
-			Max:      250,
-			Value:    12,
+			Min:      Int(1),
+			Max:      Int(250),
+			Value:    Int(12),
 			Required: true,
 			HelpText: "In minutes",
 		}))
@@ -237,7 +249,7 @@ func TestInlineNumber(t *testing.T) {
 		}
 	})
 
-	// A zero is a bound like any other, unlike Number's
+	// A zero is a bound like any other
 	t.Run("its step, bounds and value", func(t *testing.T) {
 		input := field(t, componenttest.Render(t, InlineNumber(InlineNumberProps{
 			Name:     "rating",

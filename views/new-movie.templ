@@ -59,8 +59,8 @@ templ NewMovie(props NewMovieProps) {
 				Name:     "rating",
 				Label:    "Rating",
 				HelpText: "A value between 1 and 10",
-				Min:      1,
-				Max:      10,
+				Min:      input.Int(1),
+				Max:      input.Int(10),
 				Required: true,
 			})
 			if !props.InWatchlist {
@@ -125,8 +125,8 @@ templ NewMovie(props NewMovieProps) {
 						@input.Number(input.NumberProps{
 							Name:  "number_in_series",
 							Label: "Number in series",
-							Min:   0,
-							Max:   1000,
+							Min:   input.Int(0),
+							Max:   input.Int(1000),
 						})
 					</div>
 					@checkbox.Checkbox(checkbox.Props{
