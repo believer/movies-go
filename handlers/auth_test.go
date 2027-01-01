@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/golang-jwt/jwt/v5"
@@ -21,8 +22,13 @@ import (
 )
 
 func setupAuthApp(h *AuthHandler) *fiber.App {
+	return setupAuthAppWithEnv(h, "")
+}
+
+func setupAuthAppWithEnv(h *AuthHandler, appEnv string) *fiber.App {
 	app := fiber.New()
 	app.Use(func(c *fiber.Ctx) error {
+		c.Locals("AppEnv", appEnv)
 		c.Locals("IsAuthenticated", false)
 		c.Locals("UserId", "")
 		return c.Next()
@@ -65,29 +71,49 @@ func TestLogin(t *testing.T) {
 	})
 
 	t.Run("valid credentials", func(t *testing.T) {
-		t.Setenv("ADMIN_SECRET", "super-secret-key")
+		tests := []struct {
+			name       string
+			appEnv     string
+			wantSecure bool
+		}{
+			{"production", "production", true},
+			{"unset AppEnv", "", true},
+			{"development", "development", false},
+		}
 
-		hashed, _ := bcrypt.GenerateFromPassword([]byte("secretpassword"), bcrypt.DefaultCost)
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				t.Setenv("ADMIN_SECRET", "super-secret-key")
 
-		repo := mocks.NewMockAuthQuerier(t)
-		repo.On("GetUserForLogin", "validuser").Return(db.UserAuth{
-			ID:           "123",
-			PasswordHash: string(hashed),
-		}, nil)
+				hashed, _ := bcrypt.GenerateFromPassword([]byte("secretpassword"), bcrypt.DefaultCost)
 
-		app := setupAuthApp(NewAuthHandler(repo))
+				repo := mocks.NewMockAuthQuerier(t)
+				repo.On("GetUserForLogin", "validuser").Return(db.UserAuth{
+					ID:           "123",
+					PasswordHash: string(hashed),
+				}, nil)
 
-		form := url.Values{}
-		form.Add("username", "validuser")
-		form.Add("password", "secretpassword")
+				app := setupAuthAppWithEnv(NewAuthHandler(repo), tt.appEnv)
 
-		req := httptest.NewRequest(http.MethodPost, "/login", bytes.NewBufferString(form.Encode()))
-		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+				form := url.Values{}
+				form.Add("username", "validuser")
+				form.Add("password", "secretpassword")
 
-		resp, err := app.Test(req)
-		assert.NoError(t, err)
-		assert.Equal(t, http.StatusSeeOther, resp.StatusCode)
-		assert.Equal(t, "/", resp.Header.Get("Location"))
+				req := httptest.NewRequest(http.MethodPost, "/login", bytes.NewBufferString(form.Encode()))
+				req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
+				resp, err := app.Test(req)
+				require.NoError(t, err)
+				assert.Equal(t, http.StatusSeeOther, resp.StatusCode)
+				assert.Equal(t, "/", resp.Header.Get("Location"))
+
+				cookie := tokenCookie(t, resp)
+				assert.Equal(t, "/", cookie.Path)
+				assert.True(t, cookie.HttpOnly)
+				assert.Equal(t, tt.wantSecure, cookie.Secure)
+				assert.Equal(t, "123", tokenUserID(t, resp, "super-secret-key"))
+			})
+		}
 	})
 
 	t.Run("trims the username, as sign up does", func(t *testing.T) {
@@ -197,26 +223,32 @@ func TestGetSignup(t *testing.T) {
 	assert.Contains(t, string(body), `href="/login"`)
 }
 
-// tokenUserID is the user the response's token cookie logs in.
-func tokenUserID(t *testing.T, resp *http.Response, secret string) string {
+func tokenCookie(t *testing.T, resp *http.Response) *http.Cookie {
 	t.Helper()
 
 	for _, cookie := range resp.Cookies() {
-		if cookie.Name != "token" {
-			continue
+		if cookie.Name == "token" {
+			return cookie
 		}
-
-		token, err := jwt.Parse(cookie.Value, func(*jwt.Token) (any, error) {
-			return []byte(secret), nil
-		})
-		require.NoError(t, err)
-
-		return token.Claims.(jwt.MapClaims)["id"].(string)
 	}
 
 	t.Fatal("no token cookie")
 
-	return ""
+	return nil
+}
+
+// tokenUserID is the user the response's token cookie logs in.
+func tokenUserID(t *testing.T, resp *http.Response, secret string) string {
+	t.Helper()
+
+	cookie := tokenCookie(t, resp)
+
+	token, err := jwt.Parse(cookie.Value, func(*jwt.Token) (any, error) {
+		return []byte(secret), nil
+	})
+	require.NoError(t, err)
+
+	return token.Claims.(jwt.MapClaims)["id"].(string)
 }
 
 func TestSignup(t *testing.T) {
@@ -240,6 +272,32 @@ func TestSignup(t *testing.T) {
 		assert.Equal(t, http.StatusSeeOther, resp.StatusCode)
 		assert.Equal(t, "/", resp.Header.Get("Location"))
 		assert.Equal(t, "7", tokenUserID(t, resp, "super-secret-key"))
+
+		cookie := tokenCookie(t, resp)
+		assert.Equal(t, "/", cookie.Path)
+		assert.True(t, cookie.HttpOnly)
+		assert.True(t, cookie.Secure)
+	})
+
+	t.Run("omits Secure on the token cookie in development", func(t *testing.T) {
+		t.Setenv("ADMIN_SECRET", "super-secret-key")
+
+		repo := mocks.NewMockAuthQuerier(t)
+		repo.On("CreateUser", "Ada", "ada", mock.Anything).Return("7", nil)
+
+		app := setupAuthAppWithEnv(NewAuthHandler(repo), "development")
+		resp := postForm(t, app, "/signup", url.Values{
+			"name":     {"Ada"},
+			"username": {"ada"},
+			"password": {"correct horse"},
+		})
+
+		assert.Equal(t, http.StatusSeeOther, resp.StatusCode)
+
+		cookie := tokenCookie(t, resp)
+		assert.Equal(t, "/", cookie.Path)
+		assert.True(t, cookie.HttpOnly)
+		assert.False(t, cookie.Secure)
 	})
 
 	t.Run("counts a name's length in characters, not bytes", func(t *testing.T) {
@@ -363,13 +421,35 @@ func TestSignup(t *testing.T) {
 }
 
 func TestLogout(t *testing.T) {
-	repo := mocks.NewMockAuthQuerier(t)
-	app := setupAuthApp(NewAuthHandler(repo))
+	tests := []struct {
+		name       string
+		appEnv     string
+		wantSecure bool
+	}{
+		{"production", "production", true},
+		{"unset AppEnv", "", true},
+		{"development", "development", false},
+	}
 
-	req := httptest.NewRequest(http.MethodPost, "/logout", nil)
-	resp, err := app.Test(req)
-	assert.NoError(t, err)
-	assert.Equal(t, http.StatusOK, resp.StatusCode)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			repo := mocks.NewMockAuthQuerier(t)
+			app := setupAuthAppWithEnv(NewAuthHandler(repo), tt.appEnv)
+
+			req := httptest.NewRequest(http.MethodPost, "/logout", nil)
+			resp, err := app.Test(req)
+			require.NoError(t, err)
+			assert.Equal(t, http.StatusOK, resp.StatusCode)
+			assert.Equal(t, "/", resp.Header.Get("HX-Redirect"))
+
+			cookie := tokenCookie(t, resp)
+			assert.Empty(t, cookie.Value)
+			assert.Equal(t, "/", cookie.Path)
+			assert.True(t, cookie.HttpOnly)
+			assert.Equal(t, tt.wantSecure, cookie.Secure)
+			assert.True(t, cookie.Expires.Before(time.Now()))
+		})
+	}
 }
 
 func TestRequireAuth(t *testing.T) {

@@ -99,12 +99,23 @@ func TestCompressesResponses(t *testing.T) {
 
 func newAuthApp(t *testing.T) *fiber.App {
 	t.Helper()
+
+	return newAuthAppWithEnv(t, "")
+}
+
+func newAuthAppWithEnv(t *testing.T, appEnv string) *fiber.App {
+	t.Helper()
 	t.Setenv("ADMIN_SECRET", "test-secret")
 
 	app := newApp()
 	app.Use(recover.New())
+	app.Use(func(c *fiber.Ctx) error {
+		c.Locals("AppEnv", appEnv)
+
+		return c.Next()
+	})
 	app.Use(authenticate)
-	app.Get("/", func(c *fiber.Ctx) error {
+	app.Get("/*", func(c *fiber.Ctx) error {
 		return c.SendString(fmt.Sprintf("%v %v", c.Locals("IsAuthenticated"), c.Locals("UserId")))
 	})
 
@@ -129,16 +140,36 @@ func signTokenWith(t *testing.T, method jwt.SigningMethod, claims jwt.MapClaims,
 func requestWithToken(t *testing.T, app *fiber.App, token string) (*http.Response, string) {
 	t.Helper()
 
-	req := httptest.NewRequest("GET", "/", nil)
+	return requestPathWithToken(t, app, "/", token)
+}
+
+func requestPathWithToken(t *testing.T, app *fiber.App, path string, token string) (*http.Response, string) {
+	t.Helper()
+
+	req := httptest.NewRequest("GET", path, nil)
 	req.AddCookie(&http.Cookie{Name: "token", Value: token})
 
 	resp, err := app.Test(req)
-	assert.NoError(t, err)
+	require.NoError(t, err)
 
 	body, err := io.ReadAll(resp.Body)
-	assert.NoError(t, err)
+	require.NoError(t, err)
 
 	return resp, string(body)
+}
+
+func tokenCookie(t *testing.T, resp *http.Response) *http.Cookie {
+	t.Helper()
+
+	for _, cookie := range resp.Cookies() {
+		if cookie.Name == "token" {
+			return cookie
+		}
+	}
+
+	t.Fatalf("no token cookie in Set-Cookie header: %q", resp.Header.Get(fiber.HeaderSetCookie))
+
+	return nil
 }
 
 func TestAuthenticateAcceptsValidToken(t *testing.T) {
@@ -201,6 +232,45 @@ func TestAuthenticateTreatsInvalidTokenAsLoggedOut(t *testing.T) {
 		assert.Equal(t, "false 1", body)
 		assert.Contains(t, resp.Header.Get(fiber.HeaderSetCookie), "token=;")
 	})
+}
+
+// Clearing an invalid or expired token cookie on a nested path must set
+// Path=/ so the browser replaces the root-scoped cookie rather than writing a
+// second cookie scoped to the nested directory.
+func TestAuthenticateClearsInvalidTokenOnNestedPath(t *testing.T) {
+	expiredToken := signToken(t, jwt.MapClaims{
+		"id":  "42",
+		"exp": time.Now().Add(-time.Hour).Unix(),
+	}, "test-secret")
+
+	tests := []struct {
+		name       string
+		appEnv     string
+		token      string
+		wantSecure bool
+	}{
+		{"expired token in production", "production", expiredToken, true},
+		{"expired token in development", "development", expiredToken, false},
+		{"malformed token when AppEnv is unset", "", "not-a-token", true},
+		{"malformed token in development", "development", "not-a-token", false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			app := newAuthAppWithEnv(t, tt.appEnv)
+			resp, body := requestPathWithToken(t, app, "/movie/inception-1", tt.token)
+
+			assert.Equal(t, fiber.StatusOK, resp.StatusCode)
+			assert.Equal(t, "false 1", body)
+
+			cookie := tokenCookie(t, resp)
+			assert.Empty(t, cookie.Value)
+			assert.Equal(t, "/", cookie.Path)
+			assert.True(t, cookie.HttpOnly)
+			assert.Equal(t, tt.wantSecure, cookie.Secure)
+			assert.True(t, cookie.Expires.Before(time.Now()))
+		})
+	}
 }
 
 // Tokens are signed with ADMIN_SECRET, so without one anyone could sign a
