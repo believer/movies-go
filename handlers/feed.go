@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/url"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
@@ -116,7 +117,9 @@ func (h *FeedHandler) GetFeed(c *fiber.Ctx) error {
 			persons, err = h.repo.SearchPersons(query, filter)
 			searchQueryType = "person"
 		case "rating":
-			movies, err = h.repo.SearchMoviesByRating(query, userID)
+			if rating, parseErr := ParseRating(query); parseErr == nil {
+				movies, err = h.repo.SearchMoviesByRating(strconv.Itoa(rating), userID)
+			}
 		}
 
 		if err != nil {
