@@ -518,6 +518,10 @@ WHERE
 // GetMovieByImdbID returns the movie with the IMDb ID, or the TMDB ID when
 // it's all digits.
 func (r *MovieRepository) GetMovieByImdbID(imdbID string) (types.Movie, error) {
+	if imdbID == "" {
+		return types.Movie{}, sql.ErrNoRows
+	}
+
 	var movie types.Movie
 	var err error
 
@@ -569,6 +573,10 @@ ORDER BY
 
 // GetMovieAwards returns the movie's awards of every ceremony, wins first.
 func (r *MovieRepository) GetMovieAwards(imdbID string) (types.Awards, error) {
+	if imdbID == "" {
+		return nil, nil
+	}
+
 	var awards types.Awards
 	err := r.db.Select(&awards, `
 SELECT

@@ -236,6 +236,104 @@ WHERE mc.movie_id = $1 AND pc.country IS NULL`, id))
 		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM movie`))
 		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM genre`))
 	})
+
+	t.Run("adds distinct rows for multiple movies without an IMDb ID", func(t *testing.T) {
+		in, fake, db := setup(t)
+
+		first := tmdb.MovieDetailsResponse{
+			TmdbId:      100001,
+			ImdbId:      "",
+			Title:       "First IMDb-less Film",
+			Runtime:     90,
+			ReleaseDate: "2024-01-10",
+			Genres:      []tmdb.Genre{{Name: "Documentary"}},
+		}
+		second := tmdb.MovieDetailsResponse{
+			TmdbId:      100002,
+			ImdbId:      "",
+			Title:       "Second IMDb-less Film",
+			Runtime:     105,
+			ReleaseDate: "2024-06-15",
+			Genres:      []tmdb.Genre{{Name: "Drama"}},
+		}
+		fake.Add(first, tmdb.MovieCreditsResponse{}, "100001")
+		fake.Add(second, tmdb.MovieCreditsResponse{}, "100002")
+
+		firstID, err := in.EnsureMovie(ByExternalID("100001"), MovieOptions{})
+		require.NoError(t, err)
+
+		secondID, err := in.EnsureMovie(ByExternalID("100002"), MovieOptions{})
+		require.NoError(t, err)
+
+		assert.NotEqual(t, firstID, secondID)
+		assert.Equal(t, 2, count(t, db, `SELECT count(*) FROM movie WHERE imdb_id = ''`))
+
+		var rows []struct {
+			ID     int    `db:"id"`
+			Title  string `db:"title"`
+			TmdbID int    `db:"tmdb_id"`
+		}
+		require.NoError(t, db.Select(&rows, `SELECT id, title, tmdb_id FROM movie ORDER BY id`))
+		assert.Equal(t, []struct {
+			ID     int    `db:"id"`
+			Title  string `db:"title"`
+			TmdbID int    `db:"tmdb_id"`
+		}{
+			{ID: firstID, Title: "First IMDb-less Film", TmdbID: 100001},
+			{ID: secondID, Title: "Second IMDb-less Film", TmdbID: 100002},
+		}, rows)
+	})
+
+	t.Run("upserts a movie looked up by TMDB ID that already exists under its IMDb ID", func(t *testing.T) {
+		in, _, db := setup(t)
+
+		// Stored with its IMDb ID only (no TMDB ID yet), so Lookup by TMDB ID misses
+		var existingID int
+		require.NoError(t, db.Get(&existingID, `INSERT INTO movie (title, imdb_id) VALUES ('Old Title', 'tt1375666') RETURNING id`))
+
+		id, err := in.EnsureMovie(ByExternalID("27205"), MovieOptions{})
+		require.NoError(t, err)
+
+		assert.Equal(t, existingID, id)
+		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM movie`))
+
+		var movie struct {
+			Title  string `db:"title"`
+			TmdbID int    `db:"tmdb_id"`
+		}
+		require.NoError(t, db.Get(&movie, `SELECT title, tmdb_id FROM movie WHERE id = $1`, id))
+		assert.Equal(t, "Inception", movie.Title)
+		assert.Equal(t, 27205, movie.TmdbID)
+	})
+
+	t.Run("updates an existing IMDb-less movie by TMDB ID when insertMovie runs again", func(t *testing.T) {
+		_, _, db := setup(t)
+
+		var existingID int
+		require.NoError(t, db.Get(&existingID, `INSERT INTO movie (title, imdb_id, tmdb_id) VALUES ('Old Title', '', 100001) RETURNING id`))
+
+		tx, err := db.Beginx()
+		require.NoError(t, err)
+		defer tx.Rollback()
+
+		updated := tmdb.MovieDetailsResponse{
+			TmdbId:      100001,
+			ImdbId:      "",
+			Title:       "Updated Title",
+			Runtime:     95,
+			ReleaseDate: "2024-02-02",
+		}
+		id, err := insertMovie(tx, updated, tmdb.MovieCreditsResponse{}, false)
+		require.NoError(t, err)
+		require.NoError(t, tx.Commit())
+
+		assert.Equal(t, existingID, id)
+		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM movie`))
+
+		var title string
+		require.NoError(t, db.Get(&title, `SELECT title FROM movie WHERE id = $1`, id))
+		assert.Equal(t, "Updated Title", title)
+	})
 }
 
 func TestRefreshMovie(t *testing.T) {
@@ -265,6 +363,56 @@ func TestRefreshMovie(t *testing.T) {
 		in, _, _ := setup(t)
 
 		assert.ErrorIs(t, in.RefreshMovie(999), ErrMovieNotFound)
+	})
+
+	t.Run("refreshes a movie without an IMDb ID via its TMDB ID", func(t *testing.T) {
+		in, fake, db := setup(t)
+
+		first := tmdb.MovieDetailsResponse{
+			TmdbId:      100001,
+			ImdbId:      "",
+			Title:       "First IMDb-less Film",
+			Runtime:     90,
+			ReleaseDate: "2024-01-10",
+		}
+		second := tmdb.MovieDetailsResponse{
+			TmdbId:      100002,
+			ImdbId:      "",
+			Title:       "Second IMDb-less Film",
+			Runtime:     105,
+			ReleaseDate: "2024-06-15",
+		}
+		fake.Add(first, tmdb.MovieCreditsResponse{}, "100001")
+		fake.Add(second, tmdb.MovieCreditsResponse{}, "100002")
+
+		firstID, err := in.EnsureMovie(ByExternalID("100001"), MovieOptions{})
+		require.NoError(t, err)
+
+		secondID, err := in.EnsureMovie(ByExternalID("100002"), MovieOptions{})
+		require.NoError(t, err)
+
+		updated := first
+		updated.Title = "First IMDb-less Film (Revised)"
+		updated.Genres = []tmdb.Genre{{Name: "Documentary"}}
+		fake.Add(updated, tmdb.MovieCreditsResponse{}, "100001")
+
+		require.NoError(t, in.RefreshMovie(firstID))
+
+		var firstTitle, secondTitle string
+		require.NoError(t, db.Get(&firstTitle, `SELECT title FROM movie WHERE id = $1`, firstID))
+		require.NoError(t, db.Get(&secondTitle, `SELECT title FROM movie WHERE id = $1`, secondID))
+		assert.Equal(t, "First IMDb-less Film (Revised)", firstTitle)
+		assert.Equal(t, "Second IMDb-less Film", secondTitle)
+		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM movie_genre WHERE movie_id = $1`, firstID))
+	})
+
+	t.Run("returns ErrMovieNotFound when refreshing a movie with neither IMDb nor TMDB ID", func(t *testing.T) {
+		in, _, db := setup(t)
+
+		var id int
+		require.NoError(t, db.Get(&id, `INSERT INTO movie (title, imdb_id) VALUES ('Unlinked Film', '') RETURNING id`))
+
+		assert.ErrorIs(t, in.RefreshMovie(id), ErrMovieNotFound)
 	})
 
 	t.Run("keeps the movie as it was when the refresh fails", func(t *testing.T) {
