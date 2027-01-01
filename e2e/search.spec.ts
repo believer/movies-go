@@ -48,6 +48,16 @@ test("search finds movies by their latest Rating", async ({ page }) => {
 	).toHaveCount(1)
 })
 
+test("search with an invalid Rating shows no movies", async ({ page }) => {
+	await page.goto("/")
+
+	await search(page, "rating:")
+	await expect(page.getByText("No movies found")).toBeVisible()
+
+	await search(page, "rating:abc")
+	await expect(page.getByText("No movies found")).toBeVisible()
+})
+
 const people = [
 	{ query: "cast:paul", name: "Paul Rudd" },
 	{ query: "director:steven", name: "Steven Spielberg" },

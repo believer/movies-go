@@ -414,6 +414,49 @@ func TestGetFeed(t *testing.T) {
 		}
 	})
 
+	t.Run("rating search skips the database when the rating isn't 1 to 10", func(t *testing.T) {
+		for _, query := range []string{"rating:", "rating:abc", "rating:0", "rating:11", "rating:99999"} {
+			t.Run(query, func(t *testing.T) {
+				feedRepo := mocks.NewMockFeedQuerier(t)
+				nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
+				nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
+
+				app := setupFeedApp(feedRepo, nowPlayingRepo)
+
+				resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/?search="+url.QueryEscape(query), nil))
+				require.NoError(t, err)
+				require.Equal(t, http.StatusOK, resp.StatusCode)
+
+				body, err := io.ReadAll(resp.Body)
+				require.NoError(t, err)
+				assert.Contains(t, string(body), "No movies found")
+				assert.NotContains(t, string(body), "No movies seen")
+			})
+		}
+	})
+
+	t.Run("rating search queries with the parsed rating", func(t *testing.T) {
+		for _, query := range []string{"rating:8", "rating:08"} {
+			t.Run(query, func(t *testing.T) {
+				feedRepo := mocks.NewMockFeedQuerier(t)
+				nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
+
+				feedRepo.On("SearchMoviesByRating", "8", "user-123").Return(types.Movies{{ID: 5, Title: "Heat"}}, nil)
+				nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
+
+				app := setupFeedApp(feedRepo, nowPlayingRepo)
+
+				resp, err := app.Test(httptest.NewRequest(http.MethodGet, "/?search="+url.QueryEscape(query), nil))
+				require.NoError(t, err)
+				require.Equal(t, http.StatusOK, resp.StatusCode)
+
+				body, err := io.ReadAll(resp.Body)
+				require.NoError(t, err)
+				assert.Contains(t, string(body), `href="/movie/heat-5"`)
+			})
+		}
+	})
+
 	t.Run("a colon in a title is part of the plain query", func(t *testing.T) {
 		feedRepo := mocks.NewMockFeedQuerier(t)
 		nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
