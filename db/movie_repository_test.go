@@ -192,6 +192,14 @@ func TestGetMovieByImdbID(t *testing.T) {
 			assert.Equal(t, "Heat", movie.Title)
 		})
 	}
+
+	t.Run("does not match an empty IMDb ID", func(t *testing.T) {
+		_, err := ts.db.Exec(`INSERT INTO movie (title, imdb_id) VALUES ('No IMDb', '')`)
+		require.NoError(t, err)
+
+		_, err = repo.GetMovieByImdbID("")
+		assert.ErrorIs(t, err, sql.ErrNoRows)
+	})
 }
 
 func TestGetMovieByIDSimple(t *testing.T) {

@@ -1307,14 +1307,6 @@ ALTER TABLE ONLY public.movie_genre
 
 
 --
--- Name: movie movie_imdb_id_key; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.movie
-    ADD CONSTRAINT movie_imdb_id_key UNIQUE (imdb_id);
-
-
---
 -- Name: movie_language movie_language_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1720,6 +1712,13 @@ CREATE INDEX movie_genre_movie_id_idx ON public.movie_genre USING btree (movie_i
 
 
 --
+-- Name: movie_imdb_id_unique; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX movie_imdb_id_unique ON public.movie USING btree (imdb_id) WHERE (imdb_id <> ''::text);
+
+
+--
 -- Name: movie_language_language_id_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1822,14 +1821,6 @@ CREATE INDEX watch_suggestion_user_id ON public.watch_suggestion USING btree (us
 --
 
 CREATE TRIGGER update_ab_time BEFORE UPDATE ON public.movie FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
-
-
---
--- Name: award award_imdb_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.award
-    ADD CONSTRAINT award_imdb_id_fkey FOREIGN KEY (imdb_id) REFERENCES public.movie(imdb_id);
 
 
 --
@@ -2157,5 +2148,6 @@ INSERT INTO public.goose_db_version (version_id, is_applied) VALUES
     (20, true),
     (21, true),
     (22, true),
-    (23, true);
+    (23, true),
+    (24, true);
 

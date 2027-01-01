@@ -34,3 +34,19 @@ func TestWatchlistAndNowPlayingRequireMovieAndUser(t *testing.T) {
 		})
 	}
 }
+
+func TestMovieImdbIDPartialUniqueness(t *testing.T) {
+	ts := setupStats(t)
+
+	_, err := ts.db.Exec(`INSERT INTO movie (title, imdb_id) VALUES ('First Without IMDb', '')`)
+	assert.NoError(t, err)
+
+	_, err = ts.db.Exec(`INSERT INTO movie (title, imdb_id) VALUES ('Second Without IMDb', '')`)
+	assert.NoError(t, err, "multiple movies without an IMDb ID are allowed")
+
+	_, err = ts.db.Exec(`INSERT INTO movie (title, imdb_id) VALUES ('Heat', 'tt0113277')`)
+	assert.NoError(t, err)
+
+	_, err = ts.db.Exec(`INSERT INTO movie (title, imdb_id) VALUES ('Heat Duplicate', 'tt0113277')`)
+	assert.True(t, isPQError(err, uniqueViolation), "duplicate non-empty IMDb ID: %v", err)
+}
