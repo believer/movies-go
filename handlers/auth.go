@@ -85,6 +85,7 @@ func logIn(c *fiber.Ctx, userID string) error {
 	c.Cookie(&fiber.Cookie{
 		Name:     "token",
 		Value:    tokenString,
+		Path:     "/",
 		Expires:  time.Now().AddDate(0, 0, 30),
 		HTTPOnly: true,
 		Secure:   c.Locals("AppEnv") != "development",
@@ -109,8 +110,10 @@ func (h *AuthHandler) Logout(c *fiber.Ctx) error {
 	c.Cookie(&fiber.Cookie{
 		Name:     "token",
 		Value:    "",
+		Path:     "/",
 		Expires:  time.Now().AddDate(0, 0, -1),
 		HTTPOnly: true,
+		Secure:   c.Locals("AppEnv") != "development",
 	})
 
 	c.Set("HX-Redirect", "/")

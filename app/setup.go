@@ -250,8 +250,10 @@ func authenticate(c *fiber.Ctx) error {
 				c.Cookie(&fiber.Cookie{
 					Name:     "token",
 					Value:    "",
+					Path:     "/",
 					Expires:  time.Now().AddDate(0, 0, -1),
 					HTTPOnly: true,
+					Secure:   c.Locals("AppEnv") != "development",
 				})
 			}
 		} else {
