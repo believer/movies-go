@@ -791,18 +791,16 @@ func (h *MovieHandler) WatchProviders(c *fiber.Ctx) error {
 		watchProviders = tmdb.MovieWatchProvidersResponse{}
 	}
 
-	hasProviders := len(watchProviders.Results.SE.Buy) > 0 || len(watchProviders.Results.SE.Rent) > 0 || len(watchProviders.Results.SE.Subscription) > 0
+	myProviders, otherProviders := splitProviders(watchProviders.Results.SE, storedProviders)
 
 	// Nothing replaces the lazy section. A 404 would do the same, but the
 	// browser logs it as a failed request.
-	if !hasProviders {
+	if !myProviders.Any() && !otherProviders.Any() {
 		return c.SendString("")
 	}
 
 	// Only Swedish providers supported
 	justWatchUrl := fmt.Sprintf("https://www.justwatch.com/se/film/%s", slug.Make(movieObj.Title))
-
-	myProviders, otherProviders := splitProviders(watchProviders.Results.SE, storedProviders)
 
 	return Render(c, views.WatchProviders(views.WatchProvidersProps{
 		MissingStoredProviders: storedProviders == "",
