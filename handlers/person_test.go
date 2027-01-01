@@ -9,8 +9,10 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/PuerkitoBio/goquery"
 	"github.com/gofiber/fiber/v2"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 type personHandlerTest struct {
@@ -111,4 +113,34 @@ func TestGetPersonByID(t *testing.T) {
 			expectedCode: http.StatusInternalServerError,
 		},
 	})
+}
+
+func TestGetPersonByIDAddWatchLink(t *testing.T) {
+	repo := mocks.NewMockPersonQuerier(t)
+	person := types.Person{
+		ID:   1,
+		Name: "Michael Mann",
+		Director: types.PersonMovies{
+			{ID: 456, ImdbID: "tt0113277", Title: "Heat"},
+		},
+	}
+
+	repo.On("GetPersonByID", "1", "user-123").Return(person, nil)
+	repo.On("GetAwards", "1").Return(types.Awards{}, nil)
+	repo.On("GetOwnCompanies", "1", "user-123").Return([]types.OwnCompany{}, nil)
+
+	app := setupPersonApp(NewPersonHandler(repo))
+	req := httptest.NewRequest(http.MethodGet, "/person/michael-mann-1", nil)
+	req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
+	resp, err := app.Test(req)
+
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+
+	doc, err := goquery.NewDocumentFromReader(resp.Body)
+	require.NoError(t, err)
+
+	link := doc.Find(`a[title="Add watch"]`)
+	require.Equal(t, 1, link.Length())
+	assert.Equal(t, "/movie/new?imdbId=tt0113277&id=456", link.AttrOr("href", ""))
 }

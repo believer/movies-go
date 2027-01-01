@@ -30,8 +30,9 @@ templ credit(title string, data types.PersonMovies) {
 									}
 								}
 								@seen.Seen(seen.Props{
-									Seen:  movie.Seen,
-									ID:    movie.ID,
+									Seen:   movie.Seen,
+									ImdbId: movie.ImdbID,
+									ID:     movie.ID,
 								})
 							</span>
 						</div>

@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures"
 import { section } from "./section"
+import { interstellar } from "./seed"
 
 test("a person page lists credits and awards", async ({ page }) => {
 	await page.goto("/person/hans-zimmer-5")
@@ -33,4 +34,34 @@ test("a person page lists credits and awards", async ({ page }) => {
 	await expect(
 		bafta.getByRole("listitem").filter({ hasText: "Dune" })
 	).toHaveText(/Won\s*2022/)
+})
+
+test("adding a watch from a person page prefills the movie ID (#437)", async ({
+	page,
+	user: _,
+}) => {
+	await page.goto("/person/hans-zimmer-5")
+
+	const composer = section(page, "Composer")
+	const row = composer.getByRole("listitem").filter({
+		has: page.getByRole("link", { name: "Interstellar", exact: true }),
+	})
+
+	await row.getByRole("button", { name: "Unseen" }).click()
+
+	const addWatch = row.getByRole("link", { name: "Add watch" })
+	await expect(addWatch).toHaveAttribute(
+		"href",
+		`/movie/new?imdbId=${interstellar.imdbId}&id=${interstellar.id}`
+	)
+	await addWatch.click()
+
+	await expect(page.getByText("Interstellar", { exact: true })).toBeVisible()
+	await expect(page.getByLabel("IMDb ID or TMDB ID")).toHaveValue(
+		interstellar.imdbId
+	)
+	await expect(page.getByLabel("IMDb ID or TMDB ID")).toHaveAttribute(
+		"readonly",
+		""
+	)
 })

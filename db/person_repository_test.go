@@ -31,3 +31,23 @@ INSERT INTO award (imdb_id, name, year, person, person_id, winner, type) VALUES
 		assert.Equal(t, int64(dune), awards[0].MovieID.Int64)
 	})
 }
+
+func TestGetPersonByID(t *testing.T) {
+	t.Run("includes each credit's IMDb ID and seen status", func(t *testing.T) {
+		ts := setupStats(t)
+		var heat int
+		require.NoError(t, ts.db.Get(&heat, `INSERT INTO movie (title, imdb_id) VALUES ('Heat', 'tt0113277') RETURNING id`))
+		mann := ts.person(t, "Michael Mann", 0)
+		ts.credit(t, heat, mann, "director")
+		ts.watch(t, 1, heat, "2024-01-01 20:00")
+
+		person, err := NewPersonRepository(ts.db).GetPersonByID(fmt.Sprint(mann), "1")
+
+		require.NoError(t, err)
+		require.Len(t, person.Director, 1)
+		assert.Equal(t, heat, person.Director[0].ID)
+		assert.Equal(t, "Heat", person.Director[0].Title)
+		assert.Equal(t, "tt0113277", person.Director[0].ImdbID)
+		assert.True(t, person.Director[0].Seen)
+	})
+}

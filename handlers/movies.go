@@ -181,6 +181,14 @@ func (h *MovieHandler) GetMovieNew(c *fiber.Ctx) error {
 		return err
 	}
 
+	if imdbId == "" {
+		imdbId = movieData.ImdbID
+	}
+
+	if imdbId == "" && movieData.TmdbID.Valid && movieData.TmdbID.Int64 != 0 {
+		imdbId = strconv.FormatInt(movieData.TmdbID.Int64, 10)
+	}
+
 	return Render(c, views.NewMovie(views.NewMovieProps{
 		Friends:     friends,
 		ImdbID:      imdbId,

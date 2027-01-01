@@ -194,6 +194,36 @@ func TestGetMovieByImdbID(t *testing.T) {
 	}
 }
 
+func TestGetMovieByIDSimple(t *testing.T) {
+	ts := setupStats(t)
+	repo := NewMovieRepository(ts.db)
+
+	t.Run("returns IMDb ID and TMDB ID", func(t *testing.T) {
+		var id int
+		require.NoError(t, ts.db.Get(&id, `INSERT INTO movie (title, runtime, imdb_id, tmdb_id) VALUES ('Heat', 170, 'tt0113277', 949) RETURNING id`))
+
+		movie, err := repo.GetMovieByIDSimple(id)
+
+		require.NoError(t, err)
+		assert.Equal(t, id, movie.ID)
+		assert.Equal(t, "Heat", movie.Title)
+		assert.Equal(t, 170, movie.Runtime)
+		assert.Equal(t, "tt0113277", movie.ImdbID)
+		assert.Equal(t, sql.NullInt64{Int64: 949, Valid: true}, movie.TmdbID)
+	})
+
+	t.Run("handles NULL TMDB ID", func(t *testing.T) {
+		var id int
+		require.NoError(t, ts.db.Get(&id, `INSERT INTO movie (title, runtime, imdb_id) VALUES ('Collateral', 120, 'tt0369339') RETURNING id`))
+
+		movie, err := repo.GetMovieByIDSimple(id)
+
+		require.NoError(t, err)
+		assert.Equal(t, "tt0369339", movie.ImdbID)
+		assert.False(t, movie.TmdbID.Valid)
+	})
+}
+
 func TestGetSeenMovie(t *testing.T) {
 	tw := setupWatch(t)
 

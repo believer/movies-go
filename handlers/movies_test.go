@@ -348,6 +348,73 @@ func TestGetMovieNewFromSuggestion(t *testing.T) {
 	})
 }
 
+func TestGetMovieNewPrefillsID(t *testing.T) {
+	tests := []struct {
+		name       string
+		url        string
+		movie      types.Movie
+		wantImdbID string
+	}{
+		{
+			name:       "prefills IMDb ID when omitted from query",
+			url:        "/movie/new?id=456",
+			movie:      types.Movie{ID: 456, Title: "Heat", ImdbID: "tt0113277", TmdbID: sql.NullInt64{Int64: 949, Valid: true}},
+			wantImdbID: "tt0113277",
+		},
+		{
+			name:       "prefills IMDb ID when query parameter is empty",
+			url:        "/movie/new?imdbId=&id=456",
+			movie:      types.Movie{ID: 456, Title: "Heat", ImdbID: "tt0113277", TmdbID: sql.NullInt64{Int64: 949, Valid: true}},
+			wantImdbID: "tt0113277",
+		},
+		{
+			name:       "falls back to TMDB ID when movie has no IMDb ID",
+			url:        "/movie/new?id=456",
+			movie:      types.Movie{ID: 456, Title: "Local Film", TmdbID: sql.NullInt64{Int64: 949, Valid: true}},
+			wantImdbID: "949",
+		},
+		{
+			name:       "leaves ID empty when movie has neither IMDb ID nor TMDB ID",
+			url:        "/movie/new?id=456",
+			movie:      types.Movie{ID: 456, Title: "Unknown"},
+			wantImdbID: "",
+		},
+		{
+			name:       "keeps query IMDb ID when provided",
+			url:        "/movie/new?imdbId=tt9999999&id=456",
+			movie:      types.Movie{ID: 456, Title: "Heat", ImdbID: "tt0113277"},
+			wantImdbID: "tt9999999",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			repo := mocks.NewMockMovieQuerier(t)
+			repo.On("GetFriends", "user-123").Return([]list.DataListItem{}, nil)
+			repo.On("IsWatchlisted", "456", "user-123").Return(false, nil)
+			repo.On("GetMovieByIDSimple", 456).Return(tc.movie, nil)
+			admins := mocks.NewMockAdminQuerier(t)
+			admins.On("IsAdmin", "user-123").Return(false, nil)
+
+			app := setupMovieApp(NewMovieHandler(repo, admins, nil))
+			req := httptest.NewRequest(http.MethodGet, tc.url, nil)
+			req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
+
+			resp, err := app.Test(req)
+			require.NoError(t, err)
+			assert.Equal(t, http.StatusOK, resp.StatusCode)
+
+			doc, err := goquery.NewDocumentFromReader(resp.Body)
+			require.NoError(t, err)
+
+			field := doc.Find(`input[name="imdb_id"]`)
+			assert.Equal(t, tc.wantImdbID, field.AttrOr("value", ""))
+			_, readonly := field.Attr("readonly")
+			assert.Equal(t, tc.wantImdbID != "", readonly)
+		})
+	}
+}
+
 func TestGetMovieNewSharedFields(t *testing.T) {
 	for _, tt := range []struct {
 		name    string

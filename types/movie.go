@@ -123,6 +123,7 @@ type Movie struct {
 	Seen                bool                     `db:"seen" json:"seen"`
 	Tagline             string                   `db:"tagline"`
 	Title               string                   `db:"title" json:"title"`
+	TmdbID              sql.NullInt64            `db:"tmdb_id"`
 	WatchedAt           null.Time                `db:"watched_at"`
 	// ApproximateDate is set when WatchedAt is a stand-in. See Approximate
 	// Watch in GLOSSARY.md.
