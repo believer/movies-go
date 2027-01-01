@@ -329,3 +329,19 @@ test("a movie's Golden Globe for a song shows the song", async ({ page }) => {
 		[/^Best Original Song\s*Won\s*Can You Feel the Love Tonight\s*$/]
 	)
 })
+
+test("an awards year page sorted by category marks movie-level winners", async ({
+	page,
+}) => {
+	await page.goto("/awards/year/2019?type=academy-award&sort=Category")
+
+	await expect(section(page, "Best Picture").getByRole("listitem")).toHaveText([
+		/^Parasite\s*Won\s*$/,
+	])
+
+	await page.goto("/awards/year/2021?type=academy-award&sort=Category")
+
+	await expect(section(page, "Best Picture").getByRole("listitem")).toHaveText([
+		/^Dune\s*Nominated\s*$/,
+	])
+})

@@ -161,7 +161,7 @@ SELECT
         WHEN person IS NOT NULL THEN
             JSONB_BUILD_OBJECT('person', person, 'winner', winner, 'detail', detail, 'movieId', m.id, 'title', m.title)
         WHEN person IS NULL THEN
-            JSONB_BUILD_OBJECT('movieId', m.id, 'title', m.title, 'detail', detail)
+            JSONB_BUILD_OBJECT('movieId', m.id, 'title', m.title, 'winner', winner, 'detail', detail)
         ELSE
             JSONB_BUILD_OBJECT('person', 'N/A')
         END ORDER BY person, title ASC) AS nominees

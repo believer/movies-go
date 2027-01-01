@@ -35,6 +35,28 @@ INSERT INTO award (imdb_id, name, year, person, person_id, winner, type) VALUES
 		require.Len(t, picture.Nominees, 1)
 		assert.Equal(t, fmt.Sprintf("/movie/heat-%d", heat), picture.Nominees[0].LinkToMovie())
 	})
+
+	t.Run("marks movie-level winners and non-winners", func(t *testing.T) {
+		ts := setupStats(t)
+		ts.movie(t, "Braveheart")
+		ts.movie(t, "Heat")
+		ts.exec(t, `
+INSERT INTO award (imdb_id, name, year, person, person_id, winner, type) VALUES
+    ('Braveheart', 'Best Picture', '1996', NULL, NULL, TRUE, 'academy-award'),
+    ('Heat', 'Best Picture', '1996', NULL, NULL, FALSE, 'academy-award')`)
+
+		categories, err := NewAwardsRepository(ts.db).GetGroupedByCategory("1996", "academy-award")
+
+		require.NoError(t, err)
+		require.Len(t, categories, 1)
+		require.Equal(t, "Best Picture", categories[0].Category)
+		require.Len(t, categories[0].Nominees, 2)
+
+		assert.Equal(t, "Braveheart", categories[0].Nominees[0].Title.String)
+		assert.True(t, categories[0].Nominees[0].Winner)
+		assert.Equal(t, "Heat", categories[0].Nominees[1].Title.String)
+		assert.False(t, categories[0].Nominees[1].Winner)
+	})
 }
 
 func TestGetByNominations(t *testing.T) {
