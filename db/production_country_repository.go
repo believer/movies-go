@@ -125,7 +125,8 @@ FROM ( SELECT DISTINCT ON (movie_id)
     WHERE
         user_id = $1
         AND ($2 = 'All'
-            OR EXTRACT(YEAR FROM date) = $2::int)) AS s
+            OR (NOT approximate_date
+                AND EXTRACT(YEAR FROM date) = $2::int))) AS s
     INNER JOIN movie_country t ON t.movie_id = s.movie_id
     INNER JOIN production_country pc ON pc.id = t.country_id
 GROUP BY
