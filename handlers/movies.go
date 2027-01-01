@@ -835,10 +835,10 @@ func splitProviders(country tmdb.ProviderCountry, stored string) (mine, others v
 }
 
 type Progress struct {
-	Completed bool   `form:"completed"`
-	ImdbID    string `form:"imdb_id"`
-	Name      string `json:"name"`
-	Position  string `json:"position"`
+	Completed bool   `form:"completed" json:"completed"`
+	ImdbID    string `form:"imdb_id" json:"imdb_id"`
+	Name      string `form:"name" json:"name"`
+	Position  string `form:"position" json:"position"`
 }
 
 func (h *MovieHandler) PlaybackProgress(c *fiber.Ctx) error {
