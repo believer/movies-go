@@ -3,6 +3,8 @@ package db
 import (
 	"believer/movies/components/graph"
 	"believer/movies/types"
+	"database/sql"
+	"errors"
 
 	"github.com/jmoiron/sqlx"
 )
@@ -152,6 +154,8 @@ FROM ( SELECT DISTINCT
         AND ($2 = 'All'
             OR EXTRACT(YEAR FROM date) = $2::int)) AS s
     INNER JOIN movie AS m ON m.id = s.movie_id
+WHERE
+    m.release_date IS NOT NULL
 GROUP BY
     label
 ORDER BY
@@ -394,6 +398,11 @@ WHERE
         p.id
     LIMIT 1
 	`, userID)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return types.AwardPersonStat{}, nil
+	}
+
 	return stat, err
 }
 
@@ -437,6 +446,11 @@ WHERE
         p.id
     LIMIT 1
 	`, userID)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return types.AwardPersonStat{}, nil
+	}
+
 	return stat, err
 }
 

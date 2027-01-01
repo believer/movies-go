@@ -48,9 +48,19 @@ func setupStatsApp(h *StatsHandler) *fiber.App {
 	return app
 }
 
+type mockAwards struct {
+	nominations types.AwardPersonStat
+	wins        types.AwardPersonStat
+	movies      []types.AwardMovieStat
+}
+
 // mockStatsQueries mocks every query the stats page runs, with GetRatings
 // returning ratingsErr
 func mockStatsQueries(t *testing.T, ratingsErr error) *mocks.MockStatsQuerier {
+	return mockStatsQueriesWith(t, ratingsErr, mockAwards{})
+}
+
+func mockStatsQueriesWith(t *testing.T, ratingsErr error, awards mockAwards) *mocks.MockStatsQuerier {
 	repo := mocks.NewMockStatsQuerier(t)
 
 	repo.On("GetReviewsCount", "user-123").Return(1234, nil)
@@ -70,9 +80,9 @@ func mockStatsQueries(t *testing.T, ratingsErr error) *mocks.MockStatsQuerier {
 	repo.On("GetWatchedByWeekday", "user-123", "All").Return([]graph.GraphData{}, nil)
 	repo.On("GetWilhelmScreamCount", "user-123").Return([]int{1002}, nil)
 	repo.On("GetRatingsThisYear", "user-123", mock.AnythingOfType("string")).Return([]graph.GraphData{}, nil)
-	repo.On("GetMostAwardNominations", "user-123").Return(types.AwardPersonStat{}, nil)
-	repo.On("GetMostAwardWins", "user-123").Return(types.AwardPersonStat{}, nil)
-	repo.On("GetTopAwardedMovies", "user-123").Return([]types.AwardMovieStat{}, nil)
+	repo.On("GetMostAwardNominations", "user-123").Return(awards.nominations, nil)
+	repo.On("GetMostAwardWins", "user-123").Return(awards.wins, nil)
+	repo.On("GetTopAwardedMovies", "user-123").Return(awards.movies, nil)
 	repo.On("FirstWatchYear", "user-123").Return(2009, nil)
 
 	return repo
@@ -103,6 +113,89 @@ func TestGetStats(t *testing.T) {
 
 		assert.Equal(t, "1,234", total("Reviews"))
 		assert.Equal(t, "1,002", total("Wilhelm screams"))
+	})
+
+	t.Run("hides the Awards section without awards", func(t *testing.T) {
+		InvalidateStatsCache("user-123")
+		app := setupStatsApp(NewStatsHandler(mockStatsQueries(t, nil)))
+
+		body := getBody(t, app, "/stats")
+		doc, err := goquery.NewDocumentFromReader(strings.NewReader(body))
+		require.NoError(t, err)
+
+		awardsHeading := doc.Find("section > .section__title h2").FilterFunction(func(_ int, h *goquery.Selection) bool {
+			return strings.TrimSpace(h.Text()) == "Awards"
+		})
+		assert.Equal(t, 0, awardsHeading.Length())
+		assert.NotContains(t, body, `/person/-0`)
+	})
+
+	t.Run("shows the Awards section with awards", func(t *testing.T) {
+		InvalidateStatsCache("user-123")
+		repo := mockStatsQueriesWith(t, nil, mockAwards{
+			wins:        types.AwardPersonStat{ID: 5, Name: "Hans Zimmer", Count: 2},
+			nominations: types.AwardPersonStat{ID: 5, Name: "Hans Zimmer", Count: 4},
+			movies:      []types.AwardMovieStat{{ID: 11, Title: "Parasite", Count: 3}},
+		})
+		app := setupStatsApp(NewStatsHandler(repo))
+
+		body := getBody(t, app, "/stats")
+		doc, err := goquery.NewDocumentFromReader(strings.NewReader(body))
+		require.NoError(t, err)
+
+		awardsHeading := doc.Find("section > .section__title h2").FilterFunction(func(_ int, h *goquery.Selection) bool {
+			return strings.TrimSpace(h.Text()) == "Awards"
+		})
+		assert.Equal(t, 1, awardsHeading.Length())
+		assert.Contains(t, body, "Most awarded person")
+		assert.Contains(t, body, "Most nominations")
+		assert.Contains(t, body, "Most wins (3)")
+		assert.Contains(t, body, `href="/person/hans-zimmer-5"`)
+		assert.Contains(t, body, `href="/movie/parasite-11"`)
+	})
+
+	t.Run("shows only populated award rows", func(t *testing.T) {
+		InvalidateStatsCache("user-123")
+		repo := mockStatsQueriesWith(t, nil, mockAwards{
+			nominations: types.AwardPersonStat{ID: 7, Name: "Roger Deakins", Count: 3},
+		})
+		app := setupStatsApp(NewStatsHandler(repo))
+
+		body := getBody(t, app, "/stats")
+		doc, err := goquery.NewDocumentFromReader(strings.NewReader(body))
+		require.NoError(t, err)
+
+		awardsHeading := doc.Find("section > .section__title h2").FilterFunction(func(_ int, h *goquery.Selection) bool {
+			return strings.TrimSpace(h.Text()) == "Awards"
+		})
+		assert.Equal(t, 1, awardsHeading.Length())
+		assert.Contains(t, body, "Most nominations")
+		assert.Contains(t, body, `href="/person/roger-deakins-7"`)
+		assert.NotContains(t, body, "Most awarded person")
+		assert.NotContains(t, body, "Most wins")
+		assert.NotContains(t, body, `/person/-0`)
+	})
+
+	t.Run("shows Awards section when only awarded movies exist", func(t *testing.T) {
+		InvalidateStatsCache("user-123")
+		repo := mockStatsQueriesWith(t, nil, mockAwards{
+			movies: []types.AwardMovieStat{{ID: 11, Title: "Parasite", Count: 3}},
+		})
+		app := setupStatsApp(NewStatsHandler(repo))
+
+		body := getBody(t, app, "/stats")
+		doc, err := goquery.NewDocumentFromReader(strings.NewReader(body))
+		require.NoError(t, err)
+
+		awardsHeading := doc.Find("section > .section__title h2").FilterFunction(func(_ int, h *goquery.Selection) bool {
+			return strings.TrimSpace(h.Text()) == "Awards"
+		})
+		assert.Equal(t, 1, awardsHeading.Length())
+		assert.Contains(t, body, "Most wins (3)")
+		assert.Contains(t, body, `href="/movie/parasite-11"`)
+		assert.NotContains(t, body, "Most awarded person")
+		assert.NotContains(t, body, "Most nominations")
+		assert.NotContains(t, body, `/person/-0`)
 	})
 
 	t.Run("fails when a query fails", func(t *testing.T) {
