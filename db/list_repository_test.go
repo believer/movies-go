@@ -2,6 +2,7 @@ package db
 
 import (
 	"believer/movies/db/dbtest"
+	"believer/movies/types"
 	"testing"
 
 	"github.com/jmoiron/sqlx"
@@ -25,7 +26,9 @@ func setupLists(t *testing.T) (*ListRepository, *sqlx.DB) {
 		require.NoError(t, err)
 	}
 
-	exec(`INSERT INTO official_list (id, slug, name, source) VALUES (1, 'ranked', 'Ranked', 'test'), (2, 'unranked', 'Unranked', 'test')`)
+	exec(`INSERT INTO official_list (id, slug, name, description, source) VALUES
+        (1, 'ranked', 'Ranked', 'Top ranked films', 'test'),
+        (2, 'unranked', 'Unranked', NULL, 'test')`)
 	exec(`INSERT INTO movie (id, title, imdb_id, release_date) VALUES
         (3, 'Later', 'tt3', '2000-01-01'),
         (1, 'First', 'tt1', '2010-01-01'),
@@ -41,6 +44,38 @@ type rankedTitle struct {
 	Rank  int
 	Title string
 	Year  string
+}
+
+func TestGetList(t *testing.T) {
+	t.Run("reads a NULL description as empty", func(t *testing.T) {
+		repo, _ := setupLists(t)
+
+		list, err := repo.GetList("2")
+		require.NoError(t, err)
+
+		assert.Equal(t, types.List{
+			ID:          "2",
+			Name:        "Unranked",
+			Description: "",
+			Slug:        "unranked",
+			Source:      "test",
+		}, list)
+	})
+
+	t.Run("returns a non-empty description", func(t *testing.T) {
+		repo, _ := setupLists(t)
+
+		list, err := repo.GetList("1")
+		require.NoError(t, err)
+
+		assert.Equal(t, types.List{
+			ID:          "1",
+			Name:        "Ranked",
+			Description: "Top ranked films",
+			Slug:        "ranked",
+			Source:      "test",
+		}, list)
+	})
 }
 
 func TestGetListMovies(t *testing.T) {

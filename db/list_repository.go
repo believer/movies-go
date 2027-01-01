@@ -75,7 +75,7 @@ ORDER BY
 const listQuery = `SELECT
     id,
     name,
-    description,
+    COALESCE(description, '') AS description,
     slug,
     source
 FROM
