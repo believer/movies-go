@@ -497,4 +497,137 @@ func TestGetFeed(t *testing.T) {
 		})
 		assert.Equal(t, []string{"2011-08-10 14:00 (Wednesday)", "Approximate date"}, titles)
 	})
+
+	t.Run("undated watch renders TBD without an empty year link", func(t *testing.T) {
+		feedRepo := mocks.NewMockFeedQuerier(t)
+		nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
+
+		feedRepo.On("GetFeedMovies", "user-123", 0).Return(types.Movies{
+			{ID: 1, Title: "Inception"},
+		}, nil)
+		nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
+
+		resp, err := setupFeedApp(feedRepo, nowPlayingRepo).Test(httptest.NewRequest(http.MethodGet, "/", nil))
+		require.NoError(t, err)
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+
+		doc, err := goquery.NewDocumentFromReader(resp.Body)
+		require.NoError(t, err)
+
+		assert.Equal(t, 0, doc.Find(".feed-list__year-wrap").Length())
+		assert.Equal(t, 0, doc.Find(`a[href="/year/"]`).Length())
+		assert.Equal(t, "TBD", strings.TrimSpace(doc.Find(".feed-list__month").Text()))
+		assert.Equal(t, "/?page=2&last-header=TBD", doc.Find("li[hx-get]").AttrOr("hx-get", ""))
+	})
+
+	t.Run("dated watch alongside undated watch still renders its year link", func(t *testing.T) {
+		feedRepo := mocks.NewMockFeedQuerier(t)
+		nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
+
+		watchedAt := null.Time{NullTime: sql.NullTime{Time: time.Date(2024, 5, 10, 12, 0, 0, 0, time.UTC), Valid: true}}
+		feedRepo.On("GetFeedMovies", "user-123", 0).Return(types.Movies{
+			{ID: 1, Title: "Inception"},
+			{ID: 2, Title: "Heat", WatchedAt: watchedAt},
+		}, nil)
+		nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
+
+		resp, err := setupFeedApp(feedRepo, nowPlayingRepo).Test(httptest.NewRequest(http.MethodGet, "/", nil))
+		require.NoError(t, err)
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+
+		doc, err := goquery.NewDocumentFromReader(resp.Body)
+		require.NoError(t, err)
+
+		years := doc.Find(".feed-list__year-wrap a.feed-list__year")
+		require.Equal(t, 1, years.Length())
+		assert.Equal(t, "/year/2024", years.AttrOr("href", ""))
+		assert.Equal(t, "2024", strings.TrimSpace(years.Text()))
+		assert.Equal(t, 0, doc.Find(`a[href="/year/"]`).Length())
+
+		months := doc.Find(".feed-list__month").Map(func(_ int, s *goquery.Selection) string {
+			return strings.TrimSpace(s.Text())
+		})
+		assert.Equal(t, []string{"TBD", "May"}, months)
+	})
+
+	t.Run("short, empty, or TBD last-header does not panic", func(t *testing.T) {
+		watchedAt := null.Time{NullTime: sql.NullTime{Time: time.Date(2024, 5, 10, 12, 0, 0, 0, time.UTC), Valid: true}}
+
+		tests := []struct {
+			name          string
+			target        string
+			offset        int
+			movies        types.Movies
+			expectedYears []string
+			expectedMonth []string
+		}{
+			{
+				name:          "TBD continuing into dated movie",
+				target:        "/?page=2&last-header=TBD",
+				offset:        20,
+				movies:        types.Movies{{ID: 2, Title: "Heat", WatchedAt: watchedAt}},
+				expectedYears: []string{"2024"},
+				expectedMonth: []string{"May"},
+			},
+			{
+				name:          "TBD continuing into TBD suppresses duplicate month",
+				target:        "/?page=2&last-header=TBD",
+				offset:        20,
+				movies:        types.Movies{{ID: 1, Title: "Inception"}},
+				expectedYears: []string{},
+				expectedMonth: []string{},
+			},
+			{
+				name:          "short arbitrary last-header",
+				target:        "/?last-header=abc",
+				offset:        0,
+				movies:        types.Movies{{ID: 2, Title: "Heat", WatchedAt: watchedAt}},
+				expectedYears: []string{"2024"},
+				expectedMonth: []string{"May"},
+			},
+			{
+				name:          "explicitly empty last-header",
+				target:        "/?last-header=",
+				offset:        0,
+				movies:        types.Movies{{ID: 2, Title: "Heat", WatchedAt: watchedAt}},
+				expectedYears: []string{"2024"},
+				expectedMonth: []string{"May"},
+			},
+			{
+				name:          "matching year-month suppresses duplicate headers",
+				target:        "/?page=2&last-header=2024-05-May",
+				offset:        20,
+				movies:        types.Movies{{ID: 2, Title: "Heat", WatchedAt: watchedAt}},
+				expectedYears: []string{},
+				expectedMonth: []string{},
+			},
+		}
+
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				feedRepo := mocks.NewMockFeedQuerier(t)
+				nowPlayingRepo := mocks.NewMockNowPlayingQuerier(t)
+
+				feedRepo.On("GetFeedMovies", "user-123", tc.offset).Return(tc.movies, nil)
+				nowPlayingRepo.On("GetNowPlaying", "user-123").Return(types.Movies{}, nil)
+
+				resp, err := setupFeedApp(feedRepo, nowPlayingRepo).Test(httptest.NewRequest(http.MethodGet, tc.target, nil))
+				require.NoError(t, err)
+				require.Equal(t, http.StatusOK, resp.StatusCode)
+
+				doc, err := goquery.NewDocumentFromReader(resp.Body)
+				require.NoError(t, err)
+
+				years := doc.Find(".feed-list__year").Map(func(_ int, s *goquery.Selection) string {
+					return strings.TrimSpace(s.Text())
+				})
+				months := doc.Find(".feed-list__month").Map(func(_ int, s *goquery.Selection) string {
+					return strings.TrimSpace(s.Text())
+				})
+				assert.Equal(t, tc.expectedYears, years)
+				assert.Equal(t, tc.expectedMonth, months)
+				assert.Equal(t, 0, doc.Find(`a[href="/year/"]`).Length())
+			})
+		}
+	})
 }
