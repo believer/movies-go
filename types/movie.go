@@ -140,33 +140,46 @@ func (m Movie) RuntimeFormatted() string {
 }
 
 func (m Movie) RemainingRuntimeFormatted() string {
-	minutes := m.Runtime - int(m.Position)
+	if m.Runtime <= 0 || m.Position >= float64(m.Runtime) {
+		return "-0m 0s"
+	}
 
-	return fmt.Sprintf("-%s %ds", format.Runtime(minutes), seconds(m.Position))
+	remaining := max(0, m.Runtime*60-m.positionSeconds())
+
+	return fmt.Sprintf("-%s %ds", format.Runtime(remaining/60), remaining%60)
 }
 
 func (m Movie) PositionFormatted() string {
-	minutes := int(m.Position)
-
-	if minutes >= m.Runtime {
+	if m.Runtime > 0 && m.Position >= float64(m.Runtime) {
 		return format.Runtime(m.Runtime)
 	}
 
-	return fmt.Sprintf("%s %ds", format.Runtime(minutes), seconds(m.Position))
+	elapsed := m.positionSeconds()
+	if m.Runtime > 0 && elapsed >= m.Runtime*60 {
+		return format.Runtime(m.Runtime)
+	}
+
+	return fmt.Sprintf("%s %ds", format.Runtime(elapsed/60), elapsed%60)
 }
 
 func (m Movie) PositionPercent() string {
-	minutes := int(m.Position)
-
-	if minutes >= m.Runtime {
-		return "100%"
-	}
-
-	return fmt.Sprintf("%.0f%%", (m.Position/float64(m.Runtime))*100)
+	return fmt.Sprintf("%.0f%%", m.progressPercent())
 }
 
-func seconds(position float64) int {
-	return int(math.Mod(position, 1) * 60)
+func (m Movie) positionSeconds() int {
+	if m.Position <= 0 || math.IsNaN(m.Position) {
+		return 0
+	}
+
+	return int(math.Round(m.Position * 60))
+}
+
+func (m Movie) progressPercent() float64 {
+	if m.Runtime <= 0 || m.Position <= 0 || math.IsNaN(m.Position) {
+		return 0
+	}
+
+	return min((m.Position/float64(m.Runtime))*100, 100)
 }
 
 // The movie's release date formatted as ISO 8601 - YYYY-MM-DD
@@ -195,9 +208,7 @@ func (m Movie) LinkToLists() string {
 }
 
 func (m Movie) Progress() string {
-	percent := (m.Position / float64(m.Runtime)) * 100
-
-	return fmt.Sprintf("width: %f%%", percent)
+	return fmt.Sprintf("width: %f%%", m.progressPercent())
 }
 
 // Link to the movie's release year. A movie without a release date has no
