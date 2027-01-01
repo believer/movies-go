@@ -50,6 +50,18 @@ func postForm(t *testing.T, app *fiber.App, path string, form url.Values) *http.
 	return resp
 }
 
+func postJSON(t *testing.T, app *fiber.App, path string, body string) *http.Response {
+	t.Helper()
+
+	req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := app.Test(req)
+	require.NoError(t, err)
+
+	return resp
+}
+
 func TestPostMovieNew(t *testing.T) {
 	t.Run("logs a watch of a new movie", func(t *testing.T) {
 		movies := setupIntake(t)
@@ -351,5 +363,37 @@ func TestPlaybackProgress(t *testing.T) {
 		}
 
 		assert.Equal(t, []string{"tt0111161"}, movies.tmdb.Calls())
+	})
+
+	t.Run("logs a watch from a JSON payload when playback completes", func(t *testing.T) {
+		movies := setupIntake(t)
+		movies.seedUser(t, 1)
+		movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
+
+		app := setupIntakeMovieApp(NewMovieHandler(mocks.NewMockMovieQuerier(t), db.NewAdminRepository(movies.db), movies.intake))
+
+		resp := postJSON(t, app, "/hooks/playback", `{"imdb_id":"tt0111161","completed":true,"name":"The Shawshank Redemption"}`)
+
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Equal(t, 1, movies.count(t, `SELECT count(*) FROM seen WHERE user_id = 1`))
+	})
+
+	t.Run("updates now playing from a JSON payload", func(t *testing.T) {
+		movies := setupIntake(t)
+		movies.seedUser(t, 1)
+		movies.tmdb.Add(shawshank, tmdb.MovieCreditsResponse{}, "tt0111161")
+
+		id, err := movies.intake.EnsureMovie(intake.ByExternalID("tt0111161"), intake.MovieOptions{})
+		require.NoError(t, err)
+
+		repo := mocks.NewMockMovieQuerier(t)
+		repo.On("UpdateNowPlaying", id, 90.5, "1").Return(nil)
+
+		app := setupIntakeMovieApp(NewMovieHandler(repo, nil, movies.intake))
+
+		resp := postJSON(t, app, "/hooks/playback", `{"imdb_id":"tt0111161","completed":false,"position":"1:30:30","name":"The Shawshank Redemption"}`)
+
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Equal(t, 0, movies.count(t, `SELECT count(*) FROM seen WHERE user_id = 1`))
 	})
 }
