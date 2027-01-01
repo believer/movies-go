@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/a-h/templ"
 	"github.com/gofiber/fiber/v2"
 	"golang.org/x/sync/errgroup"
 	"golang.org/x/text/cases"
@@ -25,6 +26,15 @@ type StatsHandler struct {
 
 func NewStatsHandler(repo db.StatsQuerier) *StatsHandler {
 	return &StatsHandler{repo}
+}
+
+type yearGraphSpec struct {
+	query       func(userID, year string) ([]graph.GraphData, error)
+	includeAll  bool
+	title       func(year, currentYear string) string
+	sectionHref func(year string) string
+	barHref     string
+	route       string
 }
 
 // Handler for /stats.
@@ -41,95 +51,71 @@ func (h *StatsHandler) GetStats(c *fiber.Ctx) error {
 		return Render(c, views.Stats(cached.props))
 	}
 
-	var reviews int
-	var stats types.Stats
-	var cast []types.ListItem
-	var movies []types.ListItem
-	var moviesByYear []graph.GraphData
-	var ratings []graph.GraphData
-	var seenThisYearByMonth []graph.GraphData
-	var shortestAndLongest types.Movies
-	var totals []types.ListItem
-	var watchedByYear []graph.GraphData
-	var watchedByWeekday []graph.GraphData
-	var wilhelms []int
-	var yearRatings []graph.GraphData
-	var awardNominations types.AwardPersonStat
-	var awardWins types.AwardPersonStat
-	var mostAwardedMovies []types.AwardMovieStat
-	var firstYear int
-
 	now := time.Now()
-	year := now.Format("2006")
 	currentYear := now.Format("2006-01-02 15:04:05")
 
+	props := views.StatsProps{
+		Year: now.Format("2006"),
+	}
+
+	var (
+		ratings             []graph.GraphData
+		seenThisYearByMonth []graph.GraphData
+		totals              []types.ListItem
+		watchedByYear       []graph.GraphData
+		watchedByWeekday    []graph.GraphData
+		wilhelms            []int
+		yearRatings         []graph.GraphData
+		firstYear           int
+	)
+
 	// The queries are independent, so run them at once. Wait returns the
-	// first error.
+	// first error. Each goroutine writes to its own variable or distinct
+	// props field, read only after g.Wait().
 	var g errgroup.Group
 
-	g.Go(func() (err error) { reviews, err = h.repo.GetReviewsCount(userId); return })
-	g.Go(func() (err error) { stats, err = h.repo.GetStatsData(userId); return })
-	g.Go(func() (err error) { cast, err = h.repo.GetMostWatchedByJob("cast", userId, "All"); return })
-	g.Go(func() (err error) { movies, err = h.repo.GetMostWatchedMovies(userId); return })
-	g.Go(func() (err error) { moviesByYear, err = h.repo.GetMoviesByYear(userId, "All"); return })
+	g.Go(func() (err error) { props.Reviews, err = h.repo.GetReviewsCount(userId); return })
+	g.Go(func() (err error) { props.Stats, err = h.repo.GetStatsData(userId); return })
+	g.Go(func() (err error) {
+		props.MostWatchedCast, err = h.repo.GetMostWatchedByJob("cast", userId, "All")
+		return
+	})
+	g.Go(func() (err error) { props.MostWatchedMovies, err = h.repo.GetMostWatchedMovies(userId); return })
+	g.Go(func() (err error) { props.MoviesByYear, err = h.repo.GetMoviesByYear(userId, "All"); return })
+	g.Go(func() (err error) {
+		props.ShortestAndLongestMovie, err = h.repo.GetShortestAndLongestMovie(userId)
+		return
+	})
+	g.Go(func() (err error) { props.AwardNominations, err = h.repo.GetMostAwardNominations(userId); return })
+	g.Go(func() (err error) { props.AwardWins, err = h.repo.GetMostAwardWins(userId); return })
+	g.Go(func() (err error) { props.MostAwardedMovies, err = h.repo.GetTopAwardedMovies(userId); return })
+
 	g.Go(func() (err error) { ratings, err = h.repo.GetRatings(userId); return })
 	g.Go(func() (err error) {
 		seenThisYearByMonth, err = h.repo.GetWatchedThisYearByMonth(userId, currentYear)
 		return
 	})
-	g.Go(func() (err error) { shortestAndLongest, err = h.repo.GetShortestAndLongestMovie(userId); return })
 	g.Go(func() (err error) { totals, err = h.repo.GetTotalWatchedByJobAndYear(userId, "cast", "All"); return })
 	g.Go(func() (err error) { watchedByYear, err = h.repo.GetWatchedByYear(userId); return })
 	g.Go(func() (err error) { watchedByWeekday, err = h.repo.GetWatchedByWeekday(userId, "All"); return })
 	g.Go(func() (err error) { wilhelms, err = h.repo.GetWilhelmScreamCount(userId); return })
 	g.Go(func() (err error) { yearRatings, err = h.repo.GetRatingsThisYear(userId, currentYear); return })
-	g.Go(func() (err error) { awardNominations, err = h.repo.GetMostAwardNominations(userId); return })
-	g.Go(func() (err error) { awardWins, err = h.repo.GetMostAwardWins(userId); return })
-	g.Go(func() (err error) { mostAwardedMovies, err = h.repo.GetTopAwardedMovies(userId); return })
 	g.Go(func() (err error) { firstYear, err = h.repo.FirstWatchYear(userId); return })
 
 	if err := g.Wait(); err != nil {
 		return err
 	}
 
-	totalCast := 0
-
-	if len(totals) > 0 {
-		totalCast = totals[0].Count
-	}
-
-	bestYear := ""
-	maxYear := 0
-
-	for _, m := range moviesByYear {
-		if m.Value > maxYear {
-			maxYear = m.Value
-			bestYear = m.Label
-		}
-	}
-
-	props := views.StatsProps{
-		AwardNominations:        awardNominations,
-		AwardWins:               awardWins,
-		BestYear:                bestYear,
-		FormattedTotalRuntime:   format.Runtime(stats.TotalRuntime),
-		MostAwardedMovies:       mostAwardedMovies,
-		MostWatchedCast:         cast,
-		MostWatchedMovies:       movies,
-		MoviesByYear:            moviesByYear,
-		Ratings:                 constructGraphFromData(ratings),
-		Reviews:                 reviews,
-		SeenThisYear:            constructGraphFromData(seenThisYearByMonth),
-		Stats:                   stats,
-		TotalCast:               format.Number(totalCast),
-		WatchedByYear:           constructGraphFromData(watchedByYear),
-		WatchedByWeekday:        constructGraphFromData(watchedByWeekday),
-		Year:                    year,
-		YearRatings:             constructGraphFromData(yearRatings),
-		Years:                   AvailableYears(now, firstYear),
-		ShortestAndLongestMovie: shortestAndLongest,
-		WilhelmScreams:          wilhelms[0],
-	}
+	props.BestYear = bestYearLabel(props.MoviesByYear)
+	props.FormattedTotalRuntime = format.Runtime(props.Stats.TotalRuntime)
+	props.Ratings = constructGraphFromData(ratings)
+	props.SeenThisYear = constructGraphFromData(seenThisYearByMonth)
+	props.TotalCast = format.Number(firstCount(totals))
+	props.WatchedByYear = constructGraphFromData(watchedByYear)
+	props.WatchedByWeekday = constructGraphFromData(watchedByWeekday)
+	props.YearRatings = constructGraphFromData(yearRatings)
+	props.Years = AvailableYears(now, firstYear)
+	props.WilhelmScreams = wilhelms[0]
 
 	// Cache the result
 	statsCacheMutex.Lock()
@@ -159,109 +145,77 @@ func (h *StatsHandler) GetMostWatchedByJob(c *fiber.Ctx) error {
 	}
 
 	years, err := req.YearsWithAll(h.repo)
-
 	if err != nil {
 		return err
 	}
 
-	totalJob := 0
-
-	if len(totals) > 0 {
-		totalJob = totals[0].Count
-	}
-	return Render(c, views.MostWatchedPerson(
-		views.MostWatchedPersonProps{
-			Data:  persons,
-			Job:   job,
-			Title: cases.Title(language.English).String(job),
-			Total: format.Number(totalJob),
-			Year:  year,
-			Years: years,
-		}))
+	return Render(c, views.MostWatchedPerson(views.MostWatchedPersonProps{
+		Data:  persons,
+		Job:   job,
+		Title: cases.Title(language.English).String(job),
+		Total: format.Number(firstCount(totals)),
+		Year:  year,
+		Years: years,
+	}))
 }
 
 func (h *StatsHandler) GetHighestRankedPersonByJob(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	var persons []types.HighestRated
-
 	job := req.QueryDefault("job", "cast")
-	userId := req.UserID()
-	title := "Highest ranked " + strings.ToLower(job)
+	lowerJob := strings.ToLower(job)
 
-	persons, err := h.repo.GetHighestRankedPersonByJob(userId, strings.ToLower(job))
-
+	persons, err := h.repo.GetHighestRankedPersonByJob(req.UserID(), lowerJob)
 	if err != nil {
 		return err
 	}
 
-	jobs := []string{"Cast", "Composer", "Director", "Producer", "Writer"}
-
-	return Render(c, views.HighestRating(
-		views.HighestRatingProps{
-			Data:  persons,
-			Job:   job,
-			Jobs:  jobs,
-			Title: title,
-		}))
-}
-
-func (h *StatsHandler) getGraphByYearWithQuery(userID string, year string, queryFunc func(string, string) ([]graph.GraphData, error)) ([]graph.Bar, error) {
-	data, err := queryFunc(userID, year)
-
-	if err != nil {
-		return nil, err
-	}
-
-	return constructGraphFromData(data), nil
+	return Render(c, views.HighestRating(views.HighestRatingProps{
+		Data:  persons,
+		Job:   job,
+		Jobs:  []string{"Cast", "Composer", "Director", "Producer", "Writer"},
+		Title: "Highest ranked " + lowerJob,
+	}))
 }
 
 func constructGraphFromData(data []graph.GraphData) []graph.Bar {
-	var graphData []graph.Bar
-
-	graphHeight := 200
-	graphWidth := 536
-	maxCount := 0
-
-	if len(data) > 0 {
-		maxCount = slices.MaxFunc(data, func(a, b graph.GraphData) int {
-			return cmp.Compare(a.Value, b.Value)
-		}).Value
+	if len(data) == 0 {
+		return nil
 	}
+
+	const (
+		graphHeight = 200
+		graphWidth  = 536
+		charWidth   = 8.67
+	)
+
+	maxCount := slices.MaxFunc(data, func(a, b graph.GraphData) int {
+		return cmp.Compare(a.Value, b.Value)
+	}).Value
+
+	elementsInGraph := graphWidth / len(data)
+	barWidth := min(max(int(float64(graphWidth)/float64(len(data)))-5, 2), 100)
+	bars := make([]graph.Bar, 0, len(data))
 
 	// The data is used for a bar chart, so we need to convert the data
 	for i, row := range data {
-		var (
-			elementsInGraph = graphWidth / len(data)
-			// Calcualte the bar Height
-			// Subtract 46 from the graph height to make room for the labels
-			barHeight = min(max(int(float64(row.Value)/float64(maxCount)*float64(graphHeight-46)), 2), graphHeight-46)
-			barWidth  = min(max(int(float64(graphWidth)/float64(len(data)))-5, 2), 100)
+		// Subtract 46 from the graph height to make room for the labels
+		barHeight := min(max(int(float64(row.Value)/float64(maxCount)*float64(graphHeight-46)), 2), graphHeight-46)
+		// Space the bars evenly across the graph
+		barX := elementsInGraph*i + 1
+		barY := graphHeight - barHeight - 26
 
-			// Space the bars evenly across the graph
-			barX = elementsInGraph*i + 1
-			barY = graphHeight - barHeight - 26
-		)
-
-		// Position centered on the bar. Subtract 3.4 which is half the width of the text.
-		// Uses tabular nums so all digits are the same width. A thousands
-		// separator counts as one too.
-		charWidth := 8.67
-		numberOfCharsInCount := len(format.Number(row.Value))
-		numberOfCharsInLabel := len(row.Label)
-
-		halfWidthOfCount := charWidth * float64(numberOfCharsInCount) / 2
-		halfWidthOfLabel := charWidth * float64(numberOfCharsInLabel) / 2
-
-		valueX := float64(barX+(barWidth/2)) - halfWidthOfCount
-		labelX := float64(barX+(barWidth/2)) - halfWidthOfLabel
+		// Position centered on the bar. Uses tabular nums so all digits are
+		// the same width. A thousands separator counts as one too.
+		centerX := float64(barX + barWidth/2)
+		valueX := centerX - charWidth*float64(len(format.Number(row.Value)))/2
+		labelX := centerX - charWidth*float64(len(row.Label))/2
 
 		// Subtract 8 to put some space between the text and the bar
 		valueY := barY - 8
-		// 16,5 is the height of the text
+		// 16.5 is the height of the text
 		labelY := float64(barY) + float64(barHeight) + 20
 
-		// Add the data to the graphData slice
-		graphData = append(graphData, graph.Bar{
+		bars = append(bars, graph.Bar{
 			Label:     row.Label,
 			Value:     row.Value,
 			BarHeight: barHeight,
@@ -275,64 +229,76 @@ func constructGraphFromData(data []graph.GraphData) []graph.Bar {
 		})
 	}
 
-	return graphData
+	return bars
 }
 
-func (h *StatsHandler) GetRatingsByYear(c *fiber.Ctx) error {
+func (h *StatsHandler) renderYearGraph(c *fiber.Ctx, spec yearGraphSpec) error {
 	req := NewRequest(c)
-	userId := req.UserID()
 	year := req.Query("year")
 	currentYear := time.Now().Format("2006")
 	yearTime, err := pgSelectedYear(year)
-
 	if err != nil {
 		return err
 	}
 
-	yearRatings, err := h.getGraphByYearWithQuery(userId, yearTime, h.repo.GetRatingsThisYear)
-
+	data, err := spec.query(req.UserID(), yearTime)
 	if err != nil {
 		return err
 	}
 
-	years, err := req.Years(h.repo)
-
+	var years []string
+	if spec.includeAll {
+		years, err = req.YearsWithAll(h.repo)
+	} else {
+		years, err = req.Years(h.repo)
+	}
 	if err != nil {
 		return err
 	}
 
-	title := "Ratings " + year
-
-	if currentYear == year {
-		title = "Ratings this year"
+	sectionHref := ""
+	if spec.sectionHref != nil {
+		sectionHref = spec.sectionHref(year)
 	}
 
-	return Render(c, graph.WithYear(
-		graph.WithYearProps{
-			SectionHref: fmt.Sprintf("/stats/ratings/%s", year),
-			BarHref:     "/rating",
-			Props: graph.Props{
-				Bars:  yearRatings,
-				Title: title,
-			},
-			SelectedYear: year,
-			Years:        years,
-			Route:        "/stats/ratings",
-		}))
+	return Render(c, graph.WithYear(graph.WithYearProps{
+		SectionHref: sectionHref,
+		BarHref:     spec.barHref,
+		Props: graph.Props{
+			Bars:  constructGraphFromData(data),
+			Title: spec.title(year, currentYear),
+		},
+		SelectedYear: year,
+		Years:        years,
+		Route:        spec.route,
+	}))
+}
+
+func (h *StatsHandler) GetRatingsByYear(c *fiber.Ctx) error {
+	return h.renderYearGraph(c, yearGraphSpec{
+		query: h.repo.GetRatingsThisYear,
+		title: func(year, currentYear string) string {
+			if year == currentYear {
+				return "Ratings this year"
+			}
+			return "Ratings " + year
+		},
+		sectionHref: func(year string) string { return "/stats/ratings/" + year },
+		barHref:     "/rating",
+		route:       "/stats/ratings",
+	})
 }
 
 func (h *StatsHandler) GetRatingsForYear(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	userId := req.UserID()
 	yearNumber, err := req.ParamNumber("year")
-
 	if err != nil {
 		return NotFound(c)
 	}
 
 	year := strconv.Itoa(yearNumber)
 	movies, err := h.repo.GetRatingsForYear(year, userId)
-
 	if err != nil {
 		return err
 	}
@@ -353,84 +319,30 @@ func (h *StatsHandler) GetRatingsForYear(c *fiber.Ctx) error {
 }
 
 func (h *StatsHandler) GetThisYearByMonth(c *fiber.Ctx) error {
-	req := NewRequest(c)
-	userId := req.UserID()
-	year := req.Query("year")
-	currentYear := time.Now().Format("2006")
-	yearTime, err := pgSelectedYear(year)
-
-	if err != nil {
-		return err
-	}
-
-	yearRatings, err := h.getGraphByYearWithQuery(userId, yearTime, h.repo.GetWatchedThisYearByMonth)
-
-	if err != nil {
-		return err
-	}
-
-	years, err := req.Years(h.repo)
-
-	if err != nil {
-		return err
-	}
-
-	title := "Seen " + year + " by month"
-
-	if currentYear == year {
-		title = "Seen this year by month"
-	}
-
-	return Render(c, graph.WithYear(
-		graph.WithYearProps{
-			Props: graph.Props{
-				Bars:  yearRatings,
-				Title: title,
-			},
-			SelectedYear: year,
-			Years:        years,
-			Route:        "/stats/by-month",
-		}))
+	return h.renderYearGraph(c, yearGraphSpec{
+		query: h.repo.GetWatchedThisYearByMonth,
+		title: func(year, currentYear string) string {
+			if year == currentYear {
+				return "Seen this year by month"
+			}
+			return "Seen " + year + " by month"
+		},
+		route: "/stats/by-month",
+	})
 }
 
 func (h *StatsHandler) GetThisYearByWeekday(c *fiber.Ctx) error {
-	req := NewRequest(c)
-	userId := req.UserID()
-	year := req.Query("year")
-	yearTime, err := pgSelectedYear(year)
-
-	if err != nil {
-		return err
-	}
-
-	yearRatings, err := h.getGraphByYearWithQuery(userId, yearTime, h.repo.GetWatchedByWeekday)
-
-	if err != nil {
-		return err
-	}
-
-	years, err := req.YearsWithAll(h.repo)
-
-	if err != nil {
-		return err
-	}
-
-	title := "Seen " + year + " by weekday"
-
-	if year == "All" {
-		title = "Seen by weekday"
-	}
-
-	return Render(c, graph.WithYear(
-		graph.WithYearProps{
-			Props: graph.Props{
-				Bars:  yearRatings,
-				Title: title,
-			},
-			SelectedYear: year,
-			Years:        years,
-			Route:        "/stats/by-weekday",
-		}))
+	return h.renderYearGraph(c, yearGraphSpec{
+		query:      h.repo.GetWatchedByWeekday,
+		includeAll: true,
+		title: func(year, _ string) string {
+			if year == "All" {
+				return "Seen by weekday"
+			}
+			return "Seen " + year + " by weekday"
+		},
+		route: "/stats/by-weekday",
+	})
 }
 
 func pgSelectedYear(year string) (string, error) {
@@ -439,7 +351,6 @@ func pgSelectedYear(year string) (string, error) {
 	}
 
 	parsedYear, err := strconv.Atoi(year)
-
 	if err != nil {
 		return "", err
 	}
@@ -453,13 +364,11 @@ func (h *StatsHandler) GetBestOfTheYear(c *fiber.Ctx) error {
 	currentYear := time.Now().Format("2006")
 	year := req.QueryDefault("year", currentYear)
 	movies, err := h.repo.GetBestOfTheYear(userId, year)
-
 	if err != nil {
 		return err
 	}
 
 	years, err := req.Years(h.repo)
-
 	if err != nil {
 		return err
 	}
@@ -479,7 +388,6 @@ func (h *StatsHandler) GetWilhelmScream(c *fiber.Ctx) error {
 	userId := req.UserID()
 
 	movies, err := h.repo.GetWilhelmMovies(userId, req.Offset())
-
 	if err != nil {
 		return err
 	}
@@ -495,14 +403,12 @@ func (h *StatsHandler) GetWilhelmScream(c *fiber.Ctx) error {
 func (h *StatsHandler) GetSeenWith(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	items, err := h.repo.GetSeenWith(req.UserID())
-
 	if err != nil {
 		return err
 	}
 
 	// A linked Friend links to their Profile, which needs a login
 	root := ""
-
 	if req.IsAuthenticated() {
 		root = "friend"
 	}
@@ -520,29 +426,17 @@ func (h *StatsHandler) GetMoviesByYearStat(c *fiber.Ctx) error {
 	year := req.Year()
 
 	moviesByYear, err := h.repo.GetMoviesByYear(userId, year)
-
 	if err != nil {
 		return err
 	}
 
 	years, err := req.YearsWithAll(h.repo)
-
 	if err != nil {
 		return err
 	}
 
-	bestYear := ""
-	maxYear := 0
-
-	for _, m := range moviesByYear {
-		if m.Value > maxYear {
-			maxYear = m.Value
-			bestYear = m.Label
-		}
-	}
-
 	return Render(c, views.MoviesByYear(views.MoviesByYearProps{
-		BestYear: bestYear,
+		BestYear: bestYearLabel(moviesByYear),
 		Movies:   moviesByYear,
 		Year:     year,
 		Years:    years,
@@ -553,13 +447,11 @@ func (h *StatsHandler) GetHotTakes(c *fiber.Ctx) error {
 	userId := NewRequest(c).UserID()
 
 	takes, err := h.repo.GetHotTakes(userId)
-
 	if err != nil {
 		return err
 	}
 
 	comparison, err := h.repo.GetIMDbComparison(userId)
-
 	if err != nil {
 		return err
 	}
@@ -571,41 +463,52 @@ func (h *StatsHandler) GetHotTakes(c *fiber.Ctx) error {
 }
 
 func (h *StatsHandler) GetStreaks(c *fiber.Ctx) error {
-	streaks, err := h.repo.GetStreaks(NewRequest(c).UserID())
-
-	if err != nil {
-		return err
-	}
-
-	return Render(c, views.Streaks(streaks))
+	return renderUserStat(c, h.repo.GetStreaks, views.Streaks)
 }
 
 func (h *StatsHandler) GetActorDirectorPairs(c *fiber.Ctx) error {
-	pairs, err := h.repo.GetActorDirectorPairs(NewRequest(c).UserID())
-
-	if err != nil {
-		return err
-	}
-
-	return Render(c, views.ActorDirectorPairs(pairs))
+	return renderUserStat(c, h.repo.GetActorDirectorPairs, views.ActorDirectorPairs)
 }
 
 func (h *StatsHandler) GetOwnProductions(c *fiber.Ctx) error {
-	items, err := h.repo.GetOwnProductions(NewRequest(c).UserID())
-
-	if err != nil {
-		return err
-	}
-
-	return Render(c, views.OwnProductions(items))
+	return renderUserStat(c, h.repo.GetOwnProductions, views.OwnProductions)
 }
 
 func (h *StatsHandler) GetMostWatchedSeries(c *fiber.Ctx) error {
-	series, err := h.repo.GetMostWatchedSeries(NewRequest(c).UserID())
+	return renderUserStat(c, h.repo.GetMostWatchedSeries, views.MostWatchedSeries)
+}
 
+func renderUserStat[T any](
+	c *fiber.Ctx,
+	fetch func(string) (T, error),
+	view func(T) templ.Component,
+) error {
+	data, err := fetch(NewRequest(c).UserID())
 	if err != nil {
 		return err
 	}
 
-	return Render(c, views.MostWatchedSeries(series))
+	return Render(c, view(data))
+}
+
+func bestYearLabel(moviesByYear []graph.GraphData) string {
+	bestYear := ""
+	maxVal := 0
+
+	for _, m := range moviesByYear {
+		if m.Value > maxVal {
+			maxVal = m.Value
+			bestYear = m.Label
+		}
+	}
+
+	return bestYear
+}
+
+func firstCount(items []types.ListItem) int {
+	if len(items) == 0 {
+		return 0
+	}
+
+	return items[0].Count
 }

@@ -2,9 +2,6 @@ package handlers
 
 import (
 	"believer/movies/db"
-	"believer/movies/views"
-	"database/sql"
-	"errors"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -18,67 +15,20 @@ func NewProductionCountryHandler(repo db.ProductionCountryQuerier) *ProductionCo
 }
 
 func (h *ProductionCountryHandler) ListProductionCountries(c *fiber.Ctx) error {
-	countries, err := h.repo.ListProductionCountries()
-
-	if err != nil {
-		return err
-	}
-
-	return Render(c, views.RootView(views.RootViewProps{
-		EmptyState: "No production countries",
-		Title:      "Production countries",
-		Items:      views.ToViewItems(countries),
-	}))
+	return renderCategoryList(c, h.repo.ListProductionCountries, "Production countries", "No production countries")
 }
 
 func (h *ProductionCountryHandler) GetProductionCountry(c *fiber.Ctx) error {
-	req := NewRequest(c)
-	id := req.IDString()
-	country, err := h.repo.GetProductionCountryName(id)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		return NotFound(c)
-	}
-
-	if err != nil {
-		return err
-	}
-
-	movies, err := h.repo.GetProductionCountryMovies(id, req.UserID(), req.Offset())
-
-	if err != nil {
-		return err
-	}
-
-	return renderPage(c, len(movies), views.ListView(views.ListViewProps{
-		EmptyState: "No movies for this production country",
-		Name:       country,
-		NextPage:   nextPage(req, "/production-country/"+id, len(movies)),
-		Movies:     movies,
-	}))
+	return renderCategoryMovies(
+		c,
+		NewRequest(c).IDString(),
+		h.repo.GetProductionCountryName,
+		h.repo.GetProductionCountryMovies,
+		"production-country",
+		"No movies for this production country",
+	)
 }
 
 func (h *ProductionCountryHandler) GetProductionCountryStats(c *fiber.Ctx) error {
-	req := NewRequest(c)
-	productionCountries, err := h.repo.GetProductionCountryStats(req.UserID(), req.Year())
-
-	if err != nil {
-		return err
-	}
-
-	years, err := req.YearsWithAll(h.repo)
-
-	if err != nil {
-		return err
-	}
-
-	return Render(c, views.StatsSection(views.StatsSectionProps{
-		Data:  productionCountries,
-		Href:  "/production-country",
-		Route: "/production-country/stats",
-		Root:  "production-country",
-		Title: "Production countries",
-		Year:  req.Year(),
-		Years: years,
-	}))
+	return renderCategoryStats(c, h.repo, h.repo.GetProductionCountryStats, "production-country", "Production countries")
 }
