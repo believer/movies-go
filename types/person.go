@@ -6,6 +6,7 @@ import (
 
 type PersonMovie struct {
 	ID          int       `json:"id" db:"id"`
+	ImdbID      string    `json:"imdbId" db:"imdb_id"`
 	Title       string    `json:"title" db:"title"`
 	ReleaseDate null.Time `json:"releaseDate" db:"release_date"`
 	Seen        bool      `json:"seen" db:"seen"`

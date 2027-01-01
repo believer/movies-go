@@ -505,7 +505,9 @@ func (r *MovieRepository) GetMovieByIDSimple(movieID int) (types.Movie, error) {
 	err := r.db.Get(&movie, `SELECT
     id,
     title,
-    runtime
+    runtime,
+    imdb_id,
+    tmdb_id
 FROM
     movie
 WHERE

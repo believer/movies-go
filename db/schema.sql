@@ -55,7 +55,7 @@ CREATE FUNCTION public.get_person_role_with_seen_json(pid integer, role public.j
 	SELECT
 		ARRAY_TO_JSON(ARRAY (
 				SELECT
-					json_build_object('id', m.id, 'title', m.title, 'releaseDate', to_char(m.release_date, 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), 'seen', w.movie_id IS NOT NULL, 'character', mp."character")
+					json_build_object('id', m.id, 'title', m.title, 'imdbId', m.imdb_id, 'releaseDate', to_char(m.release_date, 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), 'seen', w.movie_id IS NOT NULL, 'character', mp."character")
 					FROM public.movie_person AS mp
 					INNER JOIN public.movie AS m ON m.id = mp.movie_id
 					LEFT JOIN public.watched_movie AS w ON w.movie_id = m.id
@@ -2156,5 +2156,6 @@ INSERT INTO public.goose_db_version (version_id, is_applied) VALUES
     (19, true),
     (20, true),
     (21, true),
-    (22, true);
+    (22, true),
+    (23, true);
 
