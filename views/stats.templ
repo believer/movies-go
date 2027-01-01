@@ -102,33 +102,39 @@ templ Stats(props StatsProps) {
 							}
 						}
 					}
-					@section.Section(section.Props{Title: "Awards"}) {
-						@list.Dl() {
-							@list.DlItem(list.DlProps{
-								Detail: "Most awarded person",
-							}) {
-								@link.Link(link.Props{Href: props.AwardWins.LinkTo()}) {
-									{ props.AwardWins.Name }
+					if props.AwardWins.ID != 0 || props.AwardNominations.ID != 0 || len(props.MostAwardedMovies) > 0 {
+						@section.Section(section.Props{Title: "Awards"}) {
+							@list.Dl() {
+								if props.AwardWins.ID != 0 {
+									@list.DlItem(list.DlProps{
+										Detail: "Most awarded person",
+									}) {
+										@link.Link(link.Props{Href: props.AwardWins.LinkTo()}) {
+											{ props.AwardWins.Name }
+										}
+										({  props.AwardWins.Count })
+									}
 								}
-								({  props.AwardWins.Count })
-							}
-							@list.DlItem(list.DlProps{
-								Detail: "Most nominations",
-							}) {
-								@link.Link(link.Props{Href: props.AwardNominations.LinkTo()}) {
-									{ props.AwardNominations.Name }
+								if props.AwardNominations.ID != 0 {
+									@list.DlItem(list.DlProps{
+										Detail: "Most nominations",
+									}) {
+										@link.Link(link.Props{Href: props.AwardNominations.LinkTo()}) {
+											{ props.AwardNominations.Name }
+										}
+										({  props.AwardNominations.Count })
+									}
 								}
-								({  props.AwardNominations.Count })
-							}
-							if len(props.MostAwardedMovies) > 0 {
-								@list.DlItem(list.DlProps{
-									Detail: fmt.Sprintf("Most wins (%d)", props.MostAwardedMovies[0].Count),
-								}) {
-									@list.Ol() {
-										for _, m := range props.MostAwardedMovies {
-											@list.Li() {
-												@link.Link(link.Props{Href: m.LinkTo()}) {
-													{ m.Title }
+								if len(props.MostAwardedMovies) > 0 {
+									@list.DlItem(list.DlProps{
+										Detail: fmt.Sprintf("Most wins (%d)", props.MostAwardedMovies[0].Count),
+									}) {
+										@list.Ol() {
+											for _, m := range props.MostAwardedMovies {
+												@list.Li() {
+													@link.Link(link.Props{Href: m.LinkTo()}) {
+														{ m.Title }
+													}
 												}
 											}
 										}

@@ -1231,6 +1231,107 @@ func TestGetMostAwardNominationsAndWins(t *testing.T) {
 		assert.Equal(t, tied[0], nominations.ID)
 		assert.Equal(t, tied[0], wins.ID)
 	})
+
+	t.Run("returns zero without watches", func(t *testing.T) {
+		ts := setupStats(t)
+
+		nominations, wins := ts.awardPersonStats(t)
+
+		assert.Equal(t, types.AwardPersonStat{}, nominations)
+		assert.Equal(t, types.AwardPersonStat{}, wins)
+	})
+
+	t.Run("returns zero when no watched movie has an awarded person", func(t *testing.T) {
+		ts := setupStats(t)
+
+		unrewarded := ts.movie(t, "Unrewarded")
+		ts.watch(t, 1, unrewarded, "2024-01-01")
+		ts.cast(t, unrewarded, ts.person(t, "Nobody", 0))
+
+		// User 2 watched an awarded movie, so another user's watches don't leak in
+		awarded := ts.movie(t, "Awarded")
+		ts.watch(t, 2, awarded, "2024-01-01")
+		winner := ts.person(t, "Winner", 0)
+		ts.cast(t, awarded, winner)
+		ts.award(t, "Awarded", "Best", "Winner", winner)
+
+		nominations, wins := ts.awardPersonStats(t)
+
+		assert.Equal(t, types.AwardPersonStat{}, nominations)
+		assert.Equal(t, types.AwardPersonStat{}, wins)
+	})
+
+	t.Run("returns zero wins when watched people only have nominations", func(t *testing.T) {
+		ts := setupStats(t)
+
+		dune := ts.movie(t, "Dune")
+		ts.watch(t, 1, dune, "2024-01-01")
+		nominee := ts.person(t, "Nominee", 0)
+		ts.cast(t, dune, nominee)
+		ts.exec(t, `INSERT INTO award (imdb_id, name, year, person, person_id, winner)
+			VALUES ('Dune', 'Best', '2020', 'Nominee', $1, FALSE)`, nominee)
+
+		nominations, wins := ts.awardPersonStats(t)
+
+		assert.Equal(t, types.AwardPersonStat{Count: 1, ID: nominee, Name: "Nominee"}, nominations)
+		assert.Equal(t, types.AwardPersonStat{}, wins)
+	})
+}
+
+func TestGetMoviesByYear(t *testing.T) {
+	movieWithRelease := func(t *testing.T, ts testStats, title string, releaseDate any) int {
+		t.Helper()
+
+		var id int
+		require.NoError(t, ts.db.Get(&id, `INSERT INTO movie (title, imdb_id, release_date) VALUES ($1, $1, $2) RETURNING id`, title, releaseDate))
+
+		return id
+	}
+
+	t.Run("counts watched movies by release year and ignores movies without a release date", func(t *testing.T) {
+		ts := setupStats(t)
+
+		heat := movieWithRelease(t, ts, "Heat", "1995-12-15")
+		se7en := movieWithRelease(t, ts, "Se7en", "1995-09-22")
+		dune := movieWithRelease(t, ts, "Dune", "2021-09-15")
+		undated := movieWithRelease(t, ts, "Undated", nil)
+		theirs := movieWithRelease(t, ts, "Theirs", "1999-03-31")
+
+		// Heat watched twice counts once; undated has NULL release_date
+		ts.watch(t, 1, heat, "2024-01-01")
+		ts.watch(t, 1, heat, "2024-06-01")
+		ts.watch(t, 1, se7en, "2023-05-01")
+		ts.watch(t, 1, dune, "2024-03-01")
+		ts.watch(t, 1, undated, "2024-04-01")
+		ts.watch(t, 2, theirs, "2024-01-01")
+
+		repo := NewStatsRepository(ts.db)
+
+		all, err := repo.GetMoviesByYear("1", "All")
+		require.NoError(t, err)
+		assert.Equal(t, []graph.GraphData{
+			{Label: "2021", Value: 1},
+			{Label: "1995", Value: 2},
+		}, all)
+
+		only2024, err := repo.GetMoviesByYear("1", "2024")
+		require.NoError(t, err)
+		assert.Equal(t, []graph.GraphData{
+			{Label: "2021", Value: 1},
+			{Label: "1995", Value: 1},
+		}, only2024)
+	})
+
+	t.Run("returns empty when the only watched movie has no release date", func(t *testing.T) {
+		ts := setupStats(t)
+
+		undated := movieWithRelease(t, ts, "Undated", nil)
+		ts.watch(t, 1, undated, "2024-01-01")
+
+		data, err := NewStatsRepository(ts.db).GetMoviesByYear("1", "All")
+		require.NoError(t, err)
+		assert.Empty(t, data)
+	})
 }
 
 // tiedMovies adds n movies titled title and returns their IDs, in order.

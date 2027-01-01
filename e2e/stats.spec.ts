@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures"
 import { section } from "./section"
 
 test("stats count Watches", async ({ page }) => {
@@ -129,4 +129,33 @@ test("most watched series count rewatches", async ({ page }) => {
 	await expect(
 		page.getByRole("heading", { name: "The Dark Knight Trilogy" })
 	).toBeVisible()
+})
+
+test("awards section shows awarded people and movies", async ({ page }) => {
+	await page.goto("/stats")
+
+	const awards = section(page, "Awards", true)
+	await expect(awards).toBeVisible()
+	await expect(
+		awards.getByLabel("Most awarded person").getByRole("link")
+	).toHaveText("Hans Zimmer")
+	await expect(
+		awards.getByLabel("Most nominations").getByRole("link")
+	).toHaveText("Hans Zimmer")
+	await expect(awards.getByLabel("Most wins (3)").getByRole("link")).toHaveText(
+		["Parasite"]
+	)
+})
+
+test("stats render for a fresh user with no Watches", async ({
+	page,
+	user: _user,
+}) => {
+	const response = await page.goto("/stats")
+	expect(response?.status()).toBe(200)
+
+	await expect(
+		page.getByLabel("Unique movies seen", { exact: true })
+	).toHaveText("0")
+	await expect(section(page, "Awards", true)).toHaveCount(0)
 })
