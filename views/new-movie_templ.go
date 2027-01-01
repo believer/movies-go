@@ -142,8 +142,8 @@ func NewMovie(props NewMovieProps) templ.Component {
 					Name:     "rating",
 					Label:    "Rating",
 					HelpText: "A value between 1 and 10",
-					Min:      1,
-					Max:      10,
+					Min:      input.Int(1),
+					Max:      input.Int(10),
 					Required: true,
 				}).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
@@ -279,8 +279,8 @@ func NewMovie(props NewMovieProps) templ.Component {
 						templ_7745c5c3_Err = input.Number(input.NumberProps{
 							Name:  "number_in_series",
 							Label: "Number in series",
-							Min:   0,
-							Max:   1000,
+							Min:   input.Int(0),
+							Max:   input.Int(1000),
 						}).Render(ctx, templ_7745c5c3_Buffer)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err

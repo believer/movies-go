@@ -50,7 +50,9 @@ func TestMovieOthersSeen(t *testing.T) {
 		require.Equal(t, 1, rating.Length())
 		assert.Equal(t, "7.4 (3 users)", strings.Join(strings.Fields(rating.Text()), " "))
 		assert.Equal(t, "/movie/456/seen/others", rating.AttrOr("hx-get", ""))
-		// A Rating changed on the page updates it
+		// A Rating changed on the page updates it, replacing the whole DlItem wrapper
+		assert.Equal(t, "closest .contents", rating.AttrOr("hx-target", ""))
+		assert.Equal(t, "outerHTML", rating.AttrOr("hx-swap", ""))
 		assert.Equal(t, "update-rating from:body", rating.AttrOr("hx-trigger", ""))
 	})
 

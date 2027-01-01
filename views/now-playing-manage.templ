@@ -17,6 +17,16 @@ type NowPlayingManageProps struct {
 	Movies types.Movies
 }
 
+// maxPosition returns a movie's runtime as an input max, or nil when its
+// runtime is unknown (0).
+func maxPosition(runtime int) *int {
+	if runtime <= 0 {
+		return nil
+	}
+
+	return input.Int(runtime)
+}
+
 templ NowPlayingManage(props NowPlayingManageProps) {
 	@layout.Layout(layout.Props{Title: "Manage now playing"}) {
 		<div hx-get="/now-playing/manage" hx-trigger="update-now-playing from:body" id="now-playing" hx-swap="outerHTML" hx-select="#now-playing">
@@ -44,7 +54,7 @@ templ NowPlayingManage(props NowPlayingManageProps) {
 				@input.Number(input.NumberProps{
 					Name:     "position",
 					Label:    "Position (minutes)",
-					Min:      0,
+					Min:      input.Int(0),
 					Required: true,
 				})
 			}
@@ -88,9 +98,9 @@ templ NowPlayingManageItem(m types.Movie) {
 					Name:     "position",
 					Label:    "Position (minutes)",
 					HelpText: fmt.Sprintf("Total runtime: %s", m.RuntimeFormatted()),
-					Min:      0,
-					Max:      m.Runtime,
-					Value:    int(m.Position),
+					Min:      input.Int(0),
+					Max:      maxPosition(m.Runtime),
+					Value:    input.Int(int(m.Position)),
 					Required: true,
 				})
 			}
