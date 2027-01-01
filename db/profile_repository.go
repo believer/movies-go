@@ -64,7 +64,8 @@ SELECT
             seen s
         WHERE
             s.user_id = lf.linked_user_id
-            AND s.date >= date_trunc('year', now())) AS movies_this_year,
+            AND s.date >= date_trunc('year', now())
+            AND NOT s.approximate_date) AS movies_this_year,
     (
         SELECT
             COALESCE(AVG(r.rating), 0)

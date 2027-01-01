@@ -88,7 +88,8 @@ WITH aggregated_cast AS (
         WHERE
             user_id = $2
             AND ($3 = 'All'
-                OR EXTRACT(YEAR FROM date) = $3::int)) AS s
+                OR (NOT approximate_date
+                    AND EXTRACT(YEAR FROM date) = $3::int))) AS s
         INNER JOIN movie_person AS mp ON mp.movie_id = s.movie_id
     WHERE
         mp.job = $1
@@ -150,7 +151,8 @@ FROM ( SELECT DISTINCT
     WHERE
         user_id = $1
         AND ($2 = 'All'
-            OR EXTRACT(YEAR FROM date) = $2::int)) AS s
+            OR (NOT approximate_date
+                AND EXTRACT(YEAR FROM date) = $2::int))) AS s
     INNER JOIN movie AS m ON m.id = s.movie_id
 GROUP BY
     label
@@ -193,6 +195,7 @@ FROM
     months
     LEFT JOIN seen ON DATE_TRUNC('month', seen.date) = months.month
         AND user_id = $1
+        AND NOT seen.approximate_date
 WHERE
     EXTRACT(YEAR FROM seen.date) = EXTRACT(YEAR FROM $2::date)
     OR seen.date IS NULL
@@ -256,7 +259,8 @@ WHERE
     user_id = $1
     AND mp.job = $2
     AND ($3 = 'All'
-        OR EXTRACT(YEAR FROM date) = $3::int)
+        OR (NOT approximate_date
+            AND EXTRACT(YEAR FROM date) = $3::int))
 	`, userID, job, year)
 	return items, err
 }
@@ -338,6 +342,7 @@ watched_this_year AS (
     WHERE
         user_id = $1
         AND EXTRACT(YEAR FROM date) = EXTRACT(YEAR FROM $2::date)
+        AND NOT approximate_date
 )
 SELECT
     rs.rating_value AS label,
@@ -493,6 +498,7 @@ FROM
 WHERE
     EXTRACT('YEAR' FROM s.date) = $1
     AND s.user_id = $2
+    AND NOT s.approximate_date
 GROUP BY
     m.id,
     rr.rating
@@ -518,8 +524,9 @@ WITH watched_once AS (
     GROUP BY
         movie_id
     HAVING
-        -- Watched exactly once, and that watch is in the given year
+        -- Watched exactly once, with an exact date in the given year
         COUNT(*) = 1
+        AND NOT bool_or(approximate_date)
         AND MIN(date) >= make_date($2, 1, 1)
         AND MIN(date) < make_date($2 + 1, 1, 1)
 )

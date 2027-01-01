@@ -39,19 +39,29 @@ test("stats show this year's views", async ({ page }) => {
 })
 
 test("ratings for a past year are grouped by Rating", async ({ page }) => {
+	const ratingGroup = (rating: string) =>
+		section(page, rating, true)
+			.getByRole("listitem")
+			.getByRole("link", { name: /^\D/ })
+
+	await page.goto("/stats/ratings/2019")
+
+	await expect(
+		page.getByRole("heading", { name: "Ratings in 2019" })
+	).toBeVisible()
+
+	// The Dark Knight's later, lower Rating is the one that counts
+	await expect(ratingGroup("9")).toHaveText(["The Dark Knight", "Inception"])
+	await expect(ratingGroup("8")).toHaveText(["Batman Begins", "Jurassic Park"])
+
+	// The Dark Knight's 2021 rewatch is an Approximate Watch, so 2021 leaves it out
 	await page.goto("/stats/ratings/2021")
 
 	await expect(
 		page.getByRole("heading", { name: "Ratings in 2021" })
 	).toBeVisible()
 
-	const ratingGroup = (rating: string) =>
-		section(page, rating, true)
-			.getByRole("listitem")
-			.getByRole("link", { name: /^\D/ })
-
-	// The Dark Knight's later, lower Rating is the one that counts
-	await expect(ratingGroup("9")).toHaveText(["The Dark Knight"])
+	await expect(ratingGroup("9")).toHaveCount(0)
 	await expect(ratingGroup("8")).toHaveText(["Dune"])
 	await expect(ratingGroup("6")).toHaveText(["Ant-Man"])
 })

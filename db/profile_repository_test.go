@@ -83,6 +83,21 @@ func TestGetProfile(t *testing.T) {
 		_, err := NewProfileRepository(tf.db).GetProfile(tf.robin, "1")
 		assert.ErrorIs(t, err, sql.ErrNoRows)
 	})
+
+	t.Run("leaves approximate Watches out of movies this year", func(t *testing.T) {
+		tp := setupProfile(t)
+
+		exact := tp.movie(t, "Exact")
+		approx := tp.movie(t, "Approximate")
+		tp.exec(t, `INSERT INTO seen (user_id, movie_id, date) VALUES (2, $1, now())`, exact)
+		tp.exec(t, `INSERT INTO seen (user_id, movie_id, date, approximate_date) VALUES (2, $1, now(), true)`, approx)
+
+		profile, err := tp.repo.GetProfile(tp.robin, "1")
+		require.NoError(t, err)
+
+		assert.Equal(t, 2, profile.Movies)
+		assert.Equal(t, 1, profile.MoviesThisYear)
+	})
 }
 
 func TestGetProfileWatches(t *testing.T) {

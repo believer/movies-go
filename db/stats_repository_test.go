@@ -294,6 +294,33 @@ func TestGetBestOfTheYear(t *testing.T) {
 		assert.Equal(t, ratedTitle{"Tied 01", 7}, titles[0])
 		assert.Equal(t, ratedTitle{"Tied 10", 7}, titles[9])
 	})
+
+	t.Run("leaves out approximate Watches", func(t *testing.T) {
+		ts := setupStats(t)
+
+		approx := ts.movie(t, "Approximate")
+		ts.approximateWatch(t, 1, approx, "2024-02-01")
+		ts.rate(t, 1, approx, 10, "2024-02-01")
+		ts.watchedAndRated(t, "Exact", 7, "2024-03-01")
+
+		assert.Equal(t, []ratedTitle{{"Exact", 7}}, ratedTitles(ts.bestOfTheYear(t)))
+	})
+
+	t.Run("leaves out a rewatch of an approximate Watch", func(t *testing.T) {
+		ts := setupStats(t)
+
+		// Filtering approximate_date in WHERE instead of HAVING would drop
+		// the approximate Watch and miscount the exact rewatch as watched once
+		priorYear := ts.watchedAndRated(t, "Approximate earlier", 10, "2024-02-01")
+		ts.approximateWatch(t, 1, priorYear, "2020-02-01")
+
+		sameYear := ts.watchedAndRated(t, "Approximate same year", 9, "2024-06-01")
+		ts.approximateWatch(t, 1, sameYear, "2024-01-01")
+
+		ts.watchedAndRated(t, "Once", 7, "2024-03-01")
+
+		assert.Equal(t, []ratedTitle{{"Once", 7}}, ratedTitles(ts.bestOfTheYear(t)))
+	})
 }
 
 // ratingCounts maps each Rating with movies to how many it has.
@@ -363,6 +390,23 @@ func TestGetRatingsThisYear(t *testing.T) {
 		data, err := NewStatsRepository(ts.db).GetRatingsThisYear("1", "2024-01-01")
 
 		assert.Empty(t, ratingCounts(t, data, err))
+	})
+
+	t.Run("leaves out approximate Watches", func(t *testing.T) {
+		ts := setupStats(t)
+
+		approx := ts.movie(t, "Approximate")
+		ts.approximateWatch(t, 1, approx, "2024-02-01")
+		ts.rate(t, 1, approx, 9, "2024-02-01")
+
+		both := ts.watchedAndRated(t, "Both", 7, "2024-04-01")
+		ts.approximateWatch(t, 1, both, "2024-01-01")
+
+		ts.watchedAndRated(t, "Exact", 8, "2024-03-01")
+
+		data, err := NewStatsRepository(ts.db).GetRatingsThisYear("1", "2024-01-01")
+
+		assert.Equal(t, map[string]int{"8": 1, "7": 1}, ratingCounts(t, data, err))
 	})
 }
 
@@ -1091,29 +1135,125 @@ func TestGetWatchedByWeekday(t *testing.T) {
 	assert.Equal(t, map[string]int{"Monday": 1}, weekdays("2005-09-10 00:00:00"))
 }
 
-func TestGetRatingsForYear(t *testing.T) {
+func TestGetWatchedThisYearByMonth(t *testing.T) {
 	ts := setupStats(t)
-	heat := ts.movie(t, "Heat")
-	ronin := ts.movie(t, "Ronin")
-	thief := ts.movie(t, "Thief")
-	ts.rate(t, 1, heat, 8, "2025-03-01")
-	ts.rate(t, 1, ronin, 8, "2025-05-01")
-	ts.rate(t, 1, thief, 9, "2025-09-01")
+	id := ts.movie(t, "Movie")
 
-	// Heat twice in the year, after a Watch the year before. Ronin between
-	// Heat's two Watches, so ordering Heat by any Watch but its first moves
-	// it after Ronin.
-	ts.watch(t, 1, heat, "2024-12-30 20:00")
-	ts.watch(t, 1, heat, "2025-03-01 20:00")
-	ts.watch(t, 1, ronin, "2025-05-01 20:00")
-	ts.watch(t, 1, heat, "2025-07-01 20:00")
-	ts.watch(t, 1, thief, "2025-09-01 20:00")
+	ts.watch(t, 1, id, "2024-01-05 20:00")
+	ts.watch(t, 1, id, "2024-01-20 20:00")
+	ts.watch(t, 1, id, "2024-03-10 20:00")
+	// Approximate Watches in a month with exact Watches and in a month with
+	// none, so dropping the month from the join fails the 12-month check
+	ts.approximateWatch(t, 1, id, "2024-01-12 12:00")
+	ts.approximateWatch(t, 1, id, "2024-02-15 12:00")
+	ts.watch(t, 1, id, "2023-01-10 20:00")
+	ts.watch(t, 2, id, "2024-01-10 20:00")
 
-	movies, err := NewStatsRepository(ts.db).GetRatingsForYear("2025", "1")
-
+	data, err := NewStatsRepository(ts.db).GetWatchedThisYearByMonth("1", "2024-06-01")
 	require.NoError(t, err)
-	assert.Equal(t, []int{thief, heat, ronin}, movieIDs(movies))
-	assertUTC(t, "2025-03-01 20:00", movies[1].WatchedAt.Time)
+	require.Len(t, data, 12)
+
+	assert.Equal(t, []graph.GraphData{
+		{Label: "Jan", Value: 2},
+		{Label: "Feb", Value: 0},
+		{Label: "Mar", Value: 1},
+		{Label: "Apr", Value: 0},
+		{Label: "May", Value: 0},
+		{Label: "Jun", Value: 0},
+		{Label: "Jul", Value: 0},
+		{Label: "Aug", Value: 0},
+		{Label: "Sep", Value: 0},
+		{Label: "Oct", Value: 0},
+		{Label: "Nov", Value: 0},
+		{Label: "Dec", Value: 0},
+	}, data)
+}
+
+func TestGetMoviesByYear(t *testing.T) {
+	ts := setupStats(t)
+
+	movieIn := func(title, releaseDate string) int {
+		id := ts.movie(t, title)
+		ts.exec(t, `UPDATE movie SET release_date = $1 WHERE id = $2`, releaseDate, id)
+		return id
+	}
+
+	exact1995 := movieIn("Heat", "1995-12-15")
+	approx1995 := movieIn("Se7en", "1995-09-22")
+	approx1999 := movieIn("The Matrix", "1999-03-31")
+	lastYear := movieIn("Mulholland Drive", "2001-10-19")
+
+	ts.watch(t, 1, exact1995, "2024-02-01")
+	ts.approximateWatch(t, 1, approx1995, "2024-03-01")
+	ts.approximateWatch(t, 1, approx1999, "2024-04-01")
+	ts.watch(t, 1, lastYear, "2023-05-01")
+	ts.watch(t, 2, approx1999, "2024-05-01")
+
+	repo := NewStatsRepository(ts.db)
+
+	yearData, err := repo.GetMoviesByYear("1", "2024")
+	require.NoError(t, err)
+	assert.Equal(t, []graph.GraphData{
+		{Label: "1995", Value: 1},
+	}, yearData)
+
+	allData, err := repo.GetMoviesByYear("1", "All")
+	require.NoError(t, err)
+	assert.Equal(t, []graph.GraphData{
+		{Label: "2001", Value: 1},
+		{Label: "1999", Value: 1},
+		{Label: "1995", Value: 2},
+	}, allData)
+}
+
+func TestGetRatingsForYear(t *testing.T) {
+	t.Run("lists each movie once at its first Watch in the year", func(t *testing.T) {
+		ts := setupStats(t)
+		heat := ts.movie(t, "Heat")
+		ronin := ts.movie(t, "Ronin")
+		thief := ts.movie(t, "Thief")
+		ts.rate(t, 1, heat, 8, "2025-03-01")
+		ts.rate(t, 1, ronin, 8, "2025-05-01")
+		ts.rate(t, 1, thief, 9, "2025-09-01")
+
+		// Heat twice in the year, after a Watch the year before. Ronin between
+		// Heat's two Watches, so ordering Heat by any Watch but its first moves
+		// it after Ronin.
+		ts.watch(t, 1, heat, "2024-12-30 20:00")
+		ts.watch(t, 1, heat, "2025-03-01 20:00")
+		ts.watch(t, 1, ronin, "2025-05-01 20:00")
+		ts.watch(t, 1, heat, "2025-07-01 20:00")
+		ts.watch(t, 1, thief, "2025-09-01 20:00")
+
+		movies, err := NewStatsRepository(ts.db).GetRatingsForYear("2025", "1")
+
+		require.NoError(t, err)
+		assert.Equal(t, []int{thief, heat, ronin}, movieIDs(movies))
+		assertUTC(t, "2025-03-01 20:00", movies[1].WatchedAt.Time)
+	})
+
+	t.Run("leaves out approximate Watches", func(t *testing.T) {
+		ts := setupStats(t)
+		approxOnly := ts.movie(t, "Approximate")
+		both := ts.movie(t, "Both")
+		exact := ts.movie(t, "Exact")
+		ts.rate(t, 1, approxOnly, 10, "2025-01-01")
+		ts.rate(t, 1, both, 8, "2025-01-01")
+		ts.rate(t, 1, exact, 8, "2025-01-01")
+
+		// Both has an earlier approximate Watch and a later exact Watch, with
+		// Exact in between, so keeping the approximate Watch flips their order
+		ts.approximateWatch(t, 1, approxOnly, "2025-02-01 12:00")
+		ts.approximateWatch(t, 1, both, "2025-01-10 12:00")
+		ts.watch(t, 1, exact, "2025-04-01 20:00")
+		ts.watch(t, 1, both, "2025-06-01 20:00")
+
+		movies, err := NewStatsRepository(ts.db).GetRatingsForYear("2025", "1")
+
+		require.NoError(t, err)
+		assert.Equal(t, []int{exact, both}, movieIDs(movies))
+		assertUTC(t, "2025-06-01 20:00", movies[1].WatchedAt.Time)
+	})
 }
 
 func TestGetTotalWatchedByJobAndYear(t *testing.T) {
@@ -1122,21 +1262,24 @@ func TestGetTotalWatchedByJobAndYear(t *testing.T) {
 	heat := ts.movie(t, "Heat")
 	ronin := ts.movie(t, "Ronin")
 	alien := ts.movie(t, "Alien")
+	approx := ts.movie(t, "Approximate")
 	theirs := ts.movie(t, "Theirs")
 	pacino := ts.person(t, "Al Pacino", 0)
 	deNiro := ts.person(t, "Robert De Niro", 0)
 	ts.cast(t, heat, pacino, deNiro)
 	ts.cast(t, ronin, deNiro)
 	ts.cast(t, alien, ts.person(t, "Sigourney Weaver", 0))
+	ts.cast(t, approx, ts.person(t, "Val Kilmer", 0))
 	ts.cast(t, theirs, ts.person(t, "Someone Else", 0))
 	ts.director(t, "Michael Mann", heat)
 
 	// Heat twice and De Niro in two movies, so counting Watches or credits
-	// counts them again
+	// counts them again. Approximate is left out of 2024 but kept for All.
 	ts.watch(t, 1, heat, "2024-01-01")
 	ts.watch(t, 1, heat, "2024-06-01")
 	ts.watch(t, 1, ronin, "2024-03-01")
 	ts.watch(t, 1, alien, "2023-01-01")
+	ts.approximateWatch(t, 1, approx, "2024-04-01")
 	ts.watch(t, 2, theirs, "2024-01-01")
 
 	for _, tt := range []struct {
@@ -1144,7 +1287,7 @@ func TestGetTotalWatchedByJobAndYear(t *testing.T) {
 		want int
 	}{
 		{"2024", 2},
-		{"All", 3},
+		{"All", 4},
 	} {
 		items, err := NewStatsRepository(ts.db).GetTotalWatchedByJobAndYear("1", "cast", tt.year)
 
@@ -1330,6 +1473,38 @@ func TestGetMostWatchedByJob(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, itoas(tied[:10]), listItemIDs(items))
 	})
+
+	t.Run("leaves out approximate Watches for a year, keeps them for All", func(t *testing.T) {
+		ts := setupStats(t)
+
+		pacino := ts.person(t, "Al Pacino", 0)
+		kilmer := ts.person(t, "Val Kilmer", 0)
+		exact := ts.movie(t, "Exact")
+		approx := ts.movie(t, "Approximate")
+		approxOnly := ts.movie(t, "Approximate only")
+		ts.cast(t, exact, pacino)
+		ts.cast(t, approx, pacino)
+		ts.cast(t, approxOnly, kilmer)
+
+		ts.watch(t, 1, exact, "2024-02-01")
+		ts.approximateWatch(t, 1, approx, "2024-03-01")
+		ts.approximateWatch(t, 1, approxOnly, "2024-04-01")
+
+		repo := NewStatsRepository(ts.db)
+
+		yearItems, err := repo.GetMostWatchedByJob("cast", "1", "2024")
+		require.NoError(t, err)
+		assert.Equal(t, []types.ListItem{
+			{ID: strconv.Itoa(pacino), Name: "Al Pacino", Count: 1},
+		}, yearItems)
+
+		allItems, err := repo.GetMostWatchedByJob("cast", "1", "All")
+		require.NoError(t, err)
+		assert.Equal(t, []types.ListItem{
+			{ID: strconv.Itoa(pacino), Name: "Al Pacino", Count: 2},
+			{ID: strconv.Itoa(kilmer), Name: "Val Kilmer", Count: 1},
+		}, allItems)
+	})
 }
 
 func TestGetMostWatchedMovies(t *testing.T) {
@@ -1420,6 +1595,61 @@ func TestCategoryStats(t *testing.T) {
 
 			require.NoError(t, err)
 			assert.Equal(t, tt.want, listItemIDs(items))
+		})
+	}
+}
+
+func TestCategoryStatsApproximateWatches(t *testing.T) {
+	ts := setupStats(t)
+	ts.exec(t, `TRUNCATE genre, language, production_company, production_country RESTART IDENTITY CASCADE`)
+
+	exact := ts.movie(t, "Exact")
+	approx := ts.movie(t, "Approximate")
+	priorYear := ts.movie(t, "Prior year")
+
+	ts.watch(t, 1, exact, "2024-02-01")
+	ts.approximateWatch(t, 1, approx, "2024-03-01")
+	ts.watch(t, 1, priorYear, "2023-04-01")
+
+	ts.exec(t, `INSERT INTO genre (id, name) VALUES (1, 'Drama'), (2, 'Thriller')`)
+	ts.exec(t, `INSERT INTO movie_genre (movie_id, genre_id) VALUES ($1, 1), ($2, 1), ($2, 2), ($3, 2)`, exact, approx, priorYear)
+
+	ts.exec(t, `INSERT INTO language (id, name, english_name) VALUES (1, 'English', 'English'), (2, 'Svenska', 'Swedish')`)
+	ts.exec(t, `INSERT INTO movie_language (movie_id, language_id) VALUES ($1, 1), ($2, 1), ($2, 2), ($3, 2)`, exact, approx, priorYear)
+
+	ts.exec(t, `INSERT INTO production_company (id, tmdb_id, name) VALUES (1, 1, 'Studio A'), (2, 2, 'Studio B')`)
+	ts.exec(t, `INSERT INTO movie_company (movie_id, company_id) VALUES ($1, 1), ($2, 1), ($2, 2), ($3, 2)`, exact, approx, priorYear)
+
+	ts.exec(t, `INSERT INTO production_country (id, name) VALUES ('US', 'United States'), ('SE', 'Sweden')`)
+	ts.exec(t, `INSERT INTO movie_country (movie_id, country_id) VALUES ($1, 'US'), ($2, 'US'), ($2, 'SE'), ($3, 'SE')`, exact, approx, priorYear)
+
+	counts := func(items []types.ListItem) map[string]int {
+		m := map[string]int{}
+		for _, item := range items {
+			m[item.ID] = item.Count
+		}
+		return m
+	}
+
+	for _, tt := range []struct {
+		name     string
+		stats    func(userID, year string) ([]types.ListItem, error)
+		firstID  string
+		secondID string
+	}{
+		{"genres", NewGenreRepository(ts.db).GetGenreStats, "1", "2"},
+		{"languages", NewLanguageRepository(ts.db).GetLanguageStats, "1", "2"},
+		{"production companies", NewProductionCompanyRepository(ts.db).GetProductionCompanyStats, "1", "2"},
+		{"production countries", NewProductionCountryRepository(ts.db).GetProductionCountryStats, "US", "SE"},
+	} {
+		t.Run(tt.name+" leave out approximate Watches for a year, keep them for All", func(t *testing.T) {
+			yearItems, err := tt.stats("1", "2024")
+			require.NoError(t, err)
+			assert.Equal(t, map[string]int{tt.firstID: 1}, counts(yearItems))
+
+			allItems, err := tt.stats("1", "All")
+			require.NoError(t, err)
+			assert.Equal(t, map[string]int{tt.firstID: 2, tt.secondID: 2}, counts(allItems))
 		})
 	}
 }
