@@ -181,6 +181,79 @@ func TestAddBaftas(t *testing.T) {
 
 		assert.Equal(t, barbieBaftas, awardsOf(t, db, barbie, "bafta"))
 	})
+
+	t.Run("matches a row without an IMDb ID by title and release year", func(t *testing.T) {
+		db := setup(t)
+
+		// A movie without an IMDb ID must not shadow the title match when
+		// FilmId is empty. Rock Paper Scissors (2025 BAFTA) and Daybreak In
+		// Udi (two 1950 BAFTA rows) have no FilmId in baftas.csv.
+		exec(t, db, `
+INSERT INTO movie (id, title, imdb_id, release_date)
+    VALUES (3, 'The Kingdom', '', NULL),
+        (4, 'rock paper scissors', 'tt0000004', '2024-03-01'),
+        (5, 'DAYBREAK IN UDI', 'tt0000005', '1949-01-01');
+INSERT INTO person (id, name, original_id) VALUES (6, 'Rosie Holsworth', 6);
+INSERT INTO movie_person (movie_id, person_id, job) VALUES (4, 6, 'producer');
+`)
+
+		add(t, db, "tt0000004")
+		add(t, db, "tt0000005")
+
+		assert.Equal(t, []award{
+			{Type: "bafta", Year: "2025", Name: "British Short Film", Winner: true, Person: text("Rosie Holsworth"), Matched: text("Rosie Holsworth")},
+		}, awardsOf(t, db, "tt0000004", "bafta"))
+		assert.Equal(t, []award{
+			{Type: "bafta", Year: "1950", Name: "Documentary", Winner: true},
+			{Type: "bafta", Year: "1950", Name: "United Nations Award - for the best Film embodying one or more of the principles of the United Nations Charter"},
+		}, awardsOf(t, db, "tt0000005", "bafta"))
+	})
+
+	t.Run("does not match a row without an IMDb ID when the release year is wrong", func(t *testing.T) {
+		db := setup(t)
+
+		// Hungry Minds is a 1949 BAFTA (expects a 1948 release)
+		exec(t, db, `
+INSERT INTO movie (id, title, imdb_id, release_date)
+    VALUES (3, 'Hungry Minds', 'tt0000003', '1949-09-30');
+`)
+
+		add(t, db, "tt0000003")
+
+		assert.Empty(t, awardsOf(t, db, "tt0000003", "bafta"))
+	})
+
+	t.Run("does not add awards to another movie sharing the title during single-movie intake", func(t *testing.T) {
+		db := setup(t)
+
+		exec(t, db, `
+INSERT INTO movie (id, title, imdb_id, release_date)
+    VALUES (3, 'Hungry Minds', 'tt0000003', '1948-09-30'),
+        (4, 'Hungry Minds', 'tt0000004', '2020-01-01');
+`)
+
+		add(t, db, "tt0000004")
+
+		assert.Empty(t, awardsOf(t, db, "tt0000004", "bafta"))
+		assert.Empty(t, awardsOf(t, db, "tt0000003", "bafta"))
+	})
+
+	t.Run("does not match rows without an IMDb ID for ceremonies without title matching", func(t *testing.T) {
+		db := setup(t)
+
+		// Dangerous Curves (1956 Golden Globe) and Che (2008 Cannes) have no FilmId
+		exec(t, db, `
+INSERT INTO movie (id, title, imdb_id, release_date)
+    VALUES (3, 'Dangerous Curves', 'tt0000003', '1955-01-01'),
+        (4, 'Che', 'tt0000004', '2007-01-01');
+`)
+
+		add(t, db, "tt0000003")
+		add(t, db, "tt0000004")
+
+		assert.Empty(t, awardsOf(t, db, "tt0000003", "golden-globe"))
+		assert.Empty(t, awardsOf(t, db, "tt0000004", "cannes"))
+	})
 }
 
 const triangleOfSadness = "tt7322224"

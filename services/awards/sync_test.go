@@ -206,6 +206,53 @@ INSERT INTO award (name, imdb_id, winner, year, person, person_id, type)
 		require.NoError(t, db.Select(&after, `SELECT id || ' ' || xmin FROM award ORDER BY id`))
 		assert.Equal(t, before, after, "no award is added or rewritten")
 	})
+
+	t.Run("matches BAFTA rows without an IMDb ID by title and release year", func(t *testing.T) {
+		db := setup(t)
+
+		// A movie without an IMDb ID sits before the title matches so an
+		// unguarded imdb_id = '' query would pick it first.
+		// Rock Paper Scissors (2025 BAFTA) matches case-insensitively on its
+		// 2024 release. Hungry Minds (1949 BAFTA) has the ceremony year
+		// instead of year-1, so it does not match. Dangerous Curves (1956
+		// Golden Globe) and Che (2008 Cannes) belong to ceremonies without
+		// title matching, so their FilmId-less rows are ignored.
+		exec(t, db, `
+INSERT INTO movie (id, title, imdb_id, release_date)
+    VALUES (3, 'The Kingdom', '', NULL),
+        (4, 'rock paper scissors', 'tt0000004', '2024-03-01'),
+        (5, 'Hungry Minds', 'tt0000005', '1949-09-30'),
+        (6, 'Dangerous Curves', 'tt0000006', '1955-01-01'),
+        (7, 'Che', 'tt0000007', '2007-01-01');
+INSERT INTO person (id, name, original_id) VALUES (6, 'Rosie Holsworth', 6);
+INSERT INTO movie_person (movie_id, person_id, job) VALUES (4, 6, 'producer');
+`)
+
+		reports, err := Sync(db, nil)
+		require.NoError(t, err)
+
+		assert.Equal(t, []award{
+			{Type: "bafta", Year: "2025", Name: "British Short Film", Winner: true, Person: text("Rosie Holsworth"), Matched: text("Rosie Holsworth")},
+		}, awardsOf(t, db, "tt0000004", "bafta"))
+		assert.Contains(t, reports[2].Changes, Change{
+			Added:  true,
+			Movie:  "rock paper scissors",
+			Award:  "2025 British Short Film: Rosie Holsworth",
+			Winner: true,
+		})
+		assert.Empty(t, awardsOf(t, db, "tt0000005", "bafta"))
+		assert.Empty(t, awardsOf(t, db, "tt0000006", "golden-globe"))
+		assert.Empty(t, awardsOf(t, db, "tt0000007", "cannes"))
+		assert.Equal(t, 0, count(t, db, `SELECT count(*) FROM award WHERE imdb_id = ''`))
+
+		// Syncing again adds or updates nothing
+		reports, err = Sync(db, nil)
+		require.NoError(t, err)
+
+		for _, r := range reports {
+			assert.Zero(t, r.Added+r.Updated, r.Ceremony)
+		}
+	})
 }
 
 func TestProgress(t *testing.T) {

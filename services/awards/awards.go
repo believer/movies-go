@@ -27,8 +27,18 @@ func Add(tx *sqlx.Tx, id string) error {
 		return nil
 	}
 
+	var title string
+
+	if err := tx.Get(&title, `SELECT title FROM movie WHERE imdb_id = $1`, id); errors.Is(err, sql.ErrNoRows) {
+		return nil
+	} else if err != nil {
+		return err
+	}
+
+	titles := map[string]string{id: title}
+
 	for _, c := range ceremonies {
-		if _, err := c.add(tx, map[string]string{id: ""}, nil); err != nil {
+		if _, err := c.add(tx, titles, nil); err != nil {
 			return fmt.Errorf("add %s: %w", c.name, err)
 		}
 	}
@@ -82,6 +92,16 @@ func (c ceremony) add(tx *sqlx.Tx, titles map[string]string, progress Progress) 
 		fields[name] = i
 	}
 
+	var knownTitles map[string]bool
+	if c.matchTitle {
+		knownTitles = make(map[string]bool, len(titles))
+		for _, title := range titles {
+			if title != "" {
+				knownTitles[strings.ToLower(title)] = true
+			}
+		}
+	}
+
 	// The rows are read up front, so progress knows how many there are
 	var rows [][]string
 
@@ -94,7 +114,9 @@ func (c ceremony) add(tx *sqlx.Tx, titles map[string]string, progress Progress) 
 			return report, fmt.Errorf("read %s: %w", c.file, err)
 		}
 
-		if _, ok := titles[r[fields["FilmId"]]]; ok {
+		_, byID := titles[r[fields["FilmId"]]]
+		byTitle := c.matchTitle && knownTitles[strings.ToLower(r[fields["Film"]])]
+		if byID || byTitle {
 			rows = append(rows, r)
 		}
 	}
@@ -142,9 +164,10 @@ func (c ceremony) addRow(tx *sqlx.Tx, report *Report, titles map[string]string, 
 		movies[f] = imdbID
 	}
 
-	// We can only add where movie exists in database, otherwise
-	// we get a violation on the foreign key to the movie table
-	if imdbID == "" {
+	// We can only add where movie exists in database and is in titles,
+	// otherwise we get a violation on the foreign key to the movie table
+	// or add awards to another movie during single-movie intake
+	if _, ok := titles[imdbID]; imdbID == "" || !ok {
 		return nil
 	}
 
@@ -299,6 +322,10 @@ func (c ceremony) findMovie(tx *sqlx.Tx, id string, title string, year string) (
 	var imdbID string
 
 	if !c.matchTitle {
+		if id == "" {
+			return "", nil
+		}
+
 		err := tx.Get(&imdbID, `SELECT imdb_id FROM movie WHERE imdb_id = $1`, id)
 
 		if errors.Is(err, sql.ErrNoRows) {
@@ -321,9 +348,15 @@ SELECT
 FROM
     movie
 WHERE
-    imdb_id = $1
-    OR (LOWER(title) = LOWER($2)
-        AND EXTRACT(year FROM release_date) = $3)
+    imdb_id <> ''
+    AND (imdb_id = $1
+        OR ($2 <> ''
+            AND LOWER(title) = LOWER($2)
+            AND EXTRACT(year FROM release_date) = $3))
+ORDER BY
+    imdb_id = $1 DESC,
+    id
+LIMIT 1
 		`, id, title, yearAsInt-1)
 
 	if errors.Is(err, sql.ErrNoRows) {
