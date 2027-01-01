@@ -11,8 +11,33 @@ import (
 	"believer/movies/services/tmdb"
 	"believer/movies/types"
 	"fmt"
+	"strings"
 	"time"
 )
+
+func splitHeader(header string) (year, month string) {
+	y, rest, ok := strings.Cut(header, "-")
+	if !ok || len(y) != 4 {
+		return "", header
+	}
+
+	_, m, ok := strings.Cut(rest, "-")
+	if !ok || m == "" {
+		return "", header
+	}
+
+	return y, m
+}
+
+func headerYear(header string) string {
+	year, _ := splitHeader(header)
+	return year
+}
+
+func headerMonth(header string) string {
+	_, month := splitHeader(header)
+	return month
+}
 
 type FeedProps struct {
 	GroupedMovies map[string]types.Movies
@@ -102,17 +127,12 @@ templ movieList(props FeedProps, inFeed bool) {
 			@feedNowPlaying(props.NowPlaying)
 		}
 		{{ currentHeader := props.LastHeader }}
-		{{ currentYear := currentHeader[:4] }}
+		{{ currentYear := headerYear(currentHeader) }}
 		for _, k := range props.SortedKeys {
-			{{
-				var year = ""
-				if k != "TBD" {
-					year = k[:4]
-				}
-			}}
+			{{ year := headerYear(k) }}
 			{{ currentHeader = k }}
 			if inFeed {
-				if currentYear != year {
+				if year != "" && currentYear != year {
 					<li class="feed-list__year-wrap">
 						<a class="feed-list__year" href={ templ.SafeURL(fmt.Sprintf("/year/%s", year)) }>
 							{ year }
@@ -122,11 +142,7 @@ templ movieList(props FeedProps, inFeed bool) {
 				if props.LastHeader != currentHeader {
 					<li class="feed-list__month-wrap">
 						<div class="feed-list__month">
-							if currentHeader != "TBD" {
-								{ currentHeader[8:] }
-							} else {
-								TBD
-							}
+							{ headerMonth(currentHeader) }
 						</div>
 					</li>
 				}

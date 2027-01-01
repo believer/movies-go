@@ -62,7 +62,7 @@ func (h *FeedHandler) GetFeed(c *fiber.Ctx) error {
 	req := NewRequest(c)
 
 	page := req.Page()
-	lastHeader := c.Query("last-header", "0000-00-January")
+	lastHeader := c.Query("last-header")
 	searchQuery := strings.TrimSpace(c.Query("search"))
 	userID := req.UserID()
 	searchQueryType := "movie"
