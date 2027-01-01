@@ -1170,40 +1170,90 @@ func TestGetWatchedThisYearByMonth(t *testing.T) {
 }
 
 func TestGetMoviesByYear(t *testing.T) {
-	ts := setupStats(t)
+	movieWithRelease := func(t *testing.T, ts testStats, title string, releaseDate any) int {
+		t.Helper()
 
-	movieIn := func(title, releaseDate string) int {
-		id := ts.movie(t, title)
-		ts.exec(t, `UPDATE movie SET release_date = $1 WHERE id = $2`, releaseDate, id)
+		var id int
+		require.NoError(t, ts.db.Get(&id, `INSERT INTO movie (title, imdb_id, release_date) VALUES ($1, $1, $2) RETURNING id`, title, releaseDate))
+
 		return id
 	}
 
-	exact1995 := movieIn("Heat", "1995-12-15")
-	approx1995 := movieIn("Se7en", "1995-09-22")
-	approx1999 := movieIn("The Matrix", "1999-03-31")
-	lastYear := movieIn("Mulholland Drive", "2001-10-19")
+	t.Run("counts watched movies by release year and ignores movies without a release date", func(t *testing.T) {
+		ts := setupStats(t)
 
-	ts.watch(t, 1, exact1995, "2024-02-01")
-	ts.approximateWatch(t, 1, approx1995, "2024-03-01")
-	ts.approximateWatch(t, 1, approx1999, "2024-04-01")
-	ts.watch(t, 1, lastYear, "2023-05-01")
-	ts.watch(t, 2, approx1999, "2024-05-01")
+		heat := movieWithRelease(t, ts, "Heat", "1995-12-15")
+		se7en := movieWithRelease(t, ts, "Se7en", "1995-09-22")
+		dune := movieWithRelease(t, ts, "Dune", "2021-09-15")
+		undated := movieWithRelease(t, ts, "Undated", nil)
+		theirs := movieWithRelease(t, ts, "Theirs", "1999-03-31")
 
-	repo := NewStatsRepository(ts.db)
+		// Heat watched twice counts once; undated has NULL release_date
+		ts.watch(t, 1, heat, "2024-01-01")
+		ts.watch(t, 1, heat, "2024-06-01")
+		ts.watch(t, 1, se7en, "2023-05-01")
+		ts.watch(t, 1, dune, "2024-03-01")
+		ts.watch(t, 1, undated, "2024-04-01")
+		ts.watch(t, 2, theirs, "2024-01-01")
 
-	yearData, err := repo.GetMoviesByYear("1", "2024")
-	require.NoError(t, err)
-	assert.Equal(t, []graph.GraphData{
-		{Label: "1995", Value: 1},
-	}, yearData)
+		repo := NewStatsRepository(ts.db)
 
-	allData, err := repo.GetMoviesByYear("1", "All")
-	require.NoError(t, err)
-	assert.Equal(t, []graph.GraphData{
-		{Label: "2001", Value: 1},
-		{Label: "1999", Value: 1},
-		{Label: "1995", Value: 2},
-	}, allData)
+		all, err := repo.GetMoviesByYear("1", "All")
+		require.NoError(t, err)
+		assert.Equal(t, []graph.GraphData{
+			{Label: "2021", Value: 1},
+			{Label: "1995", Value: 2},
+		}, all)
+
+		only2024, err := repo.GetMoviesByYear("1", "2024")
+		require.NoError(t, err)
+		assert.Equal(t, []graph.GraphData{
+			{Label: "2021", Value: 1},
+			{Label: "1995", Value: 1},
+		}, only2024)
+	})
+
+	t.Run("returns empty when the only watched movie has no release date", func(t *testing.T) {
+		ts := setupStats(t)
+
+		undated := movieWithRelease(t, ts, "Undated", nil)
+		ts.watch(t, 1, undated, "2024-01-01")
+
+		data, err := NewStatsRepository(ts.db).GetMoviesByYear("1", "All")
+		require.NoError(t, err)
+		assert.Empty(t, data)
+	})
+
+	t.Run("leaves out approximate Watches for a specific year, keeps them for All", func(t *testing.T) {
+		ts := setupStats(t)
+
+		exact1995 := movieWithRelease(t, ts, "Heat", "1995-12-15")
+		approx1995 := movieWithRelease(t, ts, "Se7en", "1995-09-22")
+		approx1999 := movieWithRelease(t, ts, "The Matrix", "1999-03-31")
+		lastYear := movieWithRelease(t, ts, "Mulholland Drive", "2001-10-19")
+
+		ts.watch(t, 1, exact1995, "2024-02-01")
+		ts.approximateWatch(t, 1, approx1995, "2024-03-01")
+		ts.approximateWatch(t, 1, approx1999, "2024-04-01")
+		ts.watch(t, 1, lastYear, "2023-05-01")
+		ts.watch(t, 2, approx1999, "2024-05-01")
+
+		repo := NewStatsRepository(ts.db)
+
+		yearData, err := repo.GetMoviesByYear("1", "2024")
+		require.NoError(t, err)
+		assert.Equal(t, []graph.GraphData{
+			{Label: "1995", Value: 1},
+		}, yearData)
+
+		allData, err := repo.GetMoviesByYear("1", "All")
+		require.NoError(t, err)
+		assert.Equal(t, []graph.GraphData{
+			{Label: "2001", Value: 1},
+			{Label: "1999", Value: 1},
+			{Label: "1995", Value: 2},
+		}, allData)
+	})
 }
 
 func TestGetRatingsForYear(t *testing.T) {
@@ -1418,62 +1468,6 @@ func TestGetMostAwardNominationsAndWins(t *testing.T) {
 
 		assert.Equal(t, types.AwardPersonStat{Count: 1, ID: nominee, Name: "Nominee"}, nominations)
 		assert.Equal(t, types.AwardPersonStat{}, wins)
-	})
-}
-
-func TestGetMoviesByYear(t *testing.T) {
-	movieWithRelease := func(t *testing.T, ts testStats, title string, releaseDate any) int {
-		t.Helper()
-
-		var id int
-		require.NoError(t, ts.db.Get(&id, `INSERT INTO movie (title, imdb_id, release_date) VALUES ($1, $1, $2) RETURNING id`, title, releaseDate))
-
-		return id
-	}
-
-	t.Run("counts watched movies by release year and ignores movies without a release date", func(t *testing.T) {
-		ts := setupStats(t)
-
-		heat := movieWithRelease(t, ts, "Heat", "1995-12-15")
-		se7en := movieWithRelease(t, ts, "Se7en", "1995-09-22")
-		dune := movieWithRelease(t, ts, "Dune", "2021-09-15")
-		undated := movieWithRelease(t, ts, "Undated", nil)
-		theirs := movieWithRelease(t, ts, "Theirs", "1999-03-31")
-
-		// Heat watched twice counts once; undated has NULL release_date
-		ts.watch(t, 1, heat, "2024-01-01")
-		ts.watch(t, 1, heat, "2024-06-01")
-		ts.watch(t, 1, se7en, "2023-05-01")
-		ts.watch(t, 1, dune, "2024-03-01")
-		ts.watch(t, 1, undated, "2024-04-01")
-		ts.watch(t, 2, theirs, "2024-01-01")
-
-		repo := NewStatsRepository(ts.db)
-
-		all, err := repo.GetMoviesByYear("1", "All")
-		require.NoError(t, err)
-		assert.Equal(t, []graph.GraphData{
-			{Label: "2021", Value: 1},
-			{Label: "1995", Value: 2},
-		}, all)
-
-		only2024, err := repo.GetMoviesByYear("1", "2024")
-		require.NoError(t, err)
-		assert.Equal(t, []graph.GraphData{
-			{Label: "2021", Value: 1},
-			{Label: "1995", Value: 1},
-		}, only2024)
-	})
-
-	t.Run("returns empty when the only watched movie has no release date", func(t *testing.T) {
-		ts := setupStats(t)
-
-		undated := movieWithRelease(t, ts, "Undated", nil)
-		ts.watch(t, 1, undated, "2024-01-01")
-
-		data, err := NewStatsRepository(ts.db).GetMoviesByYear("1", "All")
-		require.NoError(t, err)
-		assert.Empty(t, data)
 	})
 }
 
