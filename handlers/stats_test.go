@@ -26,7 +26,7 @@ func setupStatsApp(h *StatsHandler) *fiber.App {
 
 	app.Use(func(c *fiber.Ctx) error {
 		c.Locals("UserId", "user-123")
-		c.Locals("IsAuthenticated", false)
+		c.Locals("IsAuthenticated", c.Cookies("token") != "")
 		return c.Next()
 	})
 
@@ -199,6 +199,24 @@ func TestGetStats(t *testing.T) {
 		assert.NotContains(t, body, `/person/-0`)
 	})
 
+	t.Run("only includes Seen with when logged in, even when cached", func(t *testing.T) {
+		InvalidateStatsCache("user-123")
+		app := setupStatsApp(NewStatsHandler(mockStatsQueries(t, nil)))
+
+		assert.NotContains(t, getBody(t, app, "/stats"), "/stats/seen-with")
+
+		req := httptest.NewRequest(http.MethodGet, "/stats", nil)
+		req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
+		resp, err := app.Test(req)
+		require.NoError(t, err)
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+		loggedInBody, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+		assert.Contains(t, string(loggedInBody), "/stats/seen-with")
+
+		assert.NotContains(t, getBody(t, app, "/stats"), "/stats/seen-with")
+	})
+
 	t.Run("fails when a query fails", func(t *testing.T) {
 		InvalidateStatsCache("user-123")
 		app := setupStatsApp(NewStatsHandler(mockStatsQueries(t, sql.ErrConnDone)))
@@ -244,28 +262,20 @@ func TestGetSeenWith(t *testing.T) {
 		repo := mocks.NewMockStatsQuerier(t)
 		repo.On("GetSeenWith", "user-123").Return(seenWith, nil)
 
-		app := fiber.New()
-		app.Use(func(c *fiber.Ctx) error {
-			c.Locals("UserId", "user-123")
-			c.Locals("IsAuthenticated", true)
-			return c.Next()
-		})
-		app.Get("/stats/seen-with", NewStatsHandler(repo).GetSeenWith)
+		app := setupStatsApp(NewStatsHandler(repo))
+		req := httptest.NewRequest(http.MethodGet, "/stats/seen-with", nil)
+		req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
+		resp, err := app.Test(req)
+		require.NoError(t, err)
+		require.Equal(t, http.StatusOK, resp.StatusCode)
 
-		body := getBody(t, app, "/stats/seen-with")
+		bodyBytes, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+		body := string(bodyBytes)
+
 		assert.Contains(t, body, `href="/friend/kim-3"`)
+		assert.Contains(t, body, "Sam")
 		assert.NotContains(t, body, `href="/friend/sam`)
-	})
-
-	// The stats page falls back to user 1's without a login, and a Profile
-	// needs one
-	t.Run("links no Profile without a login", func(t *testing.T) {
-		repo := mocks.NewMockStatsQuerier(t)
-		repo.On("GetSeenWith", "user-123").Return(seenWith, nil)
-
-		body := getBody(t, setupStatsApp(NewStatsHandler(repo)), "/stats/seen-with")
-		assert.Contains(t, body, "Kim")
-		assert.NotContains(t, body, `href="/friend/`)
 	})
 }
 

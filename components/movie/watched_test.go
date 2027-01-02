@@ -66,7 +66,7 @@ func TestNewWatchedProps(t *testing.T) {
 }
 
 func TestWatched(t *testing.T) {
-	t.Run("lists the Watches with who they were with", func(t *testing.T) {
+	t.Run("lists the Watches without Friends when logged out", func(t *testing.T) {
 		w := watches(2)
 		w[1].Friends = types.WatchFriends{{Name: "Alice"}, {ID: 3, Name: "Bob"}}
 
@@ -82,11 +82,9 @@ func TestWatched(t *testing.T) {
 		assert.Equal(t, "2024-05-01T20:30:00Z", first.AttrOr("datetime", ""))
 		assert.Equal(t, "2024-05-02 05:30 (Thursday)", first.AttrOr("title", ""))
 		assert.Equal(t, "May 2, 2024", first.Text())
-		assert.Zero(t, items.First().Find(".watched__secondary").Length())
-		// The raw text, so stray whitespace shows
-		assert.Equal(t, "Alice, Bob", items.Last().Find(".watched__secondary").Text())
-		// A linked Friend's Profile needs a login
-		assert.Zero(t, section.Find(".watched__secondary a").Length())
+		assert.Zero(t, section.Find(".watched__secondary").Length())
+		assert.NotContains(t, text(section), "Alice")
+		assert.NotContains(t, text(section), "Bob")
 	})
 
 	// Its time is made up, and its date a stand-in
@@ -95,22 +93,28 @@ func TestWatched(t *testing.T) {
 		w[1].ApproximateDate = true
 		w[1].Friends = types.WatchFriends{{Name: "Alice"}}
 
-		items := renderWatched(t, NewWatchedProps(inception, w, false)).Find("ol > li")
-		require.Equal(t, 2, items.Length())
+		loggedIn := renderWatched(t, NewWatchedProps(inception, w, false), componenttest.LoggedIn()).Find("ol > li")
+		require.Equal(t, 2, loggedIn.Length())
 
-		approximate := items.Last()
+		approximate := loggedIn.Last()
 		assert.Equal(t, "Approximate date", approximate.Find("time").AttrOr("title", ""))
 		assert.Equal(t, "May 2, 2024", approximate.Find("time").Text())
 		assert.Equal(t, []string{"Approximate date", "Alice"}, approximate.Find(".watched__secondary").Map(func(_ int, s *goquery.Selection) string {
 			return text(s)
 		}))
 
-		exact := items.First()
+		exact := loggedIn.First()
 		assert.Equal(t, "2024-05-01 22:30 (Wednesday)", exact.Find("time").AttrOr("title", ""))
 		assert.NotContains(t, text(exact), "Approximate date")
+
+		// Logged out, the approximate date still shows, without Friends
+		loggedOut := renderWatched(t, NewWatchedProps(inception, w, false)).Find("ol > li")
+		assert.Equal(t, []string{"Approximate date"}, loggedOut.Last().Find(".watched__secondary").Map(func(_ int, s *goquery.Selection) string {
+			return text(s)
+		}))
 	})
 
-	t.Run("a logged-in user follows a linked Friend to their Profile", func(t *testing.T) {
+	t.Run("a logged-in user sees Friends and follows a linked Friend to their Profile", func(t *testing.T) {
 		w := watches(1)
 		w[0].Friends = types.WatchFriends{{Name: "Alice"}, {ID: 3, Name: "Bob"}}
 
@@ -120,6 +124,7 @@ func TestWatched(t *testing.T) {
 		require.Equal(t, 1, links.Length())
 		assert.Equal(t, "/friend/bob-3", links.AttrOr("href", ""))
 		assert.Equal(t, "Bob", text(links))
+		// The raw text, so stray whitespace shows
 		assert.Equal(t, "Alice, Bob", section.Find(".watched__secondary").Text())
 	})
 
