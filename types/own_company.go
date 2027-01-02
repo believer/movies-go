@@ -1,10 +1,5 @@
 package types
 
-import (
-	"believer/movies/slug"
-	"strconv"
-)
-
 // Ownership is whether a person founded a production company, owns it, or
 // both.
 type Ownership struct {
@@ -34,7 +29,7 @@ type OwnCompany struct {
 }
 
 func (o OwnCompany) LinkTo() string {
-	return slug.URL("production-company", o.Name, strconv.Itoa(o.ID))
+	return idLink("production-company", o.Name, o.ID)
 }
 
 // CompanyOwner is a person who founded or owns a production company.

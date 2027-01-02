@@ -71,10 +71,9 @@ func loadEnv() {
 		}
 	}
 
-	if err := setVariables(".env", fromProcess); err != nil {
-		slog.Warn("Could not load .env file", "error", err)
-	}
-	if err := setVariables(".env.local", fromProcess); err != nil {
-		slog.Warn("Could not load .env.local file", "error", err)
+	for _, file := range []string{".env", ".env.local"} {
+		if err := setVariables(file, fromProcess); err != nil {
+			slog.Warn("Could not load "+file+" file", "error", err)
+		}
 	}
 }

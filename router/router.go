@@ -14,28 +14,25 @@ func redirectToHome(c *fiber.Ctx) error {
 	return c.Redirect("/")
 }
 
+func registerTaxonomy(app *fiber.App, path string, list, stats, get fiber.Handler) {
+	g := app.Group(path)
+	g.Get("/", list)
+	g.Get("/stats", stats)
+	g.Get("/:id", get)
+}
+
 func SetupRoutes(app *fiber.App) {
 	movieIntake := intake.New(db.Client, tmdb.Client{})
-
 	adminRepo := db.NewAdminRepository(db.Client)
 	adminHandler := h.NewAdminHandler(adminRepo, movieIntake)
-
-	healthHandler := h.NewHealthHandler()
-	app.Get("/health", healthHandler.GetHealth)
-
-	feedRepo := db.NewFeedRepository(db.Client)
 	nowPlayingRepo := db.NewNowPlayingRepository(db.Client)
-	feedHandler := h.NewFeedHandler(feedRepo, nowPlayingRepo, tmdb.New(""))
-	app.Get("/", feedHandler.GetFeed)
 
-	// Auth
-	// --------------------------
-	authRepo := db.NewAuthRepository(db.Client)
-	authHandler := h.NewAuthHandler(authRepo)
+	app.Get("/health", h.NewHealthHandler().GetHealth)
+	app.Get("/", h.NewFeedHandler(db.NewFeedRepository(db.Client), nowPlayingRepo, tmdb.New("")).GetFeed)
 
-	// One limit for both, so neither adds tries to the other's
+	// Auth — one rate limit for login and signup so neither adds tries to the other's
+	authHandler := h.NewAuthHandler(db.NewAuthRepository(db.Client))
 	limitAuth := h.LimitAuth()
-
 	app.Get("/login", authHandler.GetLogin)
 	app.Post("/login", limitAuth, authHandler.Login)
 	app.Post("/logout", authHandler.Logout)
@@ -43,21 +40,15 @@ func SetupRoutes(app *fiber.App) {
 	app.Post("/signup", limitAuth, authHandler.Signup)
 
 	// Watchlist
-	// --------------------------
 	watchlistGroup := app.Group("/watchlist")
-
-	watchlistRepo := db.NewWatchlistRepository(db.Client)
-	watchlistHandler := h.NewWatchlistHandler(watchlistRepo)
-
+	watchlistHandler := h.NewWatchlistHandler(db.NewWatchlistRepository(db.Client))
 	watchlistGroup.Get("/", watchlistHandler.GetWatchlist)
 	watchlistGroup.Get("/movies", watchlistHandler.GetWatchlistMovies)
 	watchlistGroup.Get("/unreleased-movies", watchlistHandler.GetWatchlistUnreleasedMovies)
 	watchlistGroup.Delete("/:id", h.RequireAuth, watchlistHandler.DeleteFromWatchlist)
 
 	// Movies
-	// --------------------------
 	movieGroup := app.Group("/movie")
-
 	movieRepo := db.NewMovieRepository(db.Client)
 	movieHandler := h.NewMovieHandler(movieRepo, adminRepo, movieIntake)
 
@@ -88,110 +79,51 @@ func SetupRoutes(app *fiber.App) {
 	movieGroup.Get("/:id/watch-providers", h.RequireAuth, movieHandler.WatchProviders)
 
 	// Review
-	// --------------------------
 	reviewGroup := app.Group("/review", h.RequireAuth)
-
-	reviewRepo := db.NewReviewRepository(db.Client)
-	reviewHandler := h.NewReviewHandler(reviewRepo)
-
+	reviewHandler := h.NewReviewHandler(db.NewReviewRepository(db.Client))
 	reviewGroup.Get("/new", reviewHandler.AddMovieReview)
 	reviewGroup.Post("/new", reviewHandler.InsertMovieReview)
 	reviewGroup.Get("/:id/edit", reviewHandler.EditMovieReview)
 	reviewGroup.Put("/:id", reviewHandler.UpdateMovieReview)
 	reviewGroup.Delete("/:id", reviewHandler.DeleteMovieReview)
 
-	// Year
-	// --------------------------
+	// Year & Person
 	yearGroup := app.Group("/year")
-
-	yearsRepo := db.NewYearsRepository(db.Client)
-	yearsHandler := h.NewYearsHandler(yearsRepo)
-
 	yearGroup.Get("/", redirectToHome)
-	yearGroup.Get("/:year", yearsHandler.GetMoviesByYear)
+	yearGroup.Get("/:year", h.NewYearsHandler(db.NewYearsRepository(db.Client)).GetMoviesByYear)
 
-	// Person
-	// --------------------------
 	personGroup := app.Group("/person")
-
-	personRepo := db.NewPersonRepository(db.Client)
-	personHandler := h.NewPersonHandler(personRepo)
-
 	personGroup.Get("/", redirectToHome)
-	personGroup.Get("/:id", personHandler.GetPersonByID)
+	personGroup.Get("/:id", h.NewPersonHandler(db.NewPersonRepository(db.Client)).GetPersonByID)
 
-	// Genre
-	// --------------------------
-	genreGroup := app.Group("/genre")
+	// Taxonomies
+	genreHandler := h.NewGenreHandler(db.NewGenreRepository(db.Client))
+	registerTaxonomy(app, "/genre", genreHandler.ListGenres, genreHandler.GetGenreStats, genreHandler.GetGenre)
 
-	genreRepo := db.NewGenreRepository(db.Client)
-	genreHandler := h.NewGenreHandler(genreRepo)
+	languageHandler := h.NewLanguageHandler(db.NewLanguageRepository(db.Client))
+	registerTaxonomy(app, "/language", languageHandler.ListLanguages, languageHandler.GetLanguageStats, languageHandler.GetLanguage)
 
-	genreGroup.Get("/", genreHandler.ListGenres)
-	genreGroup.Get("/stats", genreHandler.GetGenreStats)
-	genreGroup.Get("/:id", genreHandler.GetGenre)
+	companyHandler := h.NewProductionCompanyHandler(db.NewProductionCompanyRepository(db.Client))
+	registerTaxonomy(app, "/production-company", companyHandler.ListProductionCompanies, companyHandler.GetProductionCompanyStats, companyHandler.GetProductionCompany)
 
-	// Language
-	// --------------------------
-	languageGroup := app.Group("/language")
-
-	languageRepo := db.NewLanguageRepository(db.Client)
-	languageHandler := h.NewLanguageHandler(languageRepo)
-
-	languageGroup.Get("/", languageHandler.ListLanguages)
-	languageGroup.Get("/stats", languageHandler.GetLanguageStats)
-	languageGroup.Get("/:id", languageHandler.GetLanguage)
-
-	// Production companies
-	// --------------------------
-	productionCompanyGroup := app.Group("/production-company")
-
-	productionCompanyRepo := db.NewProductionCompanyRepository(db.Client)
-	productionCompanyHandler := h.NewProductionCompanyHandler(productionCompanyRepo)
-
-	productionCompanyGroup.Get("/", productionCompanyHandler.ListProductionCompanies)
-	productionCompanyGroup.Get("/stats", productionCompanyHandler.GetProductionCompanyStats)
-	productionCompanyGroup.Get("/:id", productionCompanyHandler.GetProductionCompany)
-
-	// Production countries
-	// --------------------------
-	productionCountryGroup := app.Group("/production-country")
-
-	productionCountryRepo := db.NewProductionCountryRepository(db.Client)
-	productionCountryHandler := h.NewProductionCountryHandler(productionCountryRepo)
-
-	productionCountryGroup.Get("/", productionCountryHandler.ListProductionCountries)
-	productionCountryGroup.Get("/stats", productionCountryHandler.GetProductionCountryStats)
-	productionCountryGroup.Get("/:id", productionCountryHandler.GetProductionCountry)
+	countryHandler := h.NewProductionCountryHandler(db.NewProductionCountryRepository(db.Client))
+	registerTaxonomy(app, "/production-country", countryHandler.ListProductionCountries, countryHandler.GetProductionCountryStats, countryHandler.GetProductionCountry)
 
 	// Awards
-	// --------------------------
 	awardsGroup := app.Group("/awards")
-
-	awardsRepo := db.NewAwardsRepository(db.Client)
-	awardsHandler := h.NewAwardsHandler(awardsRepo)
-
+	awardsHandler := h.NewAwardsHandler(db.NewAwardsRepository(db.Client))
 	awardsGroup.Get("/", redirectToHome)
 	awardsGroup.Get("/:awards", awardsHandler.GetMoviesByNumberOfAwards)
 	awardsGroup.Get("/year/:year", awardsHandler.GetAwardsByYear)
 
 	// Rating
-	// --------------------------
 	ratingGroup := app.Group("/rating")
-
-	ratingsRepo := db.NewRatingsRepository(db.Client)
-	ratingsHandler := h.NewRatingsHandler(ratingsRepo)
-
 	ratingGroup.Get("/", redirectToHome)
-	ratingGroup.Get("/:rating", ratingsHandler.GetMoviesByRating)
+	ratingGroup.Get("/:rating", h.NewRatingsHandler(db.NewRatingsRepository(db.Client)).GetMoviesByRating)
 
 	// Stats
-	// --------------------------
 	statsGroup := app.Group("/stats")
-
-	statsRepo := db.NewStatsRepository(db.Client)
-	statsHandler := h.NewStatsHandler(statsRepo)
-
+	statsHandler := h.NewStatsHandler(db.NewStatsRepository(db.Client))
 	statsGroup.Get("/", statsHandler.GetStats)
 	statsGroup.Get("/ratings", statsHandler.GetRatingsByYear)
 	statsGroup.Get("/wilhelm-scream", statsHandler.GetWilhelmScream)
@@ -210,43 +142,21 @@ func SetupRoutes(app *fiber.App) {
 	statsGroup.Get("/most-watched-series", statsHandler.GetMostWatchedSeries)
 
 	// Series
-	// --------------------------
-	seriesGroup := app.Group("/series")
-
 	seriesRepo := db.NewSeriesRepository(db.Client)
-	seriesHandler := h.NewSeriesHandler(seriesRepo)
+	app.Group("/series").Get("/:id", h.NewSeriesHandler(seriesRepo).GetSeries)
 
-	seriesGroup.Get("/:id", seriesHandler.GetSeries)
-
-	// Settings
-	// --------------------------
-	settingsGroup := app.Group("/settings", h.RequireAuth)
-
-	settingsRepo := db.NewSettingsRepository(db.Client)
+	// Settings, Inbox & Profiles of linked Friends
 	friendRepo := db.NewFriendRepository(db.Client)
-	importService := importer.New(db.Client, movieIntake, tmdb.New(""))
-	settingsHandler := h.NewSettingsHandler(settingsRepo, adminRepo, friendRepo, importService)
-
-	h.SettingsRoutes(settingsGroup, settingsHandler)
-
-	// Inbox
-	// --------------------------
-	inboxGroup := app.Group("/inbox", h.RequireAuth)
-
-	h.InboxRoutes(inboxGroup, h.NewInboxHandler(friendRepo))
-
-	// Profiles of linked Friends
-	// --------------------------
-	profileHandler := h.NewProfileHandler(db.NewProfileRepository(db.Client))
-
-	app.Get("/friend/:id", h.RequireAuth, profileHandler.GetProfile)
+	h.SettingsRoutes(
+		app.Group("/settings", h.RequireAuth),
+		h.NewSettingsHandler(db.NewSettingsRepository(db.Client), adminRepo, friendRepo, importer.New(db.Client, movieIntake, tmdb.New(""))),
+	)
+	h.InboxRoutes(app.Group("/inbox", h.RequireAuth), h.NewInboxHandler(friendRepo))
+	app.Get("/friend/:id", h.RequireAuth, h.NewProfileHandler(db.NewProfileRepository(db.Client)).GetProfile)
 
 	// Now playing
-	// --------------------------
 	nowPlayingGroup := app.Group("/now-playing")
-
 	nowPlayingHandler := h.NewNowPlayingHandler(nowPlayingRepo, movieRepo, movieIntake)
-
 	nowPlayingGroup.Get("/", nowPlayingHandler.GetNowPlaying)
 	nowPlayingGroup.Get("/manage", nowPlayingHandler.GetManage)
 	nowPlayingGroup.Post("/manage", h.RequireAuth, nowPlayingHandler.PostManage)
@@ -254,20 +164,14 @@ func SetupRoutes(app *fiber.App) {
 	nowPlayingGroup.Delete("/:id", h.RequireAuth, nowPlayingHandler.DeleteNowPlaying)
 
 	// Lists
-	// --------------------------
 	listGroup := app.Group("/list")
-
-	listRepo := db.NewListRepository(db.Client)
-	listHandler := h.NewListHandler(listRepo)
-
+	listHandler := h.NewListHandler(db.NewListRepository(db.Client))
 	listGroup.Get("/", listHandler.GetLists)
 	listGroup.Get("/:id", listHandler.GetListById)
 	movieGroup.Get("/:id/lists", listHandler.GetListsByMovieId)
 
 	// Admin
-	// --------------------------
 	adminGroup := app.Group("/admin", adminHandler.RequireAdmin)
-
 	adminGroup.Get("/", adminHandler.GetAdmin)
 	adminGroup.Get("/movies", adminHandler.SearchMovies)
 	adminGroup.Post("/movie/:id/refresh", adminHandler.RefreshMovie)
@@ -275,8 +179,5 @@ func SetupRoutes(app *fiber.App) {
 	h.AdminSeriesRoutes(adminGroup, h.NewAdminSeriesHandler(seriesRepo))
 
 	// Webhooks
-	// --------------------------
-	hookGroup := app.Group("/hooks", h.RequireAuth)
-
-	hookGroup.Post("/playback", movieHandler.PlaybackProgress)
+	app.Group("/hooks", h.RequireAuth).Post("/playback", movieHandler.PlaybackProgress)
 }

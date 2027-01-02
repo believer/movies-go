@@ -60,11 +60,7 @@ func (f WatchFriend) LinkTo() string {
 	return friendLink(f.Name, f.ID)
 }
 
-type WatchFriends []WatchFriend
-
-func (w *WatchFriends) Scan(v any) error {
-	return scanJSON(v, w)
-}
+type WatchFriends = JSONSlice[WatchFriend]
 
 // WatchSuggestion is a Watch a linked Friend logged with the user. See
 // Suggested Watch in GLOSSARY.md.

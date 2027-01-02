@@ -25,28 +25,16 @@ func (e Entity) link(root string) string {
 // Genre
 type MovieGenre struct{ Entity }
 
-func (g MovieGenre) LinkTo() string {
-	return g.link("genre")
-}
+func (g MovieGenre) LinkTo() string { return g.link("genre") }
 
-type MovieGenres []MovieGenre
-
-func (u *MovieGenres) Scan(v any) error {
-	return scanJSON(v, u)
-}
+type MovieGenres = JSONSlice[MovieGenre]
 
 // Language
 type MovieLanguage struct{ Entity }
 
-func (l MovieLanguage) LinkTo() string {
-	return l.link("language")
-}
+func (l MovieLanguage) LinkTo() string { return l.link("language") }
 
-type MovieLanguages []MovieLanguage
-
-func (u *MovieLanguages) Scan(v any) error {
-	return scanJSON(v, u)
-}
+type MovieLanguages = JSONSlice[MovieLanguage]
 
 // Production Companies
 type MovieProductionCompany struct {
@@ -57,48 +45,26 @@ type MovieProductionCompany struct {
 
 type MovieCompanyOwner struct{ Entity }
 
-func (o MovieCompanyOwner) LinkTo() string {
-	return o.link("person")
-}
+func (o MovieCompanyOwner) LinkTo() string      { return o.link("person") }
+func (c MovieProductionCompany) LinkTo() string { return c.link("production-company") }
 
-func (c MovieProductionCompany) LinkTo() string {
-	return c.link("production-company")
-}
-
-type MovieProductionCompanies []MovieProductionCompany
-
-func (u *MovieProductionCompanies) Scan(v any) error {
-	return scanJSON(v, u)
-}
+type MovieProductionCompanies = JSONSlice[MovieProductionCompany]
 
 // Production Countries
 type MovieProductionCountry struct{ Entity }
 
-func (c MovieProductionCountry) LinkTo() string {
-	return c.link("production-country")
-}
+func (c MovieProductionCountry) LinkTo() string { return c.link("production-country") }
 
-type MovieProductionCountries []MovieProductionCountry
-
-func (u *MovieProductionCountries) Scan(v any) error {
-	return scanJSON(v, u)
-}
+type MovieProductionCountries = JSONSlice[MovieProductionCountry]
 
 type MovieSeries struct {
-	ID             string  `json:"id" db:"id"`
-	Name           string  `json:"name" db:"name"`
+	Entity
 	NumberInSeries float64 `json:"number_in_series" db:"number_in_series"`
 }
 
-func (s MovieSeries) LinkTo() string {
-	return slug.URL("series", s.Name, s.ID)
-}
+func (s MovieSeries) LinkTo() string { return s.link("series") }
 
-type MovieSeriesList []MovieSeries
-
-func (s *MovieSeriesList) Scan(v any) error {
-	return scanJSON(v, s)
-}
+type MovieSeriesList = JSONSlice[MovieSeries]
 
 // Movie
 // ======================================================
@@ -150,12 +116,8 @@ func (m Movie) RemainingRuntimeFormatted() string {
 }
 
 func (m Movie) PositionFormatted() string {
-	if m.Runtime > 0 && m.Position >= float64(m.Runtime) {
-		return format.Runtime(m.Runtime)
-	}
-
 	elapsed := m.positionSeconds()
-	if m.Runtime > 0 && elapsed >= m.Runtime*60 {
+	if m.Runtime > 0 && (m.Position >= float64(m.Runtime) || elapsed >= m.Runtime*60) {
 		return format.Runtime(m.Runtime)
 	}
 
@@ -228,7 +190,7 @@ func (m Movie) LinkToWatchlistAdd() string {
 type Movies []Movie
 
 func (u *Movies) Scan(v any) error {
-	return scanJSON(v, u)
+	return (*JSONSlice[Movie])(u).Scan(v)
 }
 
 // Seen counts the movies the user has seen.

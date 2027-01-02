@@ -6,21 +6,14 @@ import (
 	"time"
 )
 
-func movieLink(title string, id int) string {
-	return slug.URL("movie", title, strconv.Itoa(id))
+func idLink(root, name string, id int) string {
+	return slug.URL(root, name, strconv.Itoa(id))
 }
 
-func personLink(name string, id int) string {
-	return slug.URL("person", name, strconv.Itoa(id))
-}
-
-func seriesLink(name string, id int) string {
-	return slug.URL("series", name, strconv.Itoa(id))
-}
-
-func friendLink(name string, id int) string {
-	return slug.URL("friend", name, strconv.Itoa(id))
-}
+func movieLink(title string, id int) string { return idLink("movie", title, id) }
+func personLink(name string, id int) string { return idLink("person", name, id) }
+func seriesLink(name string, id int) string { return idLink("series", name, id) }
+func friendLink(name string, id int) string { return idLink("friend", name, id) }
 
 func yearLink(t time.Time) string {
 	return "/year/" + t.Format("2006")

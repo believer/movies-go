@@ -10,11 +10,7 @@ type ParentSeries struct {
 	ID   int    `db:"id"`
 }
 
-type ParentSeriesMult []ParentSeries
-
-func (u *ParentSeriesMult) Scan(v any) error {
-	return scanJSON(v, u)
-}
+type ParentSeriesMult = JSONSlice[ParentSeries]
 
 func (p ParentSeries) LinkTo() string {
 	return seriesLink(p.Name, p.ID)

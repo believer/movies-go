@@ -41,11 +41,7 @@ func (m PersonMovie) LinkToYear() string {
 	return yearLink(m.ReleaseDate.Time)
 }
 
-type PersonMovies []PersonMovie
-
-func (u *PersonMovies) Scan(v any) error {
-	return scanJSON(v, u)
-}
+type PersonMovies = JSONSlice[PersonMovie]
 
 type Person struct {
 	ID              int          `json:"id" db:"id"`
@@ -65,8 +61,4 @@ func (p Person) LinkTo() string {
 	return personLink(p.Name, p.ID)
 }
 
-type Persons []Person
-
-func (u *Persons) Scan(v any) error {
-	return scanJSON(v, u)
-}
+type Persons = JSONSlice[Person]
