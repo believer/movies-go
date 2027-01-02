@@ -1132,8 +1132,8 @@ func (_c *MockStatsQuerier_GetReviewsCount_Call) RunAndReturn(run func(userID st
 }
 
 // GetSeenWith provides a mock function for the type MockStatsQuerier
-func (_mock *MockStatsQuerier) GetSeenWith(userID string) ([]types.ListItem, error) {
-	ret := _mock.Called(userID)
+func (_mock *MockStatsQuerier) GetSeenWith(userID string, year string) ([]types.ListItem, error) {
+	ret := _mock.Called(userID, year)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetSeenWith")
@@ -1141,18 +1141,18 @@ func (_mock *MockStatsQuerier) GetSeenWith(userID string) ([]types.ListItem, err
 
 	var r0 []types.ListItem
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(string) ([]types.ListItem, error)); ok {
-		return returnFunc(userID)
+	if returnFunc, ok := ret.Get(0).(func(string, string) ([]types.ListItem, error)); ok {
+		return returnFunc(userID, year)
 	}
-	if returnFunc, ok := ret.Get(0).(func(string) []types.ListItem); ok {
-		r0 = returnFunc(userID)
+	if returnFunc, ok := ret.Get(0).(func(string, string) []types.ListItem); ok {
+		r0 = returnFunc(userID, year)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]types.ListItem)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
-		r1 = returnFunc(userID)
+	if returnFunc, ok := ret.Get(1).(func(string, string) error); ok {
+		r1 = returnFunc(userID, year)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -1166,18 +1166,24 @@ type MockStatsQuerier_GetSeenWith_Call struct {
 
 // GetSeenWith is a helper method to define mock.On call
 //   - userID string
-func (_e *MockStatsQuerier_Expecter) GetSeenWith(userID any) *MockStatsQuerier_GetSeenWith_Call {
-	return &MockStatsQuerier_GetSeenWith_Call{Call: _e.mock.On("GetSeenWith", userID)}
+//   - year string
+func (_e *MockStatsQuerier_Expecter) GetSeenWith(userID any, year any) *MockStatsQuerier_GetSeenWith_Call {
+	return &MockStatsQuerier_GetSeenWith_Call{Call: _e.mock.On("GetSeenWith", userID, year)}
 }
 
-func (_c *MockStatsQuerier_GetSeenWith_Call) Run(run func(userID string)) *MockStatsQuerier_GetSeenWith_Call {
+func (_c *MockStatsQuerier_GetSeenWith_Call) Run(run func(userID string, year string)) *MockStatsQuerier_GetSeenWith_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 string
 		if args[0] != nil {
 			arg0 = args[0].(string)
 		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
 		run(
 			arg0,
+			arg1,
 		)
 	})
 	return _c
@@ -1188,7 +1194,7 @@ func (_c *MockStatsQuerier_GetSeenWith_Call) Return(listItems []types.ListItem, 
 	return _c
 }
 
-func (_c *MockStatsQuerier_GetSeenWith_Call) RunAndReturn(run func(userID string) ([]types.ListItem, error)) *MockStatsQuerier_GetSeenWith_Call {
+func (_c *MockStatsQuerier_GetSeenWith_Call) RunAndReturn(run func(userID string, year string) ([]types.ListItem, error)) *MockStatsQuerier_GetSeenWith_Call {
 	_c.Call.Return(run)
 	return _c
 }

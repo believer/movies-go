@@ -1056,31 +1056,47 @@ func TestGetSeenWith(t *testing.T) {
 	alien := ts.movie(t, "Alien")
 
 	// watchWith logs a Watch by userID together with friendID
-	watchWith := func(userID int, movieID int, friendID int) {
+	watchWith := func(userID int, movieID int, friendID int, date string, approximate bool) {
 		var seenID int
-		require.NoError(t, ts.db.Get(&seenID, `INSERT INTO seen (user_id, movie_id, date) VALUES ($1, $2, '2020-01-01') RETURNING id`, userID, movieID))
+		require.NoError(t, ts.db.Get(&seenID, `INSERT INTO seen (user_id, movie_id, date, approximate_date) VALUES ($1, $2, $3, $4) RETURNING id`, userID, movieID, date, approximate))
 		ts.exec(t, `INSERT INTO seen_with (seen_id, friend_id) VALUES ($1, $2)`, seenID, friendID)
 	}
 
 	// Both users have a Friend called Sam, who are different people
-	watchWith(1, heat, ts.friend(t, 1, "Sam"))
+	watchWith(1, heat, ts.friend(t, 1, "Sam"), "2020-01-01", false)
 	sam := ts.friend(t, 2, "Sam")
-	watchWith(2, heat, sam)
-	watchWith(2, alien, sam)
+	watchWith(2, heat, sam, "2020-01-01", false)
+	watchWith(2, alien, sam, "2021-06-15", false)
+	// Approximate Watch in 2020 counts in All, but is excluded when filtering by 2020
+	watchWith(2, alien, sam, "2020-05-01", true)
 
 	// Kim is linked to user 1 both ways, so they link to their Profile
 	kim := ts.friend(t, 2, "Kim")
-	watchWith(2, heat, kim)
+	watchWith(2, heat, kim, "2020-01-01", false)
 	ts.exec(t, `UPDATE friend SET link_username = 'user1', linked_user_id = 1 WHERE id = $1`, kim)
 	ts.exec(t, `INSERT INTO friend (user_id, name, link_username, linked_user_id) VALUES (1, 'Two', 'user2', 2)`)
 
-	items, err := NewStatsRepository(ts.db).GetSeenWith("2")
-	require.NoError(t, err)
+	repo := NewStatsRepository(ts.db)
 
+	all, err := repo.GetSeenWith("2", "All")
+	require.NoError(t, err)
 	assert.Equal(t, []types.ListItem{
-		{Name: "Sam", Count: 2},
+		{Name: "Sam", Count: 3},
 		{Name: "Kim", ID: strconv.Itoa(kim), Count: 1},
-	}, items)
+	}, all)
+
+	y2020, err := repo.GetSeenWith("2", "2020")
+	require.NoError(t, err)
+	assert.Equal(t, []types.ListItem{
+		{Name: "Sam", Count: 1},
+		{Name: "Kim", ID: strconv.Itoa(kim), Count: 1},
+	}, y2020)
+
+	y2021, err := repo.GetSeenWith("2", "2021")
+	require.NoError(t, err)
+	assert.Equal(t, []types.ListItem{
+		{Name: "Sam", Count: 1},
+	}, y2021)
 }
 
 func TestGetWatchedByYear(t *testing.T) {

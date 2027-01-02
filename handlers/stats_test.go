@@ -258,9 +258,10 @@ func TestGetWilhelmScream(t *testing.T) {
 func TestGetSeenWith(t *testing.T) {
 	seenWith := []types.ListItem{{Name: "Sam", Count: 2}, {Name: "Kim", ID: "3", Count: 1}}
 
-	t.Run("links a linked Friend to their Profile", func(t *testing.T) {
+	t.Run("links a linked Friend to their Profile and renders the year dropdown", func(t *testing.T) {
 		repo := mocks.NewMockStatsQuerier(t)
-		repo.On("GetSeenWith", "user-123").Return(seenWith, nil)
+		repo.On("GetSeenWith", "user-123", "All").Return(seenWith, nil)
+		repo.On("FirstWatchYear", "user-123").Return(2020, nil)
 
 		app := setupStatsApp(NewStatsHandler(repo))
 		req := httptest.NewRequest(http.MethodGet, "/stats/seen-with", nil)
@@ -276,6 +277,29 @@ func TestGetSeenWith(t *testing.T) {
 		assert.Contains(t, body, `href="/friend/kim-3"`)
 		assert.Contains(t, body, "Sam")
 		assert.NotContains(t, body, `href="/friend/sam`)
+		assert.Contains(t, body, `hx-get="/stats/seen-with"`)
+		assert.Contains(t, body, `Year for Seen with`)
+	})
+
+	t.Run("filters by the requested year", func(t *testing.T) {
+		repo := mocks.NewMockStatsQuerier(t)
+		repo.On("GetSeenWith", "user-123", "2020").Return(seenWith[:1], nil)
+		repo.On("FirstWatchYear", "user-123").Return(2020, nil)
+
+		app := setupStatsApp(NewStatsHandler(repo))
+		req := httptest.NewRequest(http.MethodGet, "/stats/seen-with?year=2020", nil)
+		req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
+		resp, err := app.Test(req)
+		require.NoError(t, err)
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+
+		bodyBytes, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+		body := string(bodyBytes)
+
+		assert.Contains(t, body, `<option value="2020" selected>2020</option>`)
+		assert.Contains(t, body, "Sam")
+		assert.NotContains(t, body, "Kim")
 	})
 }
 

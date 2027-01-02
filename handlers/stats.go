@@ -402,7 +402,14 @@ func (h *StatsHandler) GetWilhelmScream(c *fiber.Ctx) error {
 
 func (h *StatsHandler) GetSeenWith(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	items, err := h.repo.GetSeenWith(req.UserID())
+	year := req.Year()
+
+	items, err := h.repo.GetSeenWith(req.UserID(), year)
+	if err != nil {
+		return err
+	}
+
+	years, err := req.YearsWithAll(h.repo)
 	if err != nil {
 		return err
 	}
@@ -410,7 +417,10 @@ func (h *StatsHandler) GetSeenWith(c *fiber.Ctx) error {
 	return Render(c, views.StatsSection(views.StatsSectionProps{
 		Data:  items,
 		Root:  "friend",
+		Route: "/stats/seen-with",
 		Title: "Seen with",
+		Year:  year,
+		Years: years,
 	}))
 }
 
