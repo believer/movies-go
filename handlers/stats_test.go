@@ -36,6 +36,7 @@ func setupStatsApp(h *StatsHandler) *fiber.App {
 	app.Get("/stats/by-month", h.GetThisYearByMonth)
 	app.Get("/stats/by-weekday", h.GetThisYearByWeekday)
 	app.Get("/stats/movies-by-year", h.GetMoviesByYearStat)
+	app.Get("/stats/highest-ranked-person", h.GetHighestRankedPersonByJob)
 	app.Get("/stats/most-watched-person/:job", h.GetMostWatchedByJob)
 	app.Get("/stats/wilhelm-scream", h.GetWilhelmScream)
 	app.Get("/stats/seen-with", h.GetSeenWith)
@@ -532,6 +533,10 @@ func TestStatsYearPickers(t *testing.T) {
 }
 
 func TestConstructGraphFromData(t *testing.T) {
+	t.Run("returns nil for empty data", func(t *testing.T) {
+		assert.Nil(t, constructGraphFromData(nil))
+	})
+
 	t.Run("centres a value on its bar, thousands separator included", func(t *testing.T) {
 		bars := constructGraphFromData([]graph.GraphData{{Label: "2011", Value: 1902}})
 
@@ -540,4 +545,81 @@ func TestConstructGraphFromData(t *testing.T) {
 		require.Len(t, bars, 1)
 		assert.InDelta(t, 29.325, bars[0].ValueX, 0.001)
 	})
+
+	t.Run("scales bars relative to the largest value", func(t *testing.T) {
+		bars := constructGraphFromData([]graph.GraphData{
+			{Label: "2020", Value: 5},
+			{Label: "2021", Value: 10},
+		})
+
+		require.Len(t, bars, 2)
+		assert.Less(t, bars[0].BarHeight, bars[1].BarHeight)
+		assert.Equal(t, 154, bars[1].BarHeight)
+	})
+}
+
+func TestBestYearLabel(t *testing.T) {
+	assert.Equal(t, "", bestYearLabel(nil))
+	assert.Equal(t, "", bestYearLabel([]graph.GraphData{{Label: "2020", Value: 0}}))
+	// Ties keep the first year with the maximum value
+	assert.Equal(t, "2021", bestYearLabel([]graph.GraphData{
+		{Label: "2020", Value: 3},
+		{Label: "2021", Value: 8},
+		{Label: "2022", Value: 8},
+	}))
+}
+
+func TestStatsYearGraphTitles(t *testing.T) {
+	currentYear := time.Now().Format("2006")
+
+	tests := []struct {
+		path  string
+		mock  func(repo *mocks.MockStatsQuerier)
+		title string
+	}{
+		{
+			"/stats/ratings?year=" + currentYear,
+			func(repo *mocks.MockStatsQuerier) {
+				repo.On("GetRatingsThisYear", "user-123", mock.Anything).Return([]graph.GraphData{}, nil)
+			},
+			"Ratings this year",
+		},
+		{
+			"/stats/by-month?year=" + currentYear,
+			func(repo *mocks.MockStatsQuerier) {
+				repo.On("GetWatchedThisYearByMonth", "user-123", mock.Anything).Return([]graph.GraphData{}, nil)
+			},
+			"Seen this year by month",
+		},
+		{
+			"/stats/by-weekday?year=2020",
+			func(repo *mocks.MockStatsQuerier) {
+				repo.On("GetWatchedByWeekday", "user-123", mock.Anything).Return([]graph.GraphData{}, nil)
+			},
+			"Seen 2020 by weekday",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.path, func(t *testing.T) {
+			repo := mocks.NewMockStatsQuerier(t)
+			repo.On("FirstWatchYear", "user-123").Return(2009, nil)
+			tt.mock(repo)
+
+			body := getBody(t, setupStatsApp(NewStatsHandler(repo)), tt.path)
+			assert.Contains(t, body, tt.title)
+		})
+	}
+}
+
+func TestGetHighestRankedPersonByJob(t *testing.T) {
+	repo := mocks.NewMockStatsQuerier(t)
+	repo.On("GetHighestRankedPersonByJob", "user-123", "director").Return([]types.HighestRated{
+		{ID: 1, Name: "Christopher Nolan", WeightedAverageRating: 8.5, Appearances: 4},
+	}, nil)
+
+	body := getBody(t, setupStatsApp(NewStatsHandler(repo)), "/stats/highest-ranked-person?job=Director")
+
+	assert.Contains(t, body, "Highest ranked director")
+	assert.Contains(t, body, "Christopher Nolan")
 }
