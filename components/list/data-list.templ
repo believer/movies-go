@@ -3,7 +3,11 @@ package list
 templ DataList(options []DataListItem, id string) {
 	<datalist id={ id }>
 		for _, option := range options {
-			<option value={ option.Value } label={ option.Label }></option>
+			if option.Label != "" && option.Label != option.Value {
+				<option value={ option.Value } label={ option.Label }></option>
+			} else {
+				<option value={ option.Value }></option>
+			}
 		}
 	</datalist>
 }

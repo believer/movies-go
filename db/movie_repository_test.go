@@ -280,7 +280,7 @@ func TestUpdateSeenMovie(t *testing.T) {
 	t.Run("a new date makes an approximate Watch exact", func(t *testing.T) {
 		tw := approximate(t)
 
-		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2009, 5, 6, 20, 0, 0, 0, time.UTC), []string{tw.alex}, nil)
+		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2009, 5, 6, 20, 0, 0, 0, time.UTC), []string{tw.alex}, nil, "")
 		require.NoError(t, err)
 
 		assert.False(t, isApproximate(t, tw))
@@ -292,7 +292,7 @@ func TestUpdateSeenMovie(t *testing.T) {
 		require.NoError(t, err)
 
 		// Only the Friends change, with the date read back in another zone
-		err = tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 1, 2, 21, 0, 0, 0, stockholm), []string{tw.sam}, nil)
+		err = tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 1, 2, 21, 0, 0, 0, stockholm), []string{tw.sam}, nil, "")
 		require.NoError(t, err)
 
 		assert.True(t, isApproximate(t, tw))
@@ -301,21 +301,25 @@ func TestUpdateSeenMovie(t *testing.T) {
 	t.Run("doesn't update another user's Watch", func(t *testing.T) {
 		tw := setupWatch(t)
 
-		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "1", time.Date(2026, 5, 6, 0, 0, 0, 0, time.UTC), []string{tw.mine}, []string{"Kim"})
+		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "1", time.Date(2026, 5, 6, 0, 0, 0, 0, time.UTC), []string{tw.mine}, []string{"Kim"}, "Cinema")
 
 		assert.ErrorIs(t, err, sql.ErrNoRows)
 		tw.assertUntouched(t)
 
-		// Nor does it add the new Friend
+		// Nor does it add the new Friend or Location
 		var kims int
 		require.NoError(t, tw.db.Get(&kims, `SELECT count(*) FROM friend WHERE name = 'Kim'`))
 		assert.Zero(t, kims)
+
+		var cinemas int
+		require.NoError(t, tw.db.Get(&cinemas, `SELECT count(*) FROM location WHERE name = 'Cinema'`))
+		assert.Zero(t, cinemas)
 	})
 
 	t.Run("updates the user's Watch", func(t *testing.T) {
 		tw := setupWatch(t)
 
-		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 18, 0, 0, 0, time.UTC), []string{tw.sam}, nil)
+		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 18, 0, 0, 0, time.UTC), []string{tw.sam}, nil, "")
 		require.NoError(t, err)
 
 		watch, err := tw.repo.GetSeenMovie(tw.user2Watch, "2")
@@ -331,7 +335,7 @@ func TestUpdateSeenMovie(t *testing.T) {
 		stockholm, err := time.LoadLocation("Europe/Stockholm")
 		require.NoError(t, err)
 
-		err = tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 20, 0, 0, 0, stockholm), []string{tw.alex}, nil)
+		err = tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 20, 0, 0, 0, stockholm), []string{tw.alex}, nil, "")
 		require.NoError(t, err)
 
 		watch, err := tw.repo.GetSeenMovie(tw.user2Watch, "2")
@@ -342,7 +346,7 @@ func TestUpdateSeenMovie(t *testing.T) {
 	t.Run("keeps only the user's own Friends", func(t *testing.T) {
 		tw := setupWatch(t)
 
-		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 18, 0, 0, 0, time.UTC), []string{tw.sam, tw.mine}, nil)
+		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 18, 0, 0, 0, time.UTC), []string{tw.sam, tw.mine}, nil, "")
 		require.NoError(t, err)
 
 		watch, err := tw.repo.GetSeenMovie(tw.user2Watch, "2")
@@ -353,13 +357,48 @@ func TestUpdateSeenMovie(t *testing.T) {
 	t.Run("adds new Friends by name", func(t *testing.T) {
 		tw := setupWatch(t)
 
-		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 18, 0, 0, 0, time.UTC), []string{tw.sam}, []string{"Kim"})
+		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 18, 0, 0, 0, time.UTC), []string{tw.sam}, []string{"Kim"}, "")
 		require.NoError(t, err)
 
 		watches, err := tw.repo.SeenByUser(tw.movieID, "2")
 		require.NoError(t, err)
 		require.Len(t, watches, 1)
 		assert.Equal(t, types.WatchFriends{{Name: "Kim"}, {Name: "Sam"}}, watches[0].Friends)
+	})
+
+	t.Run("sets, reuses case-insensitively, and clears Location", func(t *testing.T) {
+		tw := setupWatch(t)
+
+		err := tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 18, 0, 0, 0, time.UTC), nil, nil, "Filmstaden")
+		require.NoError(t, err)
+
+		watch, err := tw.repo.GetSeenMovie(tw.user2Watch, "2")
+		require.NoError(t, err)
+		assert.Equal(t, "Filmstaden", watch.Location)
+
+		watches, err := tw.repo.SeenByUser(tw.movieID, "2")
+		require.NoError(t, err)
+		require.Len(t, watches, 1)
+		assert.Equal(t, "Filmstaden", watches[0].Location)
+		assert.NotZero(t, watches[0].LocationID)
+		firstID := watches[0].LocationID
+
+		// Reusing in another case keeps the existing Location
+		err = tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 18, 0, 0, 0, time.UTC), nil, nil, " filmstaden ")
+		require.NoError(t, err)
+
+		watches, err = tw.repo.SeenByUser(tw.movieID, "2")
+		require.NoError(t, err)
+		assert.Equal(t, firstID, watches[0].LocationID)
+		assert.Equal(t, "Filmstaden", watches[0].Location)
+
+		// Clearing with an empty string unsets the Location
+		err = tw.repo.UpdateSeenMovie(tw.user2Watch, "2", time.Date(2026, 5, 6, 18, 0, 0, 0, time.UTC), nil, nil, "")
+		require.NoError(t, err)
+
+		watch, err = tw.repo.GetSeenMovie(tw.user2Watch, "2")
+		require.NoError(t, err)
+		assert.Empty(t, watch.Location)
 	})
 }
 

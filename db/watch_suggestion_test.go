@@ -100,7 +100,7 @@ func TestWatchSuggestions(t *testing.T) {
 	t.Run("taking the Friend off the Watch takes the suggestion back", func(t *testing.T) {
 		ts := setupSuggestion(t)
 
-		require.NoError(t, ts.movies.UpdateSeenMovie(ts.seenID, "1", suggestionDate, nil, nil))
+		require.NoError(t, ts.movies.UpdateSeenMovie(ts.seenID, "1", suggestionDate, nil, nil, ""))
 
 		assert.Empty(t, ts.suggestions(t, "2"))
 	})
@@ -176,7 +176,7 @@ func TestDismissWatchSuggestion(t *testing.T) {
 		require.NoError(t, ts.friends.DismissWatchSuggestion(id, "2"))
 		assert.Empty(t, ts.suggestions(t, "2"))
 
-		require.NoError(t, ts.movies.UpdateSeenMovie(ts.seenID, "1", suggestionDate, []string{strconv.Itoa(ts.robin)}, nil))
+		require.NoError(t, ts.movies.UpdateSeenMovie(ts.seenID, "1", suggestionDate, []string{strconv.Itoa(ts.robin)}, nil, ""))
 		assert.Empty(t, ts.suggestions(t, "2"))
 	})
 

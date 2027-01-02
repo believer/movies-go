@@ -348,6 +348,38 @@ CREATE VIEW public.linked_friend AS
 
 
 --
+-- Name: location; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.location (
+    id integer NOT NULL,
+    user_id integer NOT NULL,
+    name text NOT NULL,
+    created_at timestamp without time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: location_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.location_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: location_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.location_id_seq OWNED BY public.location.id;
+
+
+--
 -- Name: movie; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -664,7 +696,8 @@ CREATE TABLE public.seen (
     movie_id integer NOT NULL,
     date timestamp without time zone DEFAULT now() NOT NULL,
     user_id integer NOT NULL,
-    approximate_date boolean DEFAULT false NOT NULL
+    approximate_date boolean DEFAULT false NOT NULL,
+    location_id integer
 );
 
 
@@ -1085,6 +1118,13 @@ ALTER TABLE ONLY public.language ALTER COLUMN id SET DEFAULT nextval('public.lan
 
 
 --
+-- Name: location id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.location ALTER COLUMN id SET DEFAULT nextval('public.location_id_seq'::regclass);
+
+
+--
 -- Name: movie id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1280,6 +1320,14 @@ ALTER TABLE ONLY public.import_job
 
 ALTER TABLE ONLY public.language
     ADD CONSTRAINT language_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: location location_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.location
+    ADD CONSTRAINT location_pkey PRIMARY KEY (id);
 
 
 --
@@ -1656,6 +1704,13 @@ CREATE UNIQUE INDEX language_unique ON public.language USING btree (name);
 
 
 --
+-- Name: location_user_id_name; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX location_user_id_name ON public.location USING btree (user_id, lower(name));
+
+
+--
 -- Name: movie_company_company_id_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1775,6 +1830,13 @@ CREATE INDEX seen_created_at_index ON public.seen USING btree (date DESC NULLS L
 
 
 --
+-- Name: seen_location_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX seen_location_id ON public.seen USING btree (location_id) WHERE (location_id IS NOT NULL);
+
+
+--
 -- Name: seen_movie_id_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1869,6 +1931,14 @@ ALTER TABLE ONLY public.import_item
 
 ALTER TABLE ONLY public.import_job
     ADD CONSTRAINT import_job_user_id_fkey FOREIGN KEY (user_id) REFERENCES public."user"(id) ON DELETE CASCADE;
+
+
+--
+-- Name: location location_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.location
+    ADD CONSTRAINT location_user_id_fkey FOREIGN KEY (user_id) REFERENCES public."user"(id) ON DELETE CASCADE;
 
 
 --
@@ -2040,6 +2110,14 @@ ALTER TABLE ONLY public.review
 
 
 --
+-- Name: seen seen_location_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.seen
+    ADD CONSTRAINT seen_location_id_fkey FOREIGN KEY (location_id) REFERENCES public.location(id) ON DELETE SET NULL;
+
+
+--
 -- Name: seen seen_movie_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2149,5 +2227,6 @@ INSERT INTO public.goose_db_version (version_id, is_applied) VALUES
     (21, true),
     (22, true),
     (23, true),
-    (24, true);
+    (24, true),
+    (25, true);
 

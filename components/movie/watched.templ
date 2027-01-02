@@ -22,6 +22,10 @@ type WatchedAt struct {
 	// ApproximateDate is set when Date is a stand-in. See Approximate Watch
 	// in GLOSSARY.md.
 	ApproximateDate bool `db:"approximate_date"`
+	// LocationID and Location name where the Watch happened. Shown only
+	// when logged in.
+	LocationID int    `db:"location_id"`
+	Location   string `db:"location"`
 	// Friends link to linked Friends' Profiles
 	Friends types.WatchFriends `db:"friends"`
 }
@@ -120,9 +124,9 @@ templ Watched(props WatchedProps) {
 								</div>
 							}
 							@auth.IsAuthenticated() {
-								if len(w.Friends) > 0 {
+								if len(w.Friends) > 0 || w.Location != "" {
 									<div class="watched__secondary meta">
-										@watchFriends(w.Friends)
+										@watchMeta(w)
 									</div>
 								}
 							}
@@ -172,6 +176,36 @@ templ Watched(props WatchedProps) {
 				}
 			</div>
 		}
+	}
+}
+
+// watchMeta joins a Watch's Friends and Location on one line, separated by a
+// bullet when both are set, with no other whitespace between them.
+func watchMeta(w WatchedAt) templ.Component {
+	var parts []templ.Component
+
+	if len(w.Friends) > 0 {
+		parts = append(parts, watchFriends(w.Friends))
+	}
+
+	if w.Location != "" {
+		if len(parts) > 0 {
+			parts = append(parts, templ.Raw(" • "))
+		}
+
+		parts = append(parts, watchLocation(w))
+	}
+
+	return templ.Join(parts...)
+}
+
+templ watchLocation(w WatchedAt) {
+	if w.LocationID != 0 {
+		@link.Link(link.Props{Href: types.Location{ID: w.LocationID, Name: w.Location}.LinkTo()}) {
+			{ w.Location }
+		}
+	} else {
+		{ w.Location }
 	}
 }
 

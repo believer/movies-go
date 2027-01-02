@@ -264,6 +264,16 @@ INSERT INTO seen (id, movie_id, user_id, date) VALUES
 -- they rated it
 UPDATE seen SET approximate_date = true WHERE id = 11;
 
+-- Each user keeps their own Locations, never shown to anyone else
+INSERT INTO location (id, user_id, name) VALUES
+    (1, 1, 'Home'),
+    (2, 1, 'Filmstaden'),
+    (3, 2, 'Bio Rio');
+
+UPDATE seen SET location_id = 1 WHERE id IN (1, 3, 5, 11);
+UPDATE seen SET location_id = 2 WHERE id IN (2, 10);
+UPDATE seen SET location_id = 3 WHERE id = 13;
+
 -- Each user has a Friend of their own. User 1 watched The Dark Knight with
 -- theirs
 -- Robin and Sasha are users 2 and 1, linked both ways, so each sees the
@@ -328,6 +338,7 @@ SELECT setval(pg_get_serial_sequence('public.person', 'id'), (SELECT max(id) FRO
 SELECT setval(pg_get_serial_sequence('public.award', 'id'), (SELECT max(id) FROM award));
 SELECT setval(pg_get_serial_sequence('public.seen', 'id'), (SELECT max(id) FROM seen));
 SELECT setval(pg_get_serial_sequence('public.friend', 'id'), (SELECT max(id) FROM friend));
+SELECT setval(pg_get_serial_sequence('public.location', 'id'), (SELECT max(id) FROM location));
 SELECT setval(pg_get_serial_sequence('public.watch_suggestion', 'id'), (SELECT max(id) FROM watch_suggestion));
 SELECT setval(pg_get_serial_sequence('public.rating', 'id'), (SELECT max(id) FROM rating));
 SELECT setval(pg_get_serial_sequence('public.review', 'id'), (SELECT max(id) FROM review));

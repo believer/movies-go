@@ -183,11 +183,11 @@ func TestSeenMovieNotTheUsers(t *testing.T) {
 
 	t.Run("update returns 404", func(t *testing.T) {
 		repo := mocks.NewMockMovieQuerier(t)
-		repo.On("UpdateSeenMovie", "99", "user-123", mock.Anything, []string{"2"}, []string{"Kim"}).Return(sql.ErrNoRows)
+		repo.On("UpdateSeenMovie", "99", "user-123", mock.Anything, []string{"2"}, []string{"Kim"}, "Home").Return(sql.ErrNoRows)
 
 		app := setupMovieApp(NewMovieHandler(repo, nil, nil))
 
-		assert.Equal(t, http.StatusNotFound, send(t, app, http.MethodPut, "/movie/456/seen/99/edit", "watched_at=2026-05-06&friend=2&new_friends=Kim,+kim"))
+		assert.Equal(t, http.StatusNotFound, send(t, app, http.MethodPut, "/movie/456/seen/99/edit", "watched_at=2026-05-06&friend=2&new_friends=Kim,+kim&location=Home"))
 	})
 
 	t.Run("delete returns 404", func(t *testing.T) {
@@ -226,9 +226,10 @@ func TestSeenMovieEditKeepsTime(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			repo := mocks.NewMockMovieQuerier(t)
-			repo.On("GetSeenMovie", "7", "user-123").Return(types.WatchForm{Date: tc.watchedAt, FriendIDs: []string{"4"}}, nil)
+			repo.On("GetSeenMovie", "7", "user-123").Return(types.WatchForm{Date: tc.watchedAt, FriendIDs: []string{"4"}, Location: "Home"}, nil)
 			repo.On("GetFriends", "user-123").Return([]list.DataListItem{{Label: "Alex", Value: "4"}}, nil)
-			repo.On("UpdateSeenMovie", "7", "user-123", mock.MatchedBy(tc.watchedAt.Equal), []string{"4"}, []string(nil)).Return(nil)
+			repo.On("GetLocations", "user-123").Return([]list.DataListItem{{Label: "Home", Value: "Home"}}, nil)
+			repo.On("UpdateSeenMovie", "7", "user-123", mock.MatchedBy(tc.watchedAt.Equal), []string{"4"}, []string(nil), "Home").Return(nil)
 
 			app := setupMovieApp(NewMovieHandler(repo, nil, nil))
 			send := func(method string, body string) *http.Response {
@@ -272,6 +273,7 @@ func TestSeenMovieEditApproximate(t *testing.T) {
 			repo := mocks.NewMockMovieQuerier(t)
 			repo.On("GetSeenMovie", "7", "user-123").Return(types.WatchForm{Date: time.Date(2011, 8, 10, 12, 0, 0, 0, time.UTC), ApproximateDate: approximate}, nil)
 			repo.On("GetFriends", "user-123").Return([]list.DataListItem{}, nil)
+			repo.On("GetLocations", "user-123").Return([]list.DataListItem{}, nil)
 
 			app := setupMovieApp(NewMovieHandler(repo, nil, nil))
 			req := httptest.NewRequest(http.MethodGet, "/movie/456/seen/7/edit", nil)
@@ -298,6 +300,7 @@ func TestGetMovieNewFromSuggestion(t *testing.T) {
 	t.Run("fills in the suggested Watch", func(t *testing.T) {
 		repo := mocks.NewMockMovieQuerier(t)
 		repo.On("GetFriends", "user-123").Return([]list.DataListItem{{Label: "Alex", Value: "4"}, {Label: "Robin", Value: "5"}}, nil)
+		repo.On("GetLocations", "user-123").Return([]list.DataListItem{{Label: "Home", Value: "Home"}}, nil)
 		repo.On("GetWatchSuggestion", 9, "user-123").Return(types.WatchSuggestion{
 			ID:         9,
 			MovieID:    456,
@@ -336,6 +339,7 @@ func TestGetMovieNewFromSuggestion(t *testing.T) {
 	t.Run("doesn't find another user's", func(t *testing.T) {
 		repo := mocks.NewMockMovieQuerier(t)
 		repo.On("GetFriends", "user-123").Return([]list.DataListItem{}, nil)
+		repo.On("GetLocations", "user-123").Return([]list.DataListItem{}, nil)
 		repo.On("GetWatchSuggestion", 9, "user-123").Return(types.WatchSuggestion{}, sql.ErrNoRows)
 
 		app := setupMovieApp(NewMovieHandler(repo, nil, nil))
@@ -391,6 +395,7 @@ func TestGetMovieNewPrefillsID(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			repo := mocks.NewMockMovieQuerier(t)
 			repo.On("GetFriends", "user-123").Return([]list.DataListItem{}, nil)
+			repo.On("GetLocations", "user-123").Return([]list.DataListItem{}, nil)
 			repo.On("IsWatchlisted", "456", "user-123").Return(false, nil)
 			repo.On("GetMovieByIDSimple", 456).Return(tc.movie, nil)
 			admins := mocks.NewMockAdminQuerier(t)
@@ -426,6 +431,7 @@ func TestGetMovieNewSharedFields(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			repo := mocks.NewMockMovieQuerier(t)
 			repo.On("GetFriends", "user-123").Return([]list.DataListItem{}, nil)
+			repo.On("GetLocations", "user-123").Return([]list.DataListItem{{Label: "Home", Value: "Home"}}, nil)
 			admins := mocks.NewMockAdminQuerier(t)
 			admins.On("IsAdmin", "user-123").Return(tt.isAdmin, nil)
 

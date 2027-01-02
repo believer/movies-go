@@ -128,6 +128,41 @@ func TestWatched(t *testing.T) {
 		assert.Equal(t, "Alice, Bob", section.Find(".watched__secondary").Text())
 	})
 
+	t.Run("shows a Watch's Location only when logged in", func(t *testing.T) {
+		w := watches(1)
+		w[0].LocationID = 4
+		w[0].Location = "Filmstaden"
+
+		loggedOut := renderWatched(t, NewWatchedProps(inception, w, false))
+		assert.Zero(t, loggedOut.Find(".watched__secondary").Length())
+		assert.NotContains(t, text(loggedOut), "Filmstaden")
+
+		loggedIn := renderWatched(t, NewWatchedProps(inception, w, false), componenttest.LoggedIn())
+		secondary := loggedIn.Find(".watched__secondary")
+		require.Equal(t, 1, secondary.Length())
+		assert.Equal(t, "Filmstaden", secondary.Text())
+		link := secondary.Find("a")
+		require.Equal(t, 1, link.Length())
+		assert.Equal(t, "/location/filmstaden-4", link.AttrOr("href", ""))
+	})
+
+	t.Run("joins Friends and Location on one line with a bullet", func(t *testing.T) {
+		w := watches(1)
+		w[0].Friends = types.WatchFriends{{Name: "Alice"}, {ID: 3, Name: "Bob"}}
+		w[0].LocationID = 4
+		w[0].Location = "Filmstaden"
+
+		loggedIn := renderWatched(t, NewWatchedProps(inception, w, false), componenttest.LoggedIn())
+		secondary := loggedIn.Find(".watched__secondary")
+		require.Equal(t, 1, secondary.Length())
+		assert.Equal(t, "Alice, Bob • Filmstaden", secondary.Text())
+
+		links := secondary.Find("a")
+		require.Equal(t, 2, links.Length())
+		assert.Equal(t, "/friend/bob-3", links.Eq(0).AttrOr("href", ""))
+		assert.Equal(t, "/location/filmstaden-4", links.Eq(1).AttrOr("href", ""))
+	})
+
 	t.Run("a logged-out user can't change them", func(t *testing.T) {
 		section := renderWatched(t, NewWatchedProps(inception, watches(1), false))
 

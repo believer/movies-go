@@ -608,6 +608,68 @@ func (_c *MockMovieQuerier_GetFriends_Call) RunAndReturn(run func(userID string)
 	return _c
 }
 
+// GetLocations provides a mock function for the type MockMovieQuerier
+func (_mock *MockMovieQuerier) GetLocations(userID string) ([]list.DataListItem, error) {
+	ret := _mock.Called(userID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetLocations")
+	}
+
+	var r0 []list.DataListItem
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) ([]list.DataListItem, error)); ok {
+		return returnFunc(userID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) []list.DataListItem); ok {
+		r0 = returnFunc(userID)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]list.DataListItem)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(userID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockMovieQuerier_GetLocations_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetLocations'
+type MockMovieQuerier_GetLocations_Call struct {
+	*mock.Call
+}
+
+// GetLocations is a helper method to define mock.On call
+//   - userID string
+func (_e *MockMovieQuerier_Expecter) GetLocations(userID any) *MockMovieQuerier_GetLocations_Call {
+	return &MockMovieQuerier_GetLocations_Call{Call: _e.mock.On("GetLocations", userID)}
+}
+
+func (_c *MockMovieQuerier_GetLocations_Call) Run(run func(userID string)) *MockMovieQuerier_GetLocations_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockMovieQuerier_GetLocations_Call) Return(dataListItems []list.DataListItem, err error) *MockMovieQuerier_GetLocations_Call {
+	_c.Call.Return(dataListItems, err)
+	return _c
+}
+
+func (_c *MockMovieQuerier_GetLocations_Call) RunAndReturn(run func(userID string) ([]list.DataListItem, error)) *MockMovieQuerier_GetLocations_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetMovieAwards provides a mock function for the type MockMovieQuerier
 func (_mock *MockMovieQuerier) GetMovieAwards(imdbID string) (types.Awards, error) {
 	ret := _mock.Called(imdbID)
@@ -1429,16 +1491,16 @@ func (_c *MockMovieQuerier_UpdateRating_Call) RunAndReturn(run func(userID strin
 }
 
 // UpdateSeenMovie provides a mock function for the type MockMovieQuerier
-func (_mock *MockMovieQuerier) UpdateSeenMovie(seenID string, userID string, watchedAt time.Time, friends []string, newFriends []string) error {
-	ret := _mock.Called(seenID, userID, watchedAt, friends, newFriends)
+func (_mock *MockMovieQuerier) UpdateSeenMovie(seenID string, userID string, watchedAt time.Time, friends []string, newFriends []string, location string) error {
+	ret := _mock.Called(seenID, userID, watchedAt, friends, newFriends, location)
 
 	if len(ret) == 0 {
 		panic("no return value specified for UpdateSeenMovie")
 	}
 
 	var r0 error
-	if returnFunc, ok := ret.Get(0).(func(string, string, time.Time, []string, []string) error); ok {
-		r0 = returnFunc(seenID, userID, watchedAt, friends, newFriends)
+	if returnFunc, ok := ret.Get(0).(func(string, string, time.Time, []string, []string, string) error); ok {
+		r0 = returnFunc(seenID, userID, watchedAt, friends, newFriends, location)
 	} else {
 		r0 = ret.Error(0)
 	}
@@ -1456,11 +1518,12 @@ type MockMovieQuerier_UpdateSeenMovie_Call struct {
 //   - watchedAt time.Time
 //   - friends []string
 //   - newFriends []string
-func (_e *MockMovieQuerier_Expecter) UpdateSeenMovie(seenID any, userID any, watchedAt any, friends any, newFriends any) *MockMovieQuerier_UpdateSeenMovie_Call {
-	return &MockMovieQuerier_UpdateSeenMovie_Call{Call: _e.mock.On("UpdateSeenMovie", seenID, userID, watchedAt, friends, newFriends)}
+//   - location string
+func (_e *MockMovieQuerier_Expecter) UpdateSeenMovie(seenID any, userID any, watchedAt any, friends any, newFriends any, location any) *MockMovieQuerier_UpdateSeenMovie_Call {
+	return &MockMovieQuerier_UpdateSeenMovie_Call{Call: _e.mock.On("UpdateSeenMovie", seenID, userID, watchedAt, friends, newFriends, location)}
 }
 
-func (_c *MockMovieQuerier_UpdateSeenMovie_Call) Run(run func(seenID string, userID string, watchedAt time.Time, friends []string, newFriends []string)) *MockMovieQuerier_UpdateSeenMovie_Call {
+func (_c *MockMovieQuerier_UpdateSeenMovie_Call) Run(run func(seenID string, userID string, watchedAt time.Time, friends []string, newFriends []string, location string)) *MockMovieQuerier_UpdateSeenMovie_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 string
 		if args[0] != nil {
@@ -1482,12 +1545,17 @@ func (_c *MockMovieQuerier_UpdateSeenMovie_Call) Run(run func(seenID string, use
 		if args[4] != nil {
 			arg4 = args[4].([]string)
 		}
+		var arg5 string
+		if args[5] != nil {
+			arg5 = args[5].(string)
+		}
 		run(
 			arg0,
 			arg1,
 			arg2,
 			arg3,
 			arg4,
+			arg5,
 		)
 	})
 	return _c
@@ -1498,7 +1566,7 @@ func (_c *MockMovieQuerier_UpdateSeenMovie_Call) Return(err error) *MockMovieQue
 	return _c
 }
 
-func (_c *MockMovieQuerier_UpdateSeenMovie_Call) RunAndReturn(run func(seenID string, userID string, watchedAt time.Time, friends []string, newFriends []string) error) *MockMovieQuerier_UpdateSeenMovie_Call {
+func (_c *MockMovieQuerier_UpdateSeenMovie_Call) RunAndReturn(run func(seenID string, userID string, watchedAt time.Time, friends []string, newFriends []string, location string) error) *MockMovieQuerier_UpdateSeenMovie_Call {
 	_c.Call.Return(run)
 	return _c
 }

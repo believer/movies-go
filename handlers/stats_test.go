@@ -199,11 +199,13 @@ func TestGetStats(t *testing.T) {
 		assert.NotContains(t, body, `/person/-0`)
 	})
 
-	t.Run("only includes Seen with when logged in, even when cached", func(t *testing.T) {
+	t.Run("only includes Seen with and Locations when logged in, even when cached", func(t *testing.T) {
 		InvalidateStatsCache("user-123")
 		app := setupStatsApp(NewStatsHandler(mockStatsQueries(t, nil)))
 
-		assert.NotContains(t, getBody(t, app, "/stats"), "/stats/seen-with")
+		loggedOut := getBody(t, app, "/stats")
+		assert.NotContains(t, loggedOut, "/stats/seen-with")
+		assert.NotContains(t, loggedOut, "/location/stats")
 
 		req := httptest.NewRequest(http.MethodGet, "/stats", nil)
 		req.AddCookie(&http.Cookie{Name: "token", Value: "active"})
@@ -213,8 +215,11 @@ func TestGetStats(t *testing.T) {
 		loggedInBody, err := io.ReadAll(resp.Body)
 		require.NoError(t, err)
 		assert.Contains(t, string(loggedInBody), "/stats/seen-with")
+		assert.Contains(t, string(loggedInBody), "/location/stats")
 
-		assert.NotContains(t, getBody(t, app, "/stats"), "/stats/seen-with")
+		loggedOutAgain := getBody(t, app, "/stats")
+		assert.NotContains(t, loggedOutAgain, "/stats/seen-with")
+		assert.NotContains(t, loggedOutAgain, "/location/stats")
 	})
 
 	t.Run("fails when a query fails", func(t *testing.T) {

@@ -127,6 +127,26 @@ func TestLogWatch(t *testing.T) {
 		assert.Equal(t, []string{"Alex", "Mine", "Theirs"}, friends)
 	})
 
+	t.Run("records a Location and reuses it case-insensitively", func(t *testing.T) {
+		in, _, db := setup(t)
+		seedUsers(t, db)
+
+		id, err := in.LogWatch("1", ByExternalID("tt1375666"), MovieOptions{}, Watch{
+			WatchedAt: watchedAt,
+			Location:  "Filmstaden",
+		})
+		require.NoError(t, err)
+
+		_, err = in.LogWatch("1", ByID(id), MovieOptions{}, Watch{
+			WatchedAt: watchedAt.AddDate(1, 0, 0),
+			Location:  " filmstaden ",
+		})
+		require.NoError(t, err)
+
+		assert.Equal(t, 1, count(t, db, `SELECT count(*) FROM location WHERE user_id = 1`))
+		assert.Equal(t, 2, count(t, db, `SELECT count(*) FROM seen s INNER JOIN location l ON l.id = s.location_id WHERE s.user_id = 1 AND l.name = 'Filmstaden'`))
+	})
+
 	t.Run("answers the suggestion it was logged from, if it's the user's", func(t *testing.T) {
 		in, _, db := setup(t)
 		seedUsers(t, db)

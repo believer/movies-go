@@ -23,9 +23,10 @@ type MovieQuerier interface {
 
 	// Seen/Watched Queries
 	GetFriends(userID string) ([]list.DataListItem, error)
+	GetLocations(userID string) ([]list.DataListItem, error)
 	GetSeenMovie(seenID string, userID string) (types.WatchForm, error)
 	DeleteSeenMovie(tx *sqlx.Tx, seenID string, userID string) error
-	UpdateSeenMovie(seenID string, userID string, watchedAt time.Time, friends []string, newFriends []string) error
+	UpdateSeenMovie(seenID string, userID string, watchedAt time.Time, friends []string, newFriends []string, location string) error
 	GetWatchSuggestion(id int, userID string) (types.WatchSuggestion, error)
 
 	// Ratings Queries
@@ -179,9 +180,13 @@ SELECT
     s.id,
     date,
     approximate_date,
+    COALESCE(l.id, 0) AS location_id,
+    COALESCE(l.name, '') AS location,
     COALESCE(JSON_AGG(JSON_BUILD_OBJECT('id', lf.id, 'name', f.name) ORDER BY lower(f.name), f.id) FILTER (WHERE f.id IS NOT NULL), '[]') AS friends
 FROM
     seen s
+    LEFT JOIN location l ON l.id = s.location_id
+        AND l.user_id = s.user_id
     LEFT JOIN seen_with sw ON sw.seen_id = s.id
     LEFT JOIN friend f ON f.id = sw.friend_id
     LEFT JOIN linked_friend lf ON lf.id = f.id
@@ -189,7 +194,8 @@ WHERE
     s.movie_id = $1
     AND s.user_id = $2
 GROUP BY
-    1
+    s.id,
+    l.id
 ORDER BY
     date DESC,
     -- Of two Watches on one day, the one logged last
@@ -318,22 +324,42 @@ func (r *MovieRepository) GetFriends(userID string) ([]list.DataListItem, error)
 		`, userID)
 }
 
+// GetLocations returns the user's Locations by name for autocomplete.
+func (r *MovieRepository) GetLocations(userID string) ([]list.DataListItem, error) {
+	return selectRows[[]list.DataListItem](r.db, `
+		SELECT
+		    name AS "value",
+		    name
+		FROM
+		    location
+		WHERE
+		    user_id = $1
+		ORDER BY
+		    lower(name),
+		    id
+		`, userID)
+}
+
 // GetSeenMovie returns the user's Watch, or sql.ErrNoRows when the user has
 // no Watch with the ID.
 func (r *MovieRepository) GetSeenMovie(seenID string, userID string) (types.WatchForm, error) {
 	return getRow[types.WatchForm](r.db, `
 SELECT
-    date,
-    approximate_date,
+    s.date,
+    s.approximate_date,
+    COALESCE(l.name, '') AS location,
     COALESCE(ARRAY_AGG(sw.friend_id) FILTER (WHERE sw.friend_id IS NOT NULL), '{}') AS friend_ids
 FROM
     seen s
+    LEFT JOIN location l ON l.id = s.location_id
+        AND l.user_id = s.user_id
     LEFT JOIN seen_with sw ON sw.seen_id = s.id
 WHERE
     s.id = $1
     AND s.user_id = $2
 GROUP BY
-    id
+    s.id,
+    l.name
 `, seenID, userID)
 }
 
@@ -348,9 +374,14 @@ WHERE id = $1
 
 // UpdateSeenMovie updates the user's Watch, or returns sql.ErrNoRows when the
 // user has no Watch with the ID. It lists the Friends with the IDs and names,
-// as AddWatchFriends does.
-func (r *MovieRepository) UpdateSeenMovie(seenID string, userID string, watchedAt time.Time, friends []string, newFriends []string) error {
+// as AddWatchFriends does, and sets or clears the Location.
+func (r *MovieRepository) UpdateSeenMovie(seenID string, userID string, watchedAt time.Time, friends []string, newFriends []string, location string) error {
 	return inTx(r.db, func(tx *sqlx.Tx) error {
+		locationID, err := ResolveLocationID(tx, userID, location)
+		if err != nil {
+			return err
+		}
+
 		// seen.date holds UTC. Postgres would drop another zone's offset.
 		// The seen_with statements below run only once the Watch is known to be
 		// the user's.
@@ -359,12 +390,13 @@ func (r *MovieRepository) UpdateSeenMovie(seenID string, userID string, watchedA
 SET
     date = $1,
     -- A new date is the one the user gave, so it's exact. Saving the same
-    -- one, such as to change the Friends, keeps a stand-in.
+    -- one, such as to change the Friends or Location, keeps a stand-in.
     approximate_date = approximate_date
-        AND date = $1
+        AND date = $1,
+    location_id = $4
 WHERE
     id = $2
-    AND user_id = $3`, watchedAt.UTC(), seenID, userID); err != nil {
+    AND user_id = $3`, watchedAt.UTC(), seenID, userID, locationID); err != nil {
 			return err
 		}
 

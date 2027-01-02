@@ -185,6 +185,7 @@ func TestSettingsShowsLatestImport(t *testing.T) {
 	st.repo.On("GetWatchProviders", "user-123").Return("", nil)
 	st.admins.On("IsAdmin", "user-123").Return(false, nil)
 	st.friends.On("GetFriends", "user-123").Return([]types.Friend{}, nil)
+	st.locations.On("GetLocations", "user-123").Return([]types.Location{}, nil)
 	st.imports.latest = &importer.Job{ID: 9, Total: 3, Processed: 1}
 
 	resp, body := st.request(t, http.MethodGet, "/settings", nil)
