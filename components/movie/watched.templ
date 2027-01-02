@@ -119,10 +119,12 @@ templ Watched(props WatchedProps) {
 									Approximate date
 								</div>
 							}
-							if len(w.Friends) > 0 {
-								<div class="watched__secondary meta">
-									@watchFriends(w.Friends)
-								</div>
+							@auth.IsAuthenticated() {
+								if len(w.Friends) > 0 {
+									<div class="watched__secondary meta">
+										@watchFriends(w.Friends)
+									</div>
+								}
 							}
 						</div>
 						@auth.IsAuthenticated() {
@@ -174,8 +176,7 @@ templ Watched(props WatchedProps) {
 }
 
 // watchFriends lists a Watch's Friends separated by commas, with no other
-// whitespace between them. A linked Friend links to their Profile for a
-// logged-in user: without a login, the page is user 1's.
+// whitespace between them. A linked Friend links to their Profile.
 func watchFriends(friends types.WatchFriends) templ.Component {
 	var parts []templ.Component
 
@@ -191,7 +192,7 @@ func watchFriends(friends types.WatchFriends) templ.Component {
 }
 
 templ watchFriend(f types.WatchFriend) {
-	if f.ID != 0 && auth.Authenticated(ctx) {
+	if f.ID != 0 {
 		@link.Link(link.Props{Href: f.LinkTo()}) {
 			{ f.Name }
 		}

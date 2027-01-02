@@ -407,15 +407,9 @@ func (h *StatsHandler) GetSeenWith(c *fiber.Ctx) error {
 		return err
 	}
 
-	// A linked Friend links to their Profile, which needs a login
-	root := ""
-	if req.IsAuthenticated() {
-		root = "friend"
-	}
-
 	return Render(c, views.StatsSection(views.StatsSectionProps{
 		Data:  items,
-		Root:  root,
+		Root:  "friend",
 		Title: "Seen with",
 	}))
 }

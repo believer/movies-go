@@ -1,4 +1,5 @@
-import { expect, test } from "./fixtures"
+import { baseURL } from "./env"
+import { expect, mintToken, test } from "./fixtures"
 import { section } from "./section"
 
 test("stats count Watches", async ({ page }) => {
@@ -155,6 +156,34 @@ test("awards section shows awarded people and movies", async ({ page }) => {
 	await expect(awards.getByLabel("Most wins (3)").getByRole("link")).toHaveText(
 		["Parasite"]
 	)
+})
+
+test("Seen with stats are private to a logged-in user", async ({
+	context,
+	page,
+}) => {
+	await page.goto("/stats")
+
+	await expect(section(page, "Streaks", true)).toBeVisible()
+	await expect(section(page, "Seen with", true)).toHaveCount(0)
+	await expect(page.getByText("Robin")).toHaveCount(0)
+
+	const unauth = await page.request.get("/stats/seen-with")
+	expect(unauth.status()).toBe(401)
+
+	// User 1's Friends only show once logged in as user 1 (read-only)
+	await context.addCookies([
+		{ name: "token", value: mintToken(1), url: baseURL },
+	])
+	await page.reload()
+
+	const seenWith = section(page, "Seen with", true)
+	await expect(seenWith.getByRole("listitem")).toHaveText([/^Robin\s*1$/])
+	await expect(seenWith.getByRole("link", { name: "Robin" })).toHaveAttribute(
+		"href",
+		"/friend/robin-1"
+	)
+	await expect(seenWith.getByText("Sasha")).toHaveCount(0)
 })
 
 test("stats render for a fresh user with no Watches", async ({

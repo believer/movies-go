@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test"
+import { baseURL } from "./env"
+import { expect, mintToken, test } from "./fixtures"
 
 // User 2 watched and rated The Lion King, and user 1 never did. The app
 // falls back to user 1 without a token.
@@ -23,11 +24,25 @@ test("another user's Watches don't show", async ({ page }) => {
 
 // User 1 watched The Dark Knight with their Friend Robin. User 2 has a Friend
 // of their own, Sasha.
-test("a Watch lists the user's own Friends", async ({ page }) => {
+test("a Watch hides Friends when logged out and lists the user's own when logged in", async ({
+	context,
+	page,
+}) => {
 	await page.goto("/movie/the-dark-knight-2")
 
-	await expect(
-		page.getByRole("listitem").filter({ hasText: "March 9, 2019" })
-	).toContainText("Robin")
+	const watch = page.getByRole("listitem").filter({ hasText: "March 9, 2019" })
+	await expect(watch).toBeVisible()
+	await expect(page.getByText("Robin")).toHaveCount(0)
+	await expect(page.getByText("Sasha")).toHaveCount(0)
+
+	await context.addCookies([
+		{ name: "token", value: mintToken(1), url: baseURL },
+	])
+	await page.reload()
+
+	await expect(watch.getByRole("link", { name: "Robin" })).toHaveAttribute(
+		"href",
+		"/friend/robin-1"
+	)
 	await expect(page.getByText("Sasha")).toHaveCount(0)
 })

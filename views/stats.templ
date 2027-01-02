@@ -1,6 +1,7 @@
 package views
 
 import (
+	"believer/movies/components/auth"
 	"believer/movies/components/graph"
 	"believer/movies/components/layout"
 	"believer/movies/components/link"
@@ -204,7 +205,9 @@ templ Stats(props StatsProps) {
 					@section.Lazy("/language/stats")
 					@section.Lazy("/production-company/stats")
 					@section.Lazy("/production-country/stats")
-					@section.Lazy("/stats/seen-with")
+					@auth.IsAuthenticated() {
+						@section.Lazy("/stats/seen-with")
+					}
 				</div>
 			</div>
 		</div>
