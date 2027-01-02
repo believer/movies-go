@@ -3,8 +3,10 @@ package types
 import (
 	"believer/movies/format"
 	"believer/movies/null"
+	"cmp"
 	"fmt"
-	"sort"
+	"slices"
+	"strings"
 )
 
 // Award
@@ -23,11 +25,7 @@ type Award struct {
 	Year     string      `db:"year"`
 }
 
-type Awards []Award
-
-func (u *Awards) Scan(v any) error {
-	return scanJSON(v, u)
-}
+type Awards = JSONSlice[Award]
 
 func (a Award) LinkToMovie() string {
 	if a.Title.Valid && a.MovieID.Valid {
@@ -145,31 +143,22 @@ var Ceremonies = []Ceremony{
 		NominationName: "%d Guldbagge nominations",
 		EmptyState:     "No movies with this amount of Guldbagge Awards",
 	},
-	{
-		Type: "cannes",
-		Name: "Cannes Film Festival",
-		// The films in competition are the top prize's nominees
+	festivalCeremony("cannes", "Cannes"),
+	festivalCeremony("venice", "Venice"),
+	festivalCeremony("berlin", "Berlin"),
+}
+
+// festivalCeremony builds a film festival Ceremony where the films in
+// competition are the top prize's nominees.
+func festivalCeremony(awardType, short string) Ceremony {
+	return Ceremony{
+		Type:           awardType,
+		Name:           short + " Film Festival",
 		Nominated:      "In competition",
-		WinName:        "%d Cannes wins",
-		NominationName: "%d Cannes competition entries",
-		EmptyState:     "No movies with this amount of Cannes competition entries",
-	},
-	{
-		Type:           "venice",
-		Name:           "Venice Film Festival",
-		Nominated:      "In competition",
-		WinName:        "%d Venice wins",
-		NominationName: "%d Venice competition entries",
-		EmptyState:     "No movies with this amount of Venice competition entries",
-	},
-	{
-		Type:           "berlin",
-		Name:           "Berlin Film Festival",
-		Nominated:      "In competition",
-		WinName:        "%d Berlin wins",
-		NominationName: "%d Berlin competition entries",
-		EmptyState:     "No movies with this amount of Berlin competition entries",
-	},
+		WinName:        "%d " + short + " wins",
+		NominationName: "%d " + short + " competition entries",
+		EmptyState:     "No movies with this amount of " + short + " competition entries",
+	}
 }
 
 // Title names the ceremony's year: "Academy Awards 2024".
@@ -189,14 +178,11 @@ func GetCeremony(awardType string) (Ceremony, bool) {
 
 // Result reads "Won" for a win, and the ceremony's word for a nomination.
 func (c Ceremony) Result(winner bool) string {
-	switch {
-	case winner:
+	if winner {
 		return "Won"
-	case c.Nominated != "":
-		return c.Nominated
-	default:
-		return "Nominated"
 	}
+
+	return cmp.Or(c.Nominated, "Nominated")
 }
 
 // CeremonyAwards are a ceremony's awards, in the order they were given.
@@ -287,7 +273,9 @@ func (g CeremonyAwards) ByCategory() []AwardsByCategory {
 		groups[i].Nominees = append(groups[i].Nominees, a)
 	}
 
-	sort.SliceStable(groups, func(i, j int) bool { return groups[i].Category < groups[j].Category })
+	slices.SortStableFunc(groups, func(a, b AwardsByCategory) int {
+		return strings.Compare(a.Category, b.Category)
+	})
 
 	return groups
 }

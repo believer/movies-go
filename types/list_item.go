@@ -3,6 +3,7 @@ package types
 import (
 	"believer/movies/format"
 	"believer/movies/slug"
+	"cmp"
 )
 
 type List struct {
@@ -33,11 +34,7 @@ type ListItem struct {
 }
 
 func (l ListItem) LinkTo(root string) string {
-	if l.LinkName != "" {
-		return slug.URL(root, l.LinkName, l.ID)
-	}
-
-	return slug.URL(root, l.Name, l.ID)
+	return slug.URL(root, cmp.Or(l.LinkName, l.Name), l.ID)
 }
 
 func (l ListItem) FormattedCount() string {

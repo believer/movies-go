@@ -7,6 +7,7 @@ import (
 	"believer/movies/router"
 	"believer/movies/services/importer"
 	"believer/movies/timezone"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -26,10 +27,6 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 )
-
-type Headers struct {
-	Authorization string `reqHeader:"Authorization"`
-}
 
 // shutdownTimeout is how long the requests in flight get to finish once the
 // app is told to stop. It stays under fly.toml's kill_timeout, after which
@@ -99,9 +96,7 @@ func SetupAndRunApp(cssSources fs.FS) error {
 	layout.VersionStylesheet(css)
 
 	// Initialize database connection
-	err = db.InitializeConnection()
-
-	if err != nil {
+	if err := db.InitializeConnection(); err != nil {
 		return err
 	}
 
@@ -110,9 +105,7 @@ func SetupAndRunApp(cssSources fs.FS) error {
 
 	// Apply pending migrations before serving, so new code never meets an
 	// old schema. A failure stops the app, which fails the deploy.
-	_, err = db.Migrate(context.Background(), db.Client.DB)
-
-	if err != nil {
+	if _, err := db.Migrate(context.Background(), db.Client.DB); err != nil {
 		return err
 	}
 
@@ -126,22 +119,16 @@ func SetupAndRunApp(cssSources fs.FS) error {
 	// Logger middleware will log the HTTP requests.
 	app.Use(logger.New())
 
-	// Pass app environment to all views
+	// Pass app environment and the viewer's time zone (from the layout's
+	// cookie) to all views.
 	app.Use(func(c *fiber.Ctx) error {
 		c.Locals("AppEnv", appEnv)
+		c.Locals(timezone.Key, timezone.Parse(c.Cookies(timezone.Cookie)))
 
 		return c.Next()
 	})
 
 	app.Use(authenticate)
-
-	// Pages show times in the viewer's time zone, which the layout's script
-	// names in a cookie
-	app.Use(func(c *fiber.Ctx) error {
-		c.Locals(timezone.Key, timezone.Parse(c.Cookies(timezone.Cookie)))
-
-		return c.Next()
-	})
 
 	// Serve static files. The stylesheet URL is versioned, so it can be
 	// cached for good
@@ -162,11 +149,7 @@ func SetupAndRunApp(cssSources fs.FS) error {
 	app.Use(handlers.NotFound)
 
 	// Start the app
-	port := os.Getenv("PORT")
-
-	if port == "" {
-		port = "8080"
-	}
+	port := cmp.Or(os.Getenv("PORT"), "8080")
 
 	ln, err := net.Listen("tcp", ":"+port)
 
@@ -226,15 +209,11 @@ func authenticate(c *fiber.Ctx) error {
 	tokenString := c.Cookies("token")
 	c.Locals("IsAuthenticated", false)
 
-	h := new(Headers)
-
-	if err := c.ReqHeaderParser(h); err != nil {
-		return err
-	}
-
-	if tokenString == "" && h.Authorization != "" {
-		_, token, _ := strings.Cut(h.Authorization, " ")
-		tokenString = token
+	if tokenString == "" {
+		if auth := string(c.Request().Header.Peek(fiber.HeaderAuthorization)); auth != "" {
+			_, token, _ := strings.Cut(auth, " ")
+			tokenString = token
+		}
 	}
 
 	// Set me as default user
