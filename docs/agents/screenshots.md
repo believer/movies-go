@@ -6,3 +6,4 @@ A PR whose change shows on a page carries screenshots in a table, so the sides l
    - `BASE=` shoots after alone. `SCHEME=light` shoots the light scheme, for a change to colors. `LOGIN=1` shoots logged in as the seed's admin, for what only a user sees, such as Watched rows and their buttons.
    - Before uses this checkout's seed while the schema matches `origin/main`'s, so rows the change adds to `db/seed.sql` to show itself off appear on both sides.
 2. Put the table it prints in the PR body file, and attach every PNG it names: `gh pr create|edit --body-file <file> --attach <png> --attach <png>...`. gh uploads them and rewrites the local paths in place.
+   - To refresh one screenshot on an existing PR without re-uploading the rest, read the live body (`gh pr view <n> --json body --jq .body`), replace only the changed rows' image paths, and pass only those PNGs to `--attach`.

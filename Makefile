@@ -39,6 +39,45 @@ worktree-env:
 	@printf '\nDATABASE_URL=postgres://admin:password@localhost:5432/movies?sslmode=disable\n' >> .env.local
 	@echo "\033[0;32m(✓)\033[0;37m Copied .env, with DATABASE_URL on postgres_local's movies"
 
+# Remove clean worktrees whose remote branches were deleted on merge, delete
+# their local branches, and drop their movies_test_* databases when
+# postgres_test is running. Never touches the main checkout or the current one.
+.PHONY: worktree-prune
+worktree-prune:
+	@git fetch --prune -q
+	@has_pg=0; $(PSQL) -d postgres -c 'SELECT 1' >/dev/null 2>&1 && has_pg=1 || true; \
+	(git worktree list --porcelain; printf '\n') | { \
+		removed=0; \
+		wt=""; branch=""; \
+		prune_one() { \
+			[ -n "$$wt" ] && [ -n "$$branch" ] || return 0; \
+			[ "$$wt" != "$(MAIN_CHECKOUT)" ] && [ "$$wt" != "$(CURDIR)" ] || return 0; \
+			track=$$(git for-each-ref --format='%(upstream:track)' "refs/heads/$$branch"); \
+			[ "$$track" = "[gone]" ] || return 0; \
+			if [ -n "$$(git -C "$$wt" status --porcelain 2>/dev/null)" ]; then \
+				echo "Skipped dirty worktree $$wt ($$branch)"; \
+				return 0; \
+			fi; \
+			if git worktree remove "$$wt" && git branch -D "$$branch" >/dev/null; then \
+				echo "Removed $$wt ($$branch)"; \
+				removed=$$((removed + 1)); \
+				if [ "$$has_pg" = 1 ]; then \
+					slug=$$(printf '%s' "$$(basename "$$wt")" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9' '_' | cut -c1-30)_$$(printf '%s' "$$wt" | shasum | cut -c1-6); \
+					$(PSQL) -d postgres -q -c "SET client_min_messages = warning" -c "DROP DATABASE IF EXISTS movies_test_$$slug WITH (FORCE)" </dev/null; \
+				fi; \
+			fi; \
+		}; \
+		while IFS= read -r line; do \
+			case "$$line" in \
+				"worktree "*) wt=$${line#worktree }; branch="" ;; \
+				"branch refs/heads/"*) branch=$${line#branch refs/heads/} ;; \
+				"") prune_one; wt=""; branch="" ;; \
+			esac; \
+		done; \
+		git worktree prune; \
+		echo "\033[0;32m(✓)\033[0;37m Pruned $$removed merged worktree(s)"; \
+	}
+
 # Runs psql in the postgres_test container. Override it to reach another
 # server, e.g. make e2e-db PSQL="psql -h localhost -U admin", and the
 # container isn't started.
@@ -50,8 +89,8 @@ test-postgres:
 
 # Each checkout gets test and bench databases of its own, named after its
 # directory plus a hash of its path, e.g. movies_test_movies_api_3f9a1c, so
-# checkouts run make test and make bench side by side. Databases of removed
-# checkouts stay until dropped by hand.
+# checkouts run make test and make bench side by side. make worktree-prune
+# drops removed worktrees' test databases.
 CHECKOUT := $(shell printf '%s' '$(notdir $(CURDIR))' | tr 'A-Z' 'a-z' | tr -c 'a-z0-9' '_' | cut -c1-30)_$(shell printf '%s' '$(CURDIR)' | shasum | cut -c1-6)
 CHECKOUT_TEST_DB := movies_test_$(CHECKOUT)
 TEST_DB ?= $(CHECKOUT_TEST_DB)
