@@ -17,6 +17,7 @@ import (
 
 type NewMovieProps struct {
 	Friends     []list.DataListItem
+	Locations   []list.DataListItem
 	ImdbID      string
 	InWatchlist bool
 	// IsAdmin shows the series and Wilhelm scream fields: they're shared by
@@ -90,6 +91,7 @@ templ NewMovie(props NewMovieProps) {
 					Value: props.Suggestion.WatchedAt,
 				})
 				@friendPicker(props.Friends, props.friends())
+				@locationPicker(props.Locations, "")
 				if props.IsAdmin {
 					<div class="new-movie__series">
 						@input.Text(input.TextProps{

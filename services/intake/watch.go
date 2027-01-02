@@ -27,6 +27,9 @@ type Watch struct {
 	// NewFriends are the names of more Friends it was watched with. A name
 	// the user has no Friend for adds one.
 	NewFriends []string
+	// Location is the name of where the Watch happened. A name the user has
+	// no Location for adds one. Empty leaves it unset.
+	Location string
 	// Rating is skipped when zero.
 	Rating int
 	// Review is skipped when nil. It replaces the user's Review of the
@@ -131,14 +134,19 @@ func (i *Intake) AddToWatchlist(userID string, ref MovieRef, opts MovieOptions) 
 }
 
 func insertWatch(tx *sqlx.Tx, userID string, movieID int, w Watch) error {
+	locationID, err := db.ResolveLocationID(tx, userID, w.Location)
+	if err != nil {
+		return fmt.Errorf("resolve location: %w", err)
+	}
+
 	var seenID int
 
 	// seen.date holds UTC. Postgres would drop another zone's offset.
-	err := tx.Get(&seenID, `
-INSERT INTO seen (user_id, movie_id, date, approximate_date)
-    VALUES ($1, $2, $3, $4)
+	err = tx.Get(&seenID, `
+INSERT INTO seen (user_id, movie_id, date, approximate_date, location_id)
+    VALUES ($1, $2, $3, $4, $5)
 RETURNING
-    id`, userID, movieID, w.WatchedAt.UTC(), w.ApproximateDate)
+    id`, userID, movieID, w.WatchedAt.UTC(), w.ApproximateDate, locationID)
 
 	if err != nil {
 		return fmt.Errorf("insert watch: %w", err)

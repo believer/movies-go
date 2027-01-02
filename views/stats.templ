@@ -207,6 +207,7 @@ templ Stats(props StatsProps) {
 					@section.Lazy("/production-country/stats")
 					@auth.IsAuthenticated() {
 						@section.Lazy("/stats/seen-with")
+						@section.Lazy("/location/stats")
 					}
 				</div>
 			</div>

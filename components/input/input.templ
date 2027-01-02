@@ -43,6 +43,9 @@ templ Help(text string) {
  * =========================================================== */
 
 type TextProps struct {
+	// ID is the input's id, when its name is taken on the page. It defaults
+	// to Name.
+	ID          string
 	Hyperscript string
 	Name        string
 	Label       string
@@ -61,11 +64,15 @@ type TextProps struct {
 	Attrs templ.Attributes
 }
 
+func (p TextProps) inputID() string {
+	return cmp.Or(p.ID, p.Name)
+}
+
 func (p TextProps) describedBy() string {
 	ids := []string{}
 
 	if p.HelpText != "" {
-		ids = append(ids, p.Name+"-help")
+		ids = append(ids, p.inputID()+"-help")
 	}
 
 	if p.ErrorID != "" {
@@ -76,8 +83,9 @@ func (p TextProps) describedBy() string {
 }
 
 templ Text(p TextProps) {
+	{{ id := p.inputID() }}
 	<div class="input">
-		@Label(p.Name, p.Label)
+		@Label(id, p.Label)
 		<input
 			if p.Search {
 				type="search"
@@ -89,7 +97,7 @@ templ Text(p TextProps) {
 				type="text"
 			}
 			name={ p.Name }
-			id={ p.Name }
+			id={ id }
 			required?={ p.Required }
 			if p.Value != "" {
 				value={ p.Value }
@@ -106,7 +114,7 @@ templ Text(p TextProps) {
 			{ p.Attrs... }
 		/>
 		if p.HelpText != "" {
-			<div id={ p.Name + "-help" } class="help">
+			<div id={ id + "-help" } class="help">
 				{ p.HelpText }
 			</div>
 		}

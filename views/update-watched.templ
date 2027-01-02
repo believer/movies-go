@@ -13,10 +13,11 @@ import (
 )
 
 type UpdateWatchedProps struct {
-	Friends []list.DataListItem
-	MovieId int
-	SeenId  string
-	Watch   types.WatchForm
+	Friends   []list.DataListItem
+	Locations []list.DataListItem
+	MovieId   int
+	SeenId    string
+	Watch     types.WatchForm
 }
 
 templ UpdateWatched(props UpdateWatchedProps) {
@@ -39,6 +40,7 @@ templ UpdateWatched(props UpdateWatchedProps) {
 				Value:    props.Watch.Date,
 			})
 			@friendPicker(props.Friends, props.Watch.FriendIDs)
+			@locationPicker(props.Locations, props.Watch.Location)
 		}
 	}
 }
@@ -74,4 +76,17 @@ templ friendPicker(options []list.DataListItem, selected pq.StringArray) {
 			HelpText: "Names separated by commas, added to your friends",
 		})
 	</div>
+}
+
+// locationPicker picks a previous Location or enters a new one.
+templ locationPicker(options []list.DataListItem, value string) {
+	@input.Text(input.TextProps{
+		Name:     "location",
+		Label:    "Location",
+		List:     "location_list",
+		HelpText: "Where you watched it. Pick a previous location or enter a new one.",
+		Value:    value,
+	}) {
+		@list.DataList(options, "location_list")
+	}
 }

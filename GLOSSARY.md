@@ -13,8 +13,11 @@ Bringing a user's Watches, Ratings and Reviews in from an IMDb ratings CSV or a 
 _Avoid_: using import for movie intake; call that movie intake
 
 **Watch**:
-A single viewing of a movie by a user on a date, possibly with friends.
+A single viewing of a movie by a user on a date, possibly with friends and a location.
 _Avoid_: seen, view
+
+**Location**:
+Where a user watched a movie, such as Home or a cinema. Each user keeps their own locations, and nobody else sees them.
 
 **Approximate Watch**:
 A Watch whose date is a stand-in, not the day it was seen: the day a diary import's movie was rated or reviewed, or one of the bulk-imported Watches before 2012. Stats that need the day, such as Watched by year and streaks, leave it out. Giving it a new date makes it exact.

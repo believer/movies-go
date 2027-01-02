@@ -361,13 +361,14 @@ GROUP BY
 		{name: "Cast", run: func() error { _, _, err := r.Cast(movieID); return err }},
 		{name: "CastMostCredited", run: func() error { _, _, err := r.Cast(strconv.Itoa(a.CreditedMovieID)); return err }},
 		{name: "GetFriends", run: func() error { _, err := r.GetFriends(a.UserID); return err }},
+		{name: "GetLocations", run: func() error { _, err := r.GetLocations(a.UserID); return err }},
 		{name: "GetWatchSuggestion", run: func() error { _, err := r.GetWatchSuggestion(suggestionID, a.UserID); return err }},
 		{name: "GetSeenMovie", run: func() error { _, err := r.GetSeenMovie(a.SeenID, a.UserID); return err }},
 		{name: "DeleteSeenMovie", before: begin, after: rollback, run: func() error {
 			return r.DeleteSeenMovie(tx, a.SeenID, a.UserID)
 		}},
 		{name: "UpdateSeenMovie", run: func() error {
-			return r.UpdateSeenMovie(a.SeenID, a.UserID, watch.Date, watch.Friends, nil)
+			return r.UpdateSeenMovie(a.SeenID, a.UserID, watch.Date, watch.Friends, nil, "")
 		}},
 		{name: "DeleteRating", before: begin, after: rollback, run: func() error {
 			return r.DeleteRating(tx, a.RatedMovieID, a.UserID)
@@ -702,6 +703,46 @@ SELECT $1, 'Benchmark profile', username, id FROM "user" WHERE id = $2`, other.I
 		{name: "GetProfile", run: func() error { _, err := r.GetProfile(friendID, a.UserID); return err }},
 		{name: "GetProfileWatches", run: func() error { _, err := r.GetProfileWatches(friendID, a.UserID); return err }},
 		{name: "GetProfileGenres", run: func() error { _, err := r.GetProfileGenres(friendID, a.UserID); return err }},
+	})
+}
+
+func BenchmarkLocation(b *testing.B) {
+	db, a := benchDB(b)
+	r := NewLocationRepository(db)
+
+	const benchName = "Benchmark location"
+	var locID int
+	if err := db.Get(&locID, `INSERT INTO location (user_id, name) VALUES ($1, $2) RETURNING id`, a.UserID, "Benchmark existing location"); err != nil {
+		b.Fatal(err)
+	}
+	b.Cleanup(func() {
+		benchExec(b, db, `DELETE FROM location WHERE id = $1`, locID)
+	})
+
+	locIDStr := strconv.Itoa(locID)
+	var benchID int
+
+	runBench(b, []benchCase{
+		{name: "GetLocations", run: func() error { _, err := r.GetLocations(a.UserID); return err }},
+		{name: "ListLocations", run: func() error { _, err := r.ListLocations(a.UserID); return err }},
+		{name: "AddLocation",
+			run: func() error { return r.AddLocation(a.UserID, benchName) },
+			after: func(b *testing.B) {
+				benchExec(b, db, `DELETE FROM location WHERE user_id = $1 AND name = $2`, a.UserID, benchName)
+			},
+		},
+		{name: "RenameLocation", run: func() error { return r.RenameLocation(locID, a.UserID, "Benchmark existing location") }},
+		{name: "DeleteLocation",
+			before: func(b *testing.B) {
+				if err := db.Get(&benchID, `INSERT INTO location (user_id, name) VALUES ($1, $2) RETURNING id`, a.UserID, benchName); err != nil {
+					b.Fatal(err)
+				}
+			},
+			run: func() error { return r.DeleteLocation(benchID, a.UserID) },
+		},
+		{name: "GetLocationName", run: func() error { _, err := r.GetLocationName(locIDStr, a.UserID); return err }},
+		{name: "GetLocationMovies", run: func() error { _, err := r.GetLocationMovies(locIDStr, a.UserID, 0); return err }},
+		{name: "GetLocationStats", run: func() error { _, err := r.GetLocationStats(a.UserID, "All"); return err }},
 	})
 }
 

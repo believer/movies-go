@@ -14,14 +14,15 @@ import (
 )
 
 type SettingsHandler struct {
-	repo    db.SettingsQuerier
-	admins  db.AdminQuerier
-	friends db.FriendQuerier
-	imports ImportService
+	repo      db.SettingsQuerier
+	admins    db.AdminQuerier
+	friends   db.FriendQuerier
+	locations db.LocationQuerier
+	imports   ImportService
 }
 
-func NewSettingsHandler(repo db.SettingsQuerier, admins db.AdminQuerier, friends db.FriendQuerier, imports ImportService) *SettingsHandler {
-	return &SettingsHandler{repo, admins, friends, imports}
+func NewSettingsHandler(repo db.SettingsQuerier, admins db.AdminQuerier, friends db.FriendQuerier, locations db.LocationQuerier, imports ImportService) *SettingsHandler {
+	return &SettingsHandler{repo, admins, friends, locations, imports}
 }
 
 // SettingsRoutes adds the settings routes to the settings group, so the
@@ -34,6 +35,9 @@ func SettingsRoutes(r fiber.Router, h *SettingsHandler) {
 	r.Put("/friends/:id", h.RenameFriend)
 	r.Delete("/friends/:id", h.DeleteFriend)
 	r.Delete("/friends/:id/link", h.UnlinkFriend)
+	r.Post("/locations", h.AddLocation)
+	r.Put("/locations/:id", h.RenameLocation)
+	r.Delete("/locations/:id", h.DeleteLocation)
 	r.Post("/import", h.Import)
 	r.Post("/import/:id/step", h.ImportStep)
 }
@@ -55,6 +59,11 @@ func (h *SettingsHandler) Settings(c *fiber.Ctx) error {
 		return err
 	}
 
+	locations, err := h.locations.GetLocations(userID)
+	if err != nil {
+		return err
+	}
+
 	job, err := h.imports.Latest(userID)
 	if err != nil {
 		return err
@@ -62,6 +71,7 @@ func (h *SettingsHandler) Settings(c *fiber.Ctx) error {
 
 	return Render(c, views.Settings(views.SettingsProps{
 		Friends:   friends,
+		Locations: locations,
 		Import:    job,
 		IsAdmin:   isAdmin,
 		Providers: watchProviders(storedProviders),
@@ -204,6 +214,84 @@ func (h *SettingsHandler) mutateFriend(c *fiber.Ctx, mutate func(id int, userID 
 	}
 
 	return h.renderFriends(c, userID, false)
+}
+
+// locationError answers a Locations form with the message for a Location
+// write error, or returns the error when it has none.
+func locationError(c *fiber.Ctx, target string, name string, err error) error {
+	if errors.Is(err, db.ErrLocationNameTaken) {
+		return formError(c, fiber.StatusConflict, target, fmt.Sprintf("You already have a location called %s", name))
+	}
+
+	return notFound(err)
+}
+
+// renderLocations answers a change with the user's Locations, read again.
+// Adding keeps the form for a new Location open, for the next one.
+func (h *SettingsHandler) renderLocations(c *fiber.Ctx, userID string, adding bool) error {
+	locations, err := h.locations.GetLocations(userID)
+
+	if err != nil {
+		return err
+	}
+
+	return Render(c, views.SettingsLocations(locations, adding))
+}
+
+func (h *SettingsHandler) AddLocation(c *fiber.Ctx) error {
+	const target = "#locations-add-error"
+
+	userID := NewRequest(c).UserID()
+	name := strings.TrimSpace(c.FormValue("name"))
+
+	if name == "" {
+		return formError(c, fiber.StatusUnprocessableEntity, target, "Enter a location name")
+	}
+
+	if err := h.locations.AddLocation(userID, name); err != nil {
+		return locationError(c, target, name, err)
+	}
+
+	return h.renderLocations(c, userID, true)
+}
+
+func (h *SettingsHandler) RenameLocation(c *fiber.Ctx) error {
+	const target = "#locations-rename-error"
+
+	req := NewRequest(c)
+	userID := req.UserID()
+	id, err := req.ParamID("id")
+
+	if err != nil {
+		return err
+	}
+
+	name := strings.TrimSpace(c.FormValue("name"))
+
+	if name == "" {
+		return formError(c, fiber.StatusUnprocessableEntity, target, "Enter a location name")
+	}
+
+	if err := h.locations.RenameLocation(id, userID, name); err != nil {
+		return locationError(c, target, name, err)
+	}
+
+	return h.renderLocations(c, userID, false)
+}
+
+func (h *SettingsHandler) DeleteLocation(c *fiber.Ctx) error {
+	req := NewRequest(c)
+	userID := req.UserID()
+	id, err := req.ParamID("id")
+	if err != nil {
+		return err
+	}
+
+	if err := h.locations.DeleteLocation(id, userID); err != nil {
+		return locationError(c, "#locations-rename-error", "", err)
+	}
+
+	return h.renderLocations(c, userID, false)
 }
 
 // watchProviders are the providers to pick from, as TMDB and JustWatch name

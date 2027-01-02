@@ -20,21 +20,23 @@ import (
 )
 
 type settingsTest struct {
-	app     *fiber.App
-	repo    *mocks.MockSettingsQuerier
-	admins  *mocks.MockAdminQuerier
-	friends *mocks.MockFriendQuerier
-	imports *fakeImportService
+	app       *fiber.App
+	repo      *mocks.MockSettingsQuerier
+	admins    *mocks.MockAdminQuerier
+	friends   *mocks.MockFriendQuerier
+	locations *mocks.MockLocationQuerier
+	imports   *fakeImportService
 }
 
 func setupSettingsApp(t *testing.T) settingsTest {
 	t.Helper()
 
 	st := settingsTest{
-		repo:    mocks.NewMockSettingsQuerier(t),
-		admins:  mocks.NewMockAdminQuerier(t),
-		friends: mocks.NewMockFriendQuerier(t),
-		imports: &fakeImportService{},
+		repo:      mocks.NewMockSettingsQuerier(t),
+		admins:    mocks.NewMockAdminQuerier(t),
+		friends:   mocks.NewMockFriendQuerier(t),
+		locations: mocks.NewMockLocationQuerier(t),
+		imports:   &fakeImportService{},
 	}
 
 	st.app = fiber.New()
@@ -46,7 +48,7 @@ func setupSettingsApp(t *testing.T) settingsTest {
 		return c.Next()
 	})
 
-	SettingsRoutes(st.app.Group("/settings"), NewSettingsHandler(st.repo, st.admins, st.friends, st.imports))
+	SettingsRoutes(st.app.Group("/settings"), NewSettingsHandler(st.repo, st.admins, st.friends, st.locations, st.imports))
 
 	return st
 }
@@ -96,6 +98,11 @@ func TestSettings(t *testing.T) {
 				{ID: 8, Name: "Sam", Watches: 1, Username: "sam", Linked: true},
 				{ID: 9, Name: "Kim", Username: "kim"},
 			}, nil)
+			st.locations.On("GetLocations", "user-123").Return([]types.Location{
+				{ID: 1, Name: "Flight"},
+				{ID: 2, Name: "Filmstaden", Watches: 1},
+				{ID: 3, Name: "Home", Watches: 4},
+			}, nil)
 
 			resp, body := st.request(t, http.MethodGet, "/settings", nil)
 			assert.Equal(t, http.StatusOK, resp.StatusCode)
@@ -133,6 +140,14 @@ func TestSettings(t *testing.T) {
 			assert.Contains(t, body, `aria-controls="friends-add" aria-expanded="false"`)
 			assert.NotContains(t, body, `<option value="8">`)
 			assert.NotContains(t, body, `<option value="9">`)
+
+			// Locations delete confirmations match watch counts, and the add
+			// form waits behind Add
+			assert.Contains(t, body, `hx-confirm="Delete Flight?"`)
+			assert.Contains(t, body, `hx-confirm="Delete Filmstaden? 1 Watch will no longer list it."`)
+			assert.Contains(t, body, `hx-confirm="Delete Home? 4 Watches will no longer list it."`)
+			assert.Contains(t, body, `<div id="locations-add" hidden>`)
+			assert.Contains(t, body, `aria-controls="locations-add" aria-expanded="false"`)
 		})
 	}
 }
@@ -144,12 +159,17 @@ func TestSettingsWithoutFriends(t *testing.T) {
 	st.repo.On("GetWatchProviders", "user-123").Return("", nil)
 	st.admins.On("IsAdmin", "user-123").Return(false, nil)
 	st.friends.On("GetFriends", "user-123").Return([]types.Friend{}, nil)
+	st.locations.On("GetLocations", "user-123").Return([]types.Location{}, nil)
 
 	_, body := st.request(t, http.MethodGet, "/settings", nil)
 
 	assert.Contains(t, body, "No friends yet")
 	assert.Contains(t, body, `<div id="friends-add">`)
 	assert.NotContains(t, body, `aria-controls="friends-add"`)
+
+	assert.Contains(t, body, "No locations yet")
+	assert.Contains(t, body, `<div id="locations-add">`)
+	assert.NotContains(t, body, `aria-controls="locations-add"`)
 }
 
 func TestSettingsWatchProviders(t *testing.T) {
@@ -342,6 +362,113 @@ func TestSettingsUnlinkFriend(t *testing.T) {
 		st.friends.On("Unlink", 6, "user-123").Return(sql.ErrNoRows)
 
 		resp, _ := st.request(t, http.MethodDelete, "/settings/friends/6/link", nil)
+		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+	})
+}
+
+func TestSettingsAddLocation(t *testing.T) {
+	t.Run("adds the Location and answers with the Locations", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.locations.On("AddLocation", "user-123", "Home").Return(nil)
+		st.locations.On("GetLocations", "user-123").Return([]types.Location{{ID: 3, Name: "Home"}}, nil)
+
+		resp, body := st.request(t, http.MethodPost, "/settings/locations", url.Values{"name": {" Home "}})
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Contains(t, body, `id="locations"`)
+		assert.Contains(t, body, `value="Home"`)
+
+		// The form stays open, to add another
+		assert.Contains(t, body, `<div id="locations-add">`)
+		assert.Contains(t, body, `aria-expanded="true"`)
+	})
+
+	t.Run("rejects a taken name", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.locations.On("AddLocation", "user-123", "home").Return(db.ErrLocationNameTaken)
+
+		resp, body := st.request(t, http.MethodPost, "/settings/locations", url.Values{"name": {"home"}})
+		assert.Equal(t, http.StatusConflict, resp.StatusCode)
+		assert.Equal(t, "#locations-add-error", resp.Header.Get("HX-Retarget"))
+		assert.Equal(t, "You already have a location called home", body)
+	})
+
+	t.Run("rejects a blank name", func(t *testing.T) {
+		st := setupSettingsApp(t)
+
+		resp, body := st.request(t, http.MethodPost, "/settings/locations", url.Values{"name": {"  "}})
+		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
+		assert.Equal(t, "#locations-add-error", resp.Header.Get("HX-Retarget"))
+		assert.Equal(t, "Enter a location name", body)
+	})
+}
+
+func TestSettingsRenameLocation(t *testing.T) {
+	t.Run("renames the Location and answers with the Locations", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.locations.On("RenameLocation", 3, "user-123", "Living room").Return(nil)
+		st.locations.On("GetLocations", "user-123").Return([]types.Location{{ID: 3, Name: "Living room"}}, nil)
+
+		resp, body := st.request(t, http.MethodPut, "/settings/locations/3", url.Values{"name": {"Living room "}})
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Contains(t, body, `value="Living room"`)
+
+		// Any other change closes the form for a new Location
+		assert.Contains(t, body, `<div id="locations-add" hidden>`)
+		assert.Contains(t, body, `aria-expanded="false"`)
+	})
+
+	t.Run("rejects a taken name", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.locations.On("RenameLocation", 3, "user-123", "Cinema").Return(db.ErrLocationNameTaken)
+
+		resp, body := st.request(t, http.MethodPut, "/settings/locations/3", url.Values{"name": {"Cinema"}})
+		assert.Equal(t, http.StatusConflict, resp.StatusCode)
+		assert.Equal(t, "#locations-rename-error", resp.Header.Get("HX-Retarget"))
+		assert.Equal(t, "You already have a location called Cinema", body)
+	})
+
+	t.Run("rejects a blank name", func(t *testing.T) {
+		st := setupSettingsApp(t)
+
+		resp, body := st.request(t, http.MethodPut, "/settings/locations/3", url.Values{"name": {""}})
+		assert.Equal(t, http.StatusUnprocessableEntity, resp.StatusCode)
+		assert.Equal(t, "#locations-rename-error", resp.Header.Get("HX-Retarget"))
+		assert.Equal(t, "Enter a location name", body)
+	})
+
+	t.Run("doesn't find another user's Location", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.locations.On("RenameLocation", 6, "user-123", "Cinema").Return(sql.ErrNoRows)
+
+		resp, _ := st.request(t, http.MethodPut, "/settings/locations/6", url.Values{"name": {"Cinema"}})
+		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+	})
+
+	t.Run("doesn't find an ID that isn't a number", func(t *testing.T) {
+		st := setupSettingsApp(t)
+
+		resp, _ := st.request(t, http.MethodPut, "/settings/locations/home", url.Values{"name": {"Cinema"}})
+		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+	})
+}
+
+func TestSettingsDeleteLocation(t *testing.T) {
+	t.Run("deletes the Location and answers with the Locations", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.locations.On("DeleteLocation", 3, "user-123").Return(nil)
+		st.locations.On("GetLocations", "user-123").Return([]types.Location{}, nil)
+
+		resp, body := st.request(t, http.MethodDelete, "/settings/locations/3", nil)
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+		assert.Contains(t, body, `id="locations"`)
+		assert.NotContains(t, body, "Home")
+	})
+
+	t.Run("doesn't find another user's Location", func(t *testing.T) {
+		st := setupSettingsApp(t)
+		st.locations.On("DeleteLocation", 6, "user-123").Return(sql.ErrNoRows)
+
+		resp, _ := st.request(t, http.MethodDelete, "/settings/locations/6", nil)
 		assert.Equal(t, http.StatusNotFound, resp.StatusCode)
 	})
 }

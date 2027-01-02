@@ -17,6 +17,7 @@ import "strconv"
 
 type SettingsProps struct {
 	Friends   []types.Friend
+	Locations []types.Location
 	Import    *importer.Job
 	IsAdmin   bool
 	Providers multiselect.MultiSelectProps
@@ -46,24 +47,96 @@ func friendsChange(method string, url string, confirm string) templ.Attributes {
 	return hxMorph("#friends", method, url, confirm)
 }
 
-// friendRename renames a Friend. The Rename button shows once the name is
-// changed, and Escape changes it back.
-func friendRename(f types.Friend) templ.Attributes {
-	attrs := friendsChange("put", fmt.Sprintf("/settings/friends/%d", f.ID), "")
+// inlineRenameAttrs builds htmx and hyperscript attributes for an inline
+// rename form. The Rename button shows once the name is changed, and Escape
+// changes it back.
+func inlineRenameAttrs(target, url string) templ.Attributes {
+	attrs := hxMorph(target, "put", url, "")
 	attrs["_"] = `
 		on input
 			if event.target.value is event.target.defaultValue
-				remove .settings-friend__rename--changed
+				remove .settings-rename--changed
 			else
-				add .settings-friend__rename--changed
+				add .settings-rename--changed
 			end
 		end
 		on keydown[key is 'Escape']
 			set event.target.value to event.target.defaultValue
-			remove .settings-friend__rename--changed
+			remove .settings-rename--changed
 		end`
 
 	return attrs
+}
+
+// friendRename renames a Friend.
+func friendRename(f types.Friend) templ.Attributes {
+	return inlineRenameAttrs("#friends", fmt.Sprintf("/settings/friends/%d", f.ID))
+}
+
+// locationsChange sends a request that answers with the Locations section,
+// read again, and morphs it into the page.
+func locationsChange(method string, url string, confirm string) templ.Attributes {
+	return hxMorph("#locations", method, url, confirm)
+}
+
+// locationRename renames a Location.
+func locationRename(l types.Location) templ.Attributes {
+	return inlineRenameAttrs("#locations", fmt.Sprintf("/settings/locations/%d", l.ID))
+}
+
+// locationDeleteConfirm asks before deleting a Location, saying how many
+// Watches lose it.
+func locationDeleteConfirm(l types.Location) string {
+	switch l.Watches {
+	case 0:
+		return fmt.Sprintf("Delete %s?", l.Name)
+	case 1:
+		return fmt.Sprintf("Delete %s? 1 Watch will no longer list it.", l.Name)
+	}
+
+	return fmt.Sprintf("Delete %s? %d Watches will no longer list it.", l.Name, l.Watches)
+}
+
+// settingsAddToggle is a section's Add button, which shows the form for a new
+// item. Without items the form always shows, so there's none.
+func settingsAddToggle(count int, formID string, open bool) templ.Component {
+	if count == 0 {
+		return nil
+	}
+
+	return settingsAdd(formID, open)
+}
+
+templ settingsAdd(formID string, open bool) {
+	@button.Button(button.Props{
+		Rank: button.Secondary,
+		Type: button.TypeButton,
+		Attrs: templ.Attributes{
+			"aria-controls": formID,
+			"aria-expanded": strconv.FormatBool(open),
+			"_": fmt.Sprintf(`
+	on click
+		set form to #%s
+		toggle @hidden on form
+		set @aria-expanded to (not form.hidden) as String
+		if not form.hidden call (first <input/> in form).focus() end
+	end`, formID),
+		},
+	}) {
+		Add
+	}
+}
+
+// locationMenu holds a Location's less frequent changes: deleting it.
+templ locationMenu(l types.Location) {
+	@menu.Menu(menu.Props{ID: fmt.Sprintf("location-menu-%d", l.ID), Label: fmt.Sprintf("Options for %s", l.Name)}) {
+		@menu.Item(menu.ItemProps{
+			Attrs:       locationsChange("delete", fmt.Sprintf("/settings/locations/%d", l.ID), locationDeleteConfirm(l)),
+			Destructive: true,
+		}) {
+			Delete
+		}
+	}
 }
 
 // friendDeleteConfirm asks before deleting a Friend, saying how many Watches
@@ -87,40 +160,6 @@ func friendUnlinkConfirm(f types.Friend) string {
 	}
 
 	return fmt.Sprintf("Unlink %s from %s?", f.Name, f.Username)
-}
-
-// friendsAddScript shows or hides the form for a new Friend, and puts the
-// cursor in its field when it shows
-const friendsAddScript = `
-	on click
-		set form to #friends-add
-		toggle @hidden on form
-		set @aria-expanded to (not form.hidden) as String
-		if not form.hidden call (first <input/> in form).focus() end
-	end`
-
-// friendsAddToggle is the section's Add, which shows the form for a new
-// Friend. Without Friends the form always shows, so there's none.
-func friendsAddToggle(friends []types.Friend, open bool) templ.Component {
-	if len(friends) == 0 {
-		return nil
-	}
-
-	return friendsAdd(open)
-}
-
-templ friendsAdd(open bool) {
-	@button.Button(button.Props{
-		Rank: button.Secondary,
-		Type: button.TypeButton,
-		Attrs: templ.Attributes{
-			"aria-controls": "friends-add",
-			"aria-expanded": strconv.FormatBool(open),
-			"_":             friendsAddScript,
-		},
-	}) {
-		Add
-	}
 }
 
 // friendMenu holds a Friend's less frequent changes: taking back a link,
@@ -194,7 +233,7 @@ templ SettingsWatchProviders(providers multiselect.MultiSelectProps) {
 templ SettingsFriends(friends []types.Friend, adding bool) {
 	{{ open := adding || len(friends) == 0 }}
 	<div id="friends">
-		@section.Section(section.Props{Title: "Friends", NumberOfItems: len(friends), Action: friendsAddToggle(friends, open)}) {
+		@section.Section(section.Props{Title: "Friends", NumberOfItems: len(friends), Action: settingsAddToggle(len(friends), "friends-add", open)}) {
 			if len(friends) == 0 {
 				@emptystate.EmptyState() {
 					No friends yet
@@ -281,6 +320,62 @@ templ SettingsFriends(friends []types.Friend, adding bool) {
 	</div>
 }
 
+// SettingsLocations is the user's Locations, to add, rename and delete. Each
+// change answers with it, read again. The form for a new Location waits behind
+// the section's Add, unless there are none yet, or one was just added: it
+// stays open for the next.
+templ SettingsLocations(locations []types.Location, adding bool) {
+	{{ open := adding || len(locations) == 0 }}
+	<div id="locations">
+		@section.Section(section.Props{Title: "Locations", NumberOfItems: len(locations), Action: settingsAddToggle(len(locations), "locations-add", open)}) {
+			if len(locations) == 0 {
+				@emptystate.EmptyState() {
+					No locations yet
+				}
+			} else {
+				@list.Ol() {
+					for _, l := range locations {
+						@list.Li() {
+							<div class="settings-location">
+								@form.Form(form.Props{
+									Attrs:  locationRename(l),
+									Submit: "Rename",
+									Inline: true,
+								}) {
+									@input.InlineText(input.InlineTextProps{
+										Name:     "name",
+										Label:    fmt.Sprintf("Name of %s", l.Name),
+										Value:    l.Name,
+										Required: true,
+									})
+								}
+								@locationMenu(l)
+							</div>
+						}
+					}
+				}
+			}
+			@form.Error("locations-rename-error")
+			<div id="locations-add" hidden?={ !open }>
+				@form.Form(form.Props{
+					Attrs:   locationsChange("post", "/settings/locations", ""),
+					Submit:  "Add location",
+					ErrorID: "locations-add-error",
+					Row:     true,
+				}) {
+					@input.Text(input.TextProps{
+						ID:       "location-name",
+						Name:     "name",
+						Label:    "New location",
+						Required: true,
+						ErrorID:  "locations-add-error",
+					})
+				}
+			</div>
+		}
+	</div>
+}
+
 // themes are the color schemes to pick from, as values of color-scheme.
 // Auto follows the system.
 var themes = []list.DataListItem{
@@ -319,6 +414,7 @@ templ Settings(props SettingsProps) {
 			</div>
 		}
 		@SettingsFriends(props.Friends, false)
+		@SettingsLocations(props.Locations, false)
 		@SettingsImport(props.Import)
 		@section.Section(section.Props{Title: "Account"}) {
 			<div class="settings-account">

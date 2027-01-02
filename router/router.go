@@ -109,6 +109,14 @@ func SetupRoutes(app *fiber.App) {
 	countryHandler := h.NewProductionCountryHandler(db.NewProductionCountryRepository(db.Client))
 	registerTaxonomy(app, "/production-country", countryHandler.ListProductionCountries, countryHandler.GetProductionCountryStats, countryHandler.GetProductionCountry)
 
+	// Locations — private to the logged-in user
+	locationRepo := db.NewLocationRepository(db.Client)
+	locationHandler := h.NewLocationHandler(locationRepo)
+	locationGroup := app.Group("/location", h.RequireAuth)
+	locationGroup.Get("/", locationHandler.ListLocations)
+	locationGroup.Get("/stats", locationHandler.GetLocationStats)
+	locationGroup.Get("/:id", locationHandler.GetLocation)
+
 	// Awards
 	awardsGroup := app.Group("/awards")
 	awardsHandler := h.NewAwardsHandler(db.NewAwardsRepository(db.Client))
@@ -149,7 +157,7 @@ func SetupRoutes(app *fiber.App) {
 	friendRepo := db.NewFriendRepository(db.Client)
 	h.SettingsRoutes(
 		app.Group("/settings", h.RequireAuth),
-		h.NewSettingsHandler(db.NewSettingsRepository(db.Client), adminRepo, friendRepo, importer.New(db.Client, movieIntake, tmdb.New(""))),
+		h.NewSettingsHandler(db.NewSettingsRepository(db.Client), adminRepo, friendRepo, locationRepo, importer.New(db.Client, movieIntake, tmdb.New(""))),
 	)
 	h.InboxRoutes(app.Group("/inbox", h.RequireAuth), h.NewInboxHandler(friendRepo))
 	app.Get("/friend/:id", h.RequireAuth, h.NewProfileHandler(db.NewProfileRepository(db.Client)).GetProfile)

@@ -141,11 +141,15 @@ func TestDataList(t *testing.T) {
 	doc := componenttest.Render(t, DataList([]DataListItem{
 		{Label: "Christopher Nolan", Value: "1"},
 		{Label: "Denis Villeneuve", Value: "2"},
+		{Label: "Home", Value: "Home"},
 	}, "directors"))
 
 	options := doc.Find("datalist#directors option")
-	require.Equal(t, 2, options.Length())
-	assert.Equal(t, "Christopher Nolan", options.First().AttrOr("label", ""))
-	assert.Equal(t, "1", options.First().AttrOr("value", ""))
-	assert.Equal(t, "2", options.Last().AttrOr("value", ""))
+	require.Equal(t, 3, options.Length())
+	assert.Equal(t, "Christopher Nolan", options.Eq(0).AttrOr("label", ""))
+	assert.Equal(t, "1", options.Eq(0).AttrOr("value", ""))
+	assert.Equal(t, "2", options.Eq(1).AttrOr("value", ""))
+	assert.Equal(t, "Home", options.Eq(2).AttrOr("value", ""))
+	_, hasLabel := options.Eq(2).Attr("label")
+	assert.False(t, hasLabel)
 }

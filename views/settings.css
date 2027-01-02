@@ -22,7 +22,20 @@
       "username username";
     grid-template-columns: minmax(0, 1fr) auto;
   }
+}
 
+/* A Location: its name to change, and a menu */
+.settings-location {
+  display: grid;
+  flex: 1;
+  grid-template-areas: "name more";
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--spacing-3);
+  align-items: center;
+}
+
+.settings-friend,
+.settings-location {
   .form-inline {
     grid-area: name;
   }
@@ -35,7 +48,8 @@
 /* The name reads as the row's text and shows it's a field on hover and
  * focus. Its padding and border sit out in the margin, so the name lines up
  * with the section's title. */
-.settings-friend .input-inline-text {
+.settings-friend .input-inline-text,
+.settings-location .input-inline-text {
   margin-inline-start: calc(-1 * (var(--spacing-2) + 1px));
   font-weight: var(--font-medium);
   color: var(--color-content-primary);
@@ -50,7 +64,8 @@
 }
 
 /* Rename shows once the name is changed */
-.settings-friend .form-inline:not(.settings-friend__rename--changed) .button {
+.settings-friend .form-inline:not(.settings-rename--changed) .button,
+.settings-location .form-inline:not(.settings-rename--changed) .button {
   display: none;
 }
 

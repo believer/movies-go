@@ -129,6 +129,12 @@ func (h *MovieHandler) GetMovieNew(c *fiber.Ctx) error {
 		return err
 	}
 
+	locations, err := h.repo.GetLocations(userID)
+
+	if err != nil {
+		return err
+	}
+
 	// A Suggested Watch fills in its movie, date and Friend
 	var suggestion types.WatchSuggestion
 
@@ -151,6 +157,7 @@ func (h *MovieHandler) GetMovieNew(c *fiber.Ctx) error {
 
 	props := views.NewMovieProps{
 		Friends:    friends,
+		Locations:  locations,
 		ImdbID:     imdbId,
 		IsAdmin:    isAdmin,
 		Suggestion: suggestion,
@@ -209,6 +216,7 @@ func (h *MovieHandler) PostMovieNew(c *fiber.Ctx) error {
 		Series           string   `form:"series"`
 		Friend           []string `form:"friend"`
 		NewFriends       string   `form:"new_friends"`
+		Location         string   `form:"location"`
 		Suggestion       int      `form:"suggestion"`
 		WatchedAt        string   `form:"watched_at"`
 	})
@@ -266,6 +274,7 @@ func (h *MovieHandler) PostMovieNew(c *fiber.Ctx) error {
 			WatchedAt:    ParseWatchedAt(data.WatchedAt, req.FormTimeZone(), time.Now()),
 			Friends:      data.Friend,
 			NewFriends:   ParseFriendNames(data.NewFriends),
+			Location:     data.Location,
 			SuggestionID: data.Suggestion,
 		}
 
@@ -429,11 +438,18 @@ func (h *MovieHandler) GetSeenMovie(c *fiber.Ctx) error {
 		return err
 	}
 
+	locations, err := h.repo.GetLocations(userID)
+
+	if err != nil {
+		return err
+	}
+
 	return Render(c, views.UpdateWatched(views.UpdateWatchedProps{
-		Friends: friends,
-		MovieId: movieID,
-		SeenId:  seenID,
-		Watch:   watch,
+		Friends:   friends,
+		Locations: locations,
+		MovieId:   movieID,
+		SeenId:    seenID,
+		Watch:     watch,
 	}))
 }
 
@@ -449,6 +465,7 @@ func (h *MovieHandler) UpdateSeenMovie(c *fiber.Ctx) error {
 	data := new(struct {
 		Friend     []string `form:"friend"`
 		NewFriends string   `form:"new_friends"`
+		Location   string   `form:"location"`
 		WatchedAt  string   `form:"watched_at"`
 	})
 
@@ -458,7 +475,7 @@ func (h *MovieHandler) UpdateSeenMovie(c *fiber.Ctx) error {
 
 	watchedAt := ParseWatchedAt(data.WatchedAt, req.FormTimeZone(), time.Now())
 
-	err = h.repo.UpdateSeenMovie(seenID, userID, watchedAt, data.Friend, ParseFriendNames(data.NewFriends))
+	err = h.repo.UpdateSeenMovie(seenID, userID, watchedAt, data.Friend, ParseFriendNames(data.NewFriends), data.Location)
 
 	if err != nil {
 		return notFound(err)
