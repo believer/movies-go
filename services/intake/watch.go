@@ -58,85 +58,54 @@ func (i *Intake) LogImportedWatch(userID string, ref MovieRef, opts MovieOptions
 }
 
 func (i *Intake) logWatch(userID string, ref MovieRef, opts MovieOptions, w Watch, refresh bool) (int, error) {
-	p, err := i.resolve(ref)
-
-	if err != nil {
-		return 0, err
-	}
-
-	if refresh {
-		p = i.refetch(p)
-	}
-
-	tx, err := i.db.Beginx()
-
-	if err != nil {
-		return 0, err
-	}
-
-	defer tx.Rollback()
-
-	movieID, err := i.write(tx, p, opts)
-
-	if err != nil {
-		return 0, err
-	}
-
-	if err := insertWatch(tx, userID, movieID, w); err != nil {
-		return 0, err
-	}
-
-	_, err = tx.Exec(`DELETE FROM watchlist WHERE user_id = $1 AND movie_id = $2`, userID, movieID)
-
-	if err != nil {
-		return 0, fmt.Errorf("delete watchlist: %w", err)
-	}
-
-	_, err = tx.Exec(`DELETE FROM now_playing WHERE user_id = $1 AND movie_id = $2`, userID, movieID)
-
-	if err != nil {
-		return 0, fmt.Errorf("delete now playing: %w", err)
-	}
-
-	if w.Rating != 0 {
-		_, err = tx.Exec(`INSERT INTO rating (user_id, movie_id, rating)
-    VALUES ($1, $2, $3)`, userID, movieID, w.Rating)
-
-		if err != nil {
-			return 0, fmt.Errorf("insert rating: %w", err)
+	movieID, err := i.withMovie(ref, opts, refresh, func(tx *sqlx.Tx, movieID int) error {
+		if err := insertWatch(tx, userID, movieID, w); err != nil {
+			return err
 		}
-	}
 
-	if w.SuggestionID != 0 {
-		_, err = tx.Exec(`
+		if _, err := tx.Exec(`DELETE FROM watchlist WHERE user_id = $1 AND movie_id = $2`, userID, movieID); err != nil {
+			return fmt.Errorf("delete watchlist: %w", err)
+		}
+
+		if _, err := tx.Exec(`DELETE FROM now_playing WHERE user_id = $1 AND movie_id = $2`, userID, movieID); err != nil {
+			return fmt.Errorf("delete now playing: %w", err)
+		}
+
+		if w.Rating != 0 {
+			if _, err := tx.Exec(`INSERT INTO rating (user_id, movie_id, rating)
+    VALUES ($1, $2, $3)`, userID, movieID, w.Rating); err != nil {
+				return fmt.Errorf("insert rating: %w", err)
+			}
+		}
+
+		if w.SuggestionID != 0 {
+			if _, err := tx.Exec(`
 UPDATE
     watch_suggestion
 SET
     answered_at = now()
 WHERE
     id = $1
-    AND user_id = $2`, w.SuggestionID, userID)
-
-		if err != nil {
-			return 0, fmt.Errorf("answer suggestion: %w", err)
+    AND user_id = $2`, w.SuggestionID, userID); err != nil {
+				return fmt.Errorf("answer suggestion: %w", err)
+			}
 		}
-	}
 
-	if w.Review != nil && w.Review.Content != "" {
-		_, err = tx.Exec(`
+		if w.Review != nil && w.Review.Content != "" {
+			if _, err := tx.Exec(`
 INSERT INTO review (content, private, user_id, movie_id)
     VALUES ($1, $2, $3, $4)
 ON CONFLICT (movie_id, user_id)
     DO UPDATE SET
         content = EXCLUDED.content,
-        private = EXCLUDED.private`, w.Review.Content, w.Review.Private, userID, movieID)
-
-		if err != nil {
-			return 0, fmt.Errorf("insert review: %w", err)
+        private = EXCLUDED.private`, w.Review.Content, w.Review.Private, userID, movieID); err != nil {
+				return fmt.Errorf("insert review: %w", err)
+			}
 		}
-	}
 
-	if err := tx.Commit(); err != nil {
+		return nil
+	})
+	if err != nil {
 		return 0, err
 	}
 
@@ -148,38 +117,17 @@ ON CONFLICT (movie_id, user_id)
 // AddToWatchlist puts the movie on the user's watchlist, adding the movie
 // first if needed, and returns the movie's ID.
 func (i *Intake) AddToWatchlist(userID string, ref MovieRef, opts MovieOptions) (int, error) {
-	p, err := i.resolve(ref)
-
-	if err != nil {
-		return 0, err
-	}
-
-	tx, err := i.db.Beginx()
-
-	if err != nil {
-		return 0, err
-	}
-
-	defer tx.Rollback()
-
-	movieID, err := i.write(tx, p, opts)
-
-	if err != nil {
-		return 0, err
-	}
-
-	_, err = tx.Exec(`INSERT INTO watchlist (user_id, movie_id)
+	return i.withMovie(ref, opts, false, func(tx *sqlx.Tx, movieID int) error {
+		_, err := tx.Exec(`INSERT INTO watchlist (user_id, movie_id)
     VALUES ($1, $2)`, userID, movieID)
-
-	if isUniqueViolation(err) {
-		return 0, ErrAlreadyWatchlisted
-	}
-
-	if err != nil {
-		return 0, fmt.Errorf("insert watchlist: %w", err)
-	}
-
-	return movieID, tx.Commit()
+		if isUniqueViolation(err) {
+			return ErrAlreadyWatchlisted
+		}
+		if err != nil {
+			return fmt.Errorf("insert watchlist: %w", err)
+		}
+		return nil
+	})
 }
 
 func insertWatch(tx *sqlx.Tx, userID string, movieID int, w Watch) error {
