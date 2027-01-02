@@ -39,15 +39,15 @@ const (
 
 // Job is how far an import has come and what it has done.
 type Job struct {
-	ID        int
-	Source    Source
-	Total     int
-	Processed int
-	Imported  int
-	Existing  int
-	NotFound  int
-	Failed    int
-	Skipped   int
+	ID        int    `db:"id"`
+	Source    Source `db:"source"`
+	Total     int    `db:"total"`
+	Processed int    `db:"processed"`
+	Imported  int    `db:"imported"`
+	Existing  int    `db:"existing"`
+	NotFound  int    `db:"not_found"`
+	Failed    int    `db:"failed"`
+	Skipped   int    `db:"skipped"`
 	Finished  bool
 }
 
@@ -161,12 +161,12 @@ VALUES ($1, $2, $3, $4, $5, $6::date, $7, $8, $9)`)
 			jobID,
 			position,
 			item.Title,
-			nullableInt(item.Year),
-			nullableString(item.ImdbID),
+			nullable(item.Year),
+			nullable(item.ImdbID),
 			item.WatchedOn.Format("2006-01-02"),
 			item.ApproximateDate,
-			nullableInt(item.Rating),
-			nullableString(item.Review),
+			nullable(item.Rating),
+			nullable(item.Review),
 		)
 
 		if err != nil {
@@ -368,48 +368,32 @@ func (s *Service) movieRef(item storedItem) (intake.MovieRef, Outcome) {
 func pickSearchResult(results []tmdb.SearchResult, title string, year int) (tmdb.SearchResult, bool) {
 	wantedTitle := strings.ToLower(strings.TrimSpace(title))
 
-	var (
-		exact, sameTitle, nearYear          tmdb.SearchResult
-		hasExact, hasSameTitle, hasNearYear bool
-	)
+	var best tmdb.SearchResult
+	bestRank := 0
 
 	for _, result := range results {
 		released := releaseYear(result.ReleaseDate)
-
-		if result.Id == 0 || (year != 0 && abs(released-year) > 1) {
+		if result.Id == 0 || (year != 0 && (released < year-1 || released > year+1)) {
 			continue
 		}
 
 		titled := strings.ToLower(strings.TrimSpace(result.Title)) == wantedTitle
-
+		rank := 0
 		switch {
-		case titled && released == year && !hasExact:
-			exact, hasExact = result, true
-		case titled && !hasSameTitle:
-			sameTitle, hasSameTitle = result, true
-		case !titled && year != 0 && !hasNearYear:
-			nearYear, hasNearYear = result, true
+		case titled && released == year:
+			rank = 3
+		case titled:
+			rank = 2
+		case year != 0:
+			rank = 1
+		}
+
+		if rank > bestRank {
+			best, bestRank = result, rank
 		}
 	}
 
-	switch {
-	case hasExact:
-		return exact, true
-	case hasSameTitle:
-		return sameTitle, true
-	case hasNearYear:
-		return nearYear, true
-	default:
-		return tmdb.SearchResult{}, false
-	}
-}
-
-func abs(n int) int {
-	if n < 0 {
-		return -n
-	}
-
-	return n
+	return best, bestRank > 0
 }
 
 func releaseYear(date string) int {
@@ -417,13 +401,7 @@ func releaseYear(date string) int {
 		return 0
 	}
 
-	year, err := strconv.Atoi(date[:4])
-
-	if err != nil {
-		return 0
-	}
-
-	return year
+	return parseYear(date[:4])
 }
 
 // watchTime puts an imported date at noon in the user's time zone, so the
@@ -463,19 +441,8 @@ LIMIT 1`, userID)
 }
 
 func (s *Service) job(userID string, jobID int) (Job, error) {
-	var row struct {
-		ID        int    `db:"id"`
-		Source    string `db:"source"`
-		Skipped   int    `db:"skipped"`
-		Total     int    `db:"total"`
-		Processed int    `db:"processed"`
-		Imported  int    `db:"imported"`
-		Existing  int    `db:"existing"`
-		NotFound  int    `db:"not_found"`
-		Failed    int    `db:"failed"`
-	}
-
-	err := s.db.Get(&row, `
+	var job Job
+	err := s.db.Get(&job, `
 SELECT
     j.id,
     j.source,
@@ -491,35 +458,17 @@ FROM import_job j
 WHERE j.id = $1
     AND j.user_id = $2
 GROUP BY j.id`, jobID, userID)
-
 	if err != nil {
 		return Job{}, err
 	}
 
-	return Job{
-		ID:        row.ID,
-		Source:    Source(row.Source),
-		Total:     row.Total,
-		Processed: row.Processed,
-		Imported:  row.Imported,
-		Existing:  row.Existing,
-		NotFound:  row.NotFound,
-		Failed:    row.Failed,
-		Skipped:   row.Skipped,
-		Finished:  row.Processed >= row.Total,
-	}, nil
+	job.Finished = job.Processed >= job.Total
+	return job, nil
 }
 
-func nullableInt(value int) any {
-	if value == 0 {
-		return nil
-	}
-
-	return value
-}
-
-func nullableString(value string) any {
-	if value == "" {
+func nullable[T comparable](value T) any {
+	var zero T
+	if value == zero {
 		return nil
 	}
 

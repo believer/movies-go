@@ -5,13 +5,15 @@ package importer
 import (
 	"archive/zip"
 	"bytes"
+	"cmp"
 	"encoding/csv"
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"math"
 	"path"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -212,14 +214,7 @@ func parseIMDbRating(value string) int {
 // parseLetterboxdRating turns Letterboxd's half stars, 0.5 to 5, into a
 // Rating from 1 to 10.
 func parseLetterboxdRating(value string) int {
-	value = strings.TrimSpace(value)
-
-	if value == "" {
-		return 0
-	}
-
-	stars, err := strconv.ParseFloat(value, 64)
-
+	stars, err := strconv.ParseFloat(strings.TrimSpace(value), 64)
 	if err != nil || stars <= 0 {
 		return 0
 	}
@@ -373,17 +368,17 @@ func readLetterboxdTables(data []byte) (map[string]csvTable, error) {
 			continue
 		}
 
-		rc, err := f.Open()
+		unreadable := InvalidExportError{Reason: fmt.Sprintf("We couldn't read %s", name)}
 
+		rc, err := f.Open()
 		if err != nil {
-			return nil, InvalidExportError{Reason: fmt.Sprintf("We couldn't read %s", name)}
+			return nil, unreadable
 		}
 
 		content, err := io.ReadAll(io.LimitReader(rc, maxUnzippedBytes+1))
 		_ = rc.Close()
-
 		if err != nil {
-			return nil, InvalidExportError{Reason: fmt.Sprintf("We couldn't read %s", name)}
+			return nil, unreadable
 		}
 
 		if len(content) > maxUnzippedBytes {
@@ -391,9 +386,8 @@ func readLetterboxdTables(data []byte) (map[string]csvTable, error) {
 		}
 
 		t, err := readTable(content)
-
 		if err != nil {
-			return nil, InvalidExportError{Reason: fmt.Sprintf("We couldn't read %s", name)}
+			return nil, unreadable
 		}
 
 		tables[name] = t
@@ -486,14 +480,9 @@ func parseLetterboxd(data []byte) (Parsed, error) {
 	items := []Item{}
 
 	for _, film := range films {
-		watches := make([]letterboxdWatch, 0, len(film.watches))
-
-		for _, w := range film.watches {
-			watches = append(watches, w)
-		}
-
-		sort.Slice(watches, func(i, j int) bool {
-			return watches[i].date.Before(watches[j].date)
+		watches := slices.Collect(maps.Values(film.watches))
+		slices.SortFunc(watches, func(a, b letterboxdWatch) int {
+			return a.date.Compare(b.date)
 		})
 
 		for i, w := range watches {
@@ -511,18 +500,12 @@ func parseLetterboxd(data []byte) (Parsed, error) {
 	}
 
 	// A film is its name and year, so the sort ends on a unique key
-	sort.Slice(items, func(i, j int) bool {
-		a, b := items[i], items[j]
-
-		if !a.WatchedOn.Equal(b.WatchedOn) {
-			return a.WatchedOn.Before(b.WatchedOn)
-		}
-
-		if !strings.EqualFold(a.Title, b.Title) {
-			return strings.ToLower(a.Title) < strings.ToLower(b.Title)
-		}
-
-		return a.Year < b.Year
+	slices.SortFunc(items, func(a, b Item) int {
+		return cmp.Or(
+			a.WatchedOn.Compare(b.WatchedOn),
+			strings.Compare(strings.ToLower(a.Title), strings.ToLower(b.Title)),
+			cmp.Compare(a.Year, b.Year),
+		)
 	})
 
 	return Parsed{Skipped: skipped, Items: items}, nil

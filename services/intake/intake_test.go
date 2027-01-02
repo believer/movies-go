@@ -4,6 +4,7 @@ import (
 	"believer/movies/db/dbtest"
 	"believer/movies/services/tmdb"
 	"believer/movies/services/tmdb/tmdbtest"
+	"database/sql"
 	"testing"
 
 	"github.com/jmoiron/sqlx"
@@ -333,6 +334,55 @@ WHERE mc.movie_id = $1 AND pc.country IS NULL`, id))
 		var title string
 		require.NoError(t, db.Get(&title, `SELECT title FROM movie WHERE id = $1`, id))
 		assert.Equal(t, "Updated Title", title)
+	})
+
+	t.Run("deduplicates repeated cast and crew roles while keeping dual cast and crew credits", func(t *testing.T) {
+		in, fake, db := setup(t)
+
+		credits := tmdb.MovieCreditsResponse{
+			Cast: []tmdb.CastResult{
+				{ID: 501, Name: "Jordan Peele", Popularity: 10, Character: ptr("First Role")},
+				{ID: 501, Name: "Jordan Peele", Popularity: 12, Character: ptr("Final Role")},
+			},
+			Crew: []tmdb.CrewResult{
+				{Id: 501, Name: "Jordan Peele", Department: "Directing", Job: ptr("Director"), Popularity: 12},
+				{Id: 502, Name: "Sean McKittrick", Department: "Production", Job: ptr("Producer"), Popularity: 5},
+				{Id: 502, Name: "Sean McKittrick", Department: "Production", Job: ptr("Executive Producer"), Popularity: 6},
+			},
+		}
+		movie := tmdb.MovieDetailsResponse{
+			TmdbId:      419430,
+			ImdbId:      "tt5052448",
+			Title:       "Get Out",
+			Runtime:     104,
+			ReleaseDate: "2017-02-24",
+		}
+		fake.Add(movie, credits, "tt5052448")
+
+		id, err := in.EnsureMovie(ByExternalID("tt5052448"), MovieOptions{})
+		require.NoError(t, err)
+
+		var rows []struct {
+			OriginalID int            `db:"original_id"`
+			Job        string         `db:"job"`
+			Character  sql.NullString `db:"character"`
+		}
+		require.NoError(t, db.Select(&rows, `
+SELECT p.original_id, mp.job, mp.character
+FROM movie_person mp
+JOIN person p ON p.id = mp.person_id
+WHERE mp.movie_id = $1
+ORDER BY p.original_id, mp.job`, id))
+
+		assert.Equal(t, []struct {
+			OriginalID int            `db:"original_id"`
+			Job        string         `db:"job"`
+			Character  sql.NullString `db:"character"`
+		}{
+			{OriginalID: 501, Job: "cast", Character: sql.NullString{String: "Final Role", Valid: true}},
+			{OriginalID: 501, Job: "director"},
+			{OriginalID: 502, Job: "producer"},
+		}, rows)
 	})
 }
 

@@ -11,131 +11,105 @@ import (
 type newPerson struct {
 	ID             int            `db:"id"`
 	Name           string         `db:"name"`
-	Job            sql.NullString `db:"job"`
+	Job            string         `db:"job"`
 	Character      sql.NullString `db:"character"`
 	Popularity     float64        `db:"popularity"`
 	ProfilePicture sql.NullString `db:"profile_picture"`
 	MovieId        int            `db:"movie_id"`
 }
 
+var crewDepartments = map[string]bool{
+	"Directing":  true,
+	"Writing":    true,
+	"Production": true,
+	"Sound":      true,
+	"Camera":     true,
+	"Editing":    true,
+}
+
+var crewJobs = map[string]string{
+	"Screenplay":              "writer",
+	"Writer":                  "writer",
+	"Novel":                   "writer",
+	"Original Music Composer": "composer",
+	"Producer":                "producer",
+	"Associate Producer":      "producer",
+	"Executive Producer":      "producer",
+	"Director":                "director",
+	"Director of Photography": "cinematographer",
+	"Editor":                  "editor",
+}
+
+func nullString(s *string) sql.NullString {
+	if s == nil {
+		return sql.NullString{}
+	}
+	return sql.NullString{String: *s, Valid: true}
+}
+
 func addCast(tx *sqlx.Tx, movieCast tmdb.MovieCreditsResponse, movieId int) error {
-	var err error
-	var castStructs []newPerson
-	var crewStructs []newPerson
+	type personKey struct {
+		id  int
+		job string
+	}
 
-	// Insert cast
+	var people []newPerson
+	seen := make(map[personKey]int)
+	upsert := func(p newPerson) {
+		key := personKey{p.ID, p.Job}
+		if idx, ok := seen[key]; ok {
+			people[idx] = p
+			return
+		}
+		seen[key] = len(people)
+		people = append(people, p)
+	}
+
 	for _, cast := range movieCast.Cast {
-		var pfp sql.NullString
-		var char sql.NullString
-
-		if cast.ProfilePath == nil {
-			pfp = sql.NullString{String: "", Valid: false}
-		} else {
-			pfp = sql.NullString{String: *cast.ProfilePath, Valid: true}
-		}
-
-		if cast.Character == nil {
-			char = sql.NullString{String: "", Valid: false}
-		} else {
-			char = sql.NullString{String: *cast.Character, Valid: true}
-		}
-
-		personIndex, exists := personExists(castStructs, cast.ID, "cast")
-
-		if exists {
-			castStructs[personIndex].Name = cast.Name
-			castStructs[personIndex].Popularity = cast.Popularity
-			castStructs[personIndex].Character = char
-			castStructs[personIndex].ProfilePicture = pfp
-
-			continue
-		}
-
-		castStructs = append(castStructs, newPerson{
+		upsert(newPerson{
 			ID:             cast.ID,
 			Name:           cast.Name,
 			Popularity:     cast.Popularity,
-			Job:            sql.NullString{String: "cast", Valid: true},
-			Character:      char,
-			ProfilePicture: pfp,
+			Job:            "cast",
+			Character:      nullString(cast.Character),
+			ProfilePicture: nullString(cast.ProfilePath),
 			MovieId:        movieId,
 		})
 	}
 
-	// Crew
 	for _, crew := range movieCast.Crew {
-		department := crew.Department
-
-		if department != "Directing" && department != "Writing" && department != "Production" && department != "Sound" && department != "Camera" && department != "Editing" {
+		if !crewDepartments[crew.Department] || crew.Job == nil {
 			continue
 		}
-
-		var pfp sql.NullString
-
-		if crew.ProfilePath == nil {
-			pfp = sql.NullString{String: "", Valid: false}
-		} else {
-			pfp = sql.NullString{String: *crew.ProfilePath, Valid: true}
-		}
-
-		if crew.Job == nil {
+		job, ok := crewJobs[*crew.Job]
+		if !ok {
 			continue
 		}
-
-		job := *crew.Job
-
-		switch job {
-		case "Screenplay", "Writer", "Novel":
-			job = "writer"
-		case "Original Music Composer":
-			job = "composer"
-		case "Producer", "Associate Producer", "Executive Producer":
-			job = "producer"
-		case "Director":
-			job = "director"
-		case "Director of Photography":
-			job = "cinematographer"
-		case "Editor":
-			job = "editor"
-		default:
-			continue
-		}
-
-		jobStr := sql.NullString{String: job, Valid: true}
-		personIndex, exists := personExists(crewStructs, crew.Id, job)
-
-		if exists {
-			crewStructs[personIndex].Name = crew.Name
-			crewStructs[personIndex].Popularity = crew.Popularity
-			crewStructs[personIndex].ProfilePicture = pfp
-
-			continue
-		}
-
-		crewStructs = append(crewStructs, newPerson{
+		upsert(newPerson{
 			ID:             crew.Id,
 			Name:           crew.Name,
 			Popularity:     crew.Popularity,
-			Job:            jobStr,
-			ProfilePicture: pfp,
+			Job:            job,
+			ProfilePicture: nullString(crew.ProfilePath),
 			MovieId:        movieId,
 		})
 	}
 
-	if len(castStructs) > 0 {
-		_, err = tx.NamedExec(`
+	if len(people) == 0 {
+		return nil
+	}
+
+	if _, err := tx.NamedExec(`
 	INSERT INTO person (name, original_id, popularity, profile_picture)
 	    VALUES (:name, :id, :popularity, :profile_picture)
 	ON CONFLICT
 	    DO NOTHING
-	`, castStructs)
+	`, people); err != nil {
+		slog.Error("Could not insert person", "err", err)
+		return err
+	}
 
-		if err != nil {
-			slog.Error("Could not insert person", "err", err)
-			return err
-		}
-
-		_, err = tx.NamedExec(`
+	if _, err := tx.NamedExec(`
 	INSERT INTO movie_person (movie_id, person_id, job, character)
 	    VALUES (:movie_id, (
 	            SELECT
@@ -143,71 +117,26 @@ func addCast(tx *sqlx.Tx, movieCast tmdb.MovieCreditsResponse, movieId int) erro
 	            FROM
 	                person
 	            WHERE
-	                original_id = :id), 'cast', :character)
+	                original_id = :id), :job, :character)
 	ON CONFLICT (movie_id,
 	    person_id,
 	    job)
 	    DO UPDATE SET
 	        character = excluded.character
-	`, castStructs)
-
-		if err != nil {
-			slog.Error("Could not insert movie_person", "err", err)
-			return err
-		}
+	`, people); err != nil {
+		slog.Error("Could not insert movie_person", "err", err)
+		return err
 	}
 
 	slog.Debug("Cast inserted")
-
-	if len(crewStructs) > 0 {
-		_, err = tx.NamedExec(`
-	INSERT INTO person (name, original_id, popularity, profile_picture)
-	    VALUES (:name, :id, :popularity, :profile_picture)
-	ON CONFLICT
-	    DO NOTHING
-	`, crewStructs)
-
-		if err != nil {
-			slog.Error("Could not insert crew", "err", err)
-			return err
-		}
-
-		_, err = tx.NamedExec(`
-	INSERT INTO movie_person (movie_id, person_id, job)
-	    VALUES (:movie_id, (
-	            SELECT
-	                id
-	            FROM
-	                person
-	            WHERE
-	                original_id = :id), :job)
-	ON CONFLICT (movie_id,
-	    person_id,
-	    job)
-	    DO UPDATE SET
-	        job = excluded.job
-	`, crewStructs)
-
-		if err != nil {
-			slog.Error("Could not insert movie_person crew", "err", err)
-			return err
-		}
-	}
-
 	return nil
 }
 
-func personExists(arr []newPerson, id int, job any) (int, bool) {
-	for i, person := range arr {
-		if person.ID == id && person.Job.String == job {
-			return i, true
-		}
+func addLanguages(tx *sqlx.Tx, id int, movie tmdb.MovieDetailsResponse) error {
+	if len(movie.SpokenLanguages) == 0 {
+		return nil
 	}
 
-	return 0, false
-}
-
-func addLanguages(tx *sqlx.Tx, id int, movie tmdb.MovieDetailsResponse) error {
 	type Language struct {
 		ISO639      string `db:"iso_639_1"`
 		EnglishName string `db:"english_name"`
@@ -216,7 +145,6 @@ func addLanguages(tx *sqlx.Tx, id int, movie tmdb.MovieDetailsResponse) error {
 	}
 
 	languages := make([]Language, len(movie.SpokenLanguages))
-
 	for i, l := range movie.SpokenLanguages {
 		languages[i] = Language{
 			ISO639:      l.ISO639,
@@ -226,22 +154,19 @@ func addLanguages(tx *sqlx.Tx, id int, movie tmdb.MovieDetailsResponse) error {
 		}
 	}
 
-	if len(languages) > 0 {
-		_, err := tx.NamedExec(
-			`INSERT INTO
+	if _, err := tx.NamedExec(
+		`INSERT INTO
 LANGUAGE (name, english_name, iso_639_1)
     VALUES (:name, :english_name, :iso_639_1)
 ON CONFLICT
     DO NOTHING`, languages,
-		)
+	); err != nil {
+		slog.Error("Could not insert language", "err", err)
+		return err
+	}
 
-		if err != nil {
-			slog.Error("Could not insert language", "err", err)
-			return err
-		}
-
-		_, err = tx.NamedExec(
-			`INSERT INTO movie_language (movie_id, language_id)
+	if _, err := tx.NamedExec(
+		`INSERT INTO movie_language (movie_id, language_id)
     VALUES (:movie_id, (
             SELECT
                 id
@@ -251,25 +176,25 @@ ON CONFLICT
                 name = :name))
 ON CONFLICT
     DO NOTHING`, languages,
-		)
-
-		if err != nil {
-			slog.Error("Could not insert movie_language", "err", err)
-			return err
-		}
+	); err != nil {
+		slog.Error("Could not insert movie_language", "err", err)
+		return err
 	}
 
 	return nil
 }
 
 func addGenres(tx *sqlx.Tx, id int, movie tmdb.MovieDetailsResponse) error {
+	if len(movie.Genres) == 0 {
+		return nil
+	}
+
 	type Genre struct {
 		Name    string `db:"name"`
 		MovieId int    `db:"movie_id"`
 	}
 
 	genres := make([]Genre, len(movie.Genres))
-
 	for i, genre := range movie.Genres {
 		genres[i] = Genre{
 			Name:    genre.Name,
@@ -277,18 +202,15 @@ func addGenres(tx *sqlx.Tx, id int, movie tmdb.MovieDetailsResponse) error {
 		}
 	}
 
-	if len(genres) > 0 {
-		_, err := tx.NamedExec(`INSERT INTO genre (name)
+	if _, err := tx.NamedExec(`INSERT INTO genre (name)
     VALUES (:name)
 ON CONFLICT (name)
-    DO NOTHING`, genres)
+    DO NOTHING`, genres); err != nil {
+		slog.Error("Could not insert genre", "err", err)
+		return err
+	}
 
-		if err != nil {
-			slog.Error("Could not insert genre", "err", err)
-			return err
-		}
-
-		_, err = tx.NamedExec(`INSERT INTO movie_genre (movie_id, genre_id)
+	if _, err := tx.NamedExec(`INSERT INTO movie_genre (movie_id, genre_id)
     VALUES (:movie_id, (
             SELECT
                 id
@@ -297,12 +219,9 @@ ON CONFLICT (name)
             WHERE
                 name = :name))
 ON CONFLICT
-    DO NOTHING`, genres)
-
-		if err != nil {
-			slog.Error("Could not insert movie_genre", "err", err)
-			return err
-		}
+    DO NOTHING`, genres); err != nil {
+		slog.Error("Could not insert movie_genre", "err", err)
+		return err
 	}
 
 	return nil

@@ -78,27 +78,41 @@ type MovieOptions struct {
 // genres, languages, countries, production companies and awards. A movie
 // that already exists is not refreshed; use RefreshMovie for that.
 func (i *Intake) EnsureMovie(ref MovieRef, opts MovieOptions) (int, error) {
-	p, err := i.resolve(ref)
+	return i.withMovie(ref, opts, false, nil)
+}
 
+func (i *Intake) withMovie(ref MovieRef, opts MovieOptions, refresh bool, fn func(tx *sqlx.Tx, movieID int) error) (int, error) {
+	p, err := i.resolve(ref)
 	if err != nil {
 		return 0, err
+	}
+
+	if refresh {
+		p = i.refetch(p)
 	}
 
 	tx, err := i.db.Beginx()
-
 	if err != nil {
 		return 0, err
 	}
-
 	defer tx.Rollback()
 
 	id, err := i.write(tx, p, opts)
-
 	if err != nil {
 		return 0, err
 	}
 
-	return id, tx.Commit()
+	if fn != nil {
+		if err := fn(tx, id); err != nil {
+			return 0, err
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return 0, err
+	}
+
+	return id, nil
 }
 
 // RefreshMovie fetches the movie from TMDB again and overwrites its details,
@@ -399,11 +413,21 @@ func (i *Intake) write(tx *sqlx.Tx, p pending, opts MovieOptions) (int, error) {
 func insertMovie(tx *sqlx.Tx, details tmdb.MovieDetailsResponse, credits tmdb.MovieCreditsResponse, wilhelm bool) (int, error) {
 	var id int
 
-	if details.ImdbId != "" {
-		// A movie looked up by TMDB ID can already exist under its IMDb ID
-		err := tx.Get(
-			&id,
-			`
+	if details.ImdbId == "" && details.TmdbId != 0 {
+		err := tx.Get(&id, `SELECT id FROM movie WHERE tmdb_id = $1 ORDER BY id LIMIT 1`, details.TmdbId)
+		if err == nil {
+			return id, updateMovie(tx, id, details, credits)
+		}
+		if !errors.Is(err, sql.ErrNoRows) {
+			return 0, fmt.Errorf("lookup movie by tmdb id: %w", err)
+		}
+	}
+
+	// A movie looked up by TMDB ID can already exist under its IMDb ID; the
+	// partial unique index ignores empty imdb_id so IMDb-less movies always insert.
+	err := tx.Get(
+		&id,
+		`
 INSERT INTO movie (title, runtime, release_date, imdb_id, overview, poster, tagline, tmdb_id, wilhelm)
     VALUES ($1, $2, NULLIF ($3, '')::date, $4, $5, $6, $7, $8, $9)
 ON CONFLICT (imdb_id)
@@ -420,60 +444,19 @@ WHERE
         tmdb_id = excluded.tmdb_id
     RETURNING
         id
-			`,
-			details.Title,
-			details.Runtime,
-			details.ReleaseDate,
-			details.ImdbId,
-			details.Overview,
-			details.Poster,
-			details.Tagline,
-			details.TmdbId,
-			wilhelm,
-		)
-
-		if err != nil {
-			return 0, fmt.Errorf("insert movie: %w", err)
-		}
-	} else {
-		if details.TmdbId != 0 {
-			err := tx.Get(&id, `SELECT id FROM movie WHERE tmdb_id = $1 ORDER BY id LIMIT 1`, details.TmdbId)
-
-			if err == nil {
-				if err := updateMovie(tx, id, details, credits); err != nil {
-					return 0, err
-				}
-
-				return id, nil
-			}
-
-			if !errors.Is(err, sql.ErrNoRows) {
-				return 0, fmt.Errorf("lookup movie by tmdb id: %w", err)
-			}
-		}
-
-		err := tx.Get(
-			&id,
-			`
-INSERT INTO movie (title, runtime, release_date, imdb_id, overview, poster, tagline, tmdb_id, wilhelm)
-    VALUES ($1, $2, NULLIF ($3, '')::date, $4, $5, $6, $7, $8, $9)
-RETURNING
-    id
-			`,
-			details.Title,
-			details.Runtime,
-			details.ReleaseDate,
-			details.ImdbId,
-			details.Overview,
-			details.Poster,
-			details.Tagline,
-			details.TmdbId,
-			wilhelm,
-		)
-
-		if err != nil {
-			return 0, fmt.Errorf("insert movie: %w", err)
-		}
+		`,
+		details.Title,
+		details.Runtime,
+		details.ReleaseDate,
+		details.ImdbId,
+		details.Overview,
+		details.Poster,
+		details.Tagline,
+		details.TmdbId,
+		wilhelm,
+	)
+	if err != nil {
+		return 0, fmt.Errorf("insert movie: %w", err)
 	}
 
 	if err := writeMetadata(tx, id, details, credits); err != nil {
