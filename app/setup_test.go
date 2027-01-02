@@ -186,6 +186,45 @@ func TestAuthenticateAcceptsValidToken(t *testing.T) {
 	assert.Empty(t, resp.Header.Get(fiber.HeaderSetCookie))
 }
 
+func TestAuthenticateAuthorizationHeader(t *testing.T) {
+	app := newAuthApp(t)
+
+	t.Run("accepts valid bearer token", func(t *testing.T) {
+		token := signToken(t, jwt.MapClaims{
+			"id":  "42",
+			"exp": time.Now().Add(time.Hour).Unix(),
+		}, "test-secret")
+
+		req := httptest.NewRequest("GET", "/", nil)
+		req.Header.Set(fiber.HeaderAuthorization, "Bearer "+token)
+
+		resp, err := app.Test(req)
+		require.NoError(t, err)
+
+		body, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+
+		assert.Equal(t, fiber.StatusOK, resp.StatusCode)
+		assert.Equal(t, "true 42", string(body))
+		assert.Empty(t, resp.Header.Get(fiber.HeaderSetCookie))
+	})
+
+	t.Run("ignores invalid bearer token without clearing cookie", func(t *testing.T) {
+		req := httptest.NewRequest("GET", "/", nil)
+		req.Header.Set(fiber.HeaderAuthorization, "Bearer not-a-token")
+
+		resp, err := app.Test(req)
+		require.NoError(t, err)
+
+		body, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+
+		assert.Equal(t, fiber.StatusOK, resp.StatusCode)
+		assert.Equal(t, "false 1", string(body))
+		assert.Empty(t, resp.Header.Get(fiber.HeaderSetCookie))
+	})
+}
+
 // A token that doesn't validate counts as logged out, and its cookie is
 // cleared so the browser stops sending it
 func TestAuthenticateTreatsInvalidTokenAsLoggedOut(t *testing.T) {
