@@ -18,18 +18,22 @@ for (const { path, heading } of [
 	{ path: "/signup", heading: "Sign up" },
 	{ path: "/movie/parasite-11", heading: "Parasite" },
 ]) {
-	test(`${path} has one main landmark and one h1`, async ({ page }) => {
+	test(`${path} has one main landmark, one h1, and unique ids`, async ({
+		page,
+	}) => {
 		await page.goto(path)
+		await expect(page.locator('[hx-trigger="load"]')).toHaveCount(0)
 
 		await expect(page.getByRole("main")).toHaveCount(1)
 		await expect(
 			page.getByRole("main").getByRole("heading", { level: 1 })
 		).toHaveText(heading)
 		await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1)
+		expect(await duplicateIds(page)).toEqual([])
 	})
 }
 
-test("a logged-in user's pages have one main landmark and one h1", async ({
+test("a logged-in user's pages have one main landmark, one h1, and unique ids", async ({
 	page,
 	user,
 }) => {
@@ -42,17 +46,20 @@ test("a logged-in user's pages have one main landmark and one h1", async ({
 	const editWatch = page.url()
 
 	for (const { path, heading } of [
+		{ path: "/stats", heading: "Stats" },
 		{ path: "/settings", heading: "Settings" },
 		{ path: "/movie/new", heading: "Add movie" },
 		{ path: editWatch, heading: "Update watch" },
 	]) {
 		await page.goto(path)
+		await expect(page.locator('[hx-trigger="load"]')).toHaveCount(0)
 
 		await expect(page.getByRole("main")).toHaveCount(1)
 		await expect(
 			page.getByRole("main").getByRole("heading", { level: 1 })
 		).toHaveText(heading)
 		await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1)
+		expect(await duplicateIds(page)).toEqual([])
 	}
 })
 
