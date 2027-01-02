@@ -44,8 +44,7 @@ func NewFriendRepository(db *sqlx.DB) *FriendRepository {
 // GetFriends returns the user's Friends by name, with how many Watches list
 // each.
 func (r *FriendRepository) GetFriends(userID string) ([]types.Friend, error) {
-	var friends []types.Friend
-	err := r.db.Select(&friends, `
+	return selectRows[[]types.Friend](r.db, `
 SELECT
     f.id,
     f.name,
@@ -63,7 +62,6 @@ ORDER BY
     lower(f.name),
     f.id
 `, userID)
-	return friends, err
 }
 
 func (r *FriendRepository) AddFriend(userID string, name string) error {
@@ -79,17 +77,13 @@ func (r *FriendRepository) AddFriend(userID string, name string) error {
 // RenameFriend renames the user's Friend, or returns sql.ErrNoRows when the
 // user has no Friend with the ID.
 func (r *FriendRepository) RenameFriend(id int, userID string, name string) error {
-	result, err := r.db.Exec(`UPDATE friend SET name = $3 WHERE id = $1 AND user_id = $2`, id, userID, name)
+	err := execRequireRow(r.db, `UPDATE friend SET name = $3 WHERE id = $1 AND user_id = $2`, id, userID, name)
 
 	if isPQError(err, uniqueViolation) {
 		return ErrFriendNameTaken
 	}
 
-	if err != nil {
-		return err
-	}
-
-	return requireRow(result)
+	return err
 }
 
 // AddWatchFriends lists Friends on the user's Watch: the user's Friends with
@@ -144,15 +138,8 @@ ON CONFLICT
 // Watches and unlinks them on the other side, or returns sql.ErrNoRows when
 // the user has no Friend with the ID.
 func (r *FriendRepository) DeleteFriend(id int, userID string) error {
-	tx, err := r.db.Beginx()
-
-	if err != nil {
-		return err
-	}
-
-	defer tx.Rollback()
-
-	_, err = tx.Exec(`
+	return inTx(r.db, func(tx *sqlx.Tx) error {
+		_, err := tx.Exec(`
 UPDATE
     friend
 SET
@@ -170,19 +157,10 @@ WHERE
             AND user_id = $2)
     AND linked_user_id = $2`, id, userID)
 
-	if err != nil {
-		return err
-	}
+		if err != nil {
+			return err
+		}
 
-	result, err := tx.Exec(`DELETE FROM friend WHERE id = $1 AND user_id = $2`, id, userID)
-
-	if err != nil {
-		return err
-	}
-
-	if err := requireRow(result); err != nil {
-		return err
-	}
-
-	return tx.Commit()
+		return execRequireRow(tx, `DELETE FROM friend WHERE id = $1 AND user_id = $2`, id, userID)
+	})
 }

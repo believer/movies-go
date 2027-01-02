@@ -2,8 +2,6 @@ package db
 
 import (
 	"believer/movies/types"
-	"database/sql"
-	"errors"
 
 	"github.com/jmoiron/sqlx"
 )
@@ -24,21 +22,13 @@ func NewAdminRepository(db *sqlx.DB) *AdminRepository {
 
 // IsAdmin reports whether the user's role is admin. A missing user isn't.
 func (r *AdminRepository) IsAdmin(userID string) (bool, error) {
-	var isAdmin bool
-	err := r.db.Get(&isAdmin, `SELECT role = 'admin' FROM "user" WHERE id = $1`, userID)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		return false, nil
-	}
-
-	return isAdmin, err
+	return getRowOrZero[bool](r.db, `SELECT role = 'admin' FROM "user" WHERE id = $1`, userID)
 }
 
 // SearchMovies finds movies by title or original title, latest release
 // first.
 func (r *AdminRepository) SearchMovies(query string) (types.Movies, error) {
-	var movies types.Movies
-	err := r.db.Select(&movies, `
+	return selectRows[types.Movies](r.db, `
 SELECT
     id,
     title,
@@ -52,14 +42,12 @@ ORDER BY
     release_date DESC NULLS LAST,
     id
 LIMIT 20`, query)
-	return movies, err
 }
 
 // GetStaleWatchlistMovies returns movies on anyone's watchlist that have been
 // released since their details were last fetched, latest release first.
 func (r *AdminRepository) GetStaleWatchlistMovies() (types.Movies, error) {
-	var movies types.Movies
-	err := r.db.Select(&movies, `
+	return selectRows[types.Movies](r.db, `
 SELECT
     m.id,
     m.title,
@@ -79,5 +67,4 @@ WHERE
 ORDER BY
     m.release_date DESC,
     m.id`)
-	return movies, err
 }

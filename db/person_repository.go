@@ -6,9 +6,6 @@ import (
 	"github.com/jmoiron/sqlx"
 )
 
-// Repo
-// =====================================================
-
 type PersonQuerier interface {
 	GetPersonByID(id, userID string) (types.Person, error)
 	GetAwards(id string) (types.Awards, error)
@@ -24,28 +21,7 @@ func NewPersonRepository(db *sqlx.DB) *PersonRepository {
 }
 
 func (r *PersonRepository) GetPersonByID(id, userID string) (types.Person, error) {
-	var person types.Person
-	err := r.db.Get(&person, personByIdQuery, id, userID)
-	return person, err
-}
-
-// GetAwards returns the person's awards of every ceremony, latest first.
-func (r *PersonRepository) GetAwards(id string) (types.Awards, error) {
-	var awards types.Awards
-	err := r.db.Select(&awards, awardsQuery, id)
-	return awards, err
-}
-
-func (r *PersonRepository) GetOwnCompanies(id, userID string) ([]types.OwnCompany, error) {
-	companies := []types.OwnCompany{}
-	err := r.db.Select(&companies, ownCompaniesQuery, id, userID)
-	return companies, err
-}
-
-// Queries
-// =====================================================
-
-const personByIdQuery = `
+	return getRow[types.Person](r.db, `
 SELECT
     p.id,
     p.name,
@@ -62,9 +38,12 @@ FROM
     person AS p
 WHERE
     p.id = $1
-`
+`, id, userID)
+}
 
-const awardsQuery = `
+// GetAwards returns the person's awards of every ceremony, latest first.
+func (r *PersonRepository) GetAwards(id string) (types.Awards, error) {
+	return selectRows[types.Awards](r.db, `
 SELECT
     a.name AS "category",
     a.detail,
@@ -81,9 +60,11 @@ WHERE
 ORDER BY
     a.year DESC,
     a.id
-`
+`, id)
+}
 
-const ownCompaniesQuery = `
+func (r *PersonRepository) GetOwnCompanies(id, userID string) ([]types.OwnCompany, error) {
+	return selectRows[[]types.OwnCompany](r.db, `
 SELECT
     pc.id,
     pc.name,
@@ -107,4 +88,5 @@ GROUP BY
 ORDER BY
     pc.name,
     pc.id
-`
+`, id, userID)
+}

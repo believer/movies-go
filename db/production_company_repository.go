@@ -28,9 +28,6 @@ func (p ProductionCompany) Href() string {
 	return slug.URL("production-company", p.Name, p.ID)
 }
 
-// Repo
-// =====================================================
-
 type ProductionCompanyQuerier interface {
 	WatchYearsQuerier
 	ListProductionCompanies(page int) ([]ProductionCompany, error)
@@ -50,39 +47,7 @@ func NewProductionCompanyRepository(db *sqlx.DB) *ProductionCompanyRepository {
 }
 
 func (r *ProductionCompanyRepository) ListProductionCompanies(page int) ([]ProductionCompany, error) {
-	var items []ProductionCompany
-	err := r.db.Select(&items, listProductionCompaniesQuery, (page-1)*50)
-	return items, err
-}
-
-func (r *ProductionCompanyRepository) GetProductionCompanyName(id string) (string, error) {
-	var name string
-	err := r.db.Get(&name, productionCompanyNameQuery, id)
-	return name, err
-}
-
-func (r *ProductionCompanyRepository) GetProductionCompanyMovies(id, userID string, offset int) (types.Movies, error) {
-	var movies types.Movies
-	err := r.db.Select(&movies, productionCompanyMoviesQuery, id, userID, offset)
-	return movies, err
-}
-
-func (r *ProductionCompanyRepository) GetProductionCompanyStats(userID, year string) ([]types.ListItem, error) {
-	var stats []types.ListItem
-	err := r.db.Select(&stats, productionCompanyStatsQuery, userID, year)
-	return stats, err
-}
-
-func (r *ProductionCompanyRepository) GetCompanyOwners(id string) ([]types.CompanyOwner, error) {
-	owners := []types.CompanyOwner{}
-	err := r.db.Select(&owners, companyOwnersQuery, id)
-	return owners, err
-}
-
-// Queries
-// =====================================================
-
-const listProductionCompaniesQuery = `
+	return selectRows[[]ProductionCompany](r.db, `
 		SELECT
 		    id,
 		    name
@@ -92,18 +57,22 @@ const listProductionCompaniesQuery = `
 		    name ASC,
 		    id OFFSET $1
 		LIMIT 50
-`
+`, (page-1)*50)
+}
 
-const productionCompanyNameQuery = `
+func (r *ProductionCompanyRepository) GetProductionCompanyName(id string) (string, error) {
+	return getRow[string](r.db, `
 SELECT
     name
 FROM
     production_company
 WHERE
     id = $1
-`
+`, id)
+}
 
-const productionCompanyMoviesQuery = `
+func (r *ProductionCompanyRepository) GetProductionCompanyMovies(id, userID string, offset int) (types.Movies, error) {
+	return selectRows[types.Movies](r.db, `
 SELECT DISTINCT
     (m.id),
     m.title,
@@ -120,9 +89,11 @@ ORDER BY
     m.release_date DESC,
     m.id OFFSET $3
 LIMIT 50
-	`
+	`, id, userID, offset)
+}
 
-const productionCompanyStatsQuery = `
+func (r *ProductionCompanyRepository) GetProductionCompanyStats(userID, year string) ([]types.ListItem, error) {
+	return selectRows[[]types.ListItem](r.db, `
 SELECT
     pc.id,
     pc."name",
@@ -144,9 +115,11 @@ ORDER BY
     count DESC,
     pc.id
 LIMIT 10
-	`
+	`, userID, year)
+}
 
-const companyOwnersQuery = `
+func (r *ProductionCompanyRepository) GetCompanyOwners(id string) ([]types.CompanyOwner, error) {
+	return selectRows[[]types.CompanyOwner](r.db, `
 SELECT
     p.id,
     p.name,
@@ -161,4 +134,5 @@ WHERE
 ORDER BY
     p.name,
     p.id
-`
+`, id)
+}

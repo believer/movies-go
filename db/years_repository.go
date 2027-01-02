@@ -6,9 +6,6 @@ import (
 	"github.com/jmoiron/sqlx"
 )
 
-// Repo
-// =====================================================
-
 type YearsQuerier interface {
 	GetMoviesByYear(userID, year string, page int) (types.Movies, error)
 }
@@ -22,15 +19,7 @@ func NewYearsRepository(db *sqlx.DB) *YearsRepository {
 }
 
 func (r *YearsRepository) GetMoviesByYear(userID, year string, offset int) (types.Movies, error) {
-	var movies types.Movies
-	err := r.db.Select(&movies, moviesByYearQuery, userID, year, offset)
-	return movies, err
-}
-
-// Queries
-// =====================================================
-
-const moviesByYearQuery = `
+	return selectRows[types.Movies](r.db, `
 SELECT
     m.id,
     m.title,
@@ -47,4 +36,5 @@ ORDER BY
     release_date ASC,
     m.id OFFSET $3
 LIMIT 50
-`
+`, userID, year, offset)
+}

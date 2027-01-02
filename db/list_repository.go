@@ -6,9 +6,6 @@ import (
 	"github.com/jmoiron/sqlx"
 )
 
-// Repo
-// =====================================================
-
 type ListQuerier interface {
 	GetList(id string) (t.List, error)
 	GetLists(userID string) ([]t.List, error)
@@ -23,34 +20,9 @@ type ListRepository struct {
 func NewListRepository(db *sqlx.DB) *ListRepository {
 	return &ListRepository{db}
 }
+
 func (r *ListRepository) GetLists(userID string) ([]t.List, error) {
-	var lists []t.List
-	err := r.db.Select(&lists, listsQuery, userID)
-	return lists, err
-}
-
-func (r *ListRepository) GetList(id string) (t.List, error) {
-	var list t.List
-	err := r.db.Get(&list, listQuery, id)
-	return list, err
-}
-
-func (r *ListRepository) GetListMovies(id, userID string) (t.Movies, error) {
-	var movies t.Movies
-	err := r.db.Select(&movies, listMoviesQuery, id, userID)
-	return movies, err
-}
-
-func (r *ListRepository) GetListsByMovieID(movieID string) ([]t.List, error) {
-	var lists []t.List
-	err := r.db.Select(&lists, listsByMovieQuery, movieID)
-	return lists, err
-}
-
-// Queries
-// =====================================================
-
-const listsQuery = `
+	return selectRows[[]t.List](r.db, `
 SELECT
     ol.id,
     ol.name,
@@ -70,9 +42,11 @@ GROUP BY
     ol.name
 ORDER BY
     percent_seen DESC,
-    ol.id`
+    ol.id`, userID)
+}
 
-const listQuery = `SELECT
+func (r *ListRepository) GetList(id string) (t.List, error) {
+	return getRow[t.List](r.db, `SELECT
     id,
     name,
     COALESCE(description, '') AS description,
@@ -81,11 +55,13 @@ const listQuery = `SELECT
 FROM
     official_list
 WHERE
-    id = $1`
+    id = $1`, id)
+}
 
-// An unranked list's movies have no rank, which reads as 0, and are ordered
-// by year
-const listMoviesQuery = `
+// GetListMovies returns a list's movies. An unranked list's movies have no
+// rank, which reads as 0, and are ordered by year.
+func (r *ListRepository) GetListMovies(id, userID string) (t.Movies, error) {
+	return selectRows[t.Movies](r.db, `
 SELECT
     COALESCE(l.rank, 0) AS rank,
     m.id,
@@ -104,9 +80,11 @@ ORDER BY
     l.rank ASC,
     m.release_date ASC,
     m.id
-`
+`, id, userID)
+}
 
-const listsByMovieQuery = `
+func (r *ListRepository) GetListsByMovieID(movieID string) ([]t.List, error) {
+	return selectRows[[]t.List](r.db, `
 SELECT
     official_list.id,
     official_list.name,
@@ -120,4 +98,5 @@ WHERE
     official_list_movie.movie_id = $1
 ORDER BY
     official_list.id
-`
+`, movieID)
+}

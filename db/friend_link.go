@@ -4,6 +4,8 @@ import (
 	"believer/movies/types"
 	"database/sql"
 	"fmt"
+
+	"github.com/jmoiron/sqlx"
 )
 
 // Linking a Friend to their account (see Linked friend in GLOSSARY.md). A
@@ -17,7 +19,7 @@ import (
 // account that takes the username later. It returns sql.ErrNoRows when the
 // user has no unlinked Friend with the ID.
 func (r *FriendRepository) RequestLink(id int, userID string, username string) error {
-	result, err := r.db.Exec(`
+	err := execRequireRow(r.db, `
 UPDATE
     friend
 SET
@@ -38,28 +40,15 @@ WHERE
 		return ErrUsernameAsked
 	}
 
-	if err != nil {
-		return err
-	}
-
-	return requireRow(result)
+	return err
 }
 
 // Unlink takes back the user's request for their Friend, or unlinks the
 // Friend on both sides. It returns sql.ErrNoRows when the user has no Friend
 // with the ID.
 func (r *FriendRepository) Unlink(id int, userID string) error {
-	tx, err := r.db.Beginx()
-
-	if err != nil {
-		return err
-	}
-
-	defer tx.Rollback()
-
-	var linkedUserID sql.NullInt64
-
-	err = tx.Get(&linkedUserID, `
+	return inTx(r.db, func(tx *sqlx.Tx) error {
+		linkedUserID, err := getRow[sql.NullInt64](tx, `
 UPDATE
     friend f
 SET
@@ -75,12 +64,12 @@ WHERE
 RETURNING
     old.linked_user_id`, id, userID)
 
-	if err != nil {
-		return err
-	}
+		if err != nil {
+			return err
+		}
 
-	if linkedUserID.Valid {
-		_, err = tx.Exec(`
+		if linkedUserID.Valid {
+			_, err = tx.Exec(`
 UPDATE
     friend
 SET
@@ -91,19 +80,17 @@ WHERE
     user_id = $1
     AND linked_user_id = $2`, linkedUserID.Int64, userID)
 
-		if err != nil {
 			return err
 		}
-	}
 
-	return tx.Commit()
+		return nil
+	})
 }
 
 // GetLinkRequests returns the requests to the user's account from other
 // users, by the asking user's name.
 func (r *FriendRepository) GetLinkRequests(userID string) ([]types.LinkRequest, error) {
-	var requests []types.LinkRequest
-	err := r.db.Select(&requests, `
+	return selectRows[[]types.LinkRequest](r.db, `
 SELECT
     f.id AS friend_id,
     u.name,
@@ -119,12 +106,10 @@ ORDER BY
     u.name,
     f.id
 `, userID)
-	return requests, err
 }
 
 func (r *FriendRepository) CountLinkRequests(userID string) (int, error) {
-	var count int
-	err := r.db.Get(&count, `
+	return getRow[int](r.db, `
 SELECT
     COUNT(*)
 FROM
@@ -134,7 +119,6 @@ WHERE
     AND f.linked_user_id IS NULL
     AND f.user_id != $1
 `, userID)
-	return count, err
 }
 
 // AcceptLink accepts the request of another user's Friend, and links a
@@ -142,21 +126,14 @@ WHERE
 // else the one with their name, else a new one. It returns sql.ErrNoRows
 // when no request to the user has the ID.
 func (r *FriendRepository) AcceptLink(friendID int, userID string) error {
-	tx, err := r.db.Beginx()
+	return inTx(r.db, func(tx *sqlx.Tx) error {
+		type linkAsker struct {
+			ID       int    `db:"id"`
+			Name     string `db:"name"`
+			Username string `db:"username"`
+		}
 
-	if err != nil {
-		return err
-	}
-
-	defer tx.Rollback()
-
-	var asker struct {
-		ID       int    `db:"id"`
-		Name     string `db:"name"`
-		Username string `db:"username"`
-	}
-
-	err = tx.Get(&asker, `
+		asker, err := getRow[linkAsker](tx, `
 UPDATE
     friend f
 SET
@@ -174,13 +151,13 @@ RETURNING
     u.name,
     u.username`, friendID, userID)
 
-	if err != nil {
-		return err
-	}
+		if err != nil {
+			return err
+		}
 
-	// The Friend that asked the asking user's username already, even before
-	// their account existed
-	result, err := tx.Exec(`
+		// The Friend that asked the asking user's username already, even before
+		// their account existed
+		result, err := tx.Exec(`
 UPDATE
     friend
 SET
@@ -190,16 +167,16 @@ WHERE
     user_id = $1
     AND lower(link_username) = lower($2)`, userID, asker.Username, asker.ID)
 
-	if err != nil {
-		return err
-	}
+		if err != nil {
+			return err
+		}
 
-	if n, err := result.RowsAffected(); err != nil || n > 0 {
-		return commitIf(tx, err)
-	}
+		if n, err := result.RowsAffected(); err != nil || n > 0 {
+			return err
+		}
 
-	// The Friend with their name
-	result, err = tx.Exec(`
+		// The Friend with their name
+		result, err = tx.Exec(`
 UPDATE
     friend
 SET
@@ -211,16 +188,16 @@ WHERE
     AND lower(name) = lower($2)
     AND link_username IS NULL`, userID, asker.Name, asker.Username, asker.ID)
 
-	if err != nil {
-		return err
-	}
+		if err != nil {
+			return err
+		}
 
-	if n, err := result.RowsAffected(); err != nil || n > 0 {
-		return commitIf(tx, err)
-	}
+		if n, err := result.RowsAffected(); err != nil || n > 0 {
+			return err
+		}
 
-	// A new one, with the username after a name another Friend has
-	_, err = tx.Exec(`
+		// A new one, with the username after a name another Friend has
+		_, err = tx.Exec(`
 INSERT INTO friend (user_id, name, link_username, asked_user_id, linked_user_id)
 SELECT
     $1,
@@ -240,13 +217,14 @@ SELECT
     $4,
     $4`, userID, asker.Name, asker.Username, asker.ID, fmt.Sprintf("%s (%s)", asker.Name, asker.Username))
 
-	return commitIf(tx, err)
+		return err
+	})
 }
 
 // DeclineLink forgets the request of another user's Friend. It returns
 // sql.ErrNoRows when no request to the user has the ID.
 func (r *FriendRepository) DeclineLink(friendID int, userID string) error {
-	result, err := r.db.Exec(`
+	return execRequireRow(r.db, `
 UPDATE
     friend
 SET
@@ -257,19 +235,4 @@ WHERE
     AND asked_user_id = $2
     AND linked_user_id IS NULL
     AND user_id != $2`, friendID, userID)
-
-	if err != nil {
-		return err
-	}
-
-	return requireRow(result)
-}
-
-// commitIf commits the transaction unless err is set.
-func commitIf(tx interface{ Commit() error }, err error) error {
-	if err != nil {
-		return err
-	}
-
-	return tx.Commit()
 }

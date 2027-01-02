@@ -29,9 +29,6 @@ func (g Genre) Href() string {
 	return slug.URL("genre", g.Name, strconv.Itoa(g.ID))
 }
 
-// Repo
-// =====================================================
-
 type GenreQuerier interface {
 	WatchYearsQuerier
 	ListGenres() ([]Genre, error)
@@ -50,33 +47,7 @@ func NewGenreRepository(db *sqlx.DB) *GenreRepository {
 }
 
 func (r *GenreRepository) ListGenres() ([]Genre, error) {
-	var items []Genre
-	err := r.db.Select(&items, listGenreQuery)
-	return items, err
-}
-
-func (r *GenreRepository) GetGenreName(id string) (string, error) {
-	var name string
-	err := r.db.Get(&name, genreNameQuery, id)
-	return name, err
-}
-
-func (r *GenreRepository) GetGenreMovies(id, userID string, offset int) (types.Movies, error) {
-	var movies types.Movies
-	err := r.db.Select(&movies, genreMoviesQuery, id, userID, offset)
-	return movies, err
-}
-
-func (r *GenreRepository) GetGenreStats(userID, year string) ([]types.ListItem, error) {
-	var stats []types.ListItem
-	err := r.db.Select(&stats, genreStatsQuery, userID, year)
-	return stats, err
-}
-
-// Queries
-// =====================================================
-
-const listGenreQuery = `
+	return selectRows[[]Genre](r.db, `
 		SELECT
 		    id,
 		    name
@@ -84,18 +55,22 @@ const listGenreQuery = `
 		    genre
 		ORDER BY
 		    name ASC
-`
+`)
+}
 
-const genreNameQuery = `
+func (r *GenreRepository) GetGenreName(id string) (string, error) {
+	return getRow[string](r.db, `
 SELECT
     name
 FROM
     genre
 WHERE
     id = $1
-`
+`, id)
+}
 
-const genreMoviesQuery = `
+func (r *GenreRepository) GetGenreMovies(id, userID string, offset int) (types.Movies, error) {
+	return selectRows[types.Movies](r.db, `
 SELECT DISTINCT
     (m.id),
     m.title,
@@ -112,9 +87,11 @@ ORDER BY
     m.release_date DESC,
     m.id OFFSET $3
 LIMIT 50
-	`
+	`, id, userID, offset)
+}
 
-const genreStatsQuery = `
+func (r *GenreRepository) GetGenreStats(userID, year string) ([]types.ListItem, error) {
+	return selectRows[[]types.ListItem](r.db, `
 SELECT
     pc.id,
     pc."name",
@@ -136,4 +113,5 @@ ORDER BY
     count DESC,
     pc.id
 LIMIT 10
-	`
+	`, userID, year)
+}

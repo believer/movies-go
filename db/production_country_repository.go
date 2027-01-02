@@ -28,9 +28,6 @@ func (p ProductionCountry) Href() string {
 	return slug.URL("production-country", p.Name, p.ID)
 }
 
-// Repo
-// =====================================================
-
 type ProductionCountryQuerier interface {
 	WatchYearsQuerier
 	ListProductionCountries() ([]ProductionCountry, error)
@@ -49,33 +46,7 @@ func NewProductionCountryRepository(db *sqlx.DB) *ProductionCountryRepository {
 }
 
 func (r *ProductionCountryRepository) ListProductionCountries() ([]ProductionCountry, error) {
-	var items []ProductionCountry
-	err := r.db.Select(&items, listProductionCountriesQuery)
-	return items, err
-}
-
-func (r *ProductionCountryRepository) GetProductionCountryName(id string) (string, error) {
-	var name string
-	err := r.db.Get(&name, productionCountryNameQuery, id)
-	return name, err
-}
-
-func (r *ProductionCountryRepository) GetProductionCountryMovies(id, userID string, offset int) (types.Movies, error) {
-	var movies types.Movies
-	err := r.db.Select(&movies, productionCountryMoviesQuery, id, userID, offset)
-	return movies, err
-}
-
-func (r *ProductionCountryRepository) GetProductionCountryStats(userID, year string) ([]types.ListItem, error) {
-	var stats []types.ListItem
-	err := r.db.Select(&stats, productionCountryStatsQuery, userID, year)
-	return stats, err
-}
-
-// Queries
-// =====================================================
-
-const listProductionCountriesQuery = `
+	return selectRows[[]ProductionCountry](r.db, `
 SELECT
     id,
     name
@@ -83,18 +54,22 @@ FROM
     production_country
 ORDER BY
     name ASC
-`
+`)
+}
 
-const productionCountryNameQuery = `
+func (r *ProductionCountryRepository) GetProductionCountryName(id string) (string, error) {
+	return getRow[string](r.db, `
 SELECT
     name
 FROM
     production_country
 WHERE
     id = $1
-`
+`, id)
+}
 
-const productionCountryMoviesQuery = `
+func (r *ProductionCountryRepository) GetProductionCountryMovies(id, userID string, offset int) (types.Movies, error) {
+	return selectRows[types.Movies](r.db, `
 SELECT DISTINCT
     (m.id),
     m.title,
@@ -111,9 +86,11 @@ ORDER BY
     m.release_date DESC,
     m.id OFFSET $3
 LIMIT 50
-	`
+	`, id, userID, offset)
+}
 
-const productionCountryStatsQuery = `
+func (r *ProductionCountryRepository) GetProductionCountryStats(userID, year string) ([]types.ListItem, error) {
+	return selectRows[[]types.ListItem](r.db, `
 SELECT
     pc.id,
     pc."name",
@@ -135,4 +112,5 @@ ORDER BY
     count DESC,
     pc.id
 LIMIT 10
-	`
+	`, userID, year)
+}
