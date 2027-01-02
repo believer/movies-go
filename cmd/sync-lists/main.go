@@ -13,7 +13,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"os"
+	"slices"
 	"strings"
 )
 
@@ -29,26 +29,19 @@ func main() {
 
 func run(out *cli.Output, slug string, dryRun bool) error {
 	all, err := lists.All()
-
 	if err != nil {
 		return err
 	}
 
 	if slug != "" {
-		all = only(all, slug)
+		i := slices.IndexFunc(all, func(l lists.List) bool { return l.Slug == slug })
+		if i < 0 {
+			return fmt.Errorf("no list with the slug %q", slug)
+		}
+		all = all[i : i+1]
 	}
 
-	if len(all) == 0 {
-		return fmt.Errorf("no list with the slug %q", slug)
-	}
-
-	if dryRun {
-		out.Say("Dry run against %s: nothing is written", cli.Target(os.Getenv("DATABASE_URL")))
-	} else {
-		out.Say("Syncing %s", cli.Target(os.Getenv("DATABASE_URL")))
-	}
-
-	if err := out.Connect(); err != nil {
+	if err := out.ConnectSync(dryRun); err != nil {
 		return err
 	}
 
@@ -63,6 +56,7 @@ func run(out *cli.Output, slug string, dryRun bool) error {
 	}
 
 	var reports []lists.Report
+	hasUnresolved := false
 
 	for _, list := range all {
 		task := out.Start("%s: checking %d movies", list.Slug, len(list.IDs))
@@ -73,12 +67,12 @@ func run(out *cli.Output, slug string, dryRun bool) error {
 		}
 
 		report, err := sync(list)
-
 		if err != nil {
 			return err
 		}
 
 		if len(report.Unresolved) > 0 {
+			hasUnresolved = true
 			task.Warn("%s", describe(report))
 		} else {
 			task.Done("%s", describe(report))
@@ -87,23 +81,11 @@ func run(out *cli.Output, slug string, dryRun bool) error {
 		reports = append(reports, report)
 	}
 
-	for _, r := range reports {
-		if len(r.Unresolved) > 0 {
-			return errors.New(summary(reports, dryRun))
-		}
+	if hasUnresolved {
+		return errors.New(summary(reports, dryRun))
 	}
 
 	out.Done("%s", summary(reports, dryRun))
-
-	return nil
-}
-
-func only(all []lists.List, slug string) []lists.List {
-	for _, list := range all {
-		if list.Slug == slug {
-			return []lists.List{list}
-		}
-	}
 
 	return nil
 }

@@ -9,7 +9,6 @@ import (
 	"believer/movies/services/awards"
 	"flag"
 	"fmt"
-	"os"
 	"strings"
 )
 
@@ -38,15 +37,11 @@ func parseOnly(s string) []string {
 
 func run(out *cli.Output, dryRun bool, only []string) error {
 	sync, verb := awards.Sync, "changed"
-
 	if dryRun {
 		sync, verb = awards.Plan, "would change"
-		out.Say("Dry run against %s: nothing is written", cli.Target(os.Getenv("DATABASE_URL")))
-	} else {
-		out.Say("Syncing %s", cli.Target(os.Getenv("DATABASE_URL")))
 	}
 
-	if err := out.Connect(); err != nil {
+	if err := out.ConnectSync(dryRun); err != nil {
 		return err
 	}
 

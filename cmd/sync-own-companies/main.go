@@ -51,21 +51,16 @@ func fetchFile(out *cli.Output) error {
 
 func sync(out *cli.Output, dryRun bool) error {
 	all, err := owncompany.All()
-
 	if err != nil {
 		return err
 	}
 
 	sync, verb := owncompany.Sync, "changed"
-
 	if dryRun {
 		sync, verb = owncompany.Plan, "would change"
-		out.Say("Dry run against %s: nothing is written", cli.Target(os.Getenv("DATABASE_URL")))
-	} else {
-		out.Say("Syncing %s", cli.Target(os.Getenv("DATABASE_URL")))
 	}
 
-	if err := out.Connect(); err != nil {
+	if err := out.ConnectSync(dryRun); err != nil {
 		return err
 	}
 

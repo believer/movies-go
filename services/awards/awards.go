@@ -54,15 +54,21 @@ type ceremony struct {
 	name      string
 	file      string
 	awardType string
-	// namesPeople reports whether a category's award goes to the nominees
-	// among the movie's people, rather than to the movie
-	namesPeople func(category string) bool
+	// personCategories names the categories whose awards go to the nominees
+	// among the movie's people, rather than to the movie. allPeople applies
+	// that rule to every category.
+	personCategories map[string]bool
+	allPeople        bool
 	// songCategory names the category whose award goes to the movie with the
 	// song in the CSV's Detail
 	songCategory string
 	// matchTitle also finds the movie by its title, released the year
 	// before the award's year
 	matchTitle bool
+}
+
+func (c ceremony) namesPeople(category string) bool {
+	return c.allPeople || c.personCategories[category]
 }
 
 // film is a movie as the CSV rows name it. A film's rows find the same
@@ -175,37 +181,28 @@ func (c ceremony) addRow(tx *sqlx.Tx, report *Report, titles map[string]string, 
 
 	switch {
 	case c.namesPeople(category) && strings.TrimSpace(nominees) != "":
-		for _, n := range strings.Split(nominees, ", ") {
+		for n := range strings.SplitSeq(nominees, ", ") {
 			// An empty nominee would match every one of the movie's people
 			if n == "" {
 				continue
 			}
 
 			personID, err := findPerson(tx, imdbID, n)
-
 			if err != nil {
 				return err
 			}
-
 			if personID == 0 {
 				continue
 			}
 
-			err = upsert(tx, report, c.change(titles[imdbID], year, category, n, winner), personID, `
-				WITH old AS (
-				    SELECT winner, person_id FROM award WHERE (type, imdb_id, name, YEAR, person, detail) IS NOT DISTINCT FROM ($7, $2, $1, $4, $5, NULL::text)
-				)
-				INSERT INTO award (name, imdb_id, winner, YEAR, person, person_id, type)
-				    VALUES ($1, $2, $3, $4, $5, $6, $7)
-				ON CONFLICT (type, imdb_id, name, YEAR, person, detail)
-				    DO UPDATE SET
-				        winner = excluded.winner,
-				        name = excluded.name,
-				        person_id = excluded.person_id
-				    WHERE (award.winner, award.name, award.person_id) IS DISTINCT FROM (excluded.winner, excluded.name, excluded.person_id)
-				RETURNING xmax = 0 AS added, (SELECT winner FROM old) AS was_winner, (SELECT person_id FROM old) AS was_person
-			`, category, imdbID, winner, year, n, personID, c.awardType)
-
+			err = upsert(
+				tx, report, c.change(titles[imdbID], year, category, n, winner),
+				category, imdbID, winner, year,
+				sql.NullString{String: n, Valid: true},
+				sql.NullInt64{Int64: int64(personID), Valid: true},
+				sql.NullString{},
+				c.awardType,
+			)
 			if err != nil {
 				return fmt.Errorf("add %s %s to %s: %w", year, category, n, err)
 			}
@@ -215,38 +212,28 @@ func (c ceremony) addRow(tx *sqlx.Tx, report *Report, titles map[string]string, 
 	case c.songCategory != "" && category == c.songCategory:
 		detail := row("Detail")
 
-		err := upsert(tx, report, c.change(titles[imdbID], year, category, detail, winner), 0, `
-			WITH old AS (
-			    SELECT winner, person_id FROM award WHERE (type, imdb_id, name, YEAR, person, detail) IS NOT DISTINCT FROM ($6, $2, $1, $4, NULL::text, $5)
-			)
-			INSERT INTO award (name, imdb_id, winner, YEAR, detail, type)
-			    VALUES ($1, $2, $3, $4, $5, $6)
-			ON CONFLICT (type, imdb_id, name, YEAR, person, detail)
-			    DO UPDATE SET
-			        winner = excluded.winner
-			    WHERE award.winner <> excluded.winner
-			RETURNING xmax = 0 AS added, (SELECT winner FROM old) AS was_winner, (SELECT person_id FROM old) AS was_person
-		`, category, imdbID, winner, year, detail, c.awardType)
-
+		err := upsert(
+			tx, report, c.change(titles[imdbID], year, category, detail, winner),
+			category, imdbID, winner, year,
+			sql.NullString{},
+			sql.NullInt64{},
+			sql.NullString{String: detail, Valid: true},
+			c.awardType,
+		)
 		if err != nil {
 			return fmt.Errorf("add %s %s for %s: %w", year, category, detail, err)
 		}
 
 		slog.Debug("Added award", "type", c.awardType, "category", category, "detail", detail)
 	default:
-		err := upsert(tx, report, c.change(titles[imdbID], year, category, "", winner), 0, `
-			WITH old AS (
-			    SELECT winner, person_id FROM award WHERE (type, imdb_id, name, YEAR, person, detail) IS NOT DISTINCT FROM ($5, $2, $1, $4, NULL::text, NULL::text)
-			)
-			INSERT INTO award (name, imdb_id, winner, YEAR, type)
-			    VALUES ($1, $2, $3, $4, $5)
-			ON CONFLICT (type, imdb_id, name, YEAR, person, detail)
-			    DO UPDATE SET
-			        winner = excluded.winner
-			    WHERE award.winner <> excluded.winner
-			RETURNING xmax = 0 AS added, (SELECT winner FROM old) AS was_winner, (SELECT person_id FROM old) AS was_person
-		`, category, imdbID, winner, year, c.awardType)
-
+		err := upsert(
+			tx, report, c.change(titles[imdbID], year, category, "", winner),
+			category, imdbID, winner, year,
+			sql.NullString{},
+			sql.NullInt64{},
+			sql.NullString{},
+			c.awardType,
+		)
 		if err != nil {
 			return fmt.Errorf("add %s %s: %w", year, category, err)
 		}
@@ -269,18 +256,41 @@ func (c ceremony) change(movie, year, category, subject string, winner bool) Cha
 	return Change{Movie: movie, Award: award, Winner: winner}
 }
 
-// upsert runs an award upsert that returns whether it added the award, and
-// how an award it updated was stored, and counts the award in report along
-// with change. personID is the person the award names, or 0. xmax is 0 on a row the upsert added and set on one it
-// updated. An award it leaves as it was returns no row.
-func upsert(tx *sqlx.Tx, report *Report, change Change, personID int, query string, args ...any) error {
+// upsert inserts or updates an award and counts the change in report.
+// xmax is 0 on a row the upsert added and set on one it updated. An award it
+// leaves as it was returns no row.
+func upsert(
+	tx *sqlx.Tx,
+	report *Report,
+	change Change,
+	category, imdbID string,
+	winner bool,
+	year string,
+	person sql.NullString,
+	personID sql.NullInt64,
+	detail sql.NullString,
+	awardType string,
+) error {
 	var stored struct {
 		Added     bool          `db:"added"`
 		WasWinner sql.NullBool  `db:"was_winner"`
 		WasPerson sql.NullInt64 `db:"was_person"`
 	}
 
-	err := tx.Get(&stored, query, args...)
+	err := tx.Get(&stored, `
+		WITH old AS (
+		    SELECT winner, person_id FROM award
+		    WHERE (type, imdb_id, name, YEAR, person, detail) IS NOT DISTINCT FROM ($8, $2, $1, $4, $5::text, $7::text)
+		)
+		INSERT INTO award (name, imdb_id, winner, YEAR, person, person_id, detail, type)
+		    VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+		ON CONFLICT (type, imdb_id, name, YEAR, person, detail)
+		    DO UPDATE SET
+		        winner = excluded.winner,
+		        person_id = excluded.person_id
+		    WHERE (award.winner, award.person_id) IS DISTINCT FROM (excluded.winner, excluded.person_id)
+		RETURNING xmax = 0 AS added, (SELECT winner FROM old) AS was_winner, (SELECT person_id FROM old) AS was_person
+	`, category, imdbID, winner, year, person, personID, detail, awardType)
 
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
@@ -297,7 +307,7 @@ func upsert(tx *sqlx.Tx, report *Report, change Change, personID int, query stri
 			change.Updates = append(change.Updates, fmt.Sprintf("winner: %s → %s", yesNo(stored.WasWinner.Bool), yesNo(change.Winner)))
 		}
 
-		if personID != 0 && int64(personID) != stored.WasPerson.Int64 {
+		if personID.Valid && personID.Int64 != stored.WasPerson.Int64 {
 			change.Updates = append(change.Updates, "person: linked to the movie's person")
 		}
 	}

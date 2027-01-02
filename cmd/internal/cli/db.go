@@ -7,6 +7,18 @@ import (
 	"strings"
 )
 
+// ConnectSync logs the target database and connects to it.
+func (o *Output) ConnectSync(dryRun bool) error {
+	target := Target(os.Getenv("DATABASE_URL"))
+	if dryRun {
+		o.Say("Dry run against %s: nothing is written", target)
+	} else {
+		o.Say("Syncing %s", target)
+	}
+
+	return o.Connect()
+}
+
 // Connect connects to the database in DATABASE_URL as a step of its own,
 // since reaching a remote database can take a moment. It connects with
 // withBinaryParameters.
