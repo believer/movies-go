@@ -184,6 +184,13 @@ test("Seen with stats are private to a logged-in user", async ({
 		"/friend/robin-1"
 	)
 	await expect(seenWith.getByText("Sasha")).toHaveCount(0)
+
+	// Filtering by year narrows Seen with to that year's exact Watches
+	await seenWith.getByLabel("Year for Seen with").selectOption("2020")
+	await expect(seenWith.getByText("No movies seen")).toBeVisible()
+
+	await seenWith.getByLabel("Year for Seen with").selectOption("2019")
+	await expect(seenWith.getByRole("listitem")).toHaveText([/^Robin\s*1$/])
 })
 
 test("stats render for a fresh user with no Watches", async ({

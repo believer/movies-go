@@ -28,7 +28,7 @@ type StatsQuerier interface {
 	GetRatingsForYear(year string, userID string) (types.Movies, error)
 	GetBestOfTheYear(userID string, year string) ([]types.ListItem, error)
 	GetWilhelmMovies(userID string, offset int) (types.Movies, error)
-	GetSeenWith(userID string) ([]types.ListItem, error)
+	GetSeenWith(userID string, year string) ([]types.ListItem, error)
 	GetHighestRankedPersonByJob(userID string, job string) ([]types.HighestRated, error)
 	GetHotTakes(userID string) (types.HotTakes, error)
 	GetIMDbComparison(userID string) (types.IMDbComparison, error)
@@ -502,7 +502,7 @@ LIMIT 50
 	`, userID, offset)
 }
 
-func (r *StatsRepository) GetSeenWith(userID string) ([]types.ListItem, error) {
+func (r *StatsRepository) GetSeenWith(userID string, year string) ([]types.ListItem, error) {
 	return selectRows[[]types.ListItem](r.db, `
 SELECT
     f.name,
@@ -516,13 +516,16 @@ FROM
     LEFT JOIN linked_friend lf ON lf.id = f.id
 WHERE
     s.user_id = $1
+    AND ($2 = 'All'
+        OR (NOT s.approximate_date
+            AND EXTRACT(YEAR FROM s.date) = $2::int))
 GROUP BY
     f.id,
     lf.id
 ORDER BY
     count DESC,
     f.id
-`, userID)
+`, userID, year)
 }
 
 func (r *StatsRepository) GetHighestRankedPersonByJob(userID string, job string) ([]types.HighestRated, error) {
