@@ -3,8 +3,6 @@ package handlers
 import (
 	"believer/movies/db"
 	"believer/movies/views"
-	"database/sql"
-	"errors"
 	"strconv"
 
 	"github.com/gofiber/fiber/v2"
@@ -21,7 +19,6 @@ func NewProductionCompanyHandler(repo db.ProductionCompanyQuerier) *ProductionCo
 func (h *ProductionCompanyHandler) ListProductionCompanies(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	companies, err := h.repo.ListProductionCompanies(req.Page())
-
 	if err != nil {
 		return err
 	}
@@ -35,65 +32,32 @@ func (h *ProductionCompanyHandler) ListProductionCompanies(c *fiber.Ctx) error {
 }
 
 func (h *ProductionCompanyHandler) GetProductionCompany(c *fiber.Ctx) error {
-	req := NewRequest(c)
-	paramID, err := req.ParamID("id")
-
+	paramID, err := NewRequest(c).ParamID("id")
 	if err != nil {
 		return NotFound(c)
 	}
 
 	id := strconv.Itoa(paramID)
-	company, err := h.repo.GetProductionCompanyName(id)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		return NotFound(c)
-	}
-
-	if err != nil {
-		return err
-	}
-
-	movies, err := h.repo.GetProductionCompanyMovies(id, req.UserID(), req.Offset())
-
-	if err != nil {
+	props, ok, err := loadCategoryMovies(
+		c,
+		id,
+		h.repo.GetProductionCompanyName,
+		h.repo.GetProductionCompanyMovies,
+		"production-company",
+		"No movies for this production company",
+	)
+	if err != nil || !ok {
 		return err
 	}
 
 	owners, err := h.repo.GetCompanyOwners(id)
-
 	if err != nil {
 		return err
 	}
 
-	return renderPage(c, len(movies), views.ProductionCompany(views.ListViewProps{
-		EmptyState: "No movies for this production company",
-		Name:       company,
-		NextPage:   nextPage(req, "/production-company/"+id, len(movies)),
-		Movies:     movies,
-	}, owners))
+	return renderPage(c, len(props.Movies), views.ProductionCompany(props, owners))
 }
 
 func (h *ProductionCompanyHandler) GetProductionCompanyStats(c *fiber.Ctx) error {
-	req := NewRequest(c)
-	productionCompanies, err := h.repo.GetProductionCompanyStats(req.UserID(), req.Year())
-
-	if err != nil {
-		return err
-	}
-
-	years, err := req.YearsWithAll(h.repo)
-
-	if err != nil {
-		return err
-	}
-
-	return Render(c, views.StatsSection(views.StatsSectionProps{
-		Data:  productionCompanies,
-		Href:  "/production-company",
-		Route: "/production-company/stats",
-		Root:  "production-company",
-		Title: "Production companies",
-		Year:  req.Year(),
-		Years: years,
-	}))
+	return renderCategoryStats(c, h.repo, h.repo.GetProductionCompanyStats, "production-company", "Production companies")
 }
