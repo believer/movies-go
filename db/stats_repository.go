@@ -3,8 +3,6 @@ package db
 import (
 	"believer/movies/components/graph"
 	"believer/movies/types"
-	"database/sql"
-	"errors"
 
 	"github.com/jmoiron/sqlx"
 )
@@ -50,19 +48,16 @@ func NewStatsRepository(db *sqlx.DB) *StatsRepository {
 }
 
 func (r *StatsRepository) GetReviewsCount(userID string) (int, error) {
-	var count int
-	err := r.db.Get(&count, `SELECT
+	return getRow[int](r.db, `SELECT
     count(*)
 FROM
     review
 WHERE
     user_id = $1`, userID)
-	return count, err
 }
 
 func (r *StatsRepository) GetStatsData(userID string) (types.Stats, error) {
-	var stats types.Stats
-	err := r.db.Get(&stats, `
+	return getRow[types.Stats](r.db, `
 SELECT
     COUNT(DISTINCT movie_id) AS unique_movies,
     COUNT(movie_id) seen_with_rewatches,
@@ -73,12 +68,10 @@ FROM
 WHERE
     user_id = $1
 	`, userID)
-	return stats, err
 }
 
 func (r *StatsRepository) GetMostWatchedByJob(job string, userID string, year string) ([]types.ListItem, error) {
-	var items []types.ListItem
-	err := r.db.Select(&items, `
+	return selectRows[[]types.ListItem](r.db, `
 WITH aggregated_cast AS (
     SELECT
         mp.person_id,
@@ -115,12 +108,10 @@ ORDER BY
     p.id
 LIMIT 10
 	`, job, userID, year)
-	return items, err
 }
 
 func (r *StatsRepository) GetMostWatchedMovies(userID string) ([]types.ListItem, error) {
-	var items []types.ListItem
-	err := r.db.Select(&items, `
+	return selectRows[[]types.ListItem](r.db, `
 SELECT
     COUNT(*) AS count,
     m.title AS name,
@@ -137,12 +128,10 @@ ORDER BY
     m.id
 LIMIT 20
 	`, userID)
-	return items, err
 }
 
 func (r *StatsRepository) GetMoviesByYear(userID string, year string) ([]graph.GraphData, error) {
-	var data []graph.GraphData
-	err := r.db.Select(&data, `
+	return selectRows[[]graph.GraphData](r.db, `
 SELECT
     EXTRACT(YEAR FROM release_date) AS label,
     COUNT(*) AS value
@@ -163,12 +152,10 @@ GROUP BY
 ORDER BY
     label DESC
 	`, userID, year)
-	return data, err
 }
 
 func (r *StatsRepository) GetRatings(userID string) ([]graph.GraphData, error) {
-	var data []graph.GraphData
-	err := r.db.Select(&data, `
+	return selectRows[[]graph.GraphData](r.db, `
 SELECT
     COUNT(*) AS value,
     rating AS label
@@ -181,12 +168,10 @@ GROUP BY
 ORDER BY
     rating
 	`, userID)
-	return data, err
 }
 
 func (r *StatsRepository) GetWatchedThisYearByMonth(userID string, yearTime string) ([]graph.GraphData, error) {
-	var data []graph.GraphData
-	err := r.db.Select(&data, `
+	return selectRows[[]graph.GraphData](r.db, `
 WITH months (
     month
 ) AS (
@@ -208,12 +193,10 @@ GROUP BY
 ORDER BY
     months.month
 	`, userID, yearTime)
-	return data, err
 }
 
 func (r *StatsRepository) GetShortestAndLongestMovie(userID string) (types.Movies, error) {
-	var movies types.Movies
-	err := r.db.Select(&movies, `
+	return selectRows[types.Movies](r.db, `
 (
     SELECT
         m.id,
@@ -247,12 +230,10 @@ ORDER BY
     runtime,
     id
 	`, userID)
-	return movies, err
 }
 
 func (r *StatsRepository) GetTotalWatchedByJobAndYear(userID string, job string, year string) ([]types.ListItem, error) {
-	var items []types.ListItem
-	err := r.db.Select(&items, `
+	return selectRows[[]types.ListItem](r.db, `
 SELECT
     -- A rewatch, or a person in several of the movies, counts them once
     COUNT(DISTINCT mp.person_id) AS count
@@ -266,12 +247,10 @@ WHERE
         OR (NOT approximate_date
             AND EXTRACT(YEAR FROM date) = $3::int))
 	`, userID, job, year)
-	return items, err
 }
 
 func (r *StatsRepository) GetWatchedByYear(userID string) ([]graph.GraphData, error) {
-	var data []graph.GraphData
-	err := r.db.Select(&data, `
+	return selectRows[[]graph.GraphData](r.db, `
 SELECT
     EXTRACT(YEAR FROM date) AS label,
     COUNT(*) AS value
@@ -286,12 +265,10 @@ GROUP BY
 ORDER BY
     label
 	`, userID)
-	return data, err
 }
 
 func (r *StatsRepository) GetWatchedByWeekday(userID string, yearTime string) ([]graph.GraphData, error) {
-	var data []graph.GraphData
-	err := r.db.Select(&data, `
+	return selectRows[[]graph.GraphData](r.db, `
 WITH days (
     day_val
 ) AS (
@@ -312,12 +289,10 @@ GROUP BY
 ORDER BY
     days.day_val
 	`, userID, yearTime)
-	return data, err
 }
 
 func (r *StatsRepository) GetWilhelmScreamCount(userID string) ([]int, error) {
-	var wilhelms []int
-	err := r.db.Select(&wilhelms, `
+	return selectRows[[]int](r.db, `
 SELECT
     COUNT(*)
 FROM
@@ -327,12 +302,10 @@ FROM
 WHERE
     w.user_id = $1
 	`, userID)
-	return wilhelms, err
 }
 
 func (r *StatsRepository) GetRatingsThisYear(userID string, yearTime string) ([]graph.GraphData, error) {
-	var data []graph.GraphData
-	err := r.db.Select(&data, `
+	return selectRows[[]graph.GraphData](r.db, `
 WITH rating_series AS (
     SELECT
         generate_series(1, 10) AS rating_value
@@ -361,12 +334,11 @@ GROUP BY
 ORDER BY
     rs.rating_value
 	`, userID, yearTime)
-	return data, err
 }
 
-func (r *StatsRepository) GetMostAwardNominations(userID string) (types.AwardPersonStat, error) {
-	var stat types.AwardPersonStat
-	err := r.db.Get(&stat, `
+// mostAwardsByPersonQuery returns the person with the most award nominations
+// ($2 = false) or wins ($2 = true) among the user's watched movies.
+const mostAwardsByPersonQuery = `
 WITH seen_movies AS (
     SELECT
         movie_id
@@ -384,54 +356,7 @@ FROM
     award a
     INNER JOIN person p ON p.id = a.person_id
 WHERE
-    EXISTS (
-        SELECT
-            1
-        FROM
-            movie_person mp
-        WHERE
-            mp.person_id = a.person_id
-            AND mp.movie_id IN (
-                SELECT
-                    movie_id
-                FROM
-                    seen_movies))
-    GROUP BY
-        p.id
-    ORDER BY
-        COUNT DESC,
-        p.id
-    LIMIT 1
-	`, userID)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		return types.AwardPersonStat{}, nil
-	}
-
-	return stat, err
-}
-
-func (r *StatsRepository) GetMostAwardWins(userID string) (types.AwardPersonStat, error) {
-	var stat types.AwardPersonStat
-	err := r.db.Get(&stat, `
-WITH seen_movies AS (
-    SELECT
-        movie_id
-    FROM
-        seen
-    WHERE
-        user_id = $1
-)
-SELECT
-    count(*) AS COUNT,
-    -- From person, since an award's spelling of the name varies
-    p.name AS person,
-    p.id AS person_id
-FROM
-    award a
-    INNER JOIN person p ON p.id = a.person_id
-WHERE
-    a.winner = TRUE
+    (NOT $2 OR a.winner = TRUE)
     AND EXISTS (
         SELECT
             1
@@ -444,24 +369,24 @@ WHERE
                     movie_id
                 FROM
                     seen_movies))
-    GROUP BY
-        p.id
-    ORDER BY
-        COUNT DESC,
-        p.id
-    LIMIT 1
-	`, userID)
+GROUP BY
+    p.id
+ORDER BY
+    COUNT DESC,
+    p.id
+LIMIT 1
+`
 
-	if errors.Is(err, sql.ErrNoRows) {
-		return types.AwardPersonStat{}, nil
-	}
+func (r *StatsRepository) GetMostAwardNominations(userID string) (types.AwardPersonStat, error) {
+	return getRowOrZero[types.AwardPersonStat](r.db, mostAwardsByPersonQuery, userID, false)
+}
 
-	return stat, err
+func (r *StatsRepository) GetMostAwardWins(userID string) (types.AwardPersonStat, error) {
+	return getRowOrZero[types.AwardPersonStat](r.db, mostAwardsByPersonQuery, userID, true)
 }
 
 func (r *StatsRepository) GetTopAwardedMovies(userID string) ([]types.AwardMovieStat, error) {
-	var movies []types.AwardMovieStat
-	err := r.db.Select(&movies, `
+	return selectRows[[]types.AwardMovieStat](r.db, `
 WITH movie_awards AS (
     SELECT
         m.id,
@@ -492,12 +417,10 @@ ORDER BY
     title,
     id
 	`, userID)
-	return movies, err
 }
 
 func (r *StatsRepository) GetRatingsForYear(year string, userID string) (types.Movies, error) {
-	var movies types.Movies
-	err := r.db.Select(&movies, `
+	return selectRows[types.Movies](r.db, `
 SELECT
     m.id,
     m.title,
@@ -521,12 +444,10 @@ ORDER BY
     MIN(s.date) ASC,
     m.id
 	`, year, userID)
-	return movies, err
 }
 
 func (r *StatsRepository) GetBestOfTheYear(userID string, year string) ([]types.ListItem, error) {
-	var movies []types.ListItem
-	err := r.db.Select(&movies, `
+	return selectRows[[]types.ListItem](r.db, `
 WITH watched_once AS (
     SELECT
         movie_id,
@@ -559,12 +480,10 @@ ORDER BY
     m.id ASC
 LIMIT 10
 	`, userID, year)
-	return movies, err
 }
 
 func (r *StatsRepository) GetWilhelmMovies(userID string, offset int) (types.Movies, error) {
-	var movies types.Movies
-	err := r.db.Select(&movies, `
+	return selectRows[types.Movies](r.db, `
 SELECT
     m.id,
     m.title,
@@ -581,12 +500,10 @@ ORDER BY
     m.id OFFSET $2
 LIMIT 50
 	`, userID, offset)
-	return movies, err
 }
 
 func (r *StatsRepository) GetSeenWith(userID string) ([]types.ListItem, error) {
-	var items []types.ListItem
-	err := r.db.Select(&items, `
+	return selectRows[[]types.ListItem](r.db, `
 SELECT
     f.name,
     COALESCE(lf.id::text, '') AS id,
@@ -606,12 +523,10 @@ ORDER BY
     count DESC,
     f.id
 `, userID)
-	return items, err
 }
 
 func (r *StatsRepository) GetHighestRankedPersonByJob(userID string, job string) ([]types.HighestRated, error) {
-	var persons []types.HighestRated
-	err := r.db.Select(&persons, `
+	return selectRows[[]types.HighestRated](r.db, `
 WITH person_ratings AS (
     SELECT
         mp.person_id,
@@ -654,7 +569,6 @@ ORDER BY
     t.weighted_average_rating DESC,
     p.id
 	`, userID, job)
-	return persons, err
 }
 
 // hotTakesQuery returns the user's 10 movies rated furthest from IMDb on one
@@ -698,8 +612,7 @@ func (r *StatsRepository) GetHotTakes(userID string) (types.HotTakes, error) {
 }
 
 func (r *StatsRepository) GetIMDbComparison(userID string) (types.IMDbComparison, error) {
-	var comparison types.IMDbComparison
-	err := r.db.Get(&comparison, `
+	return getRow[types.IMDbComparison](r.db, `
 SELECT
     COUNT(*) AS movies,
     COALESCE(AVG(lr.rating - i.imdb_rating), 0)::float8 AS average_difference
@@ -717,12 +630,10 @@ WHERE
     -- IMDb's 0 means the movie has no rating there
     AND i.imdb_rating > 0
 	`, userID)
-	return comparison, err
 }
 
 func (r *StatsRepository) GetStreaks(userID string) (types.Streaks, error) {
-	var streaks types.Streaks
-	err := r.db.Get(&streaks, `
+	return getRow[types.Streaks](r.db, `
 WITH watch_days AS (
     SELECT
         date::date AS day,
@@ -800,12 +711,10 @@ FROM (
     LEFT JOIN gap AS g ON TRUE
     LEFT JOIN busiest AS b ON TRUE
 	`, userID)
-	return streaks, err
 }
 
 func (r *StatsRepository) GetActorDirectorPairs(userID string) ([]types.PersonPair, error) {
-	var pairs []types.PersonPair
-	err := r.db.Select(&pairs, `
+	return selectRows[[]types.PersonPair](r.db, `
 WITH billed AS (
     SELECT
         mp.movie_id,
@@ -861,14 +770,12 @@ ORDER BY
     p.actor_id,
     p.director_id
 	`, userID)
-	return pairs, err
 }
 
 // GetOwnProductions ranks actors by the watched movies they acted in that
 // their own companies produced.
 func (r *StatsRepository) GetOwnProductions(userID string) ([]types.ListItem, error) {
-	var items []types.ListItem
-	err := r.db.Select(&items, `
+	return selectRows[[]types.ListItem](r.db, `
 WITH own AS (
     SELECT
         mp.person_id,
@@ -902,15 +809,13 @@ ORDER BY
     o.count DESC,
     p.id
 	`, userID)
-	return items, err
 }
 
 // GetMostWatchedSeries ranks top-level series by the user's Watches per
 // movie, as if each series had types.SeriesScorePadding more movies nobody
 // watched. A series counts the movies of its child series.
 func (r *StatsRepository) GetMostWatchedSeries(userID string) ([]types.SeriesStat, error) {
-	var series []types.SeriesStat
-	err := r.db.Select(&series, `
+	return selectRows[[]types.SeriesStat](r.db, `
 WITH RECURSIVE tree AS (
     -- Each top-level series, and every series under it
     SELECT
@@ -981,5 +886,4 @@ ORDER BY
     s.id
 LIMIT 10
 	`, userID, types.SeriesScorePadding)
-	return series, err
 }

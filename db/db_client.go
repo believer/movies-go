@@ -43,10 +43,6 @@ func Connect(connectionString string) error {
 		return err
 	}
 
-	if err := db.Ping(); err != nil {
-		return err
-	}
-
 	db.SetMaxOpenConns(maxOpenConns)
 	db.SetMaxIdleConns(maxIdleConns)
 	db.SetConnMaxLifetime(connMaxLifetime)
@@ -60,9 +56,7 @@ func Connect(connectionString string) error {
 }
 
 func CloseConnection() {
-	err := Client.Close()
-
-	if err != nil {
-		slog.Error("Failed to close connection to database")
+	if err := Client.Close(); err != nil {
+		slog.Error("Failed to close connection to database", "err", err)
 	}
 }

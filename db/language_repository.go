@@ -30,9 +30,6 @@ func (l Language) Href() string {
 	return slug.URL("language", l.EnglishName, strconv.Itoa(l.ID))
 }
 
-// Repo
-// =====================================================
-
 type LanguageQuerier interface {
 	WatchYearsQuerier
 	ListLanguages() ([]Language, error)
@@ -51,33 +48,7 @@ func NewLanguageRepository(db *sqlx.DB) *LanguageRepository {
 }
 
 func (r *LanguageRepository) ListLanguages() ([]Language, error) {
-	var items []Language
-	err := r.db.Select(&items, listLanguagesQuery)
-	return items, err
-}
-
-func (r *LanguageRepository) GetLanguageName(id string) (string, error) {
-	var name string
-	err := r.db.Get(&name, languageNameQuery, id)
-	return name, err
-}
-
-func (r *LanguageRepository) GetLanguageMovies(id, userID string, offset int) (types.Movies, error) {
-	var movies types.Movies
-	err := r.db.Select(&movies, languageMoviesQuery, id, userID, offset)
-	return movies, err
-}
-
-func (r *LanguageRepository) GetLanguageStats(userID, year string) ([]types.ListItem, error) {
-	var stats []types.ListItem
-	err := r.db.Select(&stats, languageStatsQuery, userID, year)
-	return stats, err
-}
-
-// Queries
-// =====================================================
-
-const listLanguagesQuery = `
+	return selectRows[[]Language](r.db, `
 		SELECT
 		    id,
 		    name,
@@ -86,18 +57,22 @@ const listLanguagesQuery = `
 		    "language"
 		ORDER BY
 		    english_name ASC
-`
+`)
+}
 
-const languageNameQuery = `
+func (r *LanguageRepository) GetLanguageName(id string) (string, error) {
+	return getRow[string](r.db, `
 SELECT
     name
 FROM
     LANGUAGE
 WHERE
     id = $1
-`
+`, id)
+}
 
-const languageMoviesQuery = `
+func (r *LanguageRepository) GetLanguageMovies(id, userID string, offset int) (types.Movies, error) {
+	return selectRows[types.Movies](r.db, `
 SELECT DISTINCT
     (m.id),
     m.title,
@@ -114,9 +89,11 @@ ORDER BY
     m.release_date DESC,
     m.id OFFSET $3
 LIMIT 50
-	`
+	`, id, userID, offset)
+}
 
-const languageStatsQuery = `
+func (r *LanguageRepository) GetLanguageStats(userID, year string) ([]types.ListItem, error) {
+	return selectRows[[]types.ListItem](r.db, `
 SELECT
     pc.id,
     pc."name",
@@ -141,4 +118,5 @@ ORDER BY
     count DESC,
     pc.id
 LIMIT 10
-	`
+	`, userID, year)
+}

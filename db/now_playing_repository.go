@@ -6,9 +6,6 @@ import (
 	"github.com/jmoiron/sqlx"
 )
 
-// Repo
-// =====================================================
-
 type NowPlayingQuerier interface {
 	GetNowPlaying(userID string) (types.Movies, error)
 }
@@ -22,15 +19,7 @@ func NewNowPlayingRepository(db *sqlx.DB) *NowPlayingRepository {
 }
 
 func (r *NowPlayingRepository) GetNowPlaying(userID string) (types.Movies, error) {
-	var movies types.Movies
-	err := r.db.Select(&movies, nowPlayingQuery, userID)
-	return movies, err
-}
-
-// Queries
-// =====================================================
-
-const nowPlayingQuery = `
+	return selectRows[types.Movies](r.db, `
 SELECT
     np.position,
     m.id,
@@ -49,4 +38,5 @@ ORDER BY
         0
     END DESC,
     m.id
-`
+`, userID)
+}

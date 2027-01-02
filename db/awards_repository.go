@@ -6,9 +6,6 @@ import (
 	"github.com/jmoiron/sqlx"
 )
 
-// Repo
-// =====================================================
-
 type AwardsQuerier interface {
 	GetByNominations(userID string, count int, awardType string) (types.Movies, error)
 	GetByWins(userID string, count int, awardType string) (types.Movies, error)
@@ -25,33 +22,7 @@ func NewAwardsRepository(db *sqlx.DB) *AwardsRepository {
 }
 
 func (r *AwardsRepository) GetByNominations(userID string, count int, awardType string) (types.Movies, error) {
-	var movies types.Movies
-	err := r.db.Select(&movies, awardsByNominationsQuery, userID, count, awardType)
-	return movies, err
-}
-
-func (r *AwardsRepository) GetByWins(userID string, count int, awardType string) (types.Movies, error) {
-	var movies types.Movies
-	err := r.db.Select(&movies, awardsByWinsQuery, userID, count, awardType)
-	return movies, err
-}
-
-func (r *AwardsRepository) GetGroupedByMovie(year, awardType string) ([]types.AwardsByYear, error) {
-	var awards []types.AwardsByYear
-	err := r.db.Select(&awards, awardsGroupedByMovieQuery, year, awardType)
-	return awards, err
-}
-
-func (r *AwardsRepository) GetGroupedByCategory(year, awardType string) ([]types.AwardsByCategory, error) {
-	var awards []types.AwardsByCategory
-	err := r.db.Select(&awards, awardsGroupedByCategoryQuery, year, awardType)
-	return awards, err
-}
-
-// Queries
-// =====================================================
-
-const awardsByNominationsQuery = `
+	return selectRows[types.Movies](r.db, `
 SELECT
     m.id,
     m.title,
@@ -74,9 +45,11 @@ HAVING
     count(DISTINCT (a.name, a.year, a.detail, a.winner)) = $2
 ORDER BY
     m.release_date DESC,
-    m.id`
+    m.id`, userID, count, awardType)
+}
 
-const awardsByWinsQuery = `
+func (r *AwardsRepository) GetByWins(userID string, count int, awardType string) (types.Movies, error) {
+	return selectRows[types.Movies](r.db, `
 SELECT
     m.id,
     m.title,
@@ -99,9 +72,11 @@ HAVING
 ORDER BY
     m.release_date DESC,
     m.id
-`
+`, userID, count, awardType)
+}
 
-const awardsGroupedByMovieQuery = `
+func (r *AwardsRepository) GetGroupedByMovie(year, awardType string) ([]types.AwardsByYear, error) {
+	return selectRows[[]types.AwardsByYear](r.db, `
 WITH nominees AS (
     SELECT
         a.imdb_id,
@@ -149,9 +124,11 @@ FROM
 ORDER BY
     title ASC,
     movie_id
-	`
+	`, year, awardType)
+}
 
-const awardsGroupedByCategoryQuery = `
+func (r *AwardsRepository) GetGroupedByCategory(year, awardType string) ([]types.AwardsByCategory, error) {
+	return selectRows[[]types.AwardsByCategory](r.db, `
 SELECT
     a.name AS category,
     jsonb_agg(
@@ -175,4 +152,5 @@ GROUP BY
     1
 ORDER BY
     1
-	`
+	`, year, awardType)
+}

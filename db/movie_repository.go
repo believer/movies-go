@@ -71,9 +71,7 @@ type CastDB struct {
 // =====================================================
 
 func (r *MovieRepository) GetByID(id string, userID string) (types.Movie, error) {
-	var movie types.Movie
-
-	err := r.db.Get(&movie, `
+	return getRow[types.Movie](r.db, `
 SELECT
     m.id,
     m.title,
@@ -139,14 +137,10 @@ GROUP BY
     r.rating,
     r.created_at
 		`, id, userID)
-
-	return movie, err
 }
 
 func (r *MovieRepository) GetReviewByMovieID(movieID string, userID string) (types.Review, error) {
-	var review types.Review
-
-	err := r.db.Get(&review, `
+	return getRow[types.Review](r.db, `
 SELECT
     id,
     content,
@@ -157,14 +151,10 @@ WHERE
     movie_id = $1
     AND user_id = $2
 		`, movieID, userID)
-
-	return review, err
 }
 
 func (r *MovieRepository) RatingsByOthers(id string) (types.OthersStats, error) {
-	var others types.OthersStats
-
-	err := r.db.Get(&others, `
+	return getRow[types.OthersStats](r.db, `
 SELECT
     (
         SELECT
@@ -181,14 +171,10 @@ SELECT
         WHERE
             movie_id = $1) AS avg_rating
 `, id)
-
-	return others, err
 }
 
 func (r *MovieRepository) SeenByUser(id string, userID string) ([]movie.WatchedAt, error) {
-	var watchedAt []movie.WatchedAt
-
-	err := r.db.Select(&watchedAt, `
+	return selectRows[[]movie.WatchedAt](r.db, `
 SELECT
     s.id,
     date,
@@ -209,37 +195,24 @@ ORDER BY
     -- Of two Watches on one day, the one logged last
     s.id DESC
 `, id, userID)
-
-	return watchedAt, err
 }
 
 func (r *MovieRepository) IsWatchlisted(id string, userID string) (bool, error) {
-	var isInWatchlist bool
-
-	err := r.db.Get(
-		&isInWatchlist,
-		`
-		SELECT
-		    EXISTS (
-		        SELECT
-		            *
-		        FROM
-		            watchlist
-		        WHERE
-		            movie_id = $1
-		            AND user_id = $2)
-`,
-		id,
-		userID,
-	)
-
-	return isInWatchlist, err
+	return getRow[bool](r.db, `
+SELECT
+    EXISTS (
+        SELECT
+            *
+        FROM
+            watchlist
+        WHERE
+            movie_id = $1
+            AND user_id = $2)
+`, id, userID)
 }
 
 func (r *MovieRepository) Cast(id string) ([]types.JobCredits, bool, error) {
-	var castOrCrew []CastDB
-
-	err := r.db.Select(&castOrCrew, `
+	castOrCrew, err := selectRows[[]CastDB](r.db, `
 SELECT
     CASE mp.job
     WHEN 'cinematographer' THEN
@@ -293,7 +266,6 @@ ORDER BY
         7
     END
 		`, id)
-
 	if err != nil {
 		return nil, false, err
 	}
@@ -302,42 +274,29 @@ ORDER BY
 	hasCharacters := false
 
 	for i, cast := range castOrCrew {
-		characters := cast.Characters
-
-		if cast.Job == "Cast" {
-			for _, value := range characters {
-				if value != "" {
+		people := make([]types.Credit, len(cast.Names))
+		for j, name := range cast.Names {
+			var character string
+			if j < len(cast.Characters) {
+				character = cast.Characters[j]
+				if cast.Job == "Cast" && character != "" {
 					hasCharacters = true
-					break
 				}
 			}
-		}
-
-		if len(characters) == 0 {
-			characters = make([]string, len(cast.Names))
+			people[j] = types.Credit{
+				Name:      name,
+				ID:        int(cast.Ids[j]),
+				Character: character,
+			}
 		}
 
 		updatedCastOrCrew[i] = types.JobCredits{
 			Job:    cast.Job,
-			People: zipCast(cast.Names, cast.Ids, characters),
+			People: people,
 		}
 	}
 
 	return updatedCastOrCrew, hasCharacters, nil
-}
-
-func zipCast(names []string, ids []int32, characters []string) []types.Credit {
-	zipped := make([]types.Credit, len(names))
-
-	for i := range names {
-		zipped[i] = types.Credit{
-			Name:      names[i],
-			ID:        int(ids[i]),
-			Character: characters[i],
-		}
-	}
-
-	return zipped
 }
 
 // Seen/Watched Queries
@@ -345,8 +304,7 @@ func zipCast(names []string, ids []int32, characters []string) []types.Credit {
 
 // GetFriends returns the user's Friends by name.
 func (r *MovieRepository) GetFriends(userID string) ([]list.DataListItem, error) {
-	var friends []list.DataListItem
-	err := r.db.Select(&friends, `
+	return selectRows[[]list.DataListItem](r.db, `
 		SELECT
 		    id AS "value",
 		    name
@@ -358,14 +316,12 @@ func (r *MovieRepository) GetFriends(userID string) ([]list.DataListItem, error)
 		    lower(name),
 		    id
 		`, userID)
-	return friends, err
 }
 
 // GetSeenMovie returns the user's Watch, or sql.ErrNoRows when the user has
 // no Watch with the ID.
 func (r *MovieRepository) GetSeenMovie(seenID string, userID string) (types.WatchForm, error) {
-	var watch types.WatchForm
-	err := r.db.Get(&watch, `
+	return getRow[types.WatchForm](r.db, `
 SELECT
     date,
     approximate_date,
@@ -379,35 +335,26 @@ WHERE
 GROUP BY
     id
 `, seenID, userID)
-	return watch, err
 }
 
 // DeleteSeenMovie deletes the user's Watch, or returns sql.ErrNoRows when the
 // user has no Watch with the ID.
 // Its links to Friends are removed by the seen_with cascade.
 func (r *MovieRepository) DeleteSeenMovie(tx *sqlx.Tx, seenID string, userID string) error {
-	res, err := tx.Exec(`DELETE FROM seen
+	return execRequireRow(tx, `DELETE FROM seen
 WHERE id = $1
     AND user_id = $2`, seenID, userID)
-	if err != nil {
-		return err
-	}
-
-	return requireRow(res)
 }
 
 // UpdateSeenMovie updates the user's Watch, or returns sql.ErrNoRows when the
 // user has no Watch with the ID. It lists the Friends with the IDs and names,
 // as AddWatchFriends does.
 func (r *MovieRepository) UpdateSeenMovie(seenID string, userID string, watchedAt time.Time, friends []string, newFriends []string) error {
-	tx, err := r.db.Beginx()
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-
-	// seen.date holds UTC. Postgres would drop another zone's offset.
-	res, err := tx.Exec(`UPDATE
+	return inTx(r.db, func(tx *sqlx.Tx) error {
+		// seen.date holds UTC. Postgres would drop another zone's offset.
+		// The seen_with statements below run only once the Watch is known to be
+		// the user's.
+		if err := execRequireRow(tx, `UPDATE
     seen
 SET
     date = $1,
@@ -417,42 +364,17 @@ SET
         AND date = $1
 WHERE
     id = $2
-    AND user_id = $3`, watchedAt.UTC(), seenID, userID)
-	if err != nil {
-		return err
-	}
+    AND user_id = $3`, watchedAt.UTC(), seenID, userID); err != nil {
+			return err
+		}
 
-	// The seen_with statements below run only once the Watch is known to be
-	// the user's
-	if err := requireRow(res); err != nil {
-		return err
-	}
+		if _, err := tx.Exec(`DELETE FROM seen_with
+WHERE seen_id = $1`, seenID); err != nil {
+			return err
+		}
 
-	_, err = tx.Exec(`DELETE FROM seen_with
-WHERE seen_id = $1`, seenID)
-	if err != nil {
-		return err
-	}
-
-	if err := AddWatchFriends(tx, seenID, userID, friends, newFriends); err != nil {
-		return err
-	}
-
-	return tx.Commit()
-}
-
-// requireRow returns sql.ErrNoRows when a statement changed no rows.
-func requireRow(res sql.Result) error {
-	n, err := res.RowsAffected()
-	if err != nil {
-		return err
-	}
-
-	if n == 0 {
-		return sql.ErrNoRows
-	}
-
-	return nil
+		return AddWatchFriends(tx, seenID, userID, friends, newFriends)
+	})
 }
 
 // Ratings Queries
@@ -474,7 +396,7 @@ func (r *MovieRepository) AddRating(tx *sqlx.Tx, userID string, movieID int, rat
 // UpdateRating changes the user's latest Rating of the movie, leaving earlier
 // ones as they were. It returns sql.ErrNoRows when the user hasn't rated it.
 func (r *MovieRepository) UpdateRating(userID string, movieID int, rating int) error {
-	result, err := r.db.Exec(`
+	return execRequireRow(r.db, `
 UPDATE
     rating
 SET
@@ -489,20 +411,13 @@ WHERE
         WHERE
             movie_id = $2
             AND user_id = $3)`, rating, movieID, userID)
-
-	if err != nil {
-		return err
-	}
-
-	return requireRow(result)
 }
 
 // General Movie Queries
 // =====================================================
 
 func (r *MovieRepository) GetMovieByIDSimple(movieID int) (types.Movie, error) {
-	var movie types.Movie
-	err := r.db.Get(&movie, `SELECT
+	return getRow[types.Movie](r.db, `SELECT
     id,
     title,
     runtime,
@@ -512,7 +427,6 @@ FROM
     movie
 WHERE
     id = $1`, movieID)
-	return movie, err
 }
 
 // GetMovieByImdbID returns the movie with the IMDb ID, or the TMDB ID when
@@ -522,21 +436,15 @@ func (r *MovieRepository) GetMovieByImdbID(imdbID string) (types.Movie, error) {
 		return types.Movie{}, sql.ErrNoRows
 	}
 
-	var movie types.Movie
-	var err error
-
-	if tmdbID, parseErr := strconv.Atoi(imdbID); parseErr == nil {
-		err = r.db.Get(&movie, "SELECT title, id FROM movie WHERE tmdb_id = $1", tmdbID)
-	} else {
-		err = r.db.Get(&movie, "SELECT title, id FROM movie WHERE imdb_id = $1", imdbID)
+	if tmdbID, err := strconv.Atoi(imdbID); err == nil {
+		return getRow[types.Movie](r.db, "SELECT title, id FROM movie WHERE tmdb_id = $1", tmdbID)
 	}
 
-	return movie, err
+	return getRow[types.Movie](r.db, "SELECT title, id FROM movie WHERE imdb_id = $1", imdbID)
 }
 
 func (r *MovieRepository) GetMovieTitleAndImdbID(movieID string) (types.Movie, error) {
-	var movie types.Movie
-	err := r.db.Get(&movie, `
+	return getRow[types.Movie](r.db, `
 SELECT
     imdb_id,
     title
@@ -544,31 +452,20 @@ FROM
     movie
 WHERE
     id = $1`, movieID)
-	return movie, err
 }
 
 func (r *MovieRepository) GetUserWatchProviders(userID string) (string, error) {
-	var storedProviders string
-	err := r.db.Get(&storedProviders, `
-SELECT
-    watch_providers
-FROM
-    "user"
-WHERE
-    id = $1`, userID)
-	return storedProviders, err
+	return getRow[string](r.db, userWatchProvidersQuery, userID)
 }
 
 func (r *MovieRepository) GetAllSeries() ([]list.DataListItem, error) {
-	var options []list.DataListItem
-	err := r.db.Select(&options, `SELECT
+	return selectRows[[]list.DataListItem](r.db, `SELECT
     id AS "value",
     name
 FROM
     series
 ORDER BY
     name ASC`)
-	return options, err
 }
 
 // GetMovieAwards returns the movie's awards of every ceremony, wins first.
@@ -577,8 +474,7 @@ func (r *MovieRepository) GetMovieAwards(imdbID string) (types.Awards, error) {
 		return nil, nil
 	}
 
-	var awards types.Awards
-	err := r.db.Select(&awards, `
+	return selectRows[types.Awards](r.db, `
 SELECT
     name AS category,
     year,
@@ -612,7 +508,6 @@ ORDER BY
     detail,
     type
 		`, imdbID)
-	return awards, err
 }
 
 // Now Playing Queries

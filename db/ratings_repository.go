@@ -6,9 +6,6 @@ import (
 	"github.com/jmoiron/sqlx"
 )
 
-// Repo
-// =====================================================
-
 type RatingsQuerier interface {
 	GetMoviesByRating(userID string, rating, page int) (types.Movies, error)
 }
@@ -22,15 +19,7 @@ func NewRatingsRepository(db *sqlx.DB) *RatingsRepository {
 }
 
 func (r *RatingsRepository) GetMoviesByRating(userID string, rating, page int) (types.Movies, error) {
-	var movies types.Movies
-	err := r.db.Select(&movies, moviesByRatingQuery, userID, rating, page)
-	return movies, err
-}
-
-// Queries
-// =====================================================
-
-const moviesByRatingQuery = `
+	return selectRows[types.Movies](r.db, `
 SELECT DISTINCT
     (m.id),
     m.title,
@@ -49,4 +38,5 @@ ORDER BY
     m.release_date DESC,
     m.id OFFSET $3
 LIMIT 50
-`
+`, userID, rating, page)
+}

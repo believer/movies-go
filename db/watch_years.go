@@ -20,8 +20,7 @@ func NewWatchYears(db *sqlx.DB) WatchYears {
 // FirstWatchYear returns the year of the user's earliest Watch with an exact
 // date, or 0 without one.
 func (w WatchYears) FirstWatchYear(userID string) (int, error) {
-	var year int
-	err := w.db.Get(&year, `
+	return getRow[int](w.db, `
 SELECT
     coalesce(EXTRACT(YEAR FROM min(date))::int, 0)
 FROM
@@ -31,5 +30,4 @@ WHERE
     -- A stand-in date isn't the year it was watched
     AND NOT approximate_date
 	`, userID)
-	return year, err
 }

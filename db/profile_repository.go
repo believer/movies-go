@@ -26,30 +26,13 @@ func NewProfileRepository(db *sqlx.DB) *ProfileRepository {
 // GetProfile returns the Profile of the user's linked Friend, or
 // sql.ErrNoRows when the user has no Friend with the ID linked both ways.
 func (r *ProfileRepository) GetProfile(friendID int, userID string) (types.Profile, error) {
-	var profile types.Profile
-	err := r.db.Get(&profile, `
+	return getRow[types.Profile](r.db, `
 SELECT
     lf.id AS friend_id,
     lf.name,
     lf.username,
-    (
-        SELECT
-            COUNT(*)
-        FROM
-            seen_with sw
-            INNER JOIN seen s ON s.id = sw.seen_id
-        WHERE
-            sw.friend_id = lf.id
-            AND s.user_id = lf.user_id) AS watched_together,
-    (
-        SELECT
-            MAX(s.date)
-        FROM
-            seen_with sw
-            INNER JOIN seen s ON s.id = sw.seen_id
-        WHERE
-            sw.friend_id = lf.id
-            AND s.user_id = lf.user_id) AS last_together,
+    together.watched_together,
+    together.last_together,
     (
         SELECT
             COUNT(*)
@@ -75,18 +58,26 @@ SELECT
             r.user_id = lf.linked_user_id) AS average_rating
 FROM
     linked_friend lf
+    CROSS JOIN LATERAL (
+        SELECT
+            COUNT(*) AS watched_together,
+            MAX(s.date) AS last_together
+        FROM
+            seen_with sw
+            INNER JOIN seen s ON s.id = sw.seen_id
+        WHERE
+            sw.friend_id = lf.id
+            AND s.user_id = lf.user_id) AS together
 WHERE
     lf.id = $1
     AND lf.user_id = $2
 `, friendID, userID)
-	return profile, err
 }
 
 // GetProfileWatches returns the last 10 Watches of the user's linked Friend,
 // with the Friend's Ratings.
 func (r *ProfileRepository) GetProfileWatches(friendID int, userID string) (types.Movies, error) {
-	var movies types.Movies
-	err := r.db.Select(&movies, `
+	return selectRows[types.Movies](r.db, `
 SELECT
     m.id,
     m.title,
@@ -106,14 +97,12 @@ ORDER BY
     s.id DESC
 LIMIT 10
 `, friendID, userID)
-	return movies, err
 }
 
 // GetProfileGenres returns the genres of the most movies the user's linked
 // Friend watched, up to 5.
 func (r *ProfileRepository) GetProfileGenres(friendID int, userID string) ([]types.ListItem, error) {
-	var genres []types.ListItem
-	err := r.db.Select(&genres, `
+	return selectRows[[]types.ListItem](r.db, `
 SELECT
     g.name,
     g.id::text AS id,
@@ -134,5 +123,4 @@ ORDER BY
     g.id
 LIMIT 5
 `, friendID, userID)
-	return genres, err
 }

@@ -17,15 +17,17 @@ func NewSettingsRepository(db *sqlx.DB) *SettingsRepository {
 	return &SettingsRepository{db}
 }
 
-func (r *SettingsRepository) GetWatchProviders(userID string) (string, error) {
-	var storedProviders string
-	err := r.db.Get(&storedProviders, `SELECT
+const userWatchProvidersQuery = `
+SELECT
     watch_providers
 FROM
     "user"
 WHERE
-    id = $1`, userID)
-	return storedProviders, err
+    id = $1
+`
+
+func (r *SettingsRepository) GetWatchProviders(userID string) (string, error) {
+	return getRow[string](r.db, userWatchProvidersQuery, userID)
 }
 
 func (r *SettingsRepository) UpdateWatchProviders(userID string, providers string) error {

@@ -48,8 +48,7 @@ ON CONFLICT
 // GetWatchSuggestions returns the Watches suggested to the user, latest
 // first.
 func (r *FriendRepository) GetWatchSuggestions(userID string) ([]types.WatchSuggestion, error) {
-	var suggestions []types.WatchSuggestion
-	err := r.db.Select(&suggestions, `
+	return selectRows[[]types.WatchSuggestion](r.db, `
 SELECT
     o.id,
     o.movie_id,
@@ -68,20 +67,17 @@ ORDER BY
     o.watched_at DESC,
     o.id
 `, userID)
-	return suggestions, err
 }
 
 func (r *FriendRepository) CountWatchSuggestions(userID string) (int, error) {
-	var count int
-	err := r.db.Get(&count, `SELECT COUNT(*) FROM open_watch_suggestion WHERE user_id = $1`, userID)
-	return count, err
+	return getRow[int](r.db, `SELECT COUNT(*) FROM open_watch_suggestion WHERE user_id = $1`, userID)
 }
 
 // DismissWatchSuggestion answers the user's suggestion without a Watch, or
 // returns sql.ErrNoRows when the user has no unanswered suggestion with the
 // ID.
 func (r *FriendRepository) DismissWatchSuggestion(id int, userID string) error {
-	result, err := r.db.Exec(`
+	return execRequireRow(r.db, `
 UPDATE
     watch_suggestion
 SET
@@ -90,19 +86,12 @@ WHERE
     id = $1
     AND user_id = $2
     AND answered_at IS NULL`, id, userID)
-
-	if err != nil {
-		return err
-	}
-
-	return requireRow(result)
 }
 
 // GetWatchSuggestion returns the user's suggestion, to fill in the Watch
 // form, or sql.ErrNoRows when the user has no open suggestion with the ID.
 func (r *MovieRepository) GetWatchSuggestion(id int, userID string) (types.WatchSuggestion, error) {
-	var suggestion types.WatchSuggestion
-	err := r.db.Get(&suggestion, `
+	return getRow[types.WatchSuggestion](r.db, `
 SELECT
     o.id,
     o.movie_id,
@@ -119,5 +108,4 @@ WHERE
     o.id = $1
     AND o.user_id = $2
 `, id, userID)
-	return suggestion, err
 }

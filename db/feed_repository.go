@@ -22,8 +22,7 @@ func NewFeedRepository(db *sqlx.DB) *FeedRepository {
 }
 
 func (r *FeedRepository) SearchMovies(query string) (types.Movies, error) {
-	var movies types.Movies
-	err := r.db.Select(&movies, `
+	return selectRows[types.Movies](r.db, `
 SELECT
     m.id,
     m.title,
@@ -61,12 +60,10 @@ ORDER BY
     m.release_date DESC,
     m.id
 	`, query)
-	return movies, err
 }
 
 func (r *FeedRepository) SearchPersons(query string, job string) (types.Persons, error) {
-	var persons types.Persons
-	err := r.db.Select(&persons, `
+	return selectRows[types.Persons](r.db, `
 SELECT
     p.id,
     p.name,
@@ -89,12 +86,10 @@ ORDER BY
     p.id
 LIMIT 100
 	`, query, job)
-	return persons, err
 }
 
 func (r *FeedRepository) SearchMoviesByRating(rating string, userID string) (types.Movies, error) {
-	var movies types.Movies
-	err := r.db.Select(&movies, `
+	return selectRows[types.Movies](r.db, `
 SELECT
     m.id,
     m.title,
@@ -117,12 +112,10 @@ ORDER BY
     m.release_date DESC,
     m.id
 	`, rating, userID)
-	return movies, err
 }
 
 func (r *FeedRepository) GetFeedMovies(userID string, offset int) (types.Movies, error) {
-	var movies types.Movies
-	err := r.db.Select(&movies, `
+	return selectRows[types.Movies](r.db, `
 SELECT
     m.id,
     m.title,
@@ -148,5 +141,4 @@ ORDER BY
     s.id DESC OFFSET $1
 LIMIT 20
 	`, offset, userID)
-	return movies, err
 }
