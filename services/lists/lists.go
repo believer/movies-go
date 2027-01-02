@@ -125,7 +125,7 @@ func Parse(slug string, data []byte) (List, error) {
 			}
 
 			line = strings.TrimSpace(tied)
-		} else {
+		} else if !list.Unranked {
 			rank = places
 		}
 
@@ -143,12 +143,7 @@ func Parse(slug string, data []byte) (List, error) {
 
 		seenIDs[line] = true
 		list.IDs = append(list.IDs, line)
-
-		if list.Unranked {
-			list.Ranks = append(list.Ranks, 0)
-		} else {
-			list.Ranks = append(list.Ranks, rank)
-		}
+		list.Ranks = append(list.Ranks, rank)
 	}
 
 	if err := scanner.Err(); err != nil {

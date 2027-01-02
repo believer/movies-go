@@ -3,6 +3,7 @@ package lists
 import (
 	"believer/movies/services/intake"
 	"believer/movies/services/tmdb"
+	"cmp"
 	"database/sql"
 	"errors"
 	"fmt"
@@ -107,11 +108,7 @@ func (s *Syncer) name(report *Report, placed map[int]Placed, added, removed, rer
 		}
 
 		slices.SortStableFunc(*dst, func(a, b Placed) int {
-			if by(a) != by(b) {
-				return by(a) - by(b)
-			}
-
-			return strings.Compare(a.Name, b.Name)
+			return cmp.Or(cmp.Compare(by(a), by(b)), strings.Compare(a.Name, b.Name))
 		})
 	}
 
@@ -119,15 +116,6 @@ func (s *Syncer) name(report *Report, placed map[int]Placed, added, removed, rer
 	collect(added, &report.AddedMovies, now)
 	collect(removed, &report.RemovedMovies, func(p Placed) int { return p.Was })
 	collect(reranked, &report.RerankedMovies, now)
-
-	// The planned new movies were added to the report first
-	slices.SortStableFunc(report.AddedMovies, func(a, b Placed) int {
-		if a.Now != b.Now {
-			return a.Now - b.Now
-		}
-
-		return strings.Compare(a.Name, b.Name)
-	})
 
 	return nil
 }

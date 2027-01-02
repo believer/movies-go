@@ -1,10 +1,10 @@
 package tmdb
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -21,11 +21,7 @@ const defaultBaseURL = "https://api.themoviedb.org/3"
 // baseURL is the TMDB API, or TMDB_BASE_URL when set, so tests can point the
 // app at a stub. It's read per request, after the env files have loaded.
 func baseURL() string {
-	if u := os.Getenv("TMDB_BASE_URL"); u != "" {
-		return u
-	}
-
-	return defaultBaseURL
+	return cmp.Or(os.Getenv("TMDB_BASE_URL"), defaultBaseURL)
 }
 
 // ErrNotFound is returned when TMDB responds with 404.
@@ -59,23 +55,15 @@ type Tmdb struct {
 }
 
 func New(id string) *Tmdb {
-	return &Tmdb{
-		ID: id,
-	}
+	return &Tmdb{ID: id}
 }
 
 func (t *Tmdb) Movie() (MovieDetailsResponse, error) {
-	return fetchJSON[MovieDetailsResponse](
-		[]string{"movie", t.ID},
-		map[string]string{},
-	)
+	return fetchJSON[MovieDetailsResponse]([]string{"movie", t.ID}, nil)
 }
 
 func (t *Tmdb) Credits() (MovieCreditsResponse, error) {
-	return fetchJSON[MovieCreditsResponse](
-		[]string{"movie", t.ID, "credits"},
-		map[string]string{},
-	)
+	return fetchJSON[MovieCreditsResponse]([]string{"movie", t.ID, "credits"}, nil)
 }
 
 func (t *Tmdb) Search(query string) (SearchMovieResponse, error) {
@@ -96,11 +84,7 @@ func (t *Tmdb) SearchYear(query string, year int) (SearchMovieResponse, error) {
 
 // WatchProviders returns an empty response when TMDB has no providers.
 func (t *Tmdb) WatchProviders() (MovieWatchProvidersResponse, error) {
-	providers, err := fetchJSON[MovieWatchProvidersResponse](
-		[]string{"movie", t.ID, "watch", "providers"},
-		map[string]string{},
-	)
-
+	providers, err := fetchJSON[MovieWatchProvidersResponse]([]string{"movie", t.ID, "watch", "providers"}, nil)
 	if errors.Is(err, ErrNotFound) {
 		return MovieWatchProvidersResponse{}, nil
 	}
@@ -136,36 +120,23 @@ func redactKey(err error) error {
 }
 
 func fetchJSON[T any](path []string, additionalParams map[string]string) (result T, err error) {
-	// Construct URL
-	tmdbKey := os.Getenv("TMDB_API_KEY")
-
 	u, err := url.JoinPath(baseURL(), path...)
-
 	if err != nil {
 		return result, err
 	}
 
-	params := url.Values{
-		"api_key": {tmdbKey},
-	}
-
+	params := url.Values{"api_key": {os.Getenv("TMDB_API_KEY")}}
 	for k, v := range additionalParams {
 		params.Add(k, v)
 	}
 
-	u = u + "?" + params.Encode()
-
-	// Fetch data
-	resp, err := httpClient.Get(u)
-
+	resp, err := httpClient.Get(u + "?" + params.Encode())
 	if err != nil {
 		return result, redactKey(err)
 	}
 
 	defer func() {
-		cerr := resp.Body.Close()
-
-		if err == nil {
+		if cerr := resp.Body.Close(); err == nil {
 			err = cerr
 		}
 	}()
@@ -173,21 +144,9 @@ func fetchJSON[T any](path []string, additionalParams map[string]string) (result
 	if resp.StatusCode == http.StatusNotFound {
 		return result, ErrNotFound
 	}
-
 	if resp.StatusCode != http.StatusOK {
 		return result, fmt.Errorf("TMDB API returned unexpected status code %d: %s", resp.StatusCode, resp.Status)
 	}
 
-	// Unmarshal JSON
-	body, err := io.ReadAll(resp.Body)
-
-	if err != nil {
-		return result, err
-	}
-
-	if err := json.Unmarshal(body, &result); err != nil {
-		return result, err
-	}
-
-	return result, nil
+	return result, json.NewDecoder(resp.Body).Decode(&result)
 }

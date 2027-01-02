@@ -61,9 +61,6 @@ func Sync(db *sqlx.DB, progress Progress, only ...string) ([]Report, error) {
 	return run(db, progress, true, only)
 }
 
-// ceremonies are in the order movie intake adds them
-var ceremonies = []ceremony{oscars, goldenGlobes, baftas, guldbagge, cannes, venice, berlin}
-
 // Keys are the names of the ceremonies to pick from, such as "oscars"
 func Keys() []string {
 	keys := make([]string, len(ceremonies))
@@ -76,11 +73,12 @@ func Keys() []string {
 }
 
 func run(db *sqlx.DB, progress Progress, commit bool, only []string) ([]Report, error) {
+	keys := Keys()
 	selected := make(map[string]bool, len(only))
 
 	for _, key := range only {
-		if !slices.Contains(Keys(), key) {
-			return nil, fmt.Errorf("unknown ceremony %q, expected one of %s", key, strings.Join(Keys(), ", "))
+		if !slices.Contains(keys, key) {
+			return nil, fmt.Errorf("unknown ceremony %q, expected one of %s", key, strings.Join(keys, ", "))
 		}
 
 		selected[key] = true

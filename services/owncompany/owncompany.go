@@ -6,6 +6,7 @@ package owncompany
 import (
 	"bufio"
 	"bytes"
+	"cmp"
 	_ "embed"
 	"encoding/json"
 	"fmt"
@@ -173,11 +174,7 @@ func Format(all []OwnCompany) []byte {
 
 func sortPairs(all []OwnCompany) {
 	slices.SortFunc(all, func(a, b OwnCompany) int {
-		if a.PersonID != b.PersonID {
-			return a.PersonID - b.PersonID
-		}
-
-		return a.CompanyID - b.CompanyID
+		return cmp.Or(cmp.Compare(a.PersonID, b.PersonID), cmp.Compare(a.CompanyID, b.CompanyID))
 	})
 }
 

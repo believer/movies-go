@@ -85,8 +85,6 @@ func run(db *sqlx.DB, all []OwnCompany, commit bool) (Report, error) {
 
 	// Each change goes in one statement, so the first sync's inserts take
 	// one round trip rather than one per pair
-	var upsert, remove []OwnCompany
-
 	var added, updated, removed []OwnCompany
 	was := map[pair]OwnCompany{}
 
@@ -97,27 +95,23 @@ func run(db *sqlx.DB, all []OwnCompany, commit bool) (Report, error) {
 
 		switch {
 		case !ok:
-			report.Added++
 			added = append(added, o)
 		case old.Founded != o.Founded || old.Owned != o.Owned:
-			report.Updated++
 			updated = append(updated, o)
 			was[key] = old
 		}
 	}
 
 	for _, o := range existing {
-		report.Removed++
 		removed = append(removed, o)
 	}
 
 	sortPairs(removed)
-	upsert = slices.Concat(added, updated)
-	remove = removed
+	report.Added, report.Updated, report.Removed = len(added), len(updated), len(removed)
+	upsert := slices.Concat(added, updated)
 
 	if report.Changed() {
-		names, err := lookupNames(tx, slices.Concat(upsert, remove))
-
+		names, err := lookupNames(tx, slices.Concat(upsert, removed))
 		if err != nil {
 			return report, err
 		}
@@ -156,8 +150,8 @@ ON CONFLICT (person_tmdb_id, company_tmdb_id)
 		}
 	}
 
-	if len(remove) > 0 {
-		persons, companies, _, _ := columns(remove)
+	if len(removed) > 0 {
+		persons, companies, _, _ := columns(removed)
 
 		if _, err := tx.Exec(`
 DELETE FROM own_company AS o USING unnest($1::int[], $2::int[]) AS r (person_tmdb_id, company_tmdb_id)
@@ -190,15 +184,15 @@ func lookupNames(tx *sqlx.Tx, pairs []OwnCompany) (nameLookup, error) {
 		ids   pq.Int64Array
 		names map[int]string
 	}{
-		{`SELECT original_id, name FROM person WHERE original_id = ANY ($1)`, people, n.people},
-		{`SELECT tmdb_id, name FROM production_company WHERE tmdb_id = ANY ($1)`, companies, n.companies},
+		{`SELECT original_id AS id, name FROM person WHERE original_id = ANY ($1)`, people, n.people},
+		{`SELECT tmdb_id AS id, name FROM production_company WHERE tmdb_id = ANY ($1)`, companies, n.companies},
 	} {
 		var rows []struct {
 			ID   int    `db:"id"`
 			Name string `db:"name"`
 		}
 
-		if err := tx.Select(&rows, `SELECT id, name FROM (`+q.query+`) AS t (id, name)`, q.ids); err != nil {
+		if err := tx.Select(&rows, q.query, q.ids); err != nil {
 			return n, err
 		}
 
