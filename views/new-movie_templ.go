@@ -17,7 +17,6 @@ import (
 	"believer/movies/components/layout"
 	"believer/movies/components/list"
 	"believer/movies/components/movie"
-	"believer/movies/components/multi-select"
 	"believer/movies/components/section"
 	"believer/movies/components/textarea"
 	"believer/movies/types"
@@ -96,7 +95,7 @@ func NewMovie(props NewMovieProps) templ.Component {
 					var templ_7745c5c3_Var4 string
 					templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression(strconv.Itoa(props.Suggestion.ID)).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/new-movie.templ`, Line: 50, Col: 84}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/new-movie.templ`, Line: 49, Col: 84}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
 					if templ_7745c5c3_Err != nil {
@@ -119,7 +118,7 @@ func NewMovie(props NewMovieProps) templ.Component {
 					var templ_7745c5c3_Var5 string
 					templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(props.Movie.Title)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/new-movie.templ`, Line: 54, Col: 32}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/new-movie.templ`, Line: 53, Col: 32}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 					if templ_7745c5c3_Err != nil {
@@ -213,17 +212,7 @@ func NewMovie(props NewMovieProps) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = multiselect.MultiSelect(multiselect.MultiSelectProps{
-						Label:    "Friend",
-						Name:     "friend",
-						Options:  props.Friends,
-						Selected: props.friends(),
-						Action:   newFriendsAction(),
-					}).Render(ctx, templ_7745c5c3_Buffer)
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = newFriends().Render(ctx, templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = friendPicker(props.Friends, props.friends()).Render(ctx, templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}

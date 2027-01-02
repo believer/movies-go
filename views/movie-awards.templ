@@ -51,52 +51,60 @@ templ ceremony(name, href string, g types.CeremonyAwards) {
 	</section>
 }
 
+templ awardRow(award types.Award, c types.Ceremony, parenDetail bool) {
+	@list.Li() {
+		<div class="row">
+			<div>
+				{ award.Category }
+			</div>
+			@separator.Separator()
+			<span>
+				{ c.Result(award.Winner) }
+			</span>
+		</div>
+		if len(award.Nominees) > 0 {
+			<div class="detail">
+				for i, n := range award.Nominees {
+					if n.ID != 0 {
+						@link.Link(link.Props{
+							Href: n.LinkTo(),
+							Style: map[string]templ.SafeCSSProperty{
+								"--color":     "var(--color-content-secondary)",
+								"--font-size": "var(--text-xs)",
+							},
+						}) {
+							{ n.Name }
+						}
+					} else {
+						{ n.Name }
+					}
+					if i < len(award.Nominees) - 1 {
+						<span class="comma">
+							{ ", " }
+						</span>
+					}
+				}
+			</div>
+		}
+		if award.Detail.Valid {
+			<div class="detail">
+				if parenDetail {
+					({ award.Detail.String })
+				} else {
+					{ award.Detail.String }
+				}
+			</div>
+		}
+	}
+}
+
 templ MovieAwards(groups []types.CeremonyAwards) {
 	@awardsSection(groups) {
 		for _, g := range groups {
 			@ceremony(g.Ceremony.Title(g.Year()), g.LinkToYear(), g) {
 				@list.Ol() {
 					for _, award := range g.Awards {
-						@list.Li() {
-							<div class="row">
-								<div>
-									{ award.Category }
-								</div>
-								@separator.Separator()
-								<span>
-									{ g.Ceremony.Result(award.Winner) }
-								</span>
-							</div>
-							if len(award.Nominees) > 0 {
-								<div class="detail">
-									for i, n := range award.Nominees {
-										if n.ID != 0 {
-											@link.Link(link.Props{
-												Href: n.LinkTo(),
-												Style: map[string]templ.SafeCSSProperty{
-													"--color":     "var(--color-content-secondary)",
-													"--font-size": "var(--text-xs)",
-												},
-											}) {
-												{ n.Name }
-											}
-										} else {
-											{ n.Name }
-										}
-										if i < len(award.Nominees) - 1 {
-											<span class="comma">
-												{ ", " }
-											</span>
-										}
-									}
-								</div>
-							}
-							if award.Detail.Valid {
-								<div class="detail">
-									({ award.Detail.String })
-								</div>
-							}
-						}
+						@awardRow(award, g.Ceremony, true)
 					}
 				}
 				<div class="movie-awards__meta">

@@ -56,13 +56,9 @@ templ InboxSuggestions(suggestions []types.WatchSuggestion) {
 									Add to my diary
 								</a>
 								@button.Button(button.Props{
-									Rank: button.Secondary,
-									Type: button.TypeButton,
-									Attrs: templ.Attributes{
-										"hx-delete": fmt.Sprintf("/inbox/suggestions/%d", s.ID),
-										"hx-target": "#inbox-suggestions",
-										"hx-swap":   "outerMorph",
-									},
+									Rank:  button.Secondary,
+									Type:  button.TypeButton,
+									Attrs: hxMorph("#inbox-suggestions", "delete", fmt.Sprintf("/inbox/suggestions/%d", s.ID), ""),
 								}) {
 									Dismiss
 								}
@@ -77,11 +73,7 @@ templ InboxSuggestions(suggestions []types.WatchSuggestion) {
 
 // inboxLinkChange answers a link request and morphs in the requests left.
 func inboxLinkChange(method string, friendID int) templ.Attributes {
-	return templ.Attributes{
-		"hx-" + method: fmt.Sprintf("/inbox/links/%d", friendID),
-		"hx-target":    "#inbox-links",
-		"hx-swap":      "outerMorph",
-	}
+	return hxMorph("#inbox-links", method, fmt.Sprintf("/inbox/links/%d", friendID), "")
 }
 
 // InboxLinks is the requests from other users to link one of their Friends

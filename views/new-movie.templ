@@ -8,7 +8,6 @@ import (
 	"believer/movies/components/layout"
 	"believer/movies/components/list"
 	"believer/movies/components/movie"
-	"believer/movies/components/multi-select"
 	"believer/movies/components/section"
 	"believer/movies/components/textarea"
 	"believer/movies/types"
@@ -90,14 +89,7 @@ templ NewMovie(props NewMovieProps) {
 					// Zero, for an empty field, without a suggestion
 					Value: props.Suggestion.WatchedAt,
 				})
-				@multiselect.MultiSelect(multiselect.MultiSelectProps{
-					Label:    "Friend",
-					Name:     "friend",
-					Options:  props.Friends,
-					Selected: props.friends(),
-					Action:   newFriendsAction(),
-				})
-				@newFriends()
+				@friendPicker(props.Friends, props.friends())
 				if props.IsAdmin {
 					<div class="new-movie__series">
 						@input.Text(input.TextProps{

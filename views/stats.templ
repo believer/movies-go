@@ -1,14 +1,13 @@
 package views
 
 import (
-	"believer/movies/components/empty-state"
 	"believer/movies/components/graph"
 	"believer/movies/components/layout"
 	"believer/movies/components/link"
 	"believer/movies/components/list"
 	"believer/movies/components/section"
-	"believer/movies/types"
 	"believer/movies/format"
+	"believer/movies/types"
 	"fmt"
 )
 
@@ -35,7 +34,33 @@ type StatsProps struct {
 	Years                   []string
 }
 
+templ runtimeMovieStat(detail string, m types.Movie) {
+	@list.DlItem(list.DlProps{
+		Detail:   detail,
+		IsColumn: true,
+	}) {
+		@link.Link(link.Props{Href: fmt.Sprintf("/movie/%d", m.ID)}) {
+			{ m.Title }
+		}
+		<div class="detail">
+			{ format.Runtime(m.Runtime) }
+		</div>
+	}
+}
+
+templ awardPersonStat(detail string, stat types.AwardPersonStat) {
+	if stat.ID != 0 {
+		@list.DlItem(list.DlProps{Detail: detail}) {
+			@link.Link(link.Props{Href: stat.LinkTo()}) {
+				{ stat.Name }
+			}
+			({ stat.Count })
+		}
+	}
+}
+
 templ Stats(props StatsProps) {
+	{{ allYears := append([]string{"All"}, props.Years...) }}
 	@layout.Html(layout.Props{Title: "Stats", HiddenHeading: "Stats"}) {
 		<div class="stats">
 			<div class="stats__content">
@@ -77,54 +102,16 @@ templ Stats(props StatsProps) {
 								{ format.Number(props.Reviews) }
 							}
 							if len(props.ShortestAndLongestMovie) == 2 {
-								@list.DlItem(list.DlProps{
-									Detail:   "Shortest movie",
-									IsColumn: true,
-								}) {
-									@link.Link(link.Props{Href: fmt.Sprintf("/movie/%d", props.ShortestAndLongestMovie[0].ID)}) {
-										{ props.ShortestAndLongestMovie[0].Title }
-									}
-									<div class="detail">
-										{ format.Runtime(props.ShortestAndLongestMovie[0].Runtime) }
-									</div>
-								}
-								@list.DlItem(list.DlProps{
-									Detail:   "Longest movie",
-									IsColumn: true,
-								}) {
-									@link.Link(link.Props{Href: fmt.Sprintf("/movie/%d", props.ShortestAndLongestMovie[1].ID)}) {
-										{ props.ShortestAndLongestMovie[1].Title }
-									}
-									<div class="detail">
-										{ format.Runtime(props.ShortestAndLongestMovie[1].Runtime) }
-									</div>
-								}
+								@runtimeMovieStat("Shortest movie", props.ShortestAndLongestMovie[0])
+								@runtimeMovieStat("Longest movie", props.ShortestAndLongestMovie[1])
 							}
 						}
 					}
 					if props.AwardWins.ID != 0 || props.AwardNominations.ID != 0 || len(props.MostAwardedMovies) > 0 {
 						@section.Section(section.Props{Title: "Awards"}) {
 							@list.Dl() {
-								if props.AwardWins.ID != 0 {
-									@list.DlItem(list.DlProps{
-										Detail: "Most awarded person",
-									}) {
-										@link.Link(link.Props{Href: props.AwardWins.LinkTo()}) {
-											{ props.AwardWins.Name }
-										}
-										({  props.AwardWins.Count })
-									}
-								}
-								if props.AwardNominations.ID != 0 {
-									@list.DlItem(list.DlProps{
-										Detail: "Most nominations",
-									}) {
-										@link.Link(link.Props{Href: props.AwardNominations.LinkTo()}) {
-											{ props.AwardNominations.Name }
-										}
-										({  props.AwardNominations.Count })
-									}
-								}
+								@awardPersonStat("Most awarded person", props.AwardWins)
+								@awardPersonStat("Most nominations", props.AwardNominations)
 								if len(props.MostAwardedMovies) > 0 {
 									@list.DlItem(list.DlProps{
 										Detail: fmt.Sprintf("Most wins (%d)", props.MostAwardedMovies[0].Count),
@@ -180,7 +167,7 @@ templ Stats(props StatsProps) {
 						},
 						Route:        "/stats/by-weekday",
 						SelectedYear: "All",
-						Years:        append([]string{"All"}, props.Years...),
+						Years:        allYears,
 					})
 					@section.Lazy("/stats/best-of-the-year")
 					@section.Lazy("/stats/hot-takes")
@@ -188,22 +175,15 @@ templ Stats(props StatsProps) {
 						BestYear: props.BestYear,
 						Movies:   props.MoviesByYear,
 						Year:     "All",
-						Years:    append([]string{"All"}, props.Years...),
+						Years:    allYears,
 					})
 				</div>
 				<div class="stats__column">
-					@section.Section(section.Props{Title: "Most watched movies"}) {
-						if len(props.MostWatchedMovies) > 0 {
-							@StatsList(StatsListProps{
-								Data: props.MostWatchedMovies,
-								Root: "movie",
-							})
-						} else {
-							@emptystate.EmptyState() {
-								No movies seen
-							}
-						}
-					}
+					@StatsSection(StatsSectionProps{
+						Data:  props.MostWatchedMovies,
+						Root:  "movie",
+						Title: "Most watched movies",
+					})
 					@section.Lazy("/stats/most-watched-series")
 					@MostWatchedPerson(MostWatchedPersonProps{
 						Job:   "cast",
@@ -211,7 +191,7 @@ templ Stats(props StatsProps) {
 						Data:  props.MostWatchedCast,
 						Total: props.TotalCast,
 						Year:  "All",
-						Years: append([]string{"All"}, props.Years...),
+						Years: allYears,
 					})
 					@section.Lazy("/stats/most-watched-person/director")
 					@section.Lazy("/stats/most-watched-person/writer")

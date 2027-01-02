@@ -36,7 +36,7 @@ func Link(p Props) templ.Component {
 		ctx = templ.InitializeContext(ctx)
 		templ_7745c5c3_Var1 := templ.GetChildren(ctx)
 		ctx = templ.ClearChildren(ctx)
-		isExternal := strings.HasPrefix(p.Href, "http") || strings.HasPrefix(p.Href, "https")
+		isExternal := strings.HasPrefix(p.Href, "http")
 		{
 			templ_7745c5c3_ElementWriter := templ_7745c5c3_Buffer
 			templ_7745c5c3_Buffer := templ.GetBuffer()

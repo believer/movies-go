@@ -5,14 +5,9 @@
     font-weight: var(--font-medium);
   }
 
-  > * + * {
+  > * + *,
+  ol > * + * {
     margin-top: var(--spacing-4);
-  }
-
-  ol {
-    > * + * {
-      margin-top: var(--spacing-4);
-    }
   }
 
   li {

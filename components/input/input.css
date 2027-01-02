@@ -63,13 +63,17 @@
   }
 }
 
-.input-inline-number {
-  width: 8ch;
+.input-inline-number,
+.input-inline-text {
   height: var(--control-height-sm);
   padding-inline: var(--spacing-2);
-  font-variant-numeric: tabular-nums;
   border: 1px solid var(--color-border-primary);
   border-radius: var(--border-radius, var(--rounded-sm));
+}
+
+.input-inline-number {
+  width: 8ch;
+  font-variant-numeric: tabular-nums;
 
   /* Hide up/down arrows, as in .input */
   &::-webkit-inner-spin-button {
@@ -80,8 +84,4 @@
 .input-inline-text {
   flex: 1;
   min-width: 0;
-  height: var(--control-height-sm);
-  padding-inline: var(--spacing-2);
-  border: 1px solid var(--color-border-primary);
-  border-radius: var(--border-radius, var(--rounded-sm));
 }

@@ -31,13 +31,13 @@ type SettingsProps struct {
 	Providers multiselect.MultiSelectProps
 }
 
-// friendsChange sends a request that answers with the Friends section, read
-// again, and morphs it into the page, so focus stays where it was. A confirm
-// asks first.
-func friendsChange(method string, url string, confirm string) templ.Attributes {
+// hxMorph builds htmx attributes that send a request and morph the answer
+// into target, keeping focus on unchanged nodes. A non-empty confirm asks
+// first.
+func hxMorph(target, method, url, confirm string) templ.Attributes {
 	attrs := templ.Attributes{
 		"hx-" + method: url,
-		"hx-target":    "#friends",
+		"hx-target":    target,
 		"hx-swap":      "outerMorph",
 	}
 
@@ -46,6 +46,13 @@ func friendsChange(method string, url string, confirm string) templ.Attributes {
 	}
 
 	return attrs
+}
+
+// friendsChange sends a request that answers with the Friends section, read
+// again, and morphs it into the page, so focus stays where it was. A confirm
+// asks first.
+func friendsChange(method string, url string, confirm string) templ.Attributes {
+	return hxMorph("#friends", method, url, confirm)
 }
 
 // friendRename renames a Friend. The Rename button shows once the name is
@@ -458,7 +465,7 @@ func SettingsFriends(friends []types.Friend, adding bool) templ.Component {
 									var templ_7745c5c3_Var14 string
 									templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs("Linked to ")
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/settings.templ`, Line: 215, Col: 25}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/settings.templ`, Line: 222, Col: 25}
 									}
 									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 									if templ_7745c5c3_Err != nil {
@@ -479,7 +486,7 @@ func SettingsFriends(friends []types.Friend, adding bool) templ.Component {
 										var templ_7745c5c3_Var16 string
 										templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(f.Username)
 										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/settings.templ`, Line: 217, Col: 24}
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/settings.templ`, Line: 224, Col: 24}
 										}
 										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 										if templ_7745c5c3_Err != nil {
@@ -499,7 +506,7 @@ func SettingsFriends(friends []types.Friend, adding bool) templ.Component {
 									var templ_7745c5c3_Var17 string
 									templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(f.Username)
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/settings.templ`, Line: 220, Col: 29}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/settings.templ`, Line: 227, Col: 29}
 									}
 									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 									if templ_7745c5c3_Err != nil {

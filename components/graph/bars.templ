@@ -8,6 +8,10 @@ type BarsProps struct {
 	Href string
 }
 
+templ hitArea(bar Bar, y int) {
+	<rect fill="rgb(0 0 0 / 0%)" width={ bar.BarWidth } height="40" x={ bar.BarX } y={ y }></rect>
+}
+
 templ group(bar Bar, href string) {
 	<g
 		_="
@@ -35,30 +39,12 @@ templ group(bar Bar, href string) {
 		></rect>
 		if href != "" {
 			<a xlink:href={ fmt.Sprintf("%s/%s", href, bar.Label) }>
-				<rect
-					fill="rgb(0 0 0 / 0%)"
-					width={ bar.BarWidth }
-					height="40"
-					x={ bar.BarX }
-					y="180"
-				></rect>
+				@hitArea(bar, 180)
 			</a>
 		} else {
-			<rect
-				fill="rgb(0 0 0 / 0%)"
-				width={ bar.BarWidth }
-				height="40"
-				x={ bar.BarX }
-				y="180"
-			></rect>
+			@hitArea(bar, 180)
 		}
-		<rect
-			fill="rgb(0 0 0 / 0%)"
-			width={ bar.BarWidth }
-			height="40"
-			x={ bar.BarX }
-			y={ bar.BarY - 40 }
-		></rect>
+		@hitArea(bar, bar.BarY-40)
 		<text class="value" x={ bar.LabelX } y={ bar.LabelY }>
 			{ bar.Label }
 		</text>

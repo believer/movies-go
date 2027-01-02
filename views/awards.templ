@@ -5,10 +5,8 @@ import (
 	"believer/movies/components/empty-state"
 	"believer/movies/components/input"
 	"believer/movies/components/layout"
-	"believer/movies/components/link"
 	"believer/movies/components/list"
 	"believer/movies/components/section"
-	"believer/movies/components/separator"
 	"believer/movies/types"
 	"fmt"
 )
@@ -56,46 +54,7 @@ templ AwardsPage(props AwardsPageProps) {
 			}) {
 				@list.Ol() {
 					for _, award := range group.Awards {
-						@list.Li() {
-							<div class="row">
-								<div>
-									{ award.Category }
-								</div>
-								@separator.Separator()
-								<span>
-									{ c.Result(award.Winner) }
-								</span>
-							</div>
-							if len(award.Nominees) > 0 {
-								<div class="detail">
-									for i, n := range award.Nominees {
-										if n.ID != 0 {
-											@link.Link(
-												link.Props{Href: n.LinkTo(),
-													Style: map[string]templ.SafeCSSProperty{
-														"--color":     "var(--color-content-secondary)",
-														"--font-size": "var(--text-xs)",
-													},
-												}) {
-												{ n.Name }
-											}
-										} else {
-											{ n.Name }
-										}
-										if i < len(award.Nominees) - 1 {
-											<span class="comma">
-												{ ", " }
-											</span>
-										}
-									}
-								</div>
-							}
-							if award.Detail.Valid {
-								<div class="detail">
-									{ award.Detail.String }
-								</div>
-							}
-						}
+						@awardRow(award, c, false)
 					}
 				}
 			}

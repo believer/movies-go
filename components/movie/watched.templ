@@ -53,13 +53,6 @@ func NewWatchedProps(m types.Movie, watchedAt []WatchedAt, inWatchlist bool) Wat
 	return p
 }
 
-func itemsCount(watchedCount int, nowPlaying bool) int {
-	if nowPlaying {
-		return watchedCount + 1
-	}
-	return watchedCount
-}
-
 templ addWatch(id int, isUnseen bool, isNowPlaying bool) {
 	@auth.IsAuthenticated() {
 		if !isUnseen || isNowPlaying {
@@ -83,9 +76,7 @@ templ Watched(props WatchedProps) {
 		if len(props.WatchedAt) > 0 || props.NowPlaying != nil {
 			@list.Ol() {
 				if props.NowPlaying != nil {
-					@list.Li(list.LiProps{
-						Items: itemsCount(len(props.WatchedAt), true),
-					}) {
+					@list.Li() {
 						<div>
 							<div class="watched__primary">
 								Currently watching
@@ -113,9 +104,7 @@ templ Watched(props WatchedProps) {
 					}
 				}
 				for _, w := range props.WatchedAt {
-					@list.Li(list.LiProps{
-						Items: itemsCount(len(props.WatchedAt), props.NowPlaying != nil),
-					}) {
+					@list.Li() {
 						<div>
 							{{ date := timezone.In(ctx, w.Date) }}
 							<time
@@ -163,25 +152,21 @@ templ Watched(props WatchedProps) {
 					}
 				}
 			}
-		} else if props.InWatchlist {
-			<div class="watched__in-watchlist">
-				<a class="link" href="/watchlist">In watchlist</a>
-				@auth.IsAuthenticated() {
-					<a href={ templ.URL(fmt.Sprintf("/movie/new?imdbId=%s&id=%d", props.ImdbId, props.ID)) } class="link" title="Add watch">
-						@icon.Icon(icon.Props{Name: icon.Eye})
-					</a>
-				}
-			</div>
 		} else {
+			{{ addURL := templ.URL(fmt.Sprintf("/movie/new?imdbId=%s&id=%d", props.ImdbId, props.ID)) }}
 			<div class="watched__in-watchlist">
-				<div>No watches</div>
-				@auth.IsAuthenticated() {
-					<a
-						class="link"
-						href={ templ.URL(fmt.Sprintf("/movie/new?imdbId=%s&id=%d", props.ImdbId, props.ID)) }
-					>
-						Add watch
-					</a>
+				if props.InWatchlist {
+					<a class="link" href="/watchlist">In watchlist</a>
+					@auth.IsAuthenticated() {
+						<a href={ addURL } class="link" title="Add watch">
+							@icon.Icon(icon.Props{Name: icon.Eye})
+						</a>
+					}
+				} else {
+					<div>No watches</div>
+					@auth.IsAuthenticated() {
+						<a class="link" href={ addURL }>Add watch</a>
+					}
 				}
 			</div>
 		}

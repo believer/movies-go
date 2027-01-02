@@ -1,6 +1,9 @@
 package checkbox
 
-import "believer/movies/components/input"
+import (
+	"believer/movies/components/input"
+	"cmp"
+)
 
 type Props struct {
 	Checked     bool
@@ -12,15 +15,12 @@ type Props struct {
 }
 
 templ Checkbox(p Props) {
+	{{ id := cmp.Or(p.ID, p.Name) }}
 	<div class="checkbox">
 		<input
 			type="checkbox"
 			name={ p.Name }
-			if p.ID != "" {
-				id={ p.ID }
-			} else {
-				id={ p.Name }
-			}
+			id={ id }
 			if p.Checked {
 				checked="true"
 			}
@@ -31,10 +31,6 @@ templ Checkbox(p Props) {
 				_={ p.Hyperscript }
 			}
 		/>
-		if p.ID != "" {
-			@input.Label(p.ID, p.Label)
-		} else {
-			@input.Label(p.Name, p.Label)
-		}
+		@input.Label(id, p.Label)
 	</div>
 }

@@ -27,16 +27,20 @@ type WatchProvidersProps struct {
 	JustWatchLink          string
 }
 
+templ providerGroups(c WatchProviderCategories) {
+	<div class="watch-providers">
+		@providers(c.Ads, "Ads")
+		@providers(c.Buy, "Buy")
+		@providers(c.Free, "Free")
+		@providers(c.Rent, "Rent")
+		@providers(c.Subscription, "Subscription")
+	</div>
+}
+
 templ WatchProviders(props WatchProvidersProps) {
 	@section.Section(section.Props{Title: "Watch providers"}) {
 		if props.MyProviders.Any() {
-			<div class="watch-providers">
-				@providers(props.MyProviders.Ads, "Ads")
-				@providers(props.MyProviders.Buy, "Buy")
-				@providers(props.MyProviders.Free, "Free")
-				@providers(props.MyProviders.Rent, "Rent")
-				@providers(props.MyProviders.Subscription, "Subscription")
-			</div>
+			@providerGroups(props.MyProviders)
 		} else if props.MissingStoredProviders {
 			@emptystate.EmptyState() {
 				Select your providers in 
@@ -56,13 +60,7 @@ templ WatchProviders(props WatchProvidersProps) {
 			@details.Details(details.Props{
 				Summary: "Other providers",
 			}) {
-				<div class="watch-providers">
-					@providers(props.OtherProviders.Ads, "Ads")
-					@providers(props.OtherProviders.Buy, "Buy")
-					@providers(props.OtherProviders.Free, "Free")
-					@providers(props.OtherProviders.Rent, "Rent")
-					@providers(props.OtherProviders.Subscription, "Subscription")
-				</div>
+				@providerGroups(props.OtherProviders)
 			}
 		}
 		<div>

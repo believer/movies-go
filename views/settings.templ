@@ -22,13 +22,13 @@ type SettingsProps struct {
 	Providers multiselect.MultiSelectProps
 }
 
-// friendsChange sends a request that answers with the Friends section, read
-// again, and morphs it into the page, so focus stays where it was. A confirm
-// asks first.
-func friendsChange(method string, url string, confirm string) templ.Attributes {
+// hxMorph builds htmx attributes that send a request and morph the answer
+// into target, keeping focus on unchanged nodes. A non-empty confirm asks
+// first.
+func hxMorph(target, method, url, confirm string) templ.Attributes {
 	attrs := templ.Attributes{
 		"hx-" + method: url,
-		"hx-target":    "#friends",
+		"hx-target":    target,
 		"hx-swap":      "outerMorph",
 	}
 
@@ -37,6 +37,13 @@ func friendsChange(method string, url string, confirm string) templ.Attributes {
 	}
 
 	return attrs
+}
+
+// friendsChange sends a request that answers with the Friends section, read
+// again, and morphs it into the page, so focus stays where it was. A confirm
+// asks first.
+func friendsChange(method string, url string, confirm string) templ.Attributes {
+	return hxMorph("#friends", method, url, confirm)
 }
 
 // friendRename renames a Friend. The Rename button shows once the name is

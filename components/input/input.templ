@@ -2,6 +2,7 @@ package input
 
 import (
 	"believer/movies/timezone"
+	"cmp"
 	"strings"
 	"time"
 )
@@ -89,9 +90,7 @@ templ Text(p TextProps) {
 			}
 			name={ p.Name }
 			id={ p.Name }
-			if p.Required {
-				required
-			}
+			required?={ p.Required }
 			if p.Value != "" {
 				value={ p.Value }
 			}
@@ -136,19 +135,14 @@ type SelectProps struct {
 }
 
 templ Select(p SelectProps) {
-	{{ id := p.ID }}
-	if id == "" {
-		{{ id = p.Name }}
-	}
+	{{ id := cmp.Or(p.ID, p.Name) }}
 	<div class="input">
 		@Label(id, p.Label)
 		<div class="select">
 			<select
 				id={ id }
 				name={ p.Name }
-				if p.Required {
-					required
-				}
+				required?={ p.Required }
 			>
 				for _, o := range p.Options {
 					<option value={ o.Value } selected?={ o.Value == p.Value }>{ o.Label }</option>
@@ -179,9 +173,7 @@ templ Password(p PasswordProps) {
 			}
 			name={ p.Name }
 			id={ p.Name }
-			if p.Required {
-				required
-			}
+			required?={ p.Required }
 		/>
 		if p.HelpText != "" {
 			@Help(p.HelpText)
@@ -193,16 +185,11 @@ templ Password(p PasswordProps) {
  * =========================================================== */
 
 templ Number(props NumberProps) {
-	{{ id := props.ID }}
-	if id == "" {
-		{{ id = props.Name }}
-	}
+	{{ id := cmp.Or(props.ID, props.Name) }}
 	<div class="input">
 		@Label(id, props.Label)
 		<input
-			if props.Required {
-				required
-			}
+			required?={ props.Required }
 			type="number"
 			name={ props.Name }
 			id={ id }
@@ -295,9 +282,7 @@ templ InlineNumber(p InlineNumberProps) {
 		if p.Value != "" {
 			value={ p.Value }
 		}
-		if p.Required {
-			required
-		}
+		required?={ p.Required }
 	/>
 }
 
@@ -324,8 +309,6 @@ templ InlineText(p InlineTextProps) {
 		if p.Value != "" {
 			value={ p.Value }
 		}
-		if p.Required {
-			required
-		}
+		required?={ p.Required }
 	/>
 }

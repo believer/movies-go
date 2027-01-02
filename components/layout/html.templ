@@ -1,48 +1,33 @@
 package layout
 
-import "believer/movies/components/auth"
-import "believer/movies/components/icon"
-import "believer/movies/components/link"
-import "os"
+import (
+	"believer/movies/components/auth"
+	"believer/movies/components/icon"
+	"believer/movies/components/link"
+	"cmp"
+	"os"
+)
 
 templ Html(props ...Props) {
 	{{ var p Props }}
 	if len(props) > 0 {
 		{{ p = props[0] }}
 	}
-	{{ umamiWebsiteID := os.Getenv("UMAMI_WEBSITE_ID") }}
+	{{
+		title := cmp.Or(p.Title, "Movies")
+		description := cmp.Or(p.Description, "The movies I've watched during my lifetime.")
+		umamiWebsiteID := os.Getenv("UMAMI_WEBSITE_ID")
+	}}
 	<!DOCTYPE html>
 	<html lang="en">
 		<head>
 			<meta charset="UTF-8"/>
-			if p.Title != "" {
-				<title>{ p.Title }</title>
-				<meta property="og:title" content={ p.Title }/>
-			} else {
-				<title>Movies</title>
-				<meta property="og:title" content="Movies"/>
-			}
+			<title>{ title }</title>
+			<meta property="og:title" content={ title }/>
 			<meta name="robots" content="noindex"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-			if p.Description != "" {
-				<meta
-					name="description"
-					content={ p.Description }
-				/>
-				<meta
-					property="og:description"
-					content={ p.Description }
-				/>
-			} else {
-				<meta
-					name="description"
-					content="The movies I've watched during my lifetime."
-				/>
-				<meta
-					property="og:description"
-					content="The movies I've watched during my lifetime."
-				/>
-			}
+			<meta name="description" content={ description }/>
+			<meta property="og:description" content={ description }/>
 			<meta property="og:type" content="website"/>
 			<meta property="og:url" content="https://movies.willcodefor.beer/"/>
 			<meta name="twitter:card" content="summary"/>

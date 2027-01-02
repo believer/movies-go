@@ -293,13 +293,9 @@ func InboxSuggestions(suggestions []types.WatchSuggestion) templ.Component {
 									return nil
 								})
 								templ_7745c5c3_Err = button.Button(button.Props{
-									Rank: button.Secondary,
-									Type: button.TypeButton,
-									Attrs: templ.Attributes{
-										"hx-delete": fmt.Sprintf("/inbox/suggestions/%d", s.ID),
-										"hx-target": "#inbox-suggestions",
-										"hx-swap":   "outerMorph",
-									},
+									Rank:  button.Secondary,
+									Type:  button.TypeButton,
+									Attrs: hxMorph("#inbox-suggestions", "delete", fmt.Sprintf("/inbox/suggestions/%d", s.ID), ""),
 								}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var15), templ_7745c5c3_Buffer)
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
@@ -340,11 +336,7 @@ func InboxSuggestions(suggestions []types.WatchSuggestion) templ.Component {
 
 // inboxLinkChange answers a link request and morphs in the requests left.
 func inboxLinkChange(method string, friendID int) templ.Attributes {
-	return templ.Attributes{
-		"hx-" + method: fmt.Sprintf("/inbox/links/%d", friendID),
-		"hx-target":    "#inbox-links",
-		"hx-swap":      "outerMorph",
-	}
+	return hxMorph("#inbox-links", method, fmt.Sprintf("/inbox/links/%d", friendID), "")
 }
 
 // InboxLinks is the requests from other users to link one of their Friends
@@ -438,7 +430,7 @@ func InboxLinks(requests []types.LinkRequest) templ.Component {
 							var templ_7745c5c3_Var21 string
 							templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(r.Name)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/inbox.templ`, Line: 100, Col: 21}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/inbox.templ`, Line: 92, Col: 21}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 							if templ_7745c5c3_Err != nil {
@@ -451,7 +443,7 @@ func InboxLinks(requests []types.LinkRequest) templ.Component {
 							var templ_7745c5c3_Var22 string
 							templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(r.Username)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/inbox.templ`, Line: 100, Col: 37}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/inbox.templ`, Line: 92, Col: 37}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 							if templ_7745c5c3_Err != nil {
@@ -606,7 +598,7 @@ func InboxLink(count int) templ.Component {
 				var templ_7745c5c3_Var28 string
 				templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(count)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/inbox.templ`, Line: 138, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/inbox.templ`, Line: 130, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 				if templ_7745c5c3_Err != nil {
