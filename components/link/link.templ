@@ -10,7 +10,7 @@ type Props struct {
 }
 
 templ Link(p Props) {
-	{{ isExternal := strings.HasPrefix(p.Href, "http") || strings.HasPrefix(p.Href, "https") }}
+	{{ isExternal := strings.HasPrefix(p.Href, "http") }}
 	<a
 		class={ "link", p.Class }
 		href={ templ.SafeURL(p.Href) }

@@ -9,6 +9,7 @@ import (
 	"believer/movies/components/multi-select"
 	"believer/movies/types"
 	"fmt"
+	"github.com/lib/pq"
 )
 
 type UpdateWatchedProps struct {
@@ -37,14 +38,7 @@ templ UpdateWatched(props UpdateWatchedProps) {
 				HelpText: watchedAtHelp(props.Watch.ApproximateDate),
 				Value:    props.Watch.Date,
 			})
-			@multiselect.MultiSelect(multiselect.MultiSelectProps{
-				Label:    "Friend",
-				Name:     "friend",
-				Options:  props.Friends,
-				Selected: props.Watch.FriendIDs,
-				Action:   newFriendsAction(),
-			})
-			@newFriends()
+			@friendPicker(props.Friends, props.Watch.FriendIDs)
 		}
 	}
 }
@@ -59,19 +53,20 @@ func watchedAtHelp(approximate bool) string {
 	return "Defaults to current time if left empty."
 }
 
-// newFriendsAction shows newFriends, which waits behind it in the Friend group
-func newFriendsAction() templ.Component {
-	return multiselect.Action("New friend", `
+// friendPicker picks existing Friends and lets the user reveal a field for
+// new Friend names the watch form has no option for yet.
+templ friendPicker(options []list.DataListItem, selected pq.StringArray) {
+	@multiselect.MultiSelect(multiselect.MultiSelectProps{
+		Label:    "Friend",
+		Name:     "friend",
+		Options:  options,
+		Selected: selected,
+		Action: multiselect.Action("New friend", `
     on click
     remove @hidden from #new-friends
     then call #new_friends.focus()
-    then remove me`)
-}
-
-// newFriends names Friends a Watch's form has no option for yet. A name the
-// user has no Friend for adds one. It's hidden until newFriendsAction shows
-// it.
-templ newFriends() {
+    then remove me`),
+	})
 	<div id="new-friends" hidden>
 		@input.Text(input.TextProps{
 			Name:     "new_friends",

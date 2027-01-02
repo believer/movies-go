@@ -21,8 +21,25 @@ type Props struct {
 	RatedAt time.Time
 }
 
-templ Rating(props Props) {
+templ ratingDlItem() {
 	@list.DlItem(list.DlProps{Detail: "My rating", ID: "rating"}) {
+		{ children... }
+	}
+}
+
+templ ratingForm(method, submit string, movieID, current int) {
+	@form.Form(form.Props{
+		Attrs:   ratingAttrs(method, movieID),
+		Submit:  submit,
+		ErrorID: ErrorID,
+		Inline:  true,
+	}) {
+		@ratingInput(current)
+	}
+}
+
+templ Rating(props Props) {
+	@ratingDlItem() {
 		@GetRating(props)
 	}
 }
@@ -74,14 +91,7 @@ type EditRatingProps struct {
 }
 
 templ EditRating(props EditRatingProps) {
-	@form.Form(form.Props{
-		Attrs:  ratingAttrs("hx-put", props.MovieId),
-		Submit:  "Update rating",
-		ErrorID: ErrorID,
-		Inline:  true,
-	}) {
-		@ratingInput(props.CurrentRating)
-	}
+	@ratingForm("hx-put", "Update rating", props.MovieId, props.CurrentRating)
 }
 
 type AddRatingProps struct {
@@ -90,7 +100,7 @@ type AddRatingProps struct {
 
 templ AddRating(props AddRatingProps) {
 	@auth.IsAuthenticated() {
-		@list.DlItem(list.DlProps{Detail: "My rating", ID: "rating"}) {
+		@ratingDlItem() {
 			@button.Button(button.Props{
 				Rank: button.Secondary,
 				Attrs: templ.Attributes{
@@ -106,15 +116,8 @@ templ AddRating(props AddRatingProps) {
 }
 
 templ AddRatingForm(props AddRatingProps) {
-	@list.DlItem(list.DlProps{Detail: "My rating", ID: "rating"}) {
-		@form.Form(form.Props{
-			Attrs:  ratingAttrs("hx-post", props.MovieId),
-			Submit:  "Save rating",
-			ErrorID: ErrorID,
-			Inline:  true,
-		}) {
-			@ratingInput(0)
-		}
+	@ratingDlItem() {
+		@ratingForm("hx-post", "Save rating", props.MovieId, 0)
 	}
 }
 

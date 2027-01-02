@@ -4,11 +4,8 @@ import (
 	"believer/movies/components/dropdown"
 	"believer/movies/components/input"
 	"believer/movies/components/layout"
-	"believer/movies/components/link"
 	"believer/movies/components/list"
 	"believer/movies/components/section"
-	"believer/movies/components/seen"
-	"believer/movies/components/separator"
 	"believer/movies/format"
 	"believer/movies/types"
 	"fmt"
@@ -104,18 +101,20 @@ templ listPageRow(m types.Movie, items int, ranked bool) {
 	if ranked {
 		{{ props = list.LiProps{Items: items, Number: float64(m.Rank), NumberColumns: 3, Style: list.NumberedWithValue} }}
 	}
-	@list.Li(props) {
-		@link.Link(link.Props{Href: m.LinkTo()}) {
-			{ m.Title }
-		}
-		@separator.Separator()
-		@list.Trailing() {
-			@releaseDate(m)
-			@seen.Seen(seen.Props{
-				Seen:   m.Seen,
-				ImdbId: m.ImdbID,
-				ID:     m.ID,
-			})
+	@movieRow(m, props)
+}
+
+templ listPageSection(title string, count int, movies types.Movies, seen, ranked bool) {
+	@section.Section(section.Props{
+		NumberOfItems: count,
+		Title:         title,
+	}) {
+		@list.Ol() {
+			for _, m := range movies {
+				if m.Seen == seen {
+					@listPageRow(m, count, ranked)
+				}
+			}
 		}
 	}
 }
@@ -125,42 +124,17 @@ templ ListPage(props ...ListPageProps) {
 	if len(props) > 0 {
 		{{ p = props[0] }}
 	}
-	if p.Sort != Seen {
-		@layout.Layout(layout.Props{Title: p.Title, Subtitle: p.Subtitle}) {
-			@listPageHeader(p)
+	@layout.Layout(layout.Props{Title: p.Title, Subtitle: p.Subtitle}) {
+		@listPageHeader(p)
+		if p.Sort != Seen {
 			@list.Ol() {
 				for _, m := range p.Movies {
 					@listPageRow(m, len(p.Movies), p.Ranked)
 				}
 			}
-		}
-	} else {
-		@layout.Layout(layout.Props{Title: p.Title, Subtitle: p.Subtitle}) {
-			@listPageHeader(p)
-			@section.Section(section.Props{
-				NumberOfItems: p.Unseen,
-				Title:         "Unseen",
-			}) {
-				@list.Ol() {
-					for _, m := range p.Movies {
-						if !m.Seen {
-							@listPageRow(m, p.Unseen, p.Ranked)
-						}
-					}
-				}
-			}
-			@section.Section(section.Props{
-				NumberOfItems: p.Seen,
-				Title:         "Seen",
-			}) {
-				@list.Ol() {
-					for _, m := range p.Movies {
-						if m.Seen {
-							@listPageRow(m, p.Seen, p.Ranked)
-						}
-					}
-				}
-			}
+		} else {
+			@listPageSection("Unseen", p.Unseen, p.Movies, false, p.Ranked)
+			@listPageSection("Seen", p.Seen, p.Movies, true, p.Ranked)
 		}
 	}
 }

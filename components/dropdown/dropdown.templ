@@ -28,12 +28,7 @@ templ Dropdown(props Props) {
 		{ props.Attrs... }
 	>
 		for _, option := range props.Options {
-			<option
-				value={ option }
-				if props.Value == option {
-					selected
-				}
-			>
+			<option value={ option } selected?={ props.Value == option }>
 				if option == "All" {
 					All time
 				} else {

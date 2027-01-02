@@ -18,6 +18,7 @@ import (
 	"believer/movies/components/multi-select"
 	"believer/movies/types"
 	"fmt"
+	"github.com/lib/pq"
 )
 
 type UpdateWatchedProps struct {
@@ -107,17 +108,7 @@ func UpdateWatched(props UpdateWatchedProps) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = multiselect.MultiSelect(multiselect.MultiSelectProps{
-					Label:    "Friend",
-					Name:     "friend",
-					Options:  props.Friends,
-					Selected: props.Watch.FriendIDs,
-					Action:   newFriendsAction(),
-				}).Render(ctx, templ_7745c5c3_Buffer)
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = newFriends().Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = friendPicker(props.Friends, props.Watch.FriendIDs).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -152,19 +143,9 @@ func watchedAtHelp(approximate bool) string {
 	return "Defaults to current time if left empty."
 }
 
-// newFriendsAction shows newFriends, which waits behind it in the Friend group
-func newFriendsAction() templ.Component {
-	return multiselect.Action("New friend", `
-    on click
-    remove @hidden from #new-friends
-    then call #new_friends.focus()
-    then remove me`)
-}
-
-// newFriends names Friends a Watch's form has no option for yet. A name the
-// user has no Friend for adds one. It's hidden until newFriendsAction shows
-// it.
-func newFriends() templ.Component {
+// friendPicker picks existing Friends and lets the user reveal a field for
+// new Friend names the watch form has no option for yet.
+func friendPicker(options []list.DataListItem, selected pq.StringArray) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -181,6 +162,20 @@ func newFriends() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
+		templ_7745c5c3_Err = multiselect.MultiSelect(multiselect.MultiSelectProps{
+			Label:    "Friend",
+			Name:     "friend",
+			Options:  options,
+			Selected: selected,
+			Action: multiselect.Action("New friend", `
+    on click
+    remove @hidden from #new-friends
+    then call #new_friends.focus()
+    then remove me`),
+		}).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
 		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<div id=\"new-friends\" hidden>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err

@@ -36,11 +36,38 @@ templ Admin(props AdminProps) {
 	}
 }
 
-templ adminMovieLink(movie types.Movie) {
-	@link.Link(link.Props{Href: movie.LinkTo()}) {
-		{ movie.Title }
+func adminRefreshAttrs(movieID int, deleteRow bool) templ.Attributes {
+	attrs := templ.Attributes{"hx-post": fmt.Sprintf("/admin/movie/%d/refresh", movieID)}
+	if deleteRow {
+		attrs["hx-target"] = "closest li"
+		attrs["hx-swap"] = "delete"
+	} else {
+		attrs["hx-swap"] = "outerHTML"
 	}
-	@separator.Separator()
+	return attrs
+}
+
+templ adminRefreshRows(movies types.Movies, deleteRow bool) {
+	@list.Ol() {
+		for _, movie := range movies {
+			@list.Li() {
+				@link.Link(link.Props{Href: movie.LinkTo()}) {
+					{ movie.Title }
+				}
+				@separator.Separator()
+				<div class="trailing">
+					{ movie.ISOReleaseDate() }
+					@button.Button(button.Props{
+						Rank:  button.Secondary,
+						Type:  button.TypeButton,
+						Attrs: adminRefreshAttrs(movie.ID, deleteRow),
+					}) {
+						Refresh
+					}
+				</div>
+			}
+		}
+	}
 }
 
 // AdminSearchResults lists movies found by title. Refreshing one replaces
@@ -51,26 +78,7 @@ templ AdminSearchResults(movies types.Movies) {
 			No movies found
 		}
 	} else {
-		@list.Ol() {
-			for _, movie := range movies {
-				@list.Li() {
-					@adminMovieLink(movie)
-					<div class="trailing">
-						{ movie.ISOReleaseDate() }
-						@button.Button(button.Props{
-							Rank: button.Secondary,
-							Type: button.TypeButton,
-							Attrs: templ.Attributes{
-								"hx-post": fmt.Sprintf("/admin/movie/%d/refresh", movie.ID),
-								"hx-swap": "outerHTML",
-							},
-						}) {
-							Refresh
-						}
-					</div>
-				}
-			}
-		}
+		@adminRefreshRows(movies, false)
 	}
 }
 
@@ -92,27 +100,7 @@ templ AdminStaleMovies(movies types.Movies) {
 					Nothing to refresh
 				}
 			} else {
-				@list.Ol() {
-					for _, movie := range movies {
-						@list.Li() {
-							@adminMovieLink(movie)
-							<div class="trailing">
-								{ movie.ISOReleaseDate() }
-								@button.Button(button.Props{
-									Rank: button.Secondary,
-									Type: button.TypeButton,
-									Attrs: templ.Attributes{
-										"hx-post":   fmt.Sprintf("/admin/movie/%d/refresh", movie.ID),
-										"hx-target": "closest li",
-										"hx-swap":   "delete",
-									},
-								}) {
-									Refresh
-								}
-							</div>
-						}
-					}
-				}
+				@adminRefreshRows(movies, true)
 			}
 		}
 	</div>

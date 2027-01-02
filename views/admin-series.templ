@@ -39,17 +39,7 @@ func adminSeriesLink(id int) string {
 // read again, and morphs it into the page: nodes that didn't change stay, so
 // focus stays on the button that was pressed. A confirm asks first.
 func adminSeriesChange(method string, url string, confirm string) templ.Attributes {
-	attrs := templ.Attributes{
-		"hx-" + method: url,
-		"hx-target":    "#admin-series",
-		"hx-swap":      "outerMorph",
-	}
-
-	if confirm != "" {
-		attrs["hx-confirm"] = confirm
-	}
-
-	return attrs
+	return hxMorph("#admin-series", method, url, confirm)
 }
 
 func formatNumberInSeries(n float64) string {
@@ -170,7 +160,7 @@ templ AdminSeriesManage(s types.AdminSeries) {
 									Submit: "Save",
 									Inline: true,
 								}) {
-									@numberInSeries(movie, formatNumberInSeries(movie.NumberInSeries))
+									@numberInSeries(movie, formatNumberInSeries(movie.NumberInSeries), true)
 								}
 								@button.Button(button.Props{
 									Rank: button.Secondary,
@@ -248,14 +238,14 @@ templ adminSeriesList(seriesID int, kind string, noun string, series types.Paren
 
 // numberInSeries is a movie's number in the series, which can be a decimal
 // such as 2.5.
-templ numberInSeries(movie types.Movie, value string) {
+templ numberInSeries(movie types.Movie, value string, required bool) {
 	@input.InlineNumber(input.InlineNumberProps{
 		Name:     "number",
 		Label:    fmt.Sprintf("Number of %s", movie.Title),
 		Value:    value,
 		Step:     "any",
 		Min:      "0",
-		Required: true,
+		Required: required,
 	})
 }
 
@@ -282,12 +272,7 @@ templ AdminSeriesMovieResults(seriesID int, movies types.Movies) {
 						@list.Trailing() {
 							{ movie.ISOReleaseDate() }
 							<input type="hidden" name="movie_id" value={ strconv.Itoa(movie.ID) }/>
-							@input.InlineNumber(input.InlineNumberProps{
-								Name:  "number",
-								Label: fmt.Sprintf("Number of %s", movie.Title),
-								Step:  "any",
-								Min:   "0",
-							})
+							@numberInSeries(movie, "", false)
 						}
 					}
 				}

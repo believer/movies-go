@@ -36,9 +36,7 @@ templ MultiSelect(props MultiSelectProps) {
 							}
 							name={ props.Name }
 							value={ o.Value }
-							if slices.Contains(props.Selected, o.Value) {
-								checked
-							}
+							checked?={ slices.Contains(props.Selected, o.Value) }
 						/>
 						{ o.Label }
 					</label>

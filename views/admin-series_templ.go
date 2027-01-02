@@ -125,17 +125,7 @@ func adminSeriesLink(id int) string {
 // read again, and morphs it into the page: nodes that didn't change stay, so
 // focus stays on the button that was pressed. A confirm asks first.
 func adminSeriesChange(method string, url string, confirm string) templ.Attributes {
-	attrs := templ.Attributes{
-		"hx-" + method: url,
-		"hx-target":    "#admin-series",
-		"hx-swap":      "outerMorph",
-	}
-
-	if confirm != "" {
-		attrs["hx-confirm"] = confirm
-	}
-
-	return attrs
+	return hxMorph("#admin-series", method, url, confirm)
 }
 
 func formatNumberInSeries(n float64) string {
@@ -333,7 +323,7 @@ func AdminSeriesSearchResults(series []types.Series) templ.Component {
 							var templ_7745c5c3_Var14 string
 							templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(s.Name)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 101, Col: 14}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 91, Col: 14}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 							if templ_7745c5c3_Err != nil {
@@ -634,7 +624,7 @@ func AdminSeriesManage(s types.AdminSeries) templ.Component {
 								var templ_7745c5c3_Var28 string
 								templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(movie.Title)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 163, Col: 21}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 153, Col: 21}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 								if templ_7745c5c3_Err != nil {
@@ -665,7 +655,7 @@ func AdminSeriesManage(s types.AdminSeries) templ.Component {
 								var templ_7745c5c3_Var30 string
 								templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(movie.ISOReleaseDate())
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 167, Col: 32}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 157, Col: 32}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
 								if templ_7745c5c3_Err != nil {
@@ -683,7 +673,7 @@ func AdminSeriesManage(s types.AdminSeries) templ.Component {
 										}()
 									}
 									ctx = templ.InitializeContext(ctx)
-									templ_7745c5c3_Err = numberInSeries(movie, formatNumberInSeries(movie.NumberInSeries)).Render(ctx, templ_7745c5c3_Buffer)
+									templ_7745c5c3_Err = numberInSeries(movie, formatNumberInSeries(movie.NumberInSeries), true).Render(ctx, templ_7745c5c3_Buffer)
 									if templ_7745c5c3_Err != nil {
 										return templ_7745c5c3_Err
 									}
@@ -897,7 +887,7 @@ func adminSeriesList(seriesID int, kind string, noun string, series types.Parent
 							var templ_7745c5c3_Var39 string
 							templ_7745c5c3_Var39, templ_7745c5c3_Err = templ.JoinStringErrs(other.Name)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 225, Col: 18}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 215, Col: 18}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var39))
 							if templ_7745c5c3_Err != nil {
@@ -983,7 +973,7 @@ func adminSeriesList(seriesID int, kind string, noun string, series types.Parent
 
 // numberInSeries is a movie's number in the series, which can be a decimal
 // such as 2.5.
-func numberInSeries(movie types.Movie, value string) templ.Component {
+func numberInSeries(movie types.Movie, value string, required bool) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -1006,7 +996,7 @@ func numberInSeries(movie types.Movie, value string) templ.Component {
 			Value:    value,
 			Step:     "any",
 			Min:      "0",
-			Required: true,
+			Required: required,
 		}).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
@@ -1110,7 +1100,7 @@ func AdminSeriesMovieResults(seriesID int, movies types.Movies) templ.Component 
 								var templ_7745c5c3_Var49 string
 								templ_7745c5c3_Var49, templ_7745c5c3_Err = templ.JoinStringErrs(movie.Title)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 279, Col: 20}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 269, Col: 20}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var49))
 								if templ_7745c5c3_Err != nil {
@@ -1141,7 +1131,7 @@ func AdminSeriesMovieResults(seriesID int, movies types.Movies) templ.Component 
 								var templ_7745c5c3_Var51 string
 								templ_7745c5c3_Var51, templ_7745c5c3_Err = templ.JoinStringErrs(movie.ISOReleaseDate())
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 283, Col: 31}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 273, Col: 31}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var51))
 								if templ_7745c5c3_Err != nil {
@@ -1154,7 +1144,7 @@ func AdminSeriesMovieResults(seriesID int, movies types.Movies) templ.Component 
 								var templ_7745c5c3_Var52 string
 								templ_7745c5c3_Var52, templ_7745c5c3_Err = templruntime.NewAttributeExpression(strconv.Itoa(movie.ID)).Resolve(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 284, Col: 74}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `views/admin-series.templ`, Line: 274, Col: 74}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var52)
 								if templ_7745c5c3_Err != nil {
@@ -1164,12 +1154,7 @@ func AdminSeriesMovieResults(seriesID int, movies types.Movies) templ.Component 
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
-								templ_7745c5c3_Err = input.InlineNumber(input.InlineNumberProps{
-									Name:  "number",
-									Label: fmt.Sprintf("Number of %s", movie.Title),
-									Step:  "any",
-									Min:   "0",
-								}).Render(ctx, templ_7745c5c3_Buffer)
+								templ_7745c5c3_Err = numberInSeries(movie, "", false).Render(ctx, templ_7745c5c3_Buffer)
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}

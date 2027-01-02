@@ -6,21 +6,26 @@ import "believer/movies/components/layout"
 import "believer/movies/components/link"
 
 templ Login() {
-	@layout.Html(layout.Props{Title: "Log in", HiddenHeading: "Log in"}) {
+	@authPage("Log in", "/login", "/signup", "Sign up", "current-password")
+}
+
+templ authPage(title, postURL, altHref, altLabel, passwordAutocomplete string) {
+	@layout.Html(layout.Props{Title: title, HiddenHeading: title}) {
 		@form.Form(form.Props{
 			Attrs: templ.Attributes{
-				"hx-post":        "/login",
+				"hx-post":        postURL,
 				"hx-swap":        "innerHTML",
 				"hx-target":      "closest body",
 				"hx-replace-url": "/",
 			},
-			Submit:  "Log in",
-			Actions: authLink("/signup", "Sign up"),
+			Submit:  title,
+			Actions: authLink(altHref, altLabel),
 			ErrorID: "error",
 			Page:    true,
 		}) {
+			{ children... }
 			@input.Text(input.TextProps{Name: "username", Label: "Username", ErrorID: "error", Attrs: templ.Attributes{"autocomplete": "username"}})
-			@input.Password(input.PasswordProps{Name: "password", Label: "Password", Autocomplete: "current-password"})
+			@input.Password(input.PasswordProps{Name: "password", Label: "Password", Autocomplete: passwordAutocomplete})
 		}
 	}
 }

@@ -10,31 +10,25 @@ import "believer/movies/components/form"
 import "believer/movies/components/textarea"
 
 templ Review(props types.Review, id int) {
-	if !props.Private && props.Content != "" {
-		@section.Section(section.Props{Title: "Review"}) {
-			@ReviewContent(props, id)
-		}
-	} else if props.Private && props.Content != "" {
-		if auth.Authenticated(ctx) {
+	if props.Content != "" {
+		if !props.Private || auth.Authenticated(ctx) {
 			@section.Section(section.Props{Title: "Review"}) {
 				@ReviewContent(props, id)
 			}
 		}
-	} else {
-		if auth.Authenticated(ctx) {
-			<div>
-				@button.Button(button.Props{
-					Rank: button.Secondary,
-					Attrs: templ.Attributes{
-						"hx-get":    fmt.Sprintf("/review/new?movieId=%d", id),
-						"hx-target": "closest div",
-						"hx-swap":   "outerHTML",
-					},
-				}) {
-					Add review
-				}
-			</div>
-		}
+	} else if auth.Authenticated(ctx) {
+		<div>
+			@button.Button(button.Props{
+				Rank: button.Secondary,
+				Attrs: templ.Attributes{
+					"hx-get":    fmt.Sprintf("/review/new?movieId=%d", id),
+					"hx-target": "closest div",
+					"hx-swap":   "outerHTML",
+				},
+			}) {
+				Add review
+			}
+		</div>
 	}
 }
 
@@ -58,6 +52,20 @@ templ ReviewContent(props types.Review, id int) {
 	</div>
 }
 
+templ reviewFields(value string, private bool) {
+	@textarea.Textarea(textarea.Props{
+		Name:  "review",
+		Label: "Content",
+		Value: value,
+	}) {
+		@checkbox.Checkbox(checkbox.Props{
+			Name:    "review_private",
+			Label:   "Review is private",
+			Checked: private,
+		})
+	}
+}
+
 templ EditReview(props types.Review, id int) {
 	@form.Form(form.Props{
 		Attrs: templ.Attributes{
@@ -67,17 +75,7 @@ templ EditReview(props types.Review, id int) {
 		Submit:  "Update review",
 		Actions: deleteReview(props, id),
 	}) {
-		@textarea.Textarea(textarea.Props{
-			Name:  "review",
-			Label: "Content",
-			Value: props.Content,
-		}) {
-			@checkbox.Checkbox(checkbox.Props{
-				Name:    "review_private",
-				Label:   "Review is private",
-				Checked: props.Private,
-			})
-		}
+		@reviewFields(props.Content, props.Private)
 	}
 }
 
@@ -111,16 +109,7 @@ templ AddReview(id string) {
 			Submit:  "Add review",
 			ErrorID: ErrorID,
 		}) {
-			@textarea.Textarea(textarea.Props{
-				Name:  "review",
-				Label: "Content",
-			}) {
-				@checkbox.Checkbox(checkbox.Props{
-					Name:    "review_private",
-					Label:   "Review is private",
-					Checked: false,
-				})
-			}
+			@reviewFields("", false)
 		}
 	}
 }

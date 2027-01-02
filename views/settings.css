@@ -71,7 +71,6 @@
     width: fit-content;
     font-size: var(--text-sm);
     color: var(--color-content-secondary);
-    cursor: pointer;
     list-style: none;
     transition: color var(--duration-fast) var(--ease);
 
