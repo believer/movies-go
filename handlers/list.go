@@ -4,10 +4,7 @@ import (
 	"believer/movies/db"
 	"believer/movies/types"
 	"believer/movies/views"
-	"database/sql"
-	"errors"
 	"slices"
-	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -35,22 +32,15 @@ func (h *ListHandler) GetLists(c *fiber.Ctx) error {
 
 func (h *ListHandler) GetListById(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	paramID, err := req.ParamID("id")
-
+	id, err := req.ParamIDString("id")
 	if err != nil {
 		return NotFound(c)
 	}
 
-	id := strconv.Itoa(paramID)
 	sort := req.QueryDefault("sort", "seen")
 	l, err := h.repo.GetList(id)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		return NotFound(c)
-	}
-
 	if err != nil {
-		return err
+		return pageError(c, err)
 	}
 
 	movies, err := h.repo.GetListMovies(id, req.UserID())
@@ -78,14 +68,12 @@ func (h *ListHandler) GetListById(c *fiber.Ctx) error {
 }
 
 func (h *ListHandler) GetListsByMovieId(c *fiber.Ctx) error {
-	req := NewRequest(c)
-	movieID, err := req.ParamID("id")
-
+	id, err := NewRequest(c).ParamIDString("id")
 	if err != nil {
 		return err
 	}
 
-	lists, err := h.repo.GetListsByMovieID(strconv.Itoa(movieID))
+	lists, err := h.repo.GetListsByMovieID(id)
 
 	if err != nil {
 		return err

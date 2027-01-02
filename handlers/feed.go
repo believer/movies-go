@@ -6,8 +6,9 @@ import (
 	"believer/movies/types"
 	"believer/movies/views"
 	"log/slog"
+	"maps"
 	"net/url"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -43,12 +44,15 @@ func splitSearch(searchQuery string) (filter string, query string) {
 	filter = strings.ToLower(strings.TrimSpace(before))
 	query = strings.TrimSpace(after)
 
-	if filter == "dp" || filter == "dop" {
+	switch filter {
+	case "dp", "dop":
 		filter = "cinematographer"
+	case "actor":
+		filter = "cast"
 	}
 
 	switch filter {
-	case "movie", "actor", "cast", "director", "writer", "producer", "composer", "cinematographer", "editor", "rating":
+	case "movie", "cast", "director", "writer", "producer", "composer", "cinematographer", "editor", "rating":
 		return filter, query
 	}
 
@@ -56,10 +60,11 @@ func splitSearch(searchQuery string) (filter string, query string) {
 }
 
 func (h *FeedHandler) GetFeed(c *fiber.Ctx) error {
-	var movies types.Movies
-	var persons types.Persons
-	var nowPlaying types.Movies
-	var tmdbResults []tmdb.SearchResult
+	var (
+		movies      types.Movies
+		persons     types.Persons
+		tmdbResults []tmdb.SearchResult
+	)
 	req := NewRequest(c)
 
 	page := req.Page()
@@ -101,19 +106,12 @@ func (h *FeedHandler) GetFeed(c *fiber.Ctx) error {
 					// Treat a failed search like one with no results
 					slog.Error("failed to search TMDB", "query", query, "error", searchErr)
 				} else {
-					tmdbResults = result.Results
-				}
-
-				if len(tmdbResults) > 5 {
-					tmdbResults = tmdbResults[:5]
+					tmdbResults = result.Results[:min(len(result.Results), 5)]
 				}
 			}
 		case "movie":
 			movies, err = h.repo.SearchMovies(query)
-		case "actor", "cast":
-			persons, err = h.repo.SearchPersons(query, "cast")
-			searchQueryType = "person"
-		case "director", "writer", "producer", "composer", "cinematographer", "editor":
+		case "cast", "director", "writer", "producer", "composer", "cinematographer", "editor":
 			persons, err = h.repo.SearchPersons(query, filter)
 			searchQueryType = "person"
 		case "rating":
@@ -136,8 +134,7 @@ func (h *FeedHandler) GetFeed(c *fiber.Ctx) error {
 		c.Set("HX-Push-Url", "/")
 	}
 
-	var err error
-	nowPlaying, err = h.nowPlayingRepo.GetNowPlaying(userID)
+	nowPlaying, err := h.nowPlayingRepo.GetNowPlaying(userID)
 
 	if err != nil {
 		slog.Error("[Now Playing]", "error", err)
@@ -176,12 +173,8 @@ func (h *FeedHandler) GetFeed(c *fiber.Ctx) error {
 
 	// Grouping is not sorted. Get and sort the keys in descending order
 	// and use the keys for presentation
-	keys := make([]string, 0, len(groupedMovies))
-	for k := range groupedMovies {
-		keys = append(keys, k)
-	}
-
-	sort.Sort(sort.Reverse(sort.StringSlice(keys)))
+	keys := slices.Sorted(maps.Keys(groupedMovies))
+	slices.Reverse(keys)
 
 	feed := views.Feed(views.FeedProps{
 		LastHeader:    lastHeader,

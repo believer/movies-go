@@ -3,10 +3,8 @@ package handlers
 import (
 	"believer/movies/db"
 	"believer/movies/views"
-	"database/sql"
 	"errors"
 	"fmt"
-	"html"
 	"strconv"
 	"strings"
 
@@ -38,16 +36,6 @@ func AdminSeriesRoutes(r fiber.Router, h *AdminSeriesHandler) {
 	r.Delete("/series/:id/movies/:movieId", h.RemoveMovie)
 }
 
-// formError answers a form with a message for its error element, target.
-// htmx swaps error responses too, so the status can say what went wrong.
-func formError(c *fiber.Ctx, status int, target string, message string) error {
-	c.Set("HX-Retarget", target)
-	c.Set("HX-Reswap", "innerHTML")
-	c.Set("Content-Type", "text/html")
-
-	return c.Status(status).SendString(html.EscapeString(message))
-}
-
 // seriesError answers a form with the message for a series write error, or
 // returns the error when it has none. name is the series the form names: the
 // new name, or the parent being added.
@@ -61,16 +49,9 @@ func seriesError(c *fiber.Ctx, target string, name string, err error) error {
 		return formError(c, fiber.StatusConflict, target, "A movie is already in the series. Change its number instead.")
 	case errors.Is(err, db.ErrSeriesNotEmpty):
 		return formError(c, fiber.StatusConflict, target, "Only a series without movies, parents or child series can be deleted. Remove those first")
-	case errors.Is(err, sql.ErrNoRows):
-		return fiber.ErrNotFound
 	}
 
-	return err
-}
-
-func formNumber(c *fiber.Ctx, key string) (float64, bool) {
-	n, err := strconv.ParseFloat(strings.TrimSpace(c.FormValue(key)), 64)
-	return n, err == nil
+	return notFound(err)
 }
 
 func (h *AdminSeriesHandler) SearchSeries(c *fiber.Ctx) error {
@@ -113,9 +94,7 @@ func (h *AdminSeriesHandler) CreateSeries(c *fiber.Ctx) error {
 		return seriesError(c, target, name, err)
 	}
 
-	c.Set("HX-Redirect", fmt.Sprintf("/admin/series/%d", id))
-
-	return c.SendStatus(fiber.StatusOK)
+	return hxRedirect(c, fmt.Sprintf("/admin/series/%d", id))
 }
 
 func (h *AdminSeriesHandler) GetSeries(c *fiber.Ctx) error {
@@ -127,12 +106,8 @@ func (h *AdminSeriesHandler) GetSeries(c *fiber.Ctx) error {
 
 	series, err := h.repo.GetAdminSeries(id)
 
-	if errors.Is(err, sql.ErrNoRows) {
-		return fiber.ErrNotFound
-	}
-
 	if err != nil {
-		return err
+		return notFound(err)
 	}
 
 	return Render(c, views.AdminSeries(series))
@@ -143,12 +118,8 @@ func (h *AdminSeriesHandler) GetSeries(c *fiber.Ctx) error {
 func (h *AdminSeriesHandler) renderManage(c *fiber.Ctx, id int) error {
 	series, err := h.repo.GetAdminSeries(id)
 
-	if errors.Is(err, sql.ErrNoRows) {
-		return fiber.ErrNotFound
-	}
-
 	if err != nil {
-		return err
+		return notFound(err)
 	}
 
 	return Render(c, views.AdminSeriesManage(series))
@@ -190,9 +161,7 @@ func (h *AdminSeriesHandler) DeleteSeries(c *fiber.Ctx) error {
 		return seriesError(c, "#admin-series-delete-error", "", err)
 	}
 
-	c.Set("HX-Redirect", "/admin")
-
-	return c.SendStatus(fiber.StatusOK)
+	return hxRedirect(c, "/admin")
 }
 
 func (h *AdminSeriesHandler) AddParent(c *fiber.Ctx) error {
@@ -217,7 +186,7 @@ func (h *AdminSeriesHandler) AddParent(c *fiber.Ctx) error {
 	return h.renderManage(c, id)
 }
 
-func (h *AdminSeriesHandler) RemoveParent(c *fiber.Ctx) error {
+func (h *AdminSeriesHandler) removeRelated(c *fiber.Ctx, param string, remove func(seriesID, targetID int) error) error {
 	req := NewRequest(c)
 	id, err := req.ParamID("id")
 
@@ -225,17 +194,21 @@ func (h *AdminSeriesHandler) RemoveParent(c *fiber.Ctx) error {
 		return err
 	}
 
-	parentID, err := req.ParamID("parentId")
+	targetID, err := req.ParamID(param)
 
 	if err != nil {
 		return err
 	}
 
-	if err := h.repo.RemoveSeriesParent(id, parentID); err != nil {
+	if err := remove(id, targetID); err != nil {
 		return err
 	}
 
 	return h.renderManage(c, id)
+}
+
+func (h *AdminSeriesHandler) RemoveParent(c *fiber.Ctx) error {
+	return h.removeRelated(c, "parentId", h.repo.RemoveSeriesParent)
 }
 
 func (h *AdminSeriesHandler) SearchMovies(c *fiber.Ctx) error {
@@ -322,9 +295,9 @@ func (h *AdminSeriesHandler) SetMovieNumber(c *fiber.Ctx) error {
 		return err
 	}
 
-	number, ok := formNumber(c, "number")
+	number, err := strconv.ParseFloat(strings.TrimSpace(c.FormValue("number")), 64)
 
-	if !ok {
+	if err != nil {
 		return formError(c, fiber.StatusUnprocessableEntity, "#admin-series-movies-error", "Enter the movie's number in the series")
 	}
 
@@ -336,22 +309,5 @@ func (h *AdminSeriesHandler) SetMovieNumber(c *fiber.Ctx) error {
 }
 
 func (h *AdminSeriesHandler) RemoveMovie(c *fiber.Ctx) error {
-	req := NewRequest(c)
-	id, err := req.ParamID("id")
-
-	if err != nil {
-		return err
-	}
-
-	movieID, err := req.ParamID("movieId")
-
-	if err != nil {
-		return err
-	}
-
-	if err := h.repo.RemoveMovieFromSeries(id, movieID); err != nil {
-		return err
-	}
-
-	return h.renderManage(c, id)
+	return h.removeRelated(c, "movieId", h.repo.RemoveMovieFromSeries)
 }

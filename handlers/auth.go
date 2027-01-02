@@ -39,35 +39,41 @@ func (h *AuthHandler) GetLogin(c *fiber.Ctx) error {
 
 // Login
 func (h *AuthHandler) Login(c *fiber.Ctx) error {
-	var user db.UserAuth
-
-	data := new(authFormData)
+	var data authFormData
 
 	// Parse the form data
-	if err := c.BodyParser(data); err != nil {
+	if err := c.BodyParser(&data); err != nil {
 		return err
 	}
 
 	// Get the password hash of the user from the database
-	var err error
-	user, err = h.repo.GetUserForLogin(strings.TrimSpace(data.Username))
+	user, err := h.repo.GetUserForLogin(strings.TrimSpace(data.Username))
 
 	if err != nil {
-		return setHXError(c, "Invalid username or password")
+		return formError(c, fiber.StatusUnauthorized, "#error", "Invalid username or password")
 	}
 
 	// Check if the password is correct
-	err = bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(data.Password))
-
-	if err != nil {
-		return setHXError(c, "Invalid username or password")
+	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(data.Password)); err != nil {
+		return formError(c, fiber.StatusUnauthorized, "#error", "Invalid username or password")
 	}
 
 	if err := logIn(c, user.ID); err != nil {
-		return setHXError(c, "Something went wrong. Try again")
+		return formError(c, fiber.StatusUnauthorized, "#error", "Something went wrong. Try again")
 	}
 
-	return c.Redirect("/", 303)
+	return c.Redirect("/", fiber.StatusSeeOther)
+}
+
+func setAuthCookie(c *fiber.Ctx, value string, expires time.Time) {
+	c.Cookie(&fiber.Cookie{
+		Name:     "token",
+		Value:    value,
+		Path:     "/",
+		Expires:  expires,
+		HTTPOnly: true,
+		Secure:   c.Locals("AppEnv") != "development",
+	})
 }
 
 // logIn gives the browser a token that logs in the user for 30 days.
@@ -82,14 +88,7 @@ func logIn(c *fiber.Ctx, userID string) error {
 		return err
 	}
 
-	c.Cookie(&fiber.Cookie{
-		Name:     "token",
-		Value:    tokenString,
-		Path:     "/",
-		Expires:  time.Now().AddDate(0, 0, 30),
-		HTTPOnly: true,
-		Secure:   c.Locals("AppEnv") != "development",
-	})
+	setAuthCookie(c, tokenString, time.Now().AddDate(0, 0, 30))
 
 	return nil
 }
@@ -107,18 +106,9 @@ func RequireAuth(c *fiber.Ctx) error {
 
 // Logout and remove the token from the cookie
 func (h *AuthHandler) Logout(c *fiber.Ctx) error {
-	c.Cookie(&fiber.Cookie{
-		Name:     "token",
-		Value:    "",
-		Path:     "/",
-		Expires:  time.Now().AddDate(0, 0, -1),
-		HTTPOnly: true,
-		Secure:   c.Locals("AppEnv") != "development",
-	})
+	setAuthCookie(c, "", time.Now().AddDate(0, 0, -1))
 
-	c.Set("HX-Redirect", "/")
-
-	return c.SendStatus(200)
+	return hxRedirect(c, "/")
 }
 
 // usernamePattern matches a username other users can read and type: a to
@@ -186,13 +176,6 @@ func (h *AuthHandler) Signup(c *fiber.Ctx) error {
 	}
 
 	return c.Redirect("/", fiber.StatusSeeOther)
-}
-
-func setHXError(c *fiber.Ctx, message string) error {
-	c.Set("HX-Retarget", "#error")
-	c.Set("HX-Reswap", "innerHTML")
-
-	return c.Status(fiber.StatusUnauthorized).SendString(message)
 }
 
 // LimitAuth limits logins and sign ups from each client to AUTH_RATE_LIMIT a

@@ -34,9 +34,7 @@ func (h *NowPlayingHandler) GetNowPlaying(c *fiber.Ctx) error {
 
 func (h *NowPlayingHandler) GetManage(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	isAuth := req.IsAuthenticated()
-
-	if !isAuth {
+	if !req.IsAuthenticated() {
 		return c.Redirect("/login")
 	}
 
@@ -55,11 +53,7 @@ func (h *NowPlayingHandler) PostManage(c *fiber.Ctx) error {
 	userID := req.UserID()
 
 	imdbID := req.FormValue("imdb_id")
-	positionStr := req.FormValue("position")
-	position, err := strconv.ParseFloat(positionStr, 64)
-	if err != nil {
-		position = 0
-	}
+	position, _ := strconv.ParseFloat(req.FormValue("position"), 64)
 
 	imdbIDClean, err := ParseID(imdbID)
 	if err != nil {
@@ -78,9 +72,8 @@ func (h *NowPlayingHandler) PostManage(c *fiber.Ctx) error {
 
 	InvalidateStatsCache(userID)
 
-	if req.Get("HX-Request") == "true" {
-		c.Set("HX-Redirect", "/now-playing/manage")
-		return c.SendStatus(fiber.StatusOK)
+	if req.IsHTMX() {
+		return hxRedirect(c, "/now-playing/manage")
 	}
 	return c.Redirect("/now-playing/manage")
 }
@@ -94,8 +87,7 @@ func (h *NowPlayingHandler) PutNowPlaying(c *fiber.Ctx) error {
 		return err
 	}
 
-	positionStr := req.FormValue("position")
-	position, err := strconv.ParseFloat(positionStr, 64)
+	position, err := strconv.ParseFloat(req.FormValue("position"), 64)
 	if err != nil {
 		return err
 	}

@@ -5,7 +5,6 @@ import (
 	"believer/movies/components/multi-select"
 	"believer/movies/db"
 	"believer/movies/views"
-	"database/sql"
 	"errors"
 	"fmt"
 	"strconv"
@@ -40,16 +39,33 @@ func SettingsRoutes(r fiber.Router, h *SettingsHandler) {
 }
 
 func (h *SettingsHandler) Settings(c *fiber.Ctx) error {
-	req := NewRequest(c)
-
-	userId := req.UserID()
-	storedProviders, err := h.repo.GetWatchProviders(userId)
-
+	userID := NewRequest(c).UserID()
+	storedProviders, err := h.repo.GetWatchProviders(userID)
 	if err != nil {
 		return err
 	}
 
-	return h.render(c, userId, storedProviders)
+	isAdmin, err := h.admins.IsAdmin(userID)
+	if err != nil {
+		return err
+	}
+
+	friends, err := h.friends.GetFriends(userID)
+	if err != nil {
+		return err
+	}
+
+	job, err := h.imports.Latest(userID)
+	if err != nil {
+		return err
+	}
+
+	return Render(c, views.Settings(views.SettingsProps{
+		Friends:   friends,
+		Import:    job,
+		IsAdmin:   isAdmin,
+		Providers: watchProviders(storedProviders),
+	}))
 }
 
 func (h *SettingsHandler) SettingsWatchProviders(c *fiber.Ctx) error {
@@ -75,33 +91,6 @@ func (h *SettingsHandler) SettingsWatchProviders(c *fiber.Ctx) error {
 	return Render(c, views.SettingsWatchProviders(watchProviders(selectedProviders)))
 }
 
-func (h *SettingsHandler) render(c *fiber.Ctx, userID string, selectedProviders string) error {
-	isAdmin, err := h.admins.IsAdmin(userID)
-
-	if err != nil {
-		return err
-	}
-
-	friends, err := h.friends.GetFriends(userID)
-
-	if err != nil {
-		return err
-	}
-
-	job, err := h.imports.Latest(userID)
-
-	if err != nil {
-		return err
-	}
-
-	return Render(c, views.Settings(views.SettingsProps{
-		Friends:   friends,
-		Import:    job,
-		IsAdmin:   isAdmin,
-		Providers: watchProviders(selectedProviders),
-	}))
-}
-
 // friendError answers a Friends form with the message for a Friend write
 // error, or returns the error when it has none.
 func friendError(c *fiber.Ctx, target string, name string, err error) error {
@@ -110,11 +99,9 @@ func friendError(c *fiber.Ctx, target string, name string, err error) error {
 		return formError(c, fiber.StatusConflict, target, fmt.Sprintf("You already have a friend called %s", name))
 	case errors.Is(err, db.ErrUsernameAsked):
 		return formError(c, fiber.StatusConflict, target, fmt.Sprintf("%s is already linked to another friend, or has a pending request", name))
-	case errors.Is(err, sql.ErrNoRows):
-		return fiber.ErrNotFound
 	}
 
-	return err
+	return notFound(err)
 }
 
 // renderFriends answers a change with the user's Friends, read again.
@@ -197,31 +184,22 @@ func (h *SettingsHandler) LinkFriend(c *fiber.Ctx) error {
 
 // UnlinkFriend takes back a request, or unlinks a Friend on both sides.
 func (h *SettingsHandler) UnlinkFriend(c *fiber.Ctx) error {
-	req := NewRequest(c)
-	userID := req.UserID()
-	id, err := req.ParamID("id")
-
-	if err != nil {
-		return err
-	}
-
-	if err := h.friends.Unlink(id, userID); err != nil {
-		return friendError(c, "#friends-rename-error", "", err)
-	}
-
-	return h.renderFriends(c, userID, false)
+	return h.mutateFriend(c, h.friends.Unlink)
 }
 
 func (h *SettingsHandler) DeleteFriend(c *fiber.Ctx) error {
+	return h.mutateFriend(c, h.friends.DeleteFriend)
+}
+
+func (h *SettingsHandler) mutateFriend(c *fiber.Ctx, mutate func(id int, userID string) error) error {
 	req := NewRequest(c)
 	userID := req.UserID()
 	id, err := req.ParamID("id")
-
 	if err != nil {
 		return err
 	}
 
-	if err := h.friends.DeleteFriend(id, userID); err != nil {
+	if err := mutate(id, userID); err != nil {
 		return friendError(c, "#friends-rename-error", "", err)
 	}
 

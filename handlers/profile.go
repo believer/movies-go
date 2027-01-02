@@ -3,8 +3,6 @@ package handlers
 import (
 	"believer/movies/db"
 	"believer/movies/views"
-	"database/sql"
-	"errors"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -29,13 +27,8 @@ func (h *ProfileHandler) GetProfile(c *fiber.Ctx) error {
 	}
 
 	profile, err := h.repo.GetProfile(friendID, userID)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		return NotFound(c)
-	}
-
 	if err != nil {
-		return err
+		return pageError(c, err)
 	}
 
 	watches, err := h.repo.GetProfileWatches(friendID, userID)

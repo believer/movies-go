@@ -5,7 +5,6 @@ import (
 	"believer/movies/types"
 	"believer/movies/views"
 	"fmt"
-	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -27,10 +26,7 @@ func (h *AwardsHandler) GetMoviesByNumberOfAwards(c *fiber.Ctx) error {
 	}
 
 	includeNominations := req.QueryBool("nominations")
-	awardType := req.Query("type")
-
-	cfg, err := ceremonyFromQuery(c)
-
+	cfg, err := ceremonyFromQuery(req)
 	if err != nil {
 		return err
 	}
@@ -40,10 +36,10 @@ func (h *AwardsHandler) GetMoviesByNumberOfAwards(c *fiber.Ctx) error {
 
 	if includeNominations {
 		name = fmt.Sprintf(cfg.NominationName, numberOfAwards)
-		movies, err = h.repo.GetByNominations(userID, numberOfAwards, awardType)
+		movies, err = h.repo.GetByNominations(userID, numberOfAwards, cfg.Type)
 	} else {
 		name = fmt.Sprintf(cfg.WinName, numberOfAwards)
-		movies, err = h.repo.GetByWins(userID, numberOfAwards, awardType)
+		movies, err = h.repo.GetByWins(userID, numberOfAwards, cfg.Type)
 	}
 
 	if err != nil {
@@ -59,16 +55,13 @@ func (h *AwardsHandler) GetMoviesByNumberOfAwards(c *fiber.Ctx) error {
 
 func (h *AwardsHandler) GetAwardsByYear(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	yearNumber, err := req.ParamNumber("year")
-
+	year, err := req.ParamNumberString("year")
 	if err != nil {
 		return NotFound(c)
 	}
 
-	year := strconv.Itoa(yearNumber)
 	sort := req.QueryDefault("sort", "Movie")
-	ceremony, err := ceremonyFromQuery(c)
-
+	ceremony, err := ceremonyFromQuery(req)
 	if err != nil {
 		return err
 	}
@@ -105,8 +98,7 @@ func (h *AwardsHandler) GetAwardsByYear(c *fiber.Ctx) error {
 	}
 }
 
-func ceremonyFromQuery(c *fiber.Ctx) (types.Ceremony, error) {
-	req := NewRequest(c)
+func ceremonyFromQuery(req Request) (types.Ceremony, error) {
 	awardType := req.Query("type")
 
 	if awardType == "" {

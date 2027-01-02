@@ -87,7 +87,7 @@ func ParseFriendNames(value string) []string {
 	var names []string
 	seen := map[string]bool{}
 
-	for _, name := range strings.Split(value, ",") {
+	for name := range strings.SplitSeq(value, ",") {
 		name = strings.TrimSpace(name)
 		key := strings.ToLower(name)
 

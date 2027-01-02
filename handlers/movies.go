@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/jmoiron/sqlx"
 )
 
 type MovieHandler struct {
@@ -35,27 +36,22 @@ func NewMovieHandler(repo db.MovieQuerier, admins db.AdminQuerier, intake *intak
 
 func (h *MovieHandler) GetMovieByID(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	movieID, err := req.ParamID("id")
+	id, err := req.ParamIDString("id")
 	userID := req.UserID()
 
 	if err != nil {
 		return NotFound(c)
 	}
 
-	id := strconv.Itoa(movieID)
 	movieData, err := h.repo.GetByID(id, userID)
 
-	if errors.Is(err, sql.ErrNoRows) {
-		return NotFound(c)
-	}
-
 	if err != nil {
-		return err
+		return pageError(c, err)
 	}
 
 	reviewData, err := h.repo.GetReviewByMovieID(id, userID)
 
-	if err != nil && err != sql.ErrNoRows {
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}
 
@@ -118,16 +114,14 @@ func (h *MovieHandler) GetMovieOthersSeenByID(c *fiber.Ctx) error {
 // Render the add movie page
 func (h *MovieHandler) GetMovieNew(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	var movieData types.Movie
 
-	isAuth := req.IsAuthenticated()
+	if !req.IsAuthenticated() {
+		return c.Redirect("/")
+	}
+
 	id := req.QueryInt("id")
 	imdbId := req.Query("imdbId")
 	userID := req.UserID()
-
-	if !isAuth {
-		return c.Redirect("/")
-	}
 
 	friends, err := h.repo.GetFriends(userID)
 
@@ -141,12 +135,8 @@ func (h *MovieHandler) GetMovieNew(c *fiber.Ctx) error {
 	if suggestionID := req.QueryInt("suggestion"); suggestionID != 0 {
 		suggestion, err = h.repo.GetWatchSuggestion(suggestionID, userID)
 
-		if errors.Is(err, sql.ErrNoRows) {
-			return NotFound(c)
-		}
-
 		if err != nil {
-			return err
+			return pageError(c, err)
 		}
 
 		id = suggestion.MovieID
@@ -159,44 +149,39 @@ func (h *MovieHandler) GetMovieNew(c *fiber.Ctx) error {
 		return err
 	}
 
-	if id == 0 {
-		return Render(c, views.NewMovie(views.NewMovieProps{
-			Friends:     friends,
-			ImdbID:      imdbId,
-			InWatchlist: false,
-			IsAdmin:     isAdmin,
-			Movie:       movieData,
-		}))
+	props := views.NewMovieProps{
+		Friends:    friends,
+		ImdbID:     imdbId,
+		IsAdmin:    isAdmin,
+		Suggestion: suggestion,
 	}
 
-	isInWatchlist, err := h.repo.IsWatchlisted(strconv.Itoa(id), userID)
+	if id != 0 {
+		isInWatchlist, err := h.repo.IsWatchlisted(strconv.Itoa(id), userID)
 
-	if err != nil {
-		return err
+		if err != nil {
+			return err
+		}
+
+		movieData, err := h.repo.GetMovieByIDSimple(id)
+
+		if err != nil {
+			return err
+		}
+
+		if props.ImdbID == "" {
+			props.ImdbID = movieData.ImdbID
+		}
+
+		if props.ImdbID == "" && movieData.TmdbID.Valid && movieData.TmdbID.Int64 != 0 {
+			props.ImdbID = strconv.FormatInt(movieData.TmdbID.Int64, 10)
+		}
+
+		props.InWatchlist = isInWatchlist
+		props.Movie = movieData
 	}
 
-	movieData, err = h.repo.GetMovieByIDSimple(id)
-
-	if err != nil {
-		return err
-	}
-
-	if imdbId == "" {
-		imdbId = movieData.ImdbID
-	}
-
-	if imdbId == "" && movieData.TmdbID.Valid && movieData.TmdbID.Int64 != 0 {
-		imdbId = strconv.FormatInt(movieData.TmdbID.Int64, 10)
-	}
-
-	return Render(c, views.NewMovie(views.NewMovieProps{
-		Friends:     friends,
-		ImdbID:      imdbId,
-		InWatchlist: isInWatchlist,
-		IsAdmin:     isAdmin,
-		Movie:       movieData,
-		Suggestion:  suggestion,
-	}))
+	return Render(c, views.NewMovie(props))
 }
 
 func (h *MovieHandler) GetMovieNewSeries(c *fiber.Ctx) error {
@@ -311,13 +296,11 @@ func (h *MovieHandler) PostMovieNew(c *fiber.Ctx) error {
 
 	InvalidateStatsCache(userId)
 
-	if NewRequest(c).Accepts("text/plain") {
+	if req.Accepts("text/plain") {
 		return c.SendString(strconv.Itoa(movieId))
 	}
 
-	c.Set("HX-Redirect", fmt.Sprintf("/movie/%d", movieId))
-
-	return c.SendStatus(fiber.StatusOK)
+	return hxRedirect(c, fmt.Sprintf("/movie/%d", movieId))
 }
 
 func (h *MovieHandler) GetByImdbId(c *fiber.Ctx) error {
@@ -337,47 +320,53 @@ func (h *MovieHandler) GetByImdbId(c *fiber.Ctx) error {
 	return Render(c, views.MovieExists(movieData))
 }
 
-func (h *MovieHandler) DeleteSeenMovie(c *fiber.Ctx) error {
-	req := NewRequest(c)
-	movieId, err := req.ParamID("id")
-	userID := req.UserID()
-
-	if err != nil {
-		return err
-	}
-
-	watchID, err := req.ParamID("seenId")
-
-	if err != nil {
-		return err
-	}
-
-	seenId := strconv.Itoa(watchID)
-
+func (h *MovieHandler) withTx(fn func(*sqlx.Tx) error) error {
 	tx, err := h.repo.Begin()
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
 
-	err = h.repo.DeleteSeenMovie(tx, seenId, userID)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		return fiber.ErrNotFound
+	if err := fn(tx); err != nil {
+		return err
 	}
 
+	return tx.Commit()
+}
+
+func movieAndSeenParams(c *fiber.Ctx) (Request, int, string, error) {
+	req := NewRequest(c)
+	movieID, err := req.ParamID("id")
+	if err != nil {
+		return req, 0, "", err
+	}
+
+	seenID, err := req.ParamIDString("seenId")
+	if err != nil {
+		return req, 0, "", err
+	}
+
+	return req, movieID, seenID, nil
+}
+
+func (h *MovieHandler) DeleteSeenMovie(c *fiber.Ctx) error {
+	req, movieID, seenID, err := movieAndSeenParams(c)
 	if err != nil {
 		return err
 	}
 
-	err = tx.Commit()
+	userID := req.UserID()
+
+	err = h.withTx(func(tx *sqlx.Tx) error {
+		return h.repo.DeleteSeenMovie(tx, seenID, userID)
+	})
 	if err != nil {
-		return err
+		return notFound(err)
 	}
 
 	InvalidateStatsCache(userID)
 
-	return h.renderWatched(c, strconv.Itoa(movieId), userID)
+	return h.renderWatched(c, strconv.Itoa(movieID), userID)
 }
 
 func (h *MovieHandler) DeleteNowPlaying(c *fiber.Ctx) error {
@@ -421,33 +410,20 @@ func (h *MovieHandler) renderWatched(c *fiber.Ctx, movieID string, userID string
 }
 
 func (h *MovieHandler) GetSeenMovie(c *fiber.Ctx) error {
-	req := NewRequest(c)
-	movieId, err := req.ParamID("id")
-	userId := req.UserID()
-
+	req, movieID, seenID, err := movieAndSeenParams(c)
 	if err != nil {
 		return err
 	}
 
-	watchID, err := req.ParamID("seenId")
+	userID := req.UserID()
+
+	watch, err := h.repo.GetSeenMovie(seenID, userID)
 
 	if err != nil {
-		return err
+		return notFound(err)
 	}
 
-	seenId := strconv.Itoa(watchID)
-
-	watch, err := h.repo.GetSeenMovie(seenId, userId)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		return fiber.ErrNotFound
-	}
-
-	if err != nil {
-		return err
-	}
-
-	friends, err := h.repo.GetFriends(userId)
+	friends, err := h.repo.GetFriends(userID)
 
 	if err != nil {
 		return err
@@ -455,28 +431,19 @@ func (h *MovieHandler) GetSeenMovie(c *fiber.Ctx) error {
 
 	return Render(c, views.UpdateWatched(views.UpdateWatchedProps{
 		Friends: friends,
-		MovieId: movieId,
-		SeenId:  seenId,
+		MovieId: movieID,
+		SeenId:  seenID,
 		Watch:   watch,
 	}))
 }
 
 func (h *MovieHandler) UpdateSeenMovie(c *fiber.Ctx) error {
-	req := NewRequest(c)
-	movieId, err := req.ParamID("id")
+	req, movieID, seenID, err := movieAndSeenParams(c)
+	if err != nil {
+		return err
+	}
+
 	userID := req.UserID()
-
-	if err != nil {
-		return err
-	}
-
-	watchID, err := req.ParamID("seenId")
-
-	if err != nil {
-		return err
-	}
-
-	seenID := strconv.Itoa(watchID)
 
 	// Parse form data and watched at time
 	data := new(struct {
@@ -493,19 +460,13 @@ func (h *MovieHandler) UpdateSeenMovie(c *fiber.Ctx) error {
 
 	err = h.repo.UpdateSeenMovie(seenID, userID, watchedAt, data.Friend, ParseFriendNames(data.NewFriends))
 
-	if errors.Is(err, sql.ErrNoRows) {
-		return fiber.ErrNotFound
-	}
-
 	if err != nil {
-		return err
+		return notFound(err)
 	}
 
 	InvalidateStatsCache(userID)
 
-	c.Set("HX-Redirect", fmt.Sprintf("/movie/%d", movieId))
-
-	return c.SendStatus(fiber.StatusOK)
+	return hxRedirect(c, fmt.Sprintf("/movie/%d", movieID))
 }
 
 func (h *MovieHandler) CreateSeenMovie(c *fiber.Ctx) error {
@@ -529,9 +490,7 @@ func (h *MovieHandler) CreateSeenMovie(c *fiber.Ctx) error {
 
 	InvalidateStatsCache(userID)
 
-	c.Set("HX-Redirect", fmt.Sprintf("/movie/%d", id))
-
-	return c.SendStatus(fiber.StatusOK)
+	return hxRedirect(c, fmt.Sprintf("/movie/%d", id))
 }
 
 func (h *MovieHandler) HandleSearch(c *fiber.Ctx) error {
@@ -555,9 +514,7 @@ func (h *MovieHandler) HandleSearch(c *fiber.Ctx) error {
 		return Render(c, views.MovieSearchEmpty())
 	}
 
-	maxResults := min(max(len(movies.Results), 1), 5)
-
-	return Render(c, views.MovieSearch(movies.Results[:maxResults]))
+	return Render(c, views.MovieSearch(movies.Results[:min(len(movies.Results), 5)]))
 }
 
 func (h *MovieHandler) DeleteRating(c *fiber.Ctx) error {
@@ -569,19 +526,9 @@ func (h *MovieHandler) DeleteRating(c *fiber.Ctx) error {
 		return err
 	}
 
-	tx, err := h.repo.Begin()
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-
-	err = h.repo.DeleteRating(tx, movieId, userId)
-
-	if err != nil {
-		return err
-	}
-
-	err = tx.Commit()
+	err = h.withTx(func(tx *sqlx.Tx) error {
+		return h.repo.DeleteRating(tx, movieId, userId)
+	})
 	if err != nil {
 		return err
 	}
@@ -624,10 +571,10 @@ func (h *MovieHandler) GetNewRatingForm(c *fiber.Ctx) error {
 	}))
 }
 
-func (h *MovieHandler) PostRating(c *fiber.Ctx) error {
+func (h *MovieHandler) saveRating(c *fiber.Ctx, save func(userID string, movieID, ratingVal int) error) error {
 	req := NewRequest(c)
-	movieId, err := req.ParamID("id")
-	userId := req.UserID()
+	movieID, err := req.ParamID("id")
+	userID := req.UserID()
 
 	if err != nil {
 		return err
@@ -646,73 +593,31 @@ func (h *MovieHandler) PostRating(c *fiber.Ctx) error {
 		return ratingError(c, rating.ErrorID)
 	}
 
-	tx, err := h.repo.Begin()
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-
-	err = h.repo.AddRating(tx, userId, movieId, ratingVal)
-
-	if err != nil {
+	if err := save(userID, movieID, ratingVal); err != nil {
 		return err
 	}
 
-	err = tx.Commit()
-	if err != nil {
-		return err
-	}
-
-	InvalidateStatsCache(userId)
-
-	movieRating := int64(ratingVal)
+	InvalidateStatsCache(userID)
 
 	return Render(c, rating.GetRating(rating.Props{
-		MovieId: movieId,
-		Rating:  movieRating,
+		MovieId: movieID,
+		Rating:  int64(ratingVal),
 		RatedAt: time.Now(),
 	}))
 }
 
-func (h *MovieHandler) UpdateRating(c *fiber.Ctx) error {
-	req := NewRequest(c)
-	movieId, err := req.ParamID("id")
-	userId := req.UserID()
-
-	if err != nil {
-		return err
-	}
-
-	data := new(struct {
-		Rating string `form:"rating"`
+func (h *MovieHandler) PostRating(c *fiber.Ctx) error {
+	return h.saveRating(c, func(userID string, movieID, ratingVal int) error {
+		return h.withTx(func(tx *sqlx.Tx) error {
+			return h.repo.AddRating(tx, userID, movieID, ratingVal)
+		})
 	})
+}
 
-	if err := c.BodyParser(data); err != nil {
-		return err
-	}
-
-	ratingVal, err := ParseRating(data.Rating)
-	if err != nil {
-		return ratingError(c, rating.ErrorID)
-	}
-
-	err = h.repo.UpdateRating(userId, movieId, ratingVal)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		return fiber.ErrNotFound
-	}
-
-	if err != nil {
-		return err
-	}
-
-	InvalidateStatsCache(userId)
-
-	return Render(c, rating.GetRating(rating.Props{
-		MovieId: movieId,
-		Rating:  int64(ratingVal),
-		RatedAt: time.Now(),
-	}))
+func (h *MovieHandler) UpdateRating(c *fiber.Ctx) error {
+	return h.saveRating(c, func(userID string, movieID, ratingVal int) error {
+		return notFound(h.repo.UpdateRating(userID, movieID, ratingVal))
+	})
 }
 
 // ratingError answers a form whose Rating ParseRating rejected, with the
@@ -763,7 +668,7 @@ func (h *MovieHandler) UpdateMovieByID(c *fiber.Ctx) error {
 
 func (h *MovieHandler) WatchProviders(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	movieID, err := req.ParamID("id")
+	movieID, err := req.ParamIDString("id")
 	userID := req.UserID()
 
 	if err != nil {
@@ -776,7 +681,7 @@ func (h *MovieHandler) WatchProviders(c *fiber.Ctx) error {
 		return err
 	}
 
-	movieObj, err := h.repo.GetMovieTitleAndImdbID(strconv.Itoa(movieID))
+	movieObj, err := h.repo.GetMovieTitleAndImdbID(movieID)
 
 	if err != nil {
 		return err

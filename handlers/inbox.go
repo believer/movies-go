@@ -3,8 +3,6 @@ package handlers
 import (
 	"believer/movies/db"
 	"believer/movies/views"
-	"database/sql"
-	"errors"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -78,14 +76,8 @@ func (h *InboxHandler) DismissSuggestion(c *fiber.Ctx) error {
 		return err
 	}
 
-	err = h.friends.DismissWatchSuggestion(id, userID)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		return fiber.ErrNotFound
-	}
-
-	if err != nil {
-		return err
+	if err := h.friends.DismissWatchSuggestion(id, userID); err != nil {
+		return notFound(err)
 	}
 
 	suggestions, err := h.friends.GetWatchSuggestions(userID)
@@ -130,14 +122,8 @@ func (h *InboxHandler) answerLink(c *fiber.Ctx, answer func(friendID int, userID
 		return err
 	}
 
-	err = answer(id, userID)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		return fiber.ErrNotFound
-	}
-
-	if err != nil {
-		return err
+	if err := answer(id, userID); err != nil {
+		return notFound(err)
 	}
 
 	return h.renderLinks(c, userID)

@@ -3,7 +3,6 @@ package handlers
 import (
 	"believer/movies/db"
 	"believer/movies/views"
-	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -18,13 +17,10 @@ func NewYearsHandler(repo db.YearsQuerier) *YearsHandler {
 
 func (h *YearsHandler) GetMoviesByYear(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	yearNumber, err := req.ParamNumber("year")
-
+	year, err := req.ParamNumberString("year")
 	if err != nil {
 		return NotFound(c)
 	}
-
-	year := strconv.Itoa(yearNumber)
 
 	movies, err := h.repo.GetMoviesByYear(req.UserID(), year, req.Offset())
 
