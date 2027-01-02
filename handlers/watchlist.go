@@ -2,8 +2,8 @@ package handlers
 
 import (
 	"believer/movies/db"
+	"believer/movies/types"
 	"believer/movies/views"
-	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -44,56 +44,44 @@ func (h *WatchlistHandler) GetWatchlist(c *fiber.Ctx) error {
 }
 
 func (h *WatchlistHandler) GetWatchlistMovies(c *fiber.Ctx) error {
-	req := NewRequest(c)
-	sortOrder := req.QueryDefault("sortOrder", "Date added")
-
-	movies, err := h.repo.GetReleasedMovies(req.UserID(), sortOrder)
-
-	if err != nil {
-		return err
-	}
-
-	return Render(c, views.WatchlistList(
-		views.WatchlistListProps{
-			Movies:      movies,
-			Title:       "Movies",
-			Action:      views.SortWatchlist("/watchlist/movies", sortOrder),
-			Order:       sortOrder,
-			ReleaseDate: views.Released,
-		}))
+	return h.renderWatchlistList(c, "Date added", "Movies", "/watchlist/movies", views.Released, h.repo.GetReleasedMovies)
 }
 
 func (h *WatchlistHandler) GetWatchlistUnreleasedMovies(c *fiber.Ctx) error {
+	return h.renderWatchlistList(c, "Release date", "Unreleased movies", "/watchlist/unreleased-movies", views.Unreleased, h.repo.GetUnreleasedMovies)
+}
+
+func (h *WatchlistHandler) renderWatchlistList(
+	c *fiber.Ctx,
+	defaultSort, title, route string,
+	releaseDate views.ReleaseDate,
+	fetch func(userID, sortOrder string) (types.Movies, error),
+) error {
 	req := NewRequest(c)
-	sortOrder := req.QueryDefault("sortOrder", "Release date")
+	sortOrder := req.QueryDefault("sortOrder", defaultSort)
 
-	movies, err := h.repo.GetUnreleasedMovies(req.UserID(), sortOrder)
-
+	movies, err := fetch(req.UserID(), sortOrder)
 	if err != nil {
 		return err
 	}
 
-	return Render(c, views.WatchlistList(
-		views.WatchlistListProps{
-			Movies:      movies,
-			Title:       "Unreleased movies",
-			Action:      views.SortWatchlist("/watchlist/unreleased-movies", sortOrder),
-			Order:       sortOrder,
-			ReleaseDate: views.Unreleased,
-		}))
+	return Render(c, views.WatchlistList(views.WatchlistListProps{
+		Movies:      movies,
+		Title:       title,
+		Action:      views.SortWatchlist(route, sortOrder),
+		Order:       sortOrder,
+		ReleaseDate: releaseDate,
+	}))
 }
 
 func (h *WatchlistHandler) DeleteFromWatchlist(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	movieID, err := req.ParamID("id")
-
+	movieID, err := req.ParamIDString("id")
 	if err != nil {
 		return err
 	}
 
-	err = h.repo.DeleteFromWatchlist(strconv.Itoa(movieID), req.UserID())
-
-	if err != nil {
+	if err := h.repo.DeleteFromWatchlist(movieID, req.UserID()); err != nil {
 		return err
 	}
 

@@ -3,8 +3,6 @@ package handlers
 import (
 	"believer/movies/db"
 	"believer/movies/views"
-	"database/sql"
-	"errors"
 	"strconv"
 
 	"github.com/gofiber/fiber/v2"
@@ -20,22 +18,14 @@ func NewSeriesHandler(repo db.SeriesQuerier) *SeriesHandler {
 
 func (h *SeriesHandler) GetSeries(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	paramID, err := req.ParamID("id")
-
+	id, err := req.ParamIDString("id")
 	if err != nil {
 		return NotFound(c)
 	}
-
-	id := strconv.Itoa(paramID)
 
 	series, err := h.repo.GetSeriesByID(id)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		return NotFound(c)
-	}
-
 	if err != nil {
-		return err
+		return pageError(c, err)
 	}
 
 	movies, err := h.repo.GetSeriesMovies(id, req.UserID())

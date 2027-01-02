@@ -4,13 +4,16 @@ import (
 	"believer/movies/components/review"
 	"believer/movies/db"
 	"believer/movies/types"
-	"database/sql"
 	"errors"
-	"strconv"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
 )
+
+type reviewFormData struct {
+	Review    string `form:"review"`
+	IsPrivate bool   `form:"review_private"`
+}
 
 type ReviewHandler struct {
 	repo db.ReviewQuerier
@@ -38,12 +41,8 @@ func (h *ReviewHandler) InsertMovieReview(c *fiber.Ctx) error {
 	movieID := req.QueryInt("movieId")
 	userID := req.UserID()
 
-	data := new(struct {
-		IsPrivate bool   `form:"review_private"`
-		Review    string `form:"review"`
-	})
-
-	if err := c.BodyParser(data); err != nil {
+	var data reviewFormData
+	if err := c.BodyParser(&data); err != nil {
 		return err
 	}
 
@@ -68,21 +67,14 @@ func (h *ReviewHandler) InsertMovieReview(c *fiber.Ctx) error {
 func (h *ReviewHandler) EditMovieReview(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	movieID := req.QueryInt("movieId")
-	reviewID, err := req.ParamID("id")
-
+	id, err := req.ParamIDString("id")
 	if err != nil {
 		return err
 	}
-
-	id := strconv.Itoa(reviewID)
 
 	reviewData, err := h.repo.GetReviewByID(id, req.UserID())
-	if errors.Is(err, sql.ErrNoRows) {
-		return fiber.ErrNotFound
-	}
-
 	if err != nil {
-		return err
+		return notFound(err)
 	}
 
 	return Render(c, review.EditReview(reviewData, movieID))
@@ -91,20 +83,13 @@ func (h *ReviewHandler) EditMovieReview(c *fiber.Ctx) error {
 func (h *ReviewHandler) UpdateMovieReview(c *fiber.Ctx) error {
 	req := NewRequest(c)
 	movieID := req.QueryInt("movieId")
-	reviewID, err := req.ParamID("id")
-
+	id, err := req.ParamIDString("id")
 	if err != nil {
 		return err
 	}
 
-	id := strconv.Itoa(reviewID)
-
-	data := new(struct {
-		Review          string `form:"review"`
-		IsPrivateReview bool   `form:"review_private"`
-	})
-
-	if err := c.BodyParser(data); err != nil {
+	var data reviewFormData
+	if err := c.BodyParser(&data); err != nil {
 		return err
 	}
 
@@ -117,13 +102,9 @@ func (h *ReviewHandler) UpdateMovieReview(c *fiber.Ctx) error {
 		return h.deleteReview(c, id, req.UserID(), movieID)
 	}
 
-	reviewData, err := h.repo.UpdateReview(id, req.UserID(), data.Review, data.IsPrivateReview)
-	if errors.Is(err, sql.ErrNoRows) {
-		return fiber.ErrNotFound
-	}
-
+	reviewData, err := h.repo.UpdateReview(id, req.UserID(), data.Review, data.IsPrivate)
 	if err != nil {
-		return err
+		return notFound(err)
 	}
 
 	if userID := req.UserID(); userID != "" {
@@ -135,25 +116,19 @@ func (h *ReviewHandler) UpdateMovieReview(c *fiber.Ctx) error {
 
 func (h *ReviewHandler) DeleteMovieReview(c *fiber.Ctx) error {
 	req := NewRequest(c)
-	reviewID, err := req.ParamID("id")
-
+	id, err := req.ParamIDString("id")
 	if err != nil {
 		return err
 	}
 
-	return h.deleteReview(c, strconv.Itoa(reviewID), req.UserID(), req.QueryInt("movieId"))
+	return h.deleteReview(c, id, req.UserID(), req.QueryInt("movieId"))
 }
 
 // deleteReview deletes the user's Review and renders the movie's Review
 // section without it, for the handlers that delete one
 func (h *ReviewHandler) deleteReview(c *fiber.Ctx, id string, userID string, movieID int) error {
-	err := h.repo.DeleteReview(id, userID)
-	if errors.Is(err, sql.ErrNoRows) {
-		return fiber.ErrNotFound
-	}
-
-	if err != nil {
-		return err
+	if err := h.repo.DeleteReview(id, userID); err != nil {
+		return notFound(err)
 	}
 
 	if userID != "" {

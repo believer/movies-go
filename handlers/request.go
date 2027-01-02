@@ -4,6 +4,7 @@ import (
 	"believer/movies/db"
 	"believer/movies/slug"
 	"believer/movies/timezone"
+	"cmp"
 	"math"
 	"mime"
 	"strconv"
@@ -23,22 +24,14 @@ func NewRequest(c *fiber.Ctx) Request {
 
 // UserID returns the authenticated user's ID or an empty string.
 func (r Request) UserID() string {
-	if val := r.Locals("UserId"); val != nil {
-		if s, ok := val.(string); ok {
-			return s
-		}
-	}
-	return ""
+	s, _ := r.Locals("UserId").(string)
+	return s
 }
 
 // IsAuthenticated returns true if the user is authenticated, otherwise false.
 func (r Request) IsAuthenticated() bool {
-	if val := r.Locals("IsAuthenticated"); val != nil {
-		if b, ok := val.(bool); ok {
-			return b
-		}
-	}
-	return false
+	b, _ := r.Locals("IsAuthenticated").(bool)
+	return b
 }
 
 // TimeZone returns the viewer's time zone, which pages show times in.
@@ -65,12 +58,32 @@ func (r Request) ParamID(key string) (int, error) {
 	return positiveInt32(slug.ID(r.Params(key)))
 }
 
+// ParamIDString returns ParamID formatted as a decimal string.
+func (r Request) ParamIDString(key string) (string, error) {
+	id, err := r.ParamID(key)
+	if err != nil {
+		return "", err
+	}
+
+	return strconv.Itoa(id), nil
+}
+
 // ParamNumber returns the path parameter key as a positive 32-bit integer,
 // such as a year. Unlike ParamID it reads the whole value, since a number
 // has no self-healing URL. Anything else returns fiber.ErrNotFound, as for
 // ParamID.
 func (r Request) ParamNumber(key string) (int, error) {
 	return positiveInt32(r.Params(key))
+}
+
+// ParamNumberString returns ParamNumber formatted as a decimal string.
+func (r Request) ParamNumberString(key string) (string, error) {
+	n, err := r.ParamNumber(key)
+	if err != nil {
+		return "", err
+	}
+
+	return strconv.Itoa(n), nil
 }
 
 func positiveInt32(s string) (int, error) {
@@ -137,17 +150,14 @@ func (r Request) YearsWithAll(repo db.WatchYearsQuerier) ([]string, error) {
 
 // QueryDefault returns a query parameter, falling back to defaultValue if empty.
 func (r Request) QueryDefault(key, defaultValue string) string {
-	if val := r.Query(key); val != "" {
-		return val
-	}
-	return defaultValue
+	return cmp.Or(r.Query(key), defaultValue)
 }
 
 // Accepts reports whether mediaType is one of the media types in Accept,
 // with or without parameters. A wildcard like */* doesn't count, so a
 // browser still gets HTML.
 func (r Request) Accepts(mediaType string) bool {
-	for _, accepted := range strings.Split(r.Get("Accept"), ",") {
+	for accepted := range strings.SplitSeq(r.Get("Accept"), ",") {
 		parsed, _, err := mime.ParseMediaType(accepted)
 
 		if err == nil && parsed == mediaType {
@@ -156,6 +166,11 @@ func (r Request) Accepts(mediaType string) bool {
 	}
 
 	return false
+}
+
+// IsHTMX reports whether the request was made by htmx.
+func (r Request) IsHTMX() bool {
+	return r.Get("HX-Request") == "true"
 }
 
 // ClientIP is the IP Fly's proxy names in Fly-Client-IP. It relies on the app
